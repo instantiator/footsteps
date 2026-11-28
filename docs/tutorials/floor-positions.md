@@ -74,7 +74,7 @@ centre so it's centred on their spot:
 
 The ring has an `id`, so each new position patches the same element rather than drawing a new one
 ([elements that animate](../game-data.md#elements-that-animate-or-keep-state)). Give it a CSS `transition` on
-`translate` and `scale` to glide between cells instead of stepping.
+`transform`, which placement sets, to glide between cells instead of stepping.
 
 **Look for:** a yellow ring under the pointer, moving in steps, and smaller towards the back of the floor.
 

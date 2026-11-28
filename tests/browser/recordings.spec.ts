@@ -139,10 +139,11 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   await expect(page.locator(".replay-bar")).toHaveCount(seen.size);
   const track = (await page.locator("#replay-marker").locator("..").boundingBox())!;
   const marker = (await page.locator("#replay-marker").boundingBox())!;
+  const before = await page.locator("#replay-frame-count").textContent();
   await page.mouse.move(marker.x + 1, track.y + track.height / 2);
   await page.mouse.down();
   await page.mouse.move(track.x + track.width * 0.6, track.y + track.height / 2, { steps: 5 });
-  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 2 / ${total}`); // not until it's dropped
+  await expect(page.locator("#replay-frame-count")).toHaveText(before!); // not until it's dropped
   await page.mouse.move(track.x + track.width - 1, track.y + track.height / 2, { steps: 5 });
   await page.mouse.up();
   await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${total} / ${total}`);

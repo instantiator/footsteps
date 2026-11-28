@@ -360,6 +360,18 @@ player-fall needs a player, but this scene's avatar mode is never "camera"
 
 From the moment they start to fall, their image freezes, they can't interact with anything, and they fire the `-exit` of whatever they were over. Their depth stays as it was. Once off-screen they are removed.
 
+They drop into the floor where they stood, shrinking a little (to 80%) about their feet as they go. Mark the floor
+areas that hold a player up with `data-floor-load-bearing`; the topmost area under a point (the last in the
+template) decides:
+
+- **On a load-bearing area** (eg. lava they sink into), they are hidden below their own floor line.
+- **Elsewhere** (eg. a pit), they are hidden below the first load-bearing floor in front of them, so they fall behind
+  it.
+- **With nothing load-bearing in front**, nothing hides them, and they drop off the bottom of the screen.
+
+The line is straight, across the whole floor, so the floor either side of a pit narrower than the player doesn't hide
+them.
+
 ### Spin away
 
 ```json

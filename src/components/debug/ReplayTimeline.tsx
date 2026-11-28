@@ -166,18 +166,10 @@ export default function ReplayTimeline({ recording, frame, durationMs, onSeek, o
           <PlayerBarRow key={bar.id} bar={bar} durationMs={durationMs} />
         ))}
         <RulesRow rules={recording.rules} durationMs={durationMs} />
+        {/* The marker is for the pointer; the step buttons below move frame by frame from the keyboard */}
         <div
           id="replay-marker"
-          role="slider"
-          tabIndex={0}
-          aria-label="Frame"
-          aria-valuemin={0}
-          aria-valuemax={recording.frames.length}
-          aria-valuenow={shown}
-          onKeyDown={(event) => {
-            const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-            if (by) onStep(by);
-          }}
+          aria-hidden="true"
           style={{
             position: "absolute",
             top: 0,

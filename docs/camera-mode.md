@@ -207,6 +207,11 @@ life-size in this room ([person scale](positions-sizes-units.md#person-scale)); 
 [default floor](#the-default-floor)'s 2.6 m × 2 m is assumed. It is saved and cleared with the corners, under its own
 `localStorage` key, `footsteps:floor-sizes`, by the same configuration key.
 
+**Player scale and motion.** Below the floor size, **Player size** and **Motion gain** (both 1, life-size, by default)
+draw players smaller or larger than life, and move them further than they walk: see
+[drawing players smaller](#drawing-players-smaller-a-spike). They are saved with the corners under
+`footsteps:player-scalings`, only when not life-size, and a URL query overrides them.
+
 Calibration expects one person. While more are in view, it warns over the picture, the feet stop turning green or red,
 and Save and close is disabled, though everyone is still marked. The bar along the bottom also has:
 
@@ -396,12 +401,15 @@ game's elements underneath. Each element's `id` says what a click or camera inte
 
 ### Drawing players smaller (a spike)
 
-Two settings, off by default, try out a bigger-feeling set in a small room. They are a spike, to judge on a real camera
-before deciding whether to keep them:
+Two settings, 1 (life-size) by default, try out a bigger-feeling set in a small room. Set them for a camera
+configuration on the calibration page (**Player scale and motion**), or for one visit in the URL, which wins:
 
-- **`?playerScale=0.6`** draws each player at 60% of life size, shrunk about the point they stand on.
-- **`?motionGain=1.5`** moves each player's position 1.5 times further from the floor's centre than they walk, and
-  draws them there, bigger or smaller for the depth they are moved to.
+- **Player size, `?playerScale=0.6`,** draws each player at 60% of life size, shrunk about the point they stand on.
+  Items marked `data-floor-player-sized`, like the demo's doors, shrink with them; floor tiles and areas don't, as
+  they must still cover their places.
+- **Motion gain, `?motionGain=1.5`,** moves each player's position 1.5 times further from the floor's centre than they
+  walk, and draws them there, bigger or smaller for the depth they are moved to. It multiplies the depth follower's
+  steps too, so movement can look jerky (camera session 2): try player size alone first.
 
 The drawn cut-out moves by CSS, and the masks and key points that touch things move with it, so a player's drawn hand
 is where it touches. Who is a spectator, and the debug list's positions, still use where the player really stands.
@@ -435,7 +443,7 @@ stage's shared scene and its challenges.
 | `click`                                                        | A mouse click, or Enter/Space on a focused element                                                    |
 | `mouse-enter`                                                  | The mouse moving onto the element (not the camera)                                                    |
 | `mouse-exit`                                                   | The mouse moving off the element (not the camera)                                                     |
-| `hand-enter`                                                   | Either hand                                                                                           |
+| `hand-enter`                                                   | Either hand, unless it touches the edge of the picture or of the part shown on screen                 |
 | `foot-enter`                                                   | Either foot                                                                                           |
 | `head-enter`                                                   | The head                                                                                              |
 | `body-enter`                                                   | The whole silhouette                                                                                  |
@@ -515,7 +523,7 @@ has `?debug=true` (the [`debug` setting](configuration.md)). In camera mode they
 - mark each player's head, hands and feet, with the same drawing as the calibration page. In a 2.5D scene, the floor is
   outlined, and each foot is green on it and red off it. A player the tracker is holding while they are missed is
   marked faded (they can't interact until found again);
-- show the vision stats readout over the silhouette: the frame rate, the time each step takes (inference, tracking,
+- show the vision stats readout in the screen's top left corner: the frame rate, the time each step takes (inference, tracking,
   monitors, drawing), and the people, hands and feet found. `?showFps=true` shows the readout on its own;
 - draw a bright green line through the ground point each player's [position](#player-positions) comes from: in a
   2.5D scene it runs between the floor's edges at their depth, sloping as the floor does, and what is off the floor is
@@ -535,6 +543,9 @@ While debugging a game with the camera on, the HUD shows **Record**. It records 
 each frame it processed, so a moment that went wrong (eg. a player turning into a spectator) can be examined afterwards,
 or replayed in tests.
 
+- **Countdown:** recording starts [`recordingCountdownSeconds`](configuration.md) (5 s) after **Record**, so you can
+  walk from the laptop into place. The seconds left show large over the scene. **Stop** during the countdown calls
+  it off.
 - **Recording:** a red "● Recording" and the time show while it runs. **Stop** ends it, and it stops itself after
   [`recordingMaxSeconds`](configuration.md) (60 s), as it is meant for short clips.
 - **Downloading:** the recording is held in memory until **Download** saves it as a zip. Downloading it, starting
@@ -558,8 +569,10 @@ Each frame in `recording.json` has its `timestamp`, its `videoMs` (where it is i
 mask size, `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
 person tracked: number, role, floor position, distance off the floor, and smoothed key points), and `states` (what is
 happening to each player the game knows: `active`, `leaving`, `frozen` or `removed`, so a player who falls into a pit
-isn't mistaken for one the tracker lost). `scenes` lists the scenes played, each from its `fromMs`. `labels` is empty,
-for labelled recordings later. `RecordingFormat.ts` describes it all.
+isn't mistaken for one the tracker lost). `scenes` lists the scenes played, each from its `fromMs`. `rules` lists each
+rule the game fired, at its `atMs`: its scene, its place in the scene's rules, its trigger as written, and the element,
+interaction and player that fired it, so a recording shows what the game did as well as what it saw. `labels` is
+empty, for labelled recordings later. `RecordingFormat.ts` describes it all.
 
 The video frame at `videoMs` is the picture the model was given to within about a frame, so a replay sees the same
 picture most of the time, not always. The video has no seek index, so read its frames by playing it;
@@ -568,9 +581,14 @@ picture most of the time, not always. The video has no seek index, so read its f
 **Replaying:** `/replay` (<http://localhost:5173/replay>) opens a downloaded zip in the browser, without uploading it.
 It plays the camera's video with what the game saw drawn over it, frame by frame: each person's outline, tinted as in
 debug mode, their hands (yellow), feet (green) and head (red), and a label with their player number, role, state and
-floor position. **Previous frame** and **Next frame** step through the frames the game processed, and the details
-below list each one's people and the scenes showing. A recorded screen plays beside the camera, in step with it.
-Recordings made before scenes and states were recorded open too, without them.
+floor position. Each video's heading says the frame shown ("Camera view, frame 12 / 305"). A recorded screen plays
+beside the camera, in step with it, each as wide as its shape needs to fill the row.
+
+Below the videos, a **timeline** runs the length of the recording: a bar for each player seen, coloured by where they
+were (playing, a spectator, held, frozen or leaving), blank while they weren't seen, and a tick for each rule fired
+(hover over one to see it). A red frame marker follows the video; drag it and drop it to move the video there. **<** and **>** below the bars step through the frames the game processed, and the
+details below list each frame's people, the scenes showing, and the rules fired since the frame before. Recordings
+made before scenes, states and rules were recorded open too, without them.
 
 ## Where the code lives
 
