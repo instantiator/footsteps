@@ -488,7 +488,7 @@
             "initialState": { "ready": false, "count": 3 },
             "rules": [
               {
-                "on": { "interact": ["foot-enter"], "target": "#reset-start", "threshold": 0.05 },
+                "on": { "interact": ["foot-enter", "mouse-enter"], "target": "#reset-start", "threshold": 0.05 },
                 "if": "not state.ready",
                 "do": [
                   { "set": { "ready": "true" } },
