@@ -9,6 +9,7 @@ import type {
   GameFeedbackAction,
   GameOverviewScenePurpose,
   GameSpawnAction,
+  GameTrigger,
 } from "../data/scenes/GameSceneData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
 import type { GameData } from "../data/GameData";
@@ -99,6 +100,26 @@ export interface RunningAction {
   progress?: number;
 }
 
+/** A rule that fired, for a debug recording to say what the game did as well as what it saw. */
+export interface FiredRule {
+  /** Counts up from 1 as rules fire, so the recorder can tell which it hasn't had. */
+  seq: number;
+  /** The scene whose rule it is. */
+  scope: SceneScope;
+  /** The rule's place in its scene's rules. */
+  ruleIndex: number;
+  /** The rule's trigger, as written. */
+  on: GameTrigger;
+  /** The element it fired for, if any. */
+  element?: string;
+  /** The interaction or event that fired it, if any. */
+  interaction?: string;
+  /** The player's number, if a player fired it. */
+  player?: number;
+  /** The player's stable id, if a player fired it. */
+  playerId?: number;
+}
+
 /** What lasts only while the game is open, and is never saved with its progress. */
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
@@ -122,6 +143,8 @@ export interface GameSession {
    * (its timers, template animations, delays and effects) belongs to one run, and ends with it.
    */
   sceneRuns: Record<SceneScope, number>;
+  /** The latest rules fired while they are being logged for a debug recording, oldest first; kept short. */
+  firedRules: FiredRule[];
   /**
    * A challenge the player chose to go to, which its open stage shows (with its chunk) in place of the first unsolved
    * chunk, until that chunk is solved or the stage closes. Null shows the stage's challenges in order.
@@ -145,6 +168,7 @@ export const newGameSession = (): GameSession => ({
   playerPositions: {},
   nextEffectId: 1,
   sceneRuns: {},
+  firedRules: [],
   focusedChallenge: null,
 });
 

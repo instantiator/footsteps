@@ -166,6 +166,17 @@ describe("Recorder", () => {
     expect(recorder.elapsedMs).toBe(2500);
   });
 
+  it("writes the rules fired while recording, timed from the video's start", async () => {
+    const rule = { scope: "s", ruleIndex: 2, on: { start: true as const } };
+    recorder.addRules([rule]); // not recording yet
+    recorder.start(video, CONTEXT);
+    now += 250;
+    recorder.addRules([rule]);
+    await recorder.stop();
+    recorder.addRules([rule]); // held, no longer recording
+    expect(recordingIn(await unzipped()).rules).toEqual([{ ...rule, atMs: 250 }]);
+  });
+
   describe("with a countdown", () => {
     beforeEach(() => {
       recorder = new Recorder({ maxMs: 60_000, countdownMs: 3000, now: () => now });

@@ -680,4 +680,54 @@ describe("rule engine", () => {
       expect(error).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe("logging rules for a debug recording", () => {
+    const logging: RuleEnvironment = { ...env, logRules: true };
+    const doorRule: GameRule = {
+      on: { interact: ["click"], target: "#door" },
+      if: "state.open != 1",
+      do: [{ set: { open: "1" } }],
+    };
+    const click = { id: "door", interaction: "click", player: 2, playerId: 7 };
+
+    it("logs a rule that fires, with what fired it", () => {
+      const state = fireRules(logging, playing([doorRule]), SCOPE, () => click);
+      expect(state.session.firedRules).toEqual([
+        {
+          seq: 1,
+          scope: SCOPE,
+          ruleIndex: 0,
+          on: doorRule.on,
+          element: "door",
+          interaction: "click",
+          player: 2,
+          playerId: 7,
+        },
+      ]);
+    });
+
+    it("logs nothing when not logging", () => {
+      expect(fireRules(env, playing([doorRule]), SCOPE, () => click).session.firedRules).toEqual([]);
+    });
+
+    it("doesn't log a rule whose if fails", () => {
+      const once = fireRules(logging, playing([doorRule]), SCOPE, () => click);
+      expect(fireRules(logging, once, SCOPE, () => click).session.firedRules).toHaveLength(1);
+    });
+
+    it("logs a when rule once as it fires, with no element or player", () => {
+      const rule: GameRule = { on: { when: "state.n >= 2" }, do: [{ set: { fired: "1" } }] };
+      const state = playing([rule], { n: 5 });
+      const { state: fired } = runWhens(logging, state, new Map());
+      expect(fired.session.firedRules).toEqual([{ seq: 1, scope: SCOPE, ruleIndex: 0, on: rule.on }]);
+    });
+
+    it("keeps only the latest, numbering on", () => {
+      const rule: GameRule = { on: { interact: ["click"], target: "#door" }, do: [] };
+      let state: GameState = playing([rule]);
+      for (let i = 0; i < 60; i++) state = fireRules(logging, state, SCOPE, () => click);
+      expect(state.session.firedRules).toHaveLength(50);
+      expect(state.session.firedRules.map(({ seq }) => seq).slice(-2)).toEqual([59, 60]);
+    });
+  });
 });

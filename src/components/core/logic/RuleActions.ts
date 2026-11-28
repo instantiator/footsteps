@@ -41,6 +41,8 @@ export interface RuleEnvironment {
   gameId: GameId;
   /** The game's compiled expressions, by source. */
   expressions: GameExpressions;
+  /** Whether rules that fire are logged in the session, for a debug recording; off unless recording. */
+  logRules?: boolean;
 }
 
 /** The element an element trigger matched, as expressions see it in `event`. */

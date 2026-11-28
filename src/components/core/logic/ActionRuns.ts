@@ -1,6 +1,6 @@
 import _ from "lodash";
 import type { GameAction, GameTrigger } from "../../../entities/data/scenes/GameSceneData";
-import type { DelayedAction, GameState, RunningAction, SceneScope } from "../../../entities/state/GameState";
+import type { DelayedAction, FiredRule, GameState, RunningAction, SceneScope } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
 import { sceneRun } from "./GameStateUtils";
 import { getShownScenes } from "./RenderDataUtils";
@@ -233,14 +233,34 @@ export const endAction = (env: RuleEnvironment, state: GameState, id: number, en
   return isDefined(record.parent) ? partEnded(env, announced, record.parent) : announced;
 };
 
+/** The most rules the session keeps logged for the recorder, which takes them as they come. */
+const FIRED_RULES_KEPT = 50;
+
+/** Notes a rule firing in the session, for a debug recording (camera session 2, G10). */
+const logFired = ({ scene, event }: RuleRun, state: GameState, ruleIndex: number, on: GameTrigger): GameState => {
+  const fired = state.session.firedRules;
+  const entry: FiredRule = {
+    seq: (fired.at(-1)?.seq ?? 0) + 1,
+    scope: scene.scope,
+    ruleIndex,
+    on,
+    ...(event.id !== "" && { element: event.id }),
+    ...(event.interaction !== "" && { interaction: event.interaction }),
+    ...(event.player !== 0 && { player: event.player }),
+    ...(isDefined(event.playerId) && { playerId: event.playerId }),
+  };
+  return { ...state, session: { ...state.session, firedRules: [...fired, entry].slice(-FIRED_RULES_KEPT) } };
+};
+
 /** Applies one rule of a scene: checks its `if`, then starts its actions in order. */
 export const applyRule = (run: RuleRun, state: GameState, ruleIndex: number): GameState => {
   const rule = run.scene.component.rules![ruleIndex];
   const where = `${run.scene.scope} › rules[${ruleIndex}]`;
   if (isDefined(rule.if) && !evaluate(run, state, rule.if, `${where}.if`)) return state;
+  const logged = run.env.logRules ? logFired(run, state, ruleIndex, rule.on) : state;
   return rule.do.reduce(
     (current, action, a) => startAction(run, current, action, { where: `${where}.do[${a}]` }),
-    state,
+    logged,
   );
 };
 

@@ -5,6 +5,7 @@ import {
   RECORDING_VERSION,
   type RecordedFrameEntry,
   type RecordedPlayer,
+  type RecordedRule,
   type RecordedScene,
   type Recording,
   type RecordingContext,
@@ -116,6 +117,7 @@ interface Take {
   startedAt: number;
   frames: RecordedFrameEntry[];
   scenes: RecordedScene[];
+  rules: RecordedRule[];
   zip: Zip;
   chunks: Uint8Array<ArrayBuffer>[];
   blob?: Blob;
@@ -198,6 +200,14 @@ export class Recorder {
     if (take && !take.blob) take.scenes.push({ ...scene, fromMs: this.elapsedMs });
   }
 
+  /** Notes rules the game fired, while recording; ignored otherwise. */
+  addRules(rules: Omit<RecordedRule, "atMs">[]) {
+    const take = this.take;
+    if (!take || take.blob) return;
+    const atMs = this.elapsedMs;
+    take.rules.push(...rules.map((rule) => ({ ...rule, atMs })));
+  }
+
   /**
    * Starts recording the camera, and the screen if the source records it, discarding any recording held. It starts
    * after the countdown, if there is one, so the player can walk from the laptop into place (camera session 2, G8).
@@ -251,6 +261,7 @@ export class Recorder {
       screen,
       frames: [],
       scenes: this.scene ? [{ ...this.scene, fromMs: 0 }] : [],
+      rules: [],
       zip,
       chunks,
       stopTimer: setTimeout(() => void this.stop(), this.options.maxMs),
@@ -309,6 +320,7 @@ export class Recorder {
       ...(take.screenBlob && take.screen && { screen: videoPath(take.screen.mimeType, "screen") }),
       labels: [],
       scenes: take.scenes,
+      rules: take.rules,
       frames: take.frames,
     };
     addFile(take.zip, video, new Uint8Array(await take.blob.arrayBuffer()), false);
