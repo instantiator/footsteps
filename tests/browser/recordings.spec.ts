@@ -55,11 +55,16 @@ const nearest = <T>(items: T[], key: (item: T) => number, value: number): T =>
 test("records the camera with each frame's masks and players, timed to the video", async ({ page }, testInfo) => {
   test.setTimeout(MODEL_TIMEOUT + 60_000);
   await watchModelInput(page);
-  await openCameraGame(page, { query: "?debug=true", photos: peoplePhotoUrls(), timeCode: true });
+  await openCameraGame(page, {
+    query: "?debug=true&recordingCountdownSeconds=1",
+    photos: peoplePhotoUrls(),
+    timeCode: true,
+  });
   await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
   await page.getByRole("button", { name: "Record" }).click();
+  await expect(page.locator("output.recording-countdown")).toHaveText("1"); // counts down before it records
   await expect(page.getByText(/● Recording \d/)).toBeVisible();
   await page.waitForTimeout(RECORD_MS);
   await page.getByRole("button", { name: "Stop" }).click();
@@ -98,7 +103,10 @@ test("records the camera with each frame's masks and players, timed to the video
 
 test("records the game's screen beside the camera with recordingScreen on, and replays both", async ({ page }) => {
   test.setTimeout(MODEL_TIMEOUT + 30_000);
-  await openCameraGame(page, { query: "?debug=true&recordingScreen=true", photos: peoplePhotoUrls() });
+  await openCameraGame(page, {
+    query: "?debug=true&recordingScreen=true&recordingCountdownSeconds=0",
+    photos: peoplePhotoUrls(),
+  });
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
   await page.getByRole("button", { name: "Record" }).click();

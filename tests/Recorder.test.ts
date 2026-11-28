@@ -165,4 +165,57 @@ describe("Recorder", () => {
     now += 2500;
     expect(recorder.elapsedMs).toBe(2500);
   });
+
+  describe("with a countdown", () => {
+    beforeEach(() => {
+      recorder = new Recorder({ maxMs: 60_000, countdownMs: 3000, now: () => now });
+    });
+
+    const pass = async (ms: number) => {
+      now += ms;
+      await vi.advanceTimersByTimeAsync(ms);
+    };
+
+    it("counts down before it records, keeping no frames meanwhile", async () => {
+      recorder.setSource({ video: () => video, describe: () => CONTEXT });
+      await recorder.record();
+      expect(recorder.state).toBe("counting");
+      expect(recorder.countdownLeftMs).toBe(3000);
+      recorder.addFrame(frameAt(now));
+      await pass(1000);
+      expect(recorder.countdownLeftMs).toBe(2000);
+
+      await pass(2000);
+      expect(recorder.state).toBe("recording");
+      recorder.addFrame(frameAt(now + 40));
+      await recorder.stop();
+      expect(recordingIn(await unzipped()).frames.map(({ videoMs }) => videoMs)).toEqual([40]);
+    });
+
+    it("calls off the countdown when stopped, releasing the screen, and never records", async () => {
+      const screen = new FakeVideo();
+      recorder.setSource({ video: () => video, describe: () => CONTEXT, screen: async () => screen });
+      await recorder.record();
+      await recorder.stop();
+      expect(recorder.state).toBe("idle");
+      expect(screen.stopped).toBe(1);
+      await pass(5000);
+      expect(recorder.state).toBe("idle");
+    });
+
+    it("ignores Record again while counting down", async () => {
+      recorder.setSource({ video: () => video, describe: () => CONTEXT });
+      await recorder.record();
+      await pass(1000);
+      await recorder.record();
+      expect(recorder.countdownLeftMs).toBe(2000);
+    });
+
+    it("starts at once with no countdown", async () => {
+      recorder = new Recorder({ maxMs: 60_000, countdownMs: 0, now: () => now });
+      recorder.setSource({ video: () => video, describe: () => CONTEXT });
+      await recorder.record();
+      expect(recorder.state).toBe("recording");
+    });
+  });
 });
