@@ -9,6 +9,8 @@ import {
   type SyntheticEvent,
 } from "react";
 import { drawFrame, frameAt, scenesAt, type UnzippedRecording } from "../../debug/Replay";
+import { describeRule, rulesAt } from "../../debug/ReplayTimeline";
+import ReplayTimeline from "./ReplayTimeline";
 import type { RecordedFrameEntry } from "../../debug/RecordingFormat";
 
 /** A video file from the recording, as a URL to play, released when the view goes. */
@@ -98,15 +100,26 @@ const useInStep = (camera: RefObject<HTMLVideoElement | null>, screen: RefObject
 /** A video's shape, width over height, until it has loaded: a webcam's 16:9. */
 const LOADING_ASPECT = 16 / 9;
 
+/** Props for {@link VideoPanel}. */
+interface VideoPanelProps {
+  /** What the video shows. */
+  title: string;
+  /** The recorded frame shown, as "X / Y". */
+  frame: string;
+  /** The video's width over its height. */
+  aspect: number;
+  children: ReactNode;
+}
+
 /**
  * A titled panel for a video, whose width shares the row with its neighbour in proportion to its video's shape, so
  * videos side by side are the same height and fill the row.
  */
-function VideoPanel({ title, aspect, children }: { title: string; aspect: number; children: ReactNode }) {
+function VideoPanel({ title, frame, aspect, children }: VideoPanelProps) {
   return (
     <figure style={{ flex: `${aspect} 1 0`, minWidth: 0, margin: 0 }}>
       <figcaption>
-        <strong>{title}</strong>
+        <strong>{title},</strong> frame {frame}
       </figcaption>
       <div style={{ position: "relative" }}>{children}</div>
     </figure>
@@ -126,6 +139,35 @@ const useAspects = () => {
   return { aspectOf: (name: string) => aspects[name] ?? LOADING_ASPECT, loaded };
 };
 
+/**
+ * The recording's length in milliseconds: the camera video's once the browser knows it, and until then the last
+ * frame's time.
+ */
+const useDuration = (recording: UnzippedRecording["recording"]) => {
+  const [videoMs, setVideoMs] = useState<number>();
+  const changed = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const { duration } = event.currentTarget;
+    if (Number.isFinite(duration) && duration > 0) setVideoMs(duration * 1000);
+  };
+  return { durationMs: videoMs ?? Math.max(recording.frames.at(-1)?.videoMs ?? 0, 1), changed };
+};
+
+/** The rules the game fired since the frame before the one shown, if any. */
+function RulesFired({ recording, frame }: { recording: UnzippedRecording["recording"]; frame: RecordedFrameEntry }) {
+  const rules = rulesAt(recording.rules, recording.frames, frame);
+  if (rules.length === 0) return null;
+  return (
+    <>
+      <p>Rules fired since the frame before:</p>
+      <ul id="replay-frame-rules">
+        {rules.map((rule, index) => (
+          <li key={index}>{describeRule(rule)}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** The recorded frame shown: when it was, the scenes, and each person the game tracked. */
 function FrameDetails({ recording, frame }: { recording: UnzippedRecording["recording"]; frame?: RecordedFrameEntry }) {
   if (!frame) return <p id="replay-frame">Before the first frame the game processed.</p>;
@@ -137,6 +179,7 @@ function FrameDetails({ recording, frame }: { recording: UnzippedRecording["reco
         {Math.round(frame.inferenceMs)} ms and found {frame.detected.length}.
       </p>
       {scenes && <p>Scenes: {scenes.scenes}</p>}
+      <RulesFired recording={recording} frame={frame} />
       <ul>
         {frame.players.map(({ id, number, role, position, offBy }) => (
           <li key={id}>
@@ -163,18 +206,22 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
   const screenUrl = useVideoUrl(files, recording.screen, recording.videoType);
   const frame = useOverlay(camera, canvas, unzipped);
   const { aspectOf, loaded } = useAspects();
+  const { durationMs, changed } = useDuration(recording);
   useInStep(camera, screen);
-
+  const seek = (ms: number) => {
+    if (camera.current) camera.current.currentTime = ms / 1000 + 0.001;
+  };
   /** Shows the recorded frame before or after the one shown. */
   const step = (by: number) => {
     const next = recording.frames[(frame ? frame.index : -1) + by];
-    if (next && camera.current) camera.current.currentTime = next.videoMs / 1000 + 0.001;
+    if (next) seek(next.videoMs);
   };
+  const shown = `${frame ? frame.index + 1 : 0} / ${recording.frames.length}`;
 
   return (
     <div>
       <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
-        <VideoPanel title="Camera view" aspect={aspectOf("camera")}>
+        <VideoPanel title="Camera view" frame={shown} aspect={aspectOf("camera")}>
           <video
             ref={camera}
             src={cameraUrl}
@@ -182,6 +229,7 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
             muted
             style={{ display: "block", width: "100%" }}
             onLoadedMetadata={loaded("camera")}
+            onDurationChange={changed}
           />
           <canvas
             ref={canvas}
@@ -190,7 +238,7 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
           />
         </VideoPanel>
         {screenUrl && (
-          <VideoPanel title="Scene view" aspect={aspectOf("screen")}>
+          <VideoPanel title="Scene view" frame={shown} aspect={aspectOf("screen")}>
             <video
               ref={screen}
               src={screenUrl}
@@ -201,14 +249,7 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
           </VideoPanel>
         )}
       </div>
-      <p>
-        <button type="button" onClick={() => step(-1)}>
-          Previous frame
-        </button>{" "}
-        <button type="button" onClick={() => step(1)}>
-          Next frame
-        </button>
-      </p>
+      <ReplayTimeline recording={recording} frame={frame} durationMs={durationMs} onSeek={seek} onStep={step} />
       <FrameDetails recording={recording} frame={frame} />
     </div>
   );

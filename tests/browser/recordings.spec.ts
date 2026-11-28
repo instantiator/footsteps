@@ -127,4 +127,23 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   await expect(page.locator("video")).toHaveCount(2);
   await page.getByRole("button", { name: "Next frame" }).click();
   await expect(page.locator("#replay-frame")).toContainText(`Frame 1 of ${recording.frames.length}`);
+  const total = recording.frames.length;
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 1 / ${total}`);
+  await expect(page.locator("figcaption").first()).toHaveText(`Camera view, frame 1 / ${total}`);
+  await expect(page.locator("figcaption").last()).toHaveText(`Scene view, frame 1 / ${total}`);
+  await page.getByRole("button", { name: "Next frame" }).click();
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 2 / ${total}`);
+
+  // A bar for each player the recording saw, and the marker dragged to the end and dropped moves the video there
+  const seen = new Set(recording.frames.flatMap(({ players }) => players.map(({ id }) => id)));
+  await expect(page.locator(".replay-bar")).toHaveCount(seen.size);
+  const track = (await page.locator("#replay-marker").locator("..").boundingBox())!;
+  const marker = (await page.locator("#replay-marker").boundingBox())!;
+  await page.mouse.move(marker.x + 1, track.y + track.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(track.x + track.width * 0.6, track.y + track.height / 2, { steps: 5 });
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 2 / ${total}`); // not until it's dropped
+  await page.mouse.move(track.x + track.width - 1, track.y + track.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${total} / ${total}`);
 });
