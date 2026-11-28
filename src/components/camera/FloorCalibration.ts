@@ -1,7 +1,9 @@
+import _ from "lodash";
 import { isDefined } from "../../util/ObjectUtils";
 import { sizeOf, type CameraChoice } from "./CameraChoice";
 import { CORNER_NAMES, DEFAULT_CORNERS, isValidFloor, type Corners } from "./FloorGeometry";
 import { isFloorSize, type FloorSize } from "./FloorSize";
+import { isPlayerScaling, LIFE_SIZE, type PlayerScaling } from "./PlayerScaling";
 
 /**
  * The local storage key holding each camera configuration's floor corners. They describe the room, not a game, so
@@ -11,6 +13,9 @@ const CALIBRATION_KEY = "footsteps:floor-calibrations";
 
 /** The local storage key holding each camera configuration's measured floor size, which is optional. */
 const FLOOR_SIZE_KEY = "footsteps:floor-sizes";
+
+/** The local storage key holding each camera configuration's player scaling, if it isn't life-size. */
+const PLAYER_SCALING_KEY = "footsteps:player-scalings";
 
 /** Where calibrations were kept before they were per configuration; they were taken at an unknown size, so dropped. */
 const OLD_CALIBRATION_KEY = "footsteps:floor-calibration";
@@ -71,21 +76,39 @@ export const loadFloorSize = (cameraKey: string): FloorSize | undefined =>
   loadStore(FLOOR_SIZE_KEY, isFloorSize)[cameraKey];
 
 /**
- * Saves the camera configuration's measured floor size, or forgets it when there is none.
+ * Saves a camera configuration's value under a key, or forgets it when there is none.
  * @returns whether it was saved
  */
-export const saveFloorSize = (cameraKey: string, size: FloorSize | undefined): boolean => {
+const saveInStore = <T>(key: string, isValid: (value: unknown) => value is T, cameraKey: string, value?: T) => {
   try {
-    const all = loadStore(FLOOR_SIZE_KEY, isFloorSize);
-    if (size) all[cameraKey] = size;
+    const all = loadStore(key, isValid);
+    if (value) all[cameraKey] = value;
     else delete all[cameraKey];
-    localStorage.setItem(FLOOR_SIZE_KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(all));
     return true;
   } catch (error) {
-    console.warn("Could not save the floor size:", error);
+    console.warn(`Could not save ${key}:`, error);
     return false;
   }
 };
+
+/**
+ * Saves the camera configuration's measured floor size, or forgets it when there is none.
+ * @returns whether it was saved
+ */
+export const saveFloorSize = (cameraKey: string, size: FloorSize | undefined): boolean =>
+  saveInStore(FLOOR_SIZE_KEY, isFloorSize, cameraKey, size);
+
+/** How the camera configuration draws and moves players, if not life-size. */
+export const loadPlayerScaling = (cameraKey: string): PlayerScaling | undefined =>
+  loadStore(PLAYER_SCALING_KEY, isPlayerScaling)[cameraKey];
+
+/**
+ * Saves how the camera configuration draws and moves players; life-size is the default, so it isn't kept.
+ * @returns whether it was saved
+ */
+export const savePlayerScaling = (cameraKey: string, scaling: PlayerScaling): boolean =>
+  saveInStore(PLAYER_SCALING_KEY, isPlayerScaling, cameraKey, _.isEqual(scaling, LIFE_SIZE) ? undefined : scaling);
 
 /** The camera's saved floor corners, if it has been calibrated. */
 export const loadCalibration = (cameraKey: string): Corners | undefined => loadAll()[cameraKey];
@@ -117,6 +140,7 @@ export const forgetCalibration = (cameraKey: string): void => {
     delete all[cameraKey];
     localStorage.setItem(CALIBRATION_KEY, JSON.stringify(all));
     saveFloorSize(cameraKey, undefined);
+    savePlayerScaling(cameraKey, LIFE_SIZE);
   } catch (error) {
     console.warn("Could not forget the floor calibration:", error);
   }
@@ -127,6 +151,7 @@ export const forgetAllCalibrations = (): void => {
   try {
     localStorage.removeItem(CALIBRATION_KEY);
     localStorage.removeItem(FLOOR_SIZE_KEY);
+    localStorage.removeItem(PLAYER_SCALING_KEY);
   } catch (error) {
     console.warn("Could not forget the floor calibrations:", error);
   }

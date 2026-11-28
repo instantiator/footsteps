@@ -158,6 +158,20 @@ const fraction: Parser<number> = (raw) => {
   return raw.trim() !== "" && value >= 0 && value <= 1 ? value : undefined;
 };
 
+/** The numbers a setting can take, inclusive. */
+export interface NumberRange {
+  /** The least. */
+  min: number;
+  /** The most. */
+  max: number;
+}
+
+/** The sizes players can be drawn at, compared with life. */
+export const PLAYER_SCALE_RANGE: NumberRange = { min: 0.2, max: 2 };
+
+/** How much further than they walk players can be moved. */
+export const MOTION_GAIN_RANGE: NumberRange = { min: 0.5, max: 4 };
+
 /** A number from `min` to `max`. */
 const between =
   (min: number, max: number): Parser<number> =>
@@ -197,8 +211,8 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   spectatorMargin: int(0),
   spectatorHoldMs: int(0),
   spectatorReturnMs: int(0),
-  playerScale: between(0.2, 2),
-  motionGain: between(0.5, 4),
+  playerScale: between(PLAYER_SCALE_RANGE.min, PLAYER_SCALE_RANGE.max),
+  motionGain: between(MOTION_GAIN_RANGE.min, MOTION_GAIN_RANGE.max),
   recordingMaxSeconds: int(1),
   recordingCountdownSeconds: int(0),
   recordingScreen: bool,

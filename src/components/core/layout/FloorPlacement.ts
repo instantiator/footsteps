@@ -4,6 +4,7 @@ import { cameraKeyOf, loadFloorSize } from "../../camera/FloorCalibration";
 import { DEFAULT_FLOOR_SIZE, type FloorSize } from "../../camera/FloorSize";
 import { matrix3dFor } from "../../camera/FloorSurfaces";
 import { uprightQuad } from "../../camera/UprightQuad";
+import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import { sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
 import type { FloorArea } from "../../camera/FloorSurfaces";
@@ -100,10 +101,16 @@ const offsetIn = (element: HTMLElement, viewport: HTMLElement): Point => {
 /** The properties placement sets, which it takes off again when it stops. */
 const PLACEMENT_PROPERTIES = ["transform-origin", "transform", "z-index"];
 
-/** What placing items needs beyond the floor shown: the floor's real size, so turned items keep their proportions. */
+/** What placing items needs beyond the floor shown. */
 interface PlacementSettings {
+  /** The floor's real size, so turned items keep their proportions. */
   floorSize: FloorSize;
+  /** How large players are drawn, compared with life, which player-sized items follow. */
+  playerScale: number;
 }
+
+/** The attribute that marks an item as sized for a person, so it is drawn at the players' scale (eg. a door). */
+export const PLAYER_SIZED_ATTRIBUTE = "data-floor-player-sized";
 
 /**
  * Places one item on the floor, standing in the floor's perspective: its box is drawn onto the quad
@@ -124,7 +131,8 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
   const scene = sceneBoxOf(view);
   const across = ((at.x + originX) / size.width - scene.left) / (scene.right - scene.left);
   const box = { width: element.offsetWidth, height: element.offsetHeight };
-  const upright = { box, anchor: { x: originX, y: originY }, height: item.height, rotate: item.rotate, scale: 1 };
+  const scale = element.hasAttribute(PLAYER_SIZED_ATTRIBUTE) ? settings.playerScale : 1;
+  const upright = { box, anchor: { x: originX, y: originY }, height: item.height * scale, rotate: item.rotate, scale };
   const quad = uprightQuad(
     view,
     size,
@@ -226,9 +234,10 @@ const warnOfDepthItems = (viewport: HTMLElement, warned: WeakSet<Element>) => {
  * @param view the floor shown, or undefined in a 2D scene; keep it the same object while it doesn't change
  */
 export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, view: FloorView | undefined): void {
+  const { playerScale } = useAppConfig();
   const settings = useMemo(
-    () => ({ floorSize: loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE }),
-    [],
+    () => ({ floorSize: loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE, playerScale }),
+    [playerScale],
   );
   useEffect(() => {
     const viewport = viewportRef.current;
