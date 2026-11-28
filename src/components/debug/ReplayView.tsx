@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 import { drawFrame, frameAt, scenesAt, type UnzippedRecording } from "../../debug/Replay";
 import type { RecordedFrameEntry } from "../../debug/RecordingFormat";
 
@@ -86,6 +95,37 @@ const useInStep = (camera: RefObject<HTMLVideoElement | null>, screen: RefObject
   }, [camera, screen]);
 };
 
+/** A video's shape, width over height, until it has loaded: a webcam's 16:9. */
+const LOADING_ASPECT = 16 / 9;
+
+/**
+ * A titled panel for a video, whose width shares the row with its neighbour in proportion to its video's shape, so
+ * videos side by side are the same height and fill the row.
+ */
+function VideoPanel({ title, aspect, children }: { title: string; aspect: number; children: ReactNode }) {
+  return (
+    <figure style={{ flex: `${aspect} 1 0`, minWidth: 0, margin: 0 }}>
+      <figcaption>
+        <strong>{title}</strong>
+      </figcaption>
+      <div style={{ position: "relative" }}>{children}</div>
+    </figure>
+  );
+}
+
+/** Each video's shape, by name, learnt as each loads, which also finds its length (see {@link findLength}). */
+const useAspects = () => {
+  const [aspects, setAspects] = useState<Record<string, number>>({});
+  const loaded = (name: string) => (event: SyntheticEvent<HTMLVideoElement>) => {
+    const video = event.currentTarget;
+    if (video.videoWidth > 0 && video.videoHeight > 0) {
+      setAspects((known) => ({ ...known, [name]: video.videoWidth / video.videoHeight }));
+    }
+    findLength(video);
+  };
+  return { aspectOf: (name: string) => aspects[name] ?? LOADING_ASPECT, loaded };
+};
+
 /** The recorded frame shown: when it was, the scenes, and each person the game tracked. */
 function FrameDetails({ recording, frame }: { recording: UnzippedRecording["recording"]; frame?: RecordedFrameEntry }) {
   if (!frame) return <p id="replay-frame">Before the first frame the game processed.</p>;
@@ -122,6 +162,7 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
   const cameraUrl = useVideoUrl(files, recording.video, recording.videoType);
   const screenUrl = useVideoUrl(files, recording.screen, recording.videoType);
   const frame = useOverlay(camera, canvas, unzipped);
+  const { aspectOf, loaded } = useAspects();
   useInStep(camera, screen);
 
   /** Shows the recorded frame before or after the one shown. */
@@ -132,30 +173,32 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
 
   return (
     <div>
-      <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-        <div style={{ position: "relative", flex: "1 1 30rem" }}>
+      <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
+        <VideoPanel title="Camera view" aspect={aspectOf("camera")}>
           <video
             ref={camera}
             src={cameraUrl}
             controls
             muted
-            style={{ width: "100%" }}
-            onLoadedMetadata={(e) => findLength(e.currentTarget)}
+            style={{ display: "block", width: "100%" }}
+            onLoadedMetadata={loaded("camera")}
           />
           <canvas
             ref={canvas}
             id="replay-overlay"
             style={{ position: "absolute", inset: 0, width: "100%", pointerEvents: "none", opacity: 0.7 }}
           />
-        </div>
+        </VideoPanel>
         {screenUrl && (
-          <video
-            ref={screen}
-            src={screenUrl}
-            muted
-            style={{ flex: "1 1 30rem", width: "100%" }}
-            onLoadedMetadata={(e) => findLength(e.currentTarget)}
-          />
+          <VideoPanel title="Scene view" aspect={aspectOf("screen")}>
+            <video
+              ref={screen}
+              src={screenUrl}
+              muted
+              style={{ display: "block", width: "100%" }}
+              onLoadedMetadata={loaded("screen")}
+            />
+          </VideoPanel>
         )}
       </div>
       <p>
