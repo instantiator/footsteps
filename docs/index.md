@@ -20,7 +20,8 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - Camera session 1 ([instructions](testing/sessions/2026-11-23-camera-session-1.instructions.md),
   [report](testing/sessions/2026-11-23-camera-session-1.report.md)): detection on a real camera, with recordings and
   findings (003.00.03 stage 6).
-- Camera session 2 ([instructions](testing/sessions/2026-11-28-camera-session-2.instructions.md)): session 1's fixes and
+- Camera session 2 ([instructions](testing/sessions/2026-11-28-camera-session-2.instructions.md),
+  [report](testing/sessions/2026-11-28-camera-session-2.report.md)): session 1's fixes and
   the person-sized scenes on a real camera (003.00.03 stage 11).
 - [API reference](/tsdoc/){target="_blank"}: generated from the TSDoc comments in `src/` by `npm run docs:api`, and rendered as HTML by TypeDoc.
 - [Code formatting](code-formatting.md): prettier and ESLint setup, and editor integration.
