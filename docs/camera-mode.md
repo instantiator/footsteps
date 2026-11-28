@@ -405,7 +405,7 @@ Two settings, 1 (life-size) by default, try out a bigger-feeling set in a small 
 configuration on the calibration page (**Player scale and motion**), or for one visit in the URL, which wins:
 
 - **Player size, `?playerScale=0.6`,** draws each player at 60% of life size, shrunk about the point they stand on.
-  Items marked `data-floor-player-sized`, like the demo's doors, shrink with them; floor tiles and areas don't, as
+  Items marked `data-floor-player-sized`, like the demo's doors and rings, shrink with them; floor tiles and areas don't, as
   they must still cover their places.
 - **Motion gain, `?motionGain=1.5`,** moves each player's position 1.5 times further from the floor's centre than they
   walk, and draws them there, bigger or smaller for the depth they are moved to. It multiplies the depth follower's
