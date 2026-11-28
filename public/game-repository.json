@@ -559,51 +559,72 @@
                 "do": [{ "set": { "rightLit": "true" } }]
               },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-balloons", "threshold": 0.5 },
+                "on": { "interact": ["click"], "target": "#stage-link-balloons" },
                 "do": [{ "enterStage": "balloons" }]
               },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-pits", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-balloons", "threshold": 0.5, "holdMs": 500 },
+                "do": [{ "enterStage": "balloons" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-pits" }, "do": [{ "enterStage": "pits" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-pits", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "pits" }]
               },
+              { "on": { "interact": ["click"], "target": "#stage-link-depth" }, "do": [{ "enterStage": "depth" }] },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-depth", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-depth", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "depth" }]
               },
+              { "on": { "interact": ["click"], "target": "#stage-link-effects" }, "do": [{ "enterStage": "effects" }] },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-effects", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-effects", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "effects" }]
               },
               {
-                "on": {
-                  "interact": ["click", "hand-enter"],
-                  "target": "#stage-link-bridge-across-lava",
-                  "threshold": 0.5
-                },
+                "on": { "interact": ["click"], "target": "#stage-link-bridge-across-lava" },
                 "do": [{ "enterStage": "bridge-across-lava" }]
               },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-warm-up", "threshold": 0.5 },
+                "on": {
+                  "interact": ["hand-enter"],
+                  "target": "#stage-link-bridge-across-lava",
+                  "threshold": 0.5,
+                  "holdMs": 500
+                },
+                "do": [{ "enterStage": "bridge-across-lava" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-warm-up" }, "do": [{ "enterStage": "warm-up" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-warm-up", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "warm-up" }]
               },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-long-run", "threshold": 0.5 },
+                "on": { "interact": ["click"], "target": "#stage-link-long-run" },
                 "do": [{ "enterStage": "long-run" }]
               },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-lamps", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-long-run", "threshold": 0.5, "holdMs": 500 },
+                "do": [{ "enterStage": "long-run" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-lamps" }, "do": [{ "enterStage": "lamps" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-lamps", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "lamps" }]
               },
+              { "on": { "interact": ["click"], "target": "#stage-link-riddle" }, "do": [{ "enterStage": "riddle" }] },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-riddle", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-riddle", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "riddle" }]
               },
+              { "on": { "interact": ["click"], "target": "#stage-link-doors" }, "do": [{ "enterStage": "doors" }] },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-doors", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-doors", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "doors" }]
               },
+              { "on": { "interact": ["click"], "target": "#stage-link-rings" }, "do": [{ "enterStage": "rings" }] },
               {
-                "on": { "interact": ["click", "hand-enter"], "target": "#stage-link-rings", "threshold": 0.5 },
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-rings", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "rings" }]
               }
             ],
@@ -799,11 +820,11 @@
                         ]
                       },
                       {
-                        "on": { "interact": ["foot-enter"], "target": "#depth-near" },
+                        "on": { "interact": ["foot-enter"], "target": "#depth-near-mat" },
                         "do": [{ "set": { "lit": "true" } }]
                       },
                       {
-                        "on": { "interact": ["foot-exit"], "target": "#depth-near" },
+                        "on": { "interact": ["foot-exit"], "target": "#depth-near-mat" },
                         "do": [{ "set": { "lit": "false" } }]
                       }
                     ],

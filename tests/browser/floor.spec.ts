@@ -243,7 +243,7 @@ for (const screen of [
         return Math.abs(x - spot.x * size.width) < 2 && Math.abs(y - spot.y * size.height) < 2;
       })
       .toBe(true);
-    await page.locator("#depth-near").hover({ force: true });
+    await page.locator("#depth-near-mat").hover({ force: true });
     await expect(page.locator("#depth-near")).toHaveClass(/demo-depth-lit/);
   });
 }
@@ -310,7 +310,7 @@ const surfaceBox = (page: Page, selector: string) =>
 test("tiles Walk around's floor, and springs the player off its spring, back to the start", async ({ page }) => {
   await openWalkAround(page, { camera: false });
   const tilesBox = () =>
-    page.locator("[data-floor-area]").evaluateAll((elements) => {
+    page.locator(".demo-tile[data-floor-area]").evaluateAll((elements) => {
       const viewport = document.querySelector(".floorScene .sceneBox")!.getBoundingClientRect();
       const boxes = elements.map((element) => element.getBoundingClientRect());
       return {

@@ -223,6 +223,34 @@ describe("rules demo, played by camera", () => {
     await waitFor(() => expect($("#stage-link-pits")).toHaveClass("completed"));
   });
 
+  it("opens a stage to a hand only once it has stayed on the link, and to a click at once", async () => {
+    await start();
+    const rules = receivedLayout.at(-1)!.cameraRules!.filter((r) => r.selector === "#stage-link-pits");
+    expect(rules.map(({ interactions, holdMs }) => ({ interactions, holdMs }))).toEqual([
+      { interactions: ["hand-enter"], holdMs: 500 },
+    ]);
+    fireEvent.click($("#stage-link-pits")!);
+    await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+  });
+
+  it("lights the near post while a player stands on its mat, from in front as from behind", async () => {
+    await start();
+    touch("#stage-link-depth", "hand-enter");
+    await waitFor(() => expect($("[aria-label='Next page']")).not.toBeNull());
+    fireEvent.click($("[aria-label='Next page']")!);
+    await waitFor(() => expect($("input[name='answer']")).not.toBeNull());
+    fireEvent.change($("input[name='answer']")!, { target: { value: "walk" } });
+    await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+    touch("#reset-start", "foot-enter");
+    await wait(3000);
+    await waitFor(() => expect($("#depth-near-mat")).not.toBeNull());
+
+    touch("#depth-near-mat", "foot-enter");
+    await waitFor(() => expect($("#depth-near")).toHaveClass("demo-depth-lit"));
+    touch("#depth-near-mat", "foot-exit");
+    await waitFor(() => expect($("#depth-near")).not.toHaveClass("demo-depth-lit"));
+  });
+
   it("asks for the start before walking around, and springs the player back to it from the spring", async () => {
     await start();
     touch("#stage-link-depth", "hand-enter");

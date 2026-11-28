@@ -171,7 +171,7 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
 <div id="depth-far" class="demo-depth-item" data-floor-x="20" data-floor-y="30">Far</div>
-<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80" data-floor-thickness="20">Near</div>
+<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80">Near</div>
 ```
 
 ```css [public/games/rules-demo/rules-demo.css]
@@ -188,26 +188,33 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
   further back than a post walks behind it, and one further forward walks in front
   ([sorting players](../camera-mode.md#sorting-players-among-floor-items)). Don't wrap floor items in an element with
   a `transform`, `opacity` or `isolation`, which would stop them sorting.
-- **Thickness.** `data-floor-thickness="20"` is a band of floor 20 units deep, centred on the post. A camera player's
-  interactions with the post only count while they stand in that band, beside it, rather than anywhere their
-  silhouette overlaps it on screen. The mouse points at things rather than standing by them, so for the mouse it
-  counts from anywhere.
+- **Standing by an item.** A player's feet only overlap a post on screen when they stand behind it, so to light the
+  post from anywhere around it, give it a floor area round its base, a mat, and watch feet on that instead:
 
-The near post lights while the player stands by it:
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/depth.html]
+<div id="depth-near-mat" class="door-area" data-floor-area="56 55 94 105"></div>
+```
+
+The near post lights while the player stands on its mat:
 
 ```json [public/game-repository.json]
 {
-  "on": { "interact": ["foot-enter"], "target": "#depth-near" },
+  "on": { "interact": ["foot-enter"], "target": "#depth-near-mat" },
   "do": [{ "set": { "lit": "true" } }]
 },
 {
-  "on": { "interact": ["foot-exit"], "target": "#depth-near" },
+  "on": { "interact": ["foot-exit"], "target": "#depth-near-mat" },
   "do": [{ "set": { "lit": "false" } }]
 }
 ```
 
-**Look for:** two posts, the far one smaller. Move the pointer to the foot of the near post, and it turns yellow; move
-away, and it goes dark.
+`data-floor-thickness` is the other way to tie an item to where the player stands: a band of floor y, centred on the
+item, that a camera player must stand in for their interactions with it to count. The demo's doors use it, so a hand
+on a door only counts from close by.
+
+**Look for:** two posts, the far one smaller, and a mat round the near one. Move the pointer onto the mat, and the
+post turns yellow; move off it, and it goes dark.
 
 ## Step 6: text and buttons over the scene
 
@@ -217,7 +224,7 @@ cover the floor for the mouse.
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
-<p class="noClicks demo-depth-hint">Walk around the posts. Stand beside the near one to light it. Mind the spring!</p>
+<p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
 …
 <button id="depth-done" type="button" class="demo-depth-done">Done</button>
 ```
