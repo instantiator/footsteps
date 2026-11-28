@@ -605,7 +605,7 @@ if its licence can't be confirmed.
 ## Debug recordings are unproven in Safari
 
 Camera session 1 (2026-11-23) made seven recordings on a real webcam in Chrome: each video played, and its frames
-matched it well enough to build a test fixture from (`docs/testing/sessions/2026-11-23-camera-session-1.md`). Nothing
+matched it well enough to build a test fixture from (`docs/testing/sessions/2026-11-23-camera-session-1.report.md`). Nothing
 yet shows that Safari's MP4 recording and download work.
 
 **Act when:** the game is next played in Safari. Record 10 s in `?debug=true`, download it, and check the video plays
