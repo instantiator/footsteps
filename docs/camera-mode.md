@@ -167,6 +167,12 @@ recommends the lowest one that gives the largest floor. The tilt never passes 35
 on the way in and back to degrees on the way out; every step in between is arithmetic and square roots. The steps are
 in `src/components/setup/SetupCalculations.ts` and the plan, `docs/prompts/002.04.01.plan - calculations.md`.
 
+**Check it in the room.** Before calibrating, stand at the back of the floor with both arms raised: the camera should
+see the whole player, head and hands included, and their feet at the front too. A camera tilted down to fit the floor
+can cut off the head at the back, and BodyPix, which finds people from their pose, then loses a player who raises their
+arms there ([camera session 2](testing/sessions/2026-11-28-camera-session-2.report.md), G1). Raise or move the camera
+back rather than tilting it further.
+
 The recommendation is not a calibration: the [default floor](#the-default-floor) stays the same until the player
 calibrates. As a check against the default floor: with a 65° 4:3 webcam (the default floor's), a 2 m camera, no picture edge kept clear and
 a tallest player of 1.8 m, the planner puts the front edge about 2.1 m away at a 22° tilt. The default floor's front

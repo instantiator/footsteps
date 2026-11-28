@@ -1,6 +1,6 @@
 # Camera session 1: detection (2026-11-23)
 
-Stage 6 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.partial.md`. It checks, on a real camera, that a
+Stage 6 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.md`. It checks, on a real camera, that a
 player on the floor stays a player, and gathers evidence for tuning and for exclusion zones (D7).
 
 ## Set-up

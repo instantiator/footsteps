@@ -356,25 +356,23 @@ screen (`maskRectForElement`), which a 2.5D crop only moves and enlarges, so dia
 **Act when:** a game puts a camera interaction in a dialog scene. Add a browser check that a hand on a dialog's
 element fires in a 2.5D scene.
 
-## Floor placement isn't proven on a real camera
+## Floor placement's sorting isn't proven on a real camera
 
-The browser suite proves floor items are placed, scaled and sorted, and that positions reach templates, with a fake
-camera and the default floor. It can't show that items appear under a real player's feet, that sorting and position
-variables don't flicker or lag, or that thickness feels right. The checks are in [Floor-placed items, on a real
-camera](testing/manual-testing.md#floor-placed-items-on-a-real-camera).
+Camera sessions 1 and 2 (`docs/testing/sessions/`) proved on a real camera that positions follow a player across the
+floor, tuned `cameraDepthDeadband` and the depth window, and that items with thickness (the demo's doors) count only a
+player standing near them. Not yet watched: whether players sort in front of and behind items without flicker. The
+checks are in [Floor-placed items, on a real camera](testing/manual-testing.md#floor-placed-items-on-a-real-camera).
 
-**Act when:** before either 2.5D game is played with the camera. Run the checks on both, and tune `positionCellSize`,
-`positionUpdatesPerSecond` and `cameraDepthDeadband` if positions jitter or lag.
+**Act when:** a game sorts players among several items at different depths. Walk between them and watch the sorting.
 
-## Floor surfaces aren't proven on a real camera
+## Floor surfaces aren't checked against a real floor
 
-The browser suite proves floor surfaces are drawn onto the floor and that a floor area only counts where it is drawn,
-with the default floor and the mouse, and that both games fill wide and tall screens. It can't show that they line up
-with a real, recalibrated floor, that the silhouette lines up on any screen shape, or that standing on a tile feels
-right. The checks are in [Floor surfaces, on a real
+Camera session 2 played the demo's floors, tiles, pits and bridge on a real, recalibrated floor seen at an angle, and
+standing on them worked. Not yet checked closely: that surfaces line up with the real floor's edges on screens of
+other shapes. The checks are in [Floor surfaces, on a real
 camera](testing/manual-testing.md#floor-surfaces-on-a-real-camera).
 
-**Act when:** before either 2.5D game is played with the camera. Run the checks on both.
+**Act when:** a game is played on a screen that isn't 16:9. Run the checks there.
 
 ## Large surface boxes are drawn at a smaller scale
 
@@ -419,14 +417,6 @@ spectators, and with them their numbers and `resetOnReturn`.
 
 **Act when:** inference on a real camera stays over about 50 ms a frame with spectators in shot, or a game wants a
 room full of watchers. Then crop to the floor plus a band around it, and keep notes for those who leave the crop.
-
-## Spectator margin and hold aren't proven on a real camera
-
-`spectatorMargin` (5 floor units), `spectatorHoldMs` (1000 ms) and the 25-unit return distance were chosen without a
-real room. Positions near the floor's edges are the least reliable, as the camera sees feet there at a shallow angle.
-
-**Act when:** testing 2.5D scenes with a real camera. If players at an edge become spectators, raise the margin or the
-hold; if walking round the pits doesn't reset "Cross the floor", lower the return distance (`RETURN_DISTANCE`).
 
 ## Jump and duck's thresholds aren't proven on a real camera
 
@@ -576,22 +566,15 @@ left, when its panel scrolls.
 **Act when:** the calibration panel scrolls on a common laptop screen. Then size it as the landing preview is, with a
 container query.
 
-## The 003.00.00 demo stages aren't proven on a real camera
+## Three demo stages aren't proven on a real camera
 
-The browser suite plays the new and changed Demo scenes stages by mouse and mouse-feet, or with a still photo as the
-camera. Real camera checks are still owed for these:
+Camera session 2 proved the bridge and the rings on a real camera. Still owed:
 
 - **Balloons:** hands pop them.
-- **Bridge across lava:** a foot on lava shows the full-screen warning, and keeping it there drops the player.
-  Section 4 appears through static, then takes feet.
-- **Ring collection:** standing near a ring, or touching it with a hand, collects it.
-- **Effects:** the floating items are within reach of a raised hand from anywhere on the floor, including the back.
+- **Effects:** the floating items, now at waist height, are within reach of a hand from anywhere on the floor.
 - **Overview:** a hand over a candle's tip lights it.
 
-The hand-height of the effects stage's floating band (`top: 28cqh`) and the 0.05 thresholds are first guesses.
-
-**Act when:** the next real-camera session. Follow the rules demo checklist in
-[manual testing](testing/manual-testing.md), and tune the band's height and the thresholds from what you see.
+**Act when:** the next real-camera session. Follow the rules demo checklist in [manual testing](testing/manual-testing.md).
 
 ## The test game's title background points at a missing path
 
@@ -632,3 +615,23 @@ the camera, floor and recordings specs together (2026-11-23), and passed alone t
 wasn't kept. It clicks the floating title and stage links with `force: true`, which may land before they're ready.
 
 **Act when:** it fails again. Keep the run's `test-results/` and read its error context before changing the test.
+
+## Camera session 2's findings are waiting in prompt 995
+
+Session 2 found smaller problems that don't block play: hands at the picture's edge, stage links opening by accident,
+the Near post counting only from behind, shallow door mats, no way to start a recording from the room, debug readouts
+cut off, recordings not saying which rule fired, flat falls, and standing items drawn flat to the screen. Each is in
+`docs/prompts/995.00.00.prompt - small tweaks.md`, and the evidence is in
+`docs/testing/sessions/2026-11-28-camera-session-2.report.md`.
+
+**Act when:** 995 is planned, or before the demo is shown to new players, as stage links opening by accident confuse a
+first game.
+
+## The scale spike is kept, but not finished
+
+`playerScale` and `motionGain` are off by default. Session 2 found `motionGain` jerky, and that it places players past
+the floor's edges; the user wants `playerScale` alone, with person-sized items shrinking with the player. The next
+steps are in prompt 995 ("From camera session 2").
+
+**Act when:** a game wants players to look smaller than life, or the next camera session: try `?playerScale=0.6` alone
+first.

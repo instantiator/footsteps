@@ -1,6 +1,6 @@
 # Camera session 2: instructions (2026-11-28)
 
-The steps for camera session 2 (stage 11 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.partial.md`),
+The steps for camera session 2 (stage 11 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.md`),
 to follow one at a time. What is found goes in the report, `2026-11-28-camera-session-2.report.md`.
 
 **Purpose:** check session 1's fixes on a real camera, and that the demo's person-sized scenes work at life size:

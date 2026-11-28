@@ -1,7 +1,7 @@
 # Camera session 1: instructions (2026-11-23)
 
 The steps given, one at a time, during camera session 1 (stage 6 of
-`docs/prompts/003.00.03.plan - behaviour and scale fixes.partial.md`). What was found is in
+`docs/prompts/003.00.03.plan - behaviour and scale fixes.md`). What was found is in
 [the report](2026-11-23-camera-session-1.report.md).
 
 **Purpose:** check on a real camera that a player on the floor stays a player and isn't drawn see-through, and record

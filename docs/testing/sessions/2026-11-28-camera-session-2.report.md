@@ -1,6 +1,6 @@
 # Camera session 2: report (2026-11-28)
 
-Stage 11 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.partial.md`, following
+Stage 11 of `docs/prompts/003.00.03.plan - behaviour and scale fixes.md`, following
 [the instructions](2026-11-28-camera-session-2.instructions.md). It checks session 1's fixes on a real camera, and the
 demo's person-sized scenes at life size, and tries the scale spike.
 
