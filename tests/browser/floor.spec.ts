@@ -248,6 +248,33 @@ for (const screen of [
   });
 }
 
+test("pins the debug readouts to the screen's corner, not the enlarged camera image's", async ({ page }) => {
+  // A floor in the middle of the picture, so its crop enlarges the image well past the screen
+  const corners = {
+    backLeft: { x: 0.35, y: 0.45 },
+    backRight: { x: 0.65, y: 0.45 },
+    frontRight: { x: 0.7, y: 0.7 },
+    frontLeft: { x: 0.3, y: 0.7 },
+  };
+  await openWalkAround(page, { query: "?debug=true", corners });
+  await expect(page.locator("output.vision-stats")).toBeAttached({ timeout: MODEL_TIMEOUT });
+  const boxes = await page.evaluate(() => {
+    const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect;
+    return {
+      image: rect("#character-canvas-container"),
+      viewport: rect("#game-viewport"),
+      stats: rect("output.vision-stats"),
+      people: rect("output.vision-people"),
+    };
+  });
+  expect(boxes.image.left).toBeLessThan(boxes.viewport.left - 10);
+  for (const readout of [boxes.stats, boxes.people]) {
+    expect(readout.left).toBeCloseTo(boxes.viewport.left, 0);
+    expect(readout.top).toBeGreaterThanOrEqual(boxes.viewport.top - 1);
+    expect(readout.top).toBeLessThan(boxes.viewport.bottom);
+  }
+});
+
 test("lists each person when debugging: player or spectator, where they stand, and how far off the floor", async ({
   page,
 }) => {

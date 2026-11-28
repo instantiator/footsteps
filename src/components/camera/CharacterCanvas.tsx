@@ -536,6 +536,16 @@ const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
   </output>
 );
 
+/**
+ * Pins the readouts to the screen's top left, which is not the camera image's when a 2.5D scene enlarges the image
+ * (camera session 2, G9). Percentages are of the image's box, so the screen's corner is minus its offset over its size.
+ */
+const readoutsCorner = (crop: CropPlacement | undefined): React.CSSProperties => ({
+  position: "absolute",
+  left: `${(-(crop?.left ?? 0) / (crop?.width ?? 1)) * 100}%`,
+  top: `${(-(crop?.top ?? 0) / (crop?.height ?? 1)) * 100}%`,
+});
+
 /** What the tracking loop needs from the component: the camera, the players, and its handlers. */
 type TrackingLoopProps = LoopHandlers & {
   /** The webcam video. */
@@ -637,8 +647,12 @@ export default function CharacterCanvas({
   return (
     <>
       <canvas ref={canvas} className={className} style={style} />
-      {stats && <FrameStatsReadout stats={stats} />}
-      {people && <PeopleReadout people={people} />}
+      {(stats || people) && (
+        <div className="vision-readouts" style={readoutsCorner(crop)}>
+          {stats && <FrameStatsReadout stats={stats} />}
+          {people && <PeopleReadout people={people} />}
+        </div>
+      )}
     </>
   );
 }
