@@ -340,8 +340,9 @@ stepping nearer shows at once, and stepping away shows after that time. It only 
 the ground, so it holds where they took off from through a jump. Moves smaller than `cameraDepthDeadband` are ignored,
 so a player standing still doesn't flicker.
 
-The engine uses each frame's position to sort players among [floor items](game-data.md#floor-placed-items) and to
-check items' thickness. Rules and templates get a coarser copy as `game.players.N.x` and `.y` (see [player
+The engine uses each frame's position to sort players among [floor items](game-data.md#floor-placed-items), to
+check items' thickness, and to work out where a falling player drops into the floor
+([falling](special-effects.md#falling)). Rules and templates get a coarser copy as `game.players.N.x` and `.y` (see [player
 tracking](player-tracking.md#where-players-stand)), so templates don't re-render every frame.
 
 ### Sorting players among floor items
@@ -354,7 +355,8 @@ by its floor y, and each player by theirs. Items that aren't floor-placed stay i
   must stay beneath challenge backgrounds. Their floor items are still placed and scaled.
 - **Don't wrap floor items in a layer of their own.** If something in the template around an item creates a CSS
   stacking context (for example with `transform`, `opacity` below 1, or `isolation`), the item can't be sorted with
-  the players. A `transform` on the item itself is fine.
+  the players. Placement sets the item's own `transform`, to stand it in the floor's perspective, so put any of yours
+  on an element inside it.
 - **It assumes a camera looking down at a flat floor.** Someone whose legs are hidden will seem further away than they
   are.
 
@@ -607,10 +609,15 @@ made before scenes, states and rules were recorded open too, without them.
 | `src/components/camera/Spectators.ts`                 | who is a [spectator](player-tracking.md#spectators), off the floor, and who has returned elsewhere                                                        |
 | `src/components/camera/PositionPublisher.ts`          | players' positions for rules and templates: quantised, with hysteresis, rate-limited                                                                      |
 | `src/components/core/layout/FloorPlacement.ts`        | placing, scaling and sorting floor items, kept through re-renders; the debug warning for targets off the floor                                            |
+| `src/components/camera/UprightQuad.ts`                | where a standing floor item's corners go, upright in the floor's perspective and turned by `data-floor-rotate`                                            |
+| `src/components/core/effects/FallClip.ts`             | where a falling player is hidden: load-bearing floor, and the line along the floor they drop behind                                                       |
+| `src/components/camera/PlayerScaling.ts`              | player size and motion gain as the calibration page edits and saves them                                                                                  |
 | `src/components/core/layout/FloorSurfacePlacement.ts` | drawing floor surfaces onto the screen with a `matrix3d`, sizing their boxes, and their painting order                                                    |
 | `src/components/camera/CharacterCanvas.tsx`           | tracking loop; draws the silhouettes; reports players and feet; the stats readout                                                                         |
 | `src/debug/Recorder.ts`                               | debug recordings: the video, each frame's masks and players, zipped                                                                                       |
 | `src/debug/RecordingFormat.ts`                        | the shape of a recording's `recording.json`                                                                                                               |
+| `src/debug/RuleLog.ts`                                | logging the rules that fire while recording, and handing them to the recorder                                                                             |
+| `src/debug/ReplayTimeline.ts`                         | the replay page's timeline: each player's bar, and the rules fired at a frame (drawn by `src/components/debug/ReplayTimeline.tsx`)                        |
 | `src/components/camera/DrawPeople.ts`                 | cuts the people out of the video, and tints them for debugging                                                                                            |
 | `src/components/camera/DrawPlayers.ts`                | draws each player on their canvas, frozen or with static, sorted to their floor depth; hides or styles spectators                                         |
 | `src/components/camera/PlayerMonitor.ts`              | turns body-part coverage and feet into edge-triggered interactions                                                                                        |

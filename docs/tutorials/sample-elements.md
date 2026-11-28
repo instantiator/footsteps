@@ -147,8 +147,10 @@ it's drawn, so a round pond is round to stand on.
 ## Floor items
 
 `data-floor-y` (and `data-floor-x`) stands an item on a floor spot, scaled for its distance. Size it as it would look at
-the front of the floor. `data-floor-height` lifts it above the floor, and `data-floor-anchor` says which point of it
-sits on the spot: the lantern's centre hangs 20 floor units up.
+the front of the floor. It stands upright in the floor's perspective, facing the floor's front. `data-floor-height`
+lifts it above the floor, and `data-floor-anchor` says which point of it sits on the spot: the lantern's centre hangs 20
+floor units up. `data-floor-rotate` turns an item about its upright axis, in degrees: the hedge, turned 90, runs from
+the back of the floor to the front, facing its left edge.
 
 ```html [docs/tutorials/samples/floor-items.html]
 <div class="floor-background" style="background: #6a4"></div>
@@ -173,9 +175,20 @@ sits on the spot: the lantern's centre hangs 20 floor units up.
   data-floor-anchor="center center"
   style="width: 4cqw; height: 4cqw; background: gold; border-radius: 50%; box-shadow: 0 0 2cqw gold"
 ></div>
+<div
+  id="hedge"
+  data-floor-x="88"
+  data-floor-y="55"
+  data-floor-rotate="90"
+  style="width: 40cqw; height: 14cqh; background: #3a5; border-radius: 2cqh 2cqh 0 0"
+></div>
 ```
 
-![Two identical trees, the far one drawn smaller, and a glowing lantern floating between them](images/floor-items.png)
+![Two identical trees, the far one drawn smaller, a glowing lantern floating between them, and a hedge running back to front on the right](images/floor-items.png)
+
+An item sized for a person, such as a door or a ring to reach for, can also have `data-floor-player-sized`, so it is
+drawn at the players' scale when calibration draws them smaller or larger than life
+([sized for a person](2-5d-scene.md#step-5-posts-on-the-floor)).
 
 ## Clickable elements
 
@@ -255,6 +268,14 @@ a bridge, and on the lava:
 ```
 
 The [2.5D scene tutorial](2-5d-scene.md) builds that stage.
+
+### Floor that holds a player up
+
+`data-floor-load-bearing` on a floor area says it holds a player up. When a player falls (`player-fall`), they sink
+into load-bearing floor where they stand, or, standing anywhere else, such as in a pit, drop behind the first
+load-bearing floor in front of them. The topmost area under their feet decides, so a pit laid over a load-bearing
+floor is a hole in it. The stone above could have it, to hide a player who falls on the lava just behind it
+([floor that holds a player up](2-5d-scene.md#bridge-across-lava)).
 
 ## Putting it together
 

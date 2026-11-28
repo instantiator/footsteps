@@ -118,7 +118,7 @@ floor at the item's depth, and 0–100 from back to front, so every floor point 
 | `data-floor-height`       | How high above the floor its anchor sits, in the same units as x, so it shrinks with distance.                                       | `0`                                                            |
 | `data-floor-anchor`       | The point on the item that sits at those coordinates, in CSS `transform-origin` syntax: `center bottom`, `left center`, `40% 70%`, … | `center bottom`, the point that touches the floor              |
 | `data-floor-thickness`    | The band of floor y, centred on the item, that a player must stand in for their camera interactions with it to count.                | none: interactions count from anywhere                         |
-| `data-floor-rotate`       | How far the item is turned about its upright axis, in degrees: 90 faces the floor's right edge, -90 its left.                        | `0`, facing the floor's front                                  |
+| `data-floor-rotate`       | How far the item is turned about its upright axis, in degrees: 90 faces the floor's left edge, -90 its right, 180 its back.          | `0`, facing the floor's front                                  |
 | `data-floor-player-sized` | Marks an item sized for a person (a door), so it is drawn at the players' scale when calibration draws them smaller or larger.       | not player-sized: drawn as sized                               |
 
 ```html
@@ -147,7 +147,9 @@ floor at the item's depth, and 0–100 from back to front, so every floor point 
 - A scene's `backgroundStyle` fills the scene box, not the whole screen, so a background picture stays lined up with
   what is placed on it. Fill the rest of the screen with [surfaces](#floor-surfaces).
 
-The demo's "Walk around" stage shows floor items, thickness, and an item following a player's position.
+The demo's "Walk around" stage shows floor items, a mat that lights a post, and an item following a player's position.
+Its pits and bridge stages show doors with thickness, standing on a floor seen at an angle, and drawn at the players'
+scale.
 
 #### Floor surfaces
 
@@ -211,6 +213,10 @@ element holds (colour, images, text) is drawn in perspective.
 - **Standing on a floor area.** Feet interactions with a floor area (camera players and mouse-feet) count only where
   the area is drawn, as its box on screen is wider than the area. A floor area is hit-tested where it is drawn, so
   mouse moves and clicks on it are too.
+- **Floor that holds a player up.** `data-floor-load-bearing` on a floor area says players stand on it. A player who
+  falls sinks into load-bearing floor where they stand, or, standing anywhere else (a pit), drops behind the first
+  load-bearing floor in front of them. The topmost area under their feet decides, so a pit laid over a load-bearing
+  floor is a hole in it ([falling](special-effects.md#falling)).
 - **Effects** that move or drop an item use the CSS `translate` property, which applies on top of a surface's
   `matrix3d`, so a floor area falls down the screen as other items do.
 - **Validation** warns of these attributes and classes in a 2D scene, where they do nothing, and of a fill or depth

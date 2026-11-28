@@ -21,7 +21,10 @@ export interface UprightItem {
   floor: Point;
   /** How high its anchor sits above the floor, in floor x units. */
   height: number;
-  /** How far it is turned about its upright axis, in degrees: 0 faces the floor's front, and 90 its right edge. */
+  /**
+   * How far it is turned about its upright axis, in degrees: 0 faces the floor's front, 90 its left edge, and -90 its
+   * right edge (clockwise, seen from above with the floor's front nearest).
+   */
   rotate: number;
   /** How large it is drawn, compared with its box. */
   scale: number;

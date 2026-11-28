@@ -61,7 +61,7 @@ describe("uprightQuad", () => {
     expectNear(quad.frontLeft, { x: spot.x * VIEWPORT.width, y: spot.y * VIEWPORT.height });
   });
 
-  it("turned 90°, runs back to front: its sides line up on the middle of a square-on floor", () => {
+  it("turned 90°, runs back to front facing the left edge: its sides line up on the middle of a square-on floor", () => {
     const quad = quadOf({ rotate: 90 });
     expect(quad.frontLeft.x).toBeCloseTo(quad.frontRight.x, 0);
     // Its right edge comes towards the front, so lower on screen
