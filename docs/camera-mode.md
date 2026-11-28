@@ -82,7 +82,7 @@ and leaves elements as a real move would. The browser's own events and the frame
 what is under the pointer, so neither fires twice, and a frame where nothing has changed fires nothing. In Jump and
 duck, a pointer resting in a lane loses a life to every obstacle that passes, as a player standing there would.
 Dialog and scroll scenes don't hit-test each frame. The code is `MouseFeet` and `useMouseFeet` in
-`src/components/core/layout/MouseFeetHook.ts`. The rules demo's floor stages fall back to it without a camera: in "The floor is lava", the player drags between three stones over lava, each stone falling behind them.
+`src/components/core/layout/MouseFeetHook.ts`. The rules demo's floor stages fall back to it without a camera: in "Bridge across lava", the player moves the mouse along a bridge over lava, each section falling behind them.
 
 ## Permission
 
@@ -143,6 +143,12 @@ isn't known, at that size, starts on the generic webcam. The page shows the floo
 (and where the picture's centre meets the floor), the margins left over, and an isometric drawing of the result. Every
 value and assumption has − and + buttons, so the effect of a change can be watched.
 
+The page is laid out like the landing page, in panels: a title, then inputs on the left in collapsible groups ("Your
+space", open, with the room, the webcam and the players; "Space around the floor", "Camera details and field-of-view
+check" and "Assumptions", closed) beside the results, drawing and screen view on the right, and two explainers along the
+bottom. "Getting the most from your space" gives plain advice (choose the biggest rectangle first, then the camera's
+height and distance, with a worked example from the planner's defaults); "How it works" describes the calculation.
+
 Below the drawing, a wireframe shows what the screen will show: the camera's picture of the room's floor, walls and
 ceiling edges, with the game floor shaded, the tallest player at its front and back, and the picture's edge kept clear
 for tracking dashed. The picture is fitted to a screen whose size is one of the assumptions, by default a 55-inch
@@ -160,6 +166,12 @@ It scans camera heights from just above the tallest head up to the highest allow
 recommends the lowest one that gives the largest floor. The tilt never passes 35°. Angles are converted to slopes once
 on the way in and back to degrees on the way out; every step in between is arithmetic and square roots. The steps are
 in `src/components/setup/SetupCalculations.ts` and the plan, `docs/prompts/002.04.01.plan - calculations.md`.
+
+**Check it in the room.** Before calibrating, stand at the back of the floor with both arms raised: the camera should
+see the whole player, head and hands included, and their feet at the front too. A camera tilted down to fit the floor
+can cut off the head at the back, and BodyPix, which finds people from their pose, then loses a player who raises their
+arms there ([camera session 2](testing/sessions/2026-11-28-camera-session-2.report.md), G1). Raise or move the camera
+back rather than tilting it further.
 
 The recommendation is not a calibration: the [default floor](#the-default-floor) stays the same until the player
 calibrates. As a check against the default floor: with a 65° 4:3 webcam (the default floor's), a 2 m camera, no picture edge kept clear and
@@ -180,12 +192,20 @@ The calibration page has the landing page's look: the game's title and the steps
 includes the default corners an uncalibrated configuration starts on. The picture takes the height left above the
 bar, so the page fits a laptop screen without scrolling; on a narrow screen the columns stack and scroll.
 
-1. Drag each blue corner to a corner of the space you can walk around in. The floor can be any convex shape. A drag
-   that would fold it stops at the limit. With the keyboard, Tab moves between the corners, and the arrow keys move
+1. Mark a rectangle on the floor to walk around in, and drag each blue corner onto one of its corners. The page says
+   the playing area must be a rectangle: the corners can make any convex shape, but floor coordinates, and the
+   [person-scale](positions-sizes-units.md#person-scale) sizes, assume a rectangle. A drag that would fold it stops at
+   the limit. With the keyboard, Tab moves between the corners, and the arrow keys move
    the focused one (Shift moves it further).
 2. Walk to each corner. Your feet should stay green: each foot is green on the floor and red off it, and the head and
    hands are marked too.
 3. Press **Save and close** when it fits: it saves the floor and goes back to the landing page.
+
+**Floor size (optional).** Under the picture, the player can enter the floor's measured width and depth in metres. Both
+or neither: half a size, or one outside 0.5–20 m, can't be saved. With a size, games can make people-sized things
+life-size in this room ([person scale](positions-sizes-units.md#person-scale)); without one, the
+[default floor](#the-default-floor)'s 2.6 m × 2 m is assumed. It is saved and cleared with the corners, under its own
+`localStorage` key, `footsteps:floor-sizes`, by the same configuration key.
 
 Calibration expects one person. While more are in view, it warns over the picture, the feet stop turning green or red,
 and Save and close is disabled, though everyone is still marked. The bar along the bottom also has:
@@ -374,6 +394,20 @@ game's elements underneath. Each element's `id` says what a click or camera inte
 6. When the stream goes away, the model is disposed and the loop is cancelled. Starting a new stream loads a
    fresh model.
 
+### Drawing players smaller (a spike)
+
+Two settings, off by default, try out a bigger-feeling set in a small room. They are a spike, to judge on a real camera
+before deciding whether to keep them:
+
+- **`?playerScale=0.6`** draws each player at 60% of life size, shrunk about the point they stand on.
+- **`?motionGain=1.5`** moves each player's position 1.5 times further from the floor's centre than they walk, and
+  draws them there, bigger or smaller for the depth they are moved to.
+
+The drawn cut-out moves by CSS, and the masks and key points that touch things move with it, so a player's drawn hand
+is where it touches. Who is a spectator, and the debug list's positions, still use where the player really stands.
+Hands move with the body: a hand reaching out reaches as far as it really does, scaled down, rather than by the gain.
+`VirtualPlayers.ts` holds the maths.
+
 ## Configuration
 
 The vision model, camera and jump settings are app config, set in the `.env` files or for one visit in the URL
@@ -483,13 +517,60 @@ has `?debug=true` (the [`debug` setting](configuration.md)). In camera mode they
   marked faded (they can't interact until found again);
 - show the vision stats readout over the silhouette: the frame rate, the time each step takes (inference, tracking,
   monitors, drawing), and the people, hands and feet found. `?showFps=true` shows the readout on its own;
-- draw a bright green line across each player at the height of the ground point their [position](#player-positions)
-  comes from, and shade what is off the floor in a 2.5D scene.
+- draw a bright green line through the ground point each player's [position](#player-positions) comes from: in a
+  2.5D scene it runs between the floor's edges at their depth, sloping as the floor does, and what is off the floor is
+  shaded; in a 2D scene it is level.
+- list each person found, below the stats: their player number, whether they play, watch as a spectator, or are held,
+  where they stand on the floor, how far outside it they are, and how long a change between player and spectator has
+  been waiting. A player stuck as a spectator while standing on the floor shows here.
 
 Lower a rule's `threshold` when testing interactions, and use the feet markers to see where the
 camera thinks the player is. Switching the debug aids restarts the tracking loop with the new
 mask type, and cancels the old one; check the console for model or "disposed" errors after
 toggling it.
+
+### Recording
+
+While debugging a game with the camera on, the HUD shows **Record**. It records the camera, and what the game made of
+each frame it processed, so a moment that went wrong (eg. a player turning into a spectator) can be examined afterwards,
+or replayed in tests.
+
+- **Recording:** a red "● Recording" and the time show while it runs. **Stop** ends it, and it stops itself after
+  [`recordingMaxSeconds`](configuration.md) (60 s), as it is meant for short clips.
+- **Downloading:** the recording is held in memory until **Download** saves it as a zip. Downloading it, starting
+  another, or leaving the game discards it.
+- **The screen too:** with [`recordingScreen`](configuration.md) on (`?recordingScreen=true`), **Record** first asks
+  to share the tab, and records the game's screen beside the camera, from the same moment, to show what the players
+  saw. Declining records the camera alone. Sharing ends with the recording, or from the browser's own sharing bar.
+- **Consent:** recordings never leave the browser unless downloaded. Ask anyone in view before recording them.
+
+The zip holds:
+
+| File                                | What it holds                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `video.webm` (or `.mp4` in Safari)  | the camera at its full size and frame rate                                                            |
+| `screen.webm` (or `.mp4`)           | the game's screen, with `recordingScreen` on and the tab shared                                       |
+| `recording.json`                    | the camera, the floor's corners, the app's settings, and each processed frame (below)                 |
+| `masks/<frame>-<person>.bin`        | each person's mask in a frame, one byte per pixel (1 for the person), row by row, at the frame's size |
+| `masks/<frame>-<person>-strays.bin` | the stray patches removed from that person's mask, when there were any                                |
+
+Each frame in `recording.json` has its `timestamp`, its `videoMs` (where it is in the video), the model's time, its
+mask size, `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
+person tracked: number, role, floor position, distance off the floor, and smoothed key points), and `states` (what is
+happening to each player the game knows: `active`, `leaving`, `frozen` or `removed`, so a player who falls into a pit
+isn't mistaken for one the tracker lost). `scenes` lists the scenes played, each from its `fromMs`. `labels` is empty,
+for labelled recordings later. `RecordingFormat.ts` describes it all.
+
+The video frame at `videoMs` is the picture the model was given to within about a frame, so a replay sees the same
+picture most of the time, not always. The video has no seek index, so read its frames by playing it;
+`tests/browser/recordings.ts` has helpers to unzip a recording and read its frames.
+
+**Replaying:** `/replay` (<http://localhost:5173/replay>) opens a downloaded zip in the browser, without uploading it.
+It plays the camera's video with what the game saw drawn over it, frame by frame: each person's outline, tinted as in
+debug mode, their hands (yellow), feet (green) and head (red), and a label with their player number, role, state and
+floor position. **Previous frame** and **Next frame** step through the frames the game processed, and the details
+below list each one's people and the scenes showing. A recorded screen plays beside the camera, in step with it.
+Recordings made before scenes and states were recorded open too, without them.
 
 ## Where the code lives
 
@@ -510,6 +591,8 @@ toggling it.
 | `src/components/core/layout/FloorPlacement.ts`        | placing, scaling and sorting floor items, kept through re-renders; the debug warning for targets off the floor                                            |
 | `src/components/core/layout/FloorSurfacePlacement.ts` | drawing floor surfaces onto the screen with a `matrix3d`, sizing their boxes, and their painting order                                                    |
 | `src/components/camera/CharacterCanvas.tsx`           | tracking loop; draws the silhouettes; reports players and feet; the stats readout                                                                         |
+| `src/debug/Recorder.ts`                               | debug recordings: the video, each frame's masks and players, zipped                                                                                       |
+| `src/debug/RecordingFormat.ts`                        | the shape of a recording's `recording.json`                                                                                                               |
 | `src/components/camera/DrawPeople.ts`                 | cuts the people out of the video, and tints them for debugging                                                                                            |
 | `src/components/camera/DrawPlayers.ts`                | draws each player on their canvas, frozen or with static, sorted to their floor depth; hides or styles spectators                                         |
 | `src/components/camera/PlayerMonitor.ts`              | turns body-part coverage and feet into edge-triggered interactions                                                                                        |

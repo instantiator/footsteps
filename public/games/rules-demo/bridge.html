@@ -1,0 +1,91 @@
+<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+  <div class="screen-background cavern-dark"></div>
+  <div class="rear-background cavern-rock" data-fill-width></div>
+  <div id="lava" class="floor-background lava"></div>
+  <!-- A zig-zag bridge about 0.5 m wide (on the default floor) in five sections, drawn in floor percentages; only its
+       painted shapes catch feet -->
+  <div class="bridge-floor" data-floor-area="0 0 100 100">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <!-- Frames of TV static: each shows more of the stone through grey speckle, for section 4 to flicker through as it appears -->
+      <filter id="bridge-static-0" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="3" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -16.50" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -24.00" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-1" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="4" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -13.93" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -21.43" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-2" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="5" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -11.36" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -18.86" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-3" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="6" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -8.79" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -16.29" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-4" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="7" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -6.21" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -13.71" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-5" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="8" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -3.64" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -11.14" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-6" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="9" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 -1.07" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -8.57" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+      <filter id="bridge-static-7" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.4 0.8" numOctaves="1" seed="10" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="5 0 0 0 -1.8  5 0 0 0 -1.8  5 0 0 0 -1.8  30 0 0 0 1.50" result="grey" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -6.00" result="mask" />
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="stone" />
+        <feComposite in="grey" in2="SourceAlpha" operator="in" result="speckle" />
+        <feMerge><feMergeNode in="speckle" /><feMergeNode in="stone" /></feMerge>
+      </filter>
+    </defs>
+    <path id="bridge-1" class="bridge-section{{#if state.gone1}} gone{{/if}}" d="M0.00 100.00 L36.83 100.00 L31.17 74.50 L0.00 74.50Z" />
+    <path id="bridge-2" class="bridge-section{{#if state.gone2}} gone{{/if}}" d="M36.83 100.00 L88.63 61.89 L47.37 62.11 L31.17 74.50Z" />
+    <path id="bridge-3" class="bridge-section{{#if state.gone3}} gone{{/if}}" d="M88.63 61.89 L48.98 32.15 L23.02 43.85 L47.37 62.11Z" />
+    <path id="bridge-4" class="bridge-section{{#unless state.appearing4}} unseen{{else}}{{#unless state.solid4}} appearing{{/unless}}{{/unless}}{{#if state.gone4}} gone{{/if}}" d="M48.98 32.15 L51.26 24.74 L36.74 0.00 L23.02 43.85Z" />
+    <path id="bridge-5" class="bridge-section{{#if state.gone5}} gone{{/if}}" d="M51.26 24.74 L62.88 23.45 L61.12 0.00 L36.74 0.00Z" />
+    </svg>
+  </div>
+  <!-- A stone landing where the bridge's last section, along the back, ends: safe from the lava, with the door at the
+       very back. Standing in front of the door or beside it opens it, as does a hand or foot on it from close by -->
+  <div class="bridge-landing" data-floor-area="60 0 100 24"></div>
+  <div id="door-mat" class="door-area" data-floor-area="54 -6 106 16"></div>
+  <div id="door" class="bridge-door" data-floor-x="82" data-floor-y="2" data-floor-thickness="24" role="button" tabindex="0"></div>
+  <p id="bridge-message" class="demo-score bridge-message">
+    {{#if state.warning}}Get off the lava!{{else}}Cross the bridge to the door.{{/if}}
+  </p>
+</div>

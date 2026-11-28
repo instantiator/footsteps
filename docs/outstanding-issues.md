@@ -84,6 +84,8 @@ the screen (nearer the camera), the feet may not have reached it yet on that fra
 them. Then wait for the feet to settle (still for a frame, or level with the ground they left) before picking the
 landing element, at the cost of a frame of delay.
 
+See also [prompt 993.00.00](prompts/993.00.00.prompt%20-%20jump%20detection%20review.md).
+
 ## A quick step back and forth can look like a jump
 
 Jumps are told from walking by the feet's movement alone. A quick step back then forward rises and falls like a
@@ -91,6 +93,9 @@ jump.
 
 **Act when:** players report jumps they didn't make. Then also require the head to rise with the feet, for models
 that place the head ([ADR 0008](ADRs/0008-jump-detection.md), option 3).
+
+See also [prompt 993.00.00](prompts/993.00.00.prompt%20-%20jump%20detection%20review.md), which plans a wider review of
+jump detection.
 
 ## Gap filling is off by default
 
@@ -351,25 +356,23 @@ screen (`maskRectForElement`), which a 2.5D crop only moves and enlarges, so dia
 **Act when:** a game puts a camera interaction in a dialog scene. Add a browser check that a hand on a dialog's
 element fires in a 2.5D scene.
 
-## Floor placement isn't proven on a real camera
+## Floor placement's sorting isn't proven on a real camera
 
-The browser suite proves floor items are placed, scaled and sorted, and that positions reach templates, with a fake
-camera and the default floor. It can't show that items appear under a real player's feet, that sorting and position
-variables don't flicker or lag, or that thickness feels right. The checks are in [Floor-placed items, on a real
-camera](testing/manual-testing.md#floor-placed-items-on-a-real-camera).
+Camera sessions 1 and 2 (`docs/testing/sessions/`) proved on a real camera that positions follow a player across the
+floor, tuned `cameraDepthDeadband` and the depth window, and that items with thickness (the demo's doors) count only a
+player standing near them. Not yet watched: whether players sort in front of and behind items without flicker. The
+checks are in [Floor-placed items, on a real camera](testing/manual-testing.md#floor-placed-items-on-a-real-camera).
 
-**Act when:** before either 2.5D game is played with the camera. Run the checks on both, and tune `positionCellSize`,
-`positionUpdatesPerSecond` and `cameraDepthDeadband` if positions jitter or lag.
+**Act when:** a game sorts players among several items at different depths. Walk between them and watch the sorting.
 
-## Floor surfaces aren't proven on a real camera
+## Floor surfaces aren't checked against a real floor
 
-The browser suite proves floor surfaces are drawn onto the floor and that a floor area only counts where it is drawn,
-with the default floor and the mouse, and that both games fill wide and tall screens. It can't show that they line up
-with a real, recalibrated floor, that the silhouette lines up on any screen shape, or that standing on a tile feels
-right. The checks are in [Floor surfaces, on a real
+Camera session 2 played the demo's floors, tiles, pits and bridge on a real, recalibrated floor seen at an angle, and
+standing on them worked. Not yet checked closely: that surfaces line up with the real floor's edges on screens of
+other shapes. The checks are in [Floor surfaces, on a real
 camera](testing/manual-testing.md#floor-surfaces-on-a-real-camera).
 
-**Act when:** before either 2.5D game is played with the camera. Run the checks on both.
+**Act when:** a game is played on a screen that isn't 16:9. Run the checks there.
 
 ## Large surface boxes are drawn at a smaller scale
 
@@ -415,14 +418,6 @@ spectators, and with them their numbers and `resetOnReturn`.
 **Act when:** inference on a real camera stays over about 50 ms a frame with spectators in shot, or a game wants a
 room full of watchers. Then crop to the floor plus a band around it, and keep notes for those who leave the crop.
 
-## Spectator margin and hold aren't proven on a real camera
-
-`spectatorMargin` (5 floor units), `spectatorHoldMs` (1000 ms) and the 25-unit return distance were chosen without a
-real room. Positions near the floor's edges are the least reliable, as the camera sees feet there at a shallow angle.
-
-**Act when:** testing 2.5D scenes with a real camera. If players at an edge become spectators, raise the margin or the
-hold; if walking round the pits doesn't reset "Cross the floor", lower the return distance (`RETURN_DISTANCE`).
-
 ## Jump and duck's thresholds aren't proven on a real camera
 
 Jump and duck counts a hit as `body-enter` on a snowball (threshold 0.1) or `head-enter` on a bat (0.3), with the
@@ -432,6 +427,17 @@ uses; it plays the game by mouse.
 **Act when:** the first real-camera session. Note whether jumps clear the snowballs and ducks clear the bats (see
 [Landing, progress, and keep-awake](testing/manual-testing.md#landing-progress-and-keep-awake)), and tune the
 thresholds, the lanes' heights and the obstacles' sizes.
+
+## Jump and duck's first obstacles missed by a still mouse: not reproduced
+
+Manual testing (003.00.00) found the first two snowballs and the first two bats passing under a still mouse without
+costing a life. The browser suite couldn't reproduce this, with the pointer parked in a lane before the run or moving
+in it (`tests/browser/jump-and-duck.spec.ts`). It did find that one obstacle could cost several lives, as a pointer
+crossed its edge or the bat's notched outline more than once. Obstacles now pop on a hit, so each costs one life at
+most.
+
+**Act when:** the next manual session. Play a run with a still mouse and note whether the first obstacles still pass
+without a hit, and whether the camera was on, the game full screen, or the mouse untouched since the stage opened.
 
 ## Overview and stage dialogs sit behind players
 
@@ -559,3 +565,73 @@ left, when its panel scrolls.
 
 **Act when:** the calibration panel scrolls on a common laptop screen. Then size it as the landing preview is, with a
 container query.
+
+## Three demo stages aren't proven on a real camera
+
+Camera session 2 proved the bridge and the rings on a real camera. Still owed:
+
+- **Balloons:** hands pop them.
+- **Effects:** the floating items, now at waist height, are within reach of a hand from anywhere on the floor.
+- **Overview:** a hand over a candle's tip lights it.
+
+**Act when:** the next real-camera session. Follow the rules demo checklist in [manual testing](testing/manual-testing.md).
+
+## The test game's title background points at a missing path
+
+`public/test-repository.json` gives the test game's title `backgroundImage: url('/samples/test-game/lava-cave-01.jpeg')`.
+The image is at `public/games/test-game/lava-cave-01.jpeg`, and nothing serves `/samples/`. Its licence is unchecked,
+which is why the bridge stage draws its cavern with gradients instead.
+
+**Act when:** the test game's title is next looked at. Then point the path at `games/test-game/`, or drop the image
+if its licence can't be confirmed.
+
+## Debug recordings are unproven in Safari
+
+Camera session 1 (2026-11-23) made seven recordings on a real webcam in Chrome: each video played, and its frames
+matched it well enough to build a test fixture from (`docs/testing/sessions/2026-11-23-camera-session-1.report.md`). Nothing
+yet shows that Safari's MP4 recording and download work.
+
+**Act when:** the game is next played in Safari. Record 10 s in `?debug=true`, download it, and check the video plays
+and `recording.json` lists frames with players.
+
+## Recordings can't replay the game's decisions exactly
+
+A recorded frame's `videoMs` finds the picture the model was given to within about a frame, not always exactly, so a
+replay may see a neighbouring frame and decide differently.
+
+**Act when:** a replay test (eg. 993's bench) needs to reproduce a decision exactly, or misses one because of it. Then
+also save each model input frame (eg. as a JPEG in the zip, or a second video of only those frames, one per frame).
+
+## The scene renderer has no recorder
+
+`RecorderProvider` wraps only the game page, so the scene renderer's HUD shows no Record button.
+
+**Act when:** someone needs to record from the scene renderer. Wrap its `Game` in `RecorderProvider` too.
+
+## The camera-off scene test fails now and then
+
+`camera.spec.ts`'s "stops the camera on a camera-off scene, and reacquires it on return" failed once in five runs of
+the camera, floor and recordings specs together (2026-11-23), and passed alone three times out of three. Its error
+wasn't kept. It clicks the floating title and stage links with `force: true`, which may land before they're ready.
+
+**Act when:** it fails again. Keep the run's `test-results/` and read its error context before changing the test.
+
+## Camera session 2's findings are waiting in prompt 995
+
+Session 2 found smaller problems that don't block play: hands at the picture's edge, stage links opening by accident,
+the Near post counting only from behind, shallow door mats, no way to start a recording from the room, debug readouts
+cut off, recordings not saying which rule fired, flat falls, and standing items drawn flat to the screen. Each is in
+`docs/prompts/995.00.00.prompt - small tweaks.md`, and the evidence is in
+`docs/testing/sessions/2026-11-28-camera-session-2.report.md`.
+
+**Act when:** 995 is planned, or before the demo is shown to new players, as stage links opening by accident confuse a
+first game.
+
+## The scale spike is kept, but not finished
+
+`playerScale` and `motionGain` are off by default. Session 2 found `motionGain` jerky, and that it places players past
+the floor's edges; the user wants `playerScale` alone, with person-sized items shrinking with the player. The next
+steps are in prompt 995 ("From camera session 2").
+
+**Act when:** a game wants players to look smaller than life, or the next camera session: try `?playerScale=0.6` alone
+first.

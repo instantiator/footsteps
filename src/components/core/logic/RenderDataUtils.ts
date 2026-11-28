@@ -20,8 +20,10 @@ import { toGameSnapshot, type GameSnapshot } from "../../../entities/state/GameS
 import type { SceneScope, GameState } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
 import { avatarOver } from "./AvatarModeUtils";
+import { resetSceneOf } from "./NamedResets";
 import { sceneRun, getActiveStageStateChallenges, getStageState } from "./GameStateUtils";
 import { decorateGameState, type DecoratedGameState } from "./TemplateUtils";
+import { DEFAULT_FLOOR_SIZE, floorScale, type FloorScale } from "../../camera/FloorSize";
 
 /** Whether the game is showing its overview, or a stage (and its challenges). */
 export type GameRenderMode = "overview" | "stage";
@@ -68,6 +70,8 @@ export interface GameTemplateData {
   game: GameSnapshot;
   /** Resolved resource URLs, by resource name. */
   resources: Record<string, string>;
+  /** Person-scale sizes in floor units, for the chosen camera's floor: `{{scale.door}}` is a door's height. */
+  scale: FloorScale;
   /** Only set for challenge scenes. */
   challenge: GameChallengeData | undefined;
   /** Only set for challenge scenes. */
@@ -159,7 +163,7 @@ export const resolveResets = (
     spectators: scene.spectators,
     isReset: false,
   };
-  for (let reset = scene.resetScene; isDefined(reset); reset = reset.resetScene) {
+  for (let reset = resetSceneOf(scene); isDefined(reset); reset = reset.resetScene) {
     const nextScope = resetScope(shown.scope);
     if (state.session.finishedResets.includes(nextScope)) break;
     shown = {
@@ -225,8 +229,8 @@ export const getSceneSlots = (state: GameState): SceneSlot[] => {
 };
 
 /**
- * The scenes whose rules are live: what shows in each slot, which is a reset scene until it is finished. (The
- * overview still renders behind a stage, but doesn't respond.)
+ * The scenes whose rules are live: what shows in each slot, which is a reset scene until it is finished. (An
+ * overview shown behind a stage doesn't respond.)
  */
 export const getShownScenes = (state: GameState): ShownScene[] =>
   getSceneSlots(state).map(({ scope, scene, stageId, challengeId }) => {
@@ -235,7 +239,7 @@ export const getShownScenes = (state: GameState): ShownScene[] =>
   });
 
 /** The template values every scene shares, worked out once per render. */
-type SharedTemplateData = Pick<GameTemplateData, "gameState" | "game" | "resources">;
+type SharedTemplateData = Pick<GameTemplateData, "gameState" | "game" | "resources" | "scale">;
 
 /** A scene's template data: the shared values, plus its own data, state and challenge. */
 const templateDataFor = (
@@ -252,13 +256,17 @@ const templateDataFor = (
   challengeState,
 });
 
-/** Gathers the render data for every layer of the current scene. */
+/**
+ * Gathers the render data for every layer of the current scene.
+ * @param scale the person-scale sizes templates are given; the default floor's unless measured
+ */
 export const getLayeredRenderData = (
   state: GameState,
   resources: Record<string, string>,
   gameId: GameId,
+  scale: FloorScale = floorScale(DEFAULT_FLOOR_SIZE),
 ): LayeredGameSceneRenderData => {
-  const shared = { gameState: decorateGameState(state), game: toGameSnapshot(gameId, state), resources };
+  const shared = { gameState: decorateGameState(state), game: toGameSnapshot(gameId, state), resources, scale };
   return {
     overviewRenderData: getOverviewRenderData(state, shared),
     stageRenderData: getStageSceneRenderData(state, shared),
@@ -266,8 +274,15 @@ export const getLayeredRenderData = (
   };
 };
 
-/** The overview layer: undefined if the game has no suitable overview scene. */
+/** Whether the overview shows: always while no stage is open, and behind a stage only if that stage asks for it. */
+export const showsOverview = (state: GameState): boolean => {
+  const { stageId } = state.current;
+  return !isDefined(stageId) || getStageState(state, stageId)?.stage.showOverview === true;
+};
+
+/** The overview layer: undefined if it isn't showing, or the game has no suitable overview scene. */
 const getOverviewRenderData = (gameState: GameState, shared: SharedTemplateData): GameSceneRenderData | undefined => {
+  if (!showsOverview(gameState)) return undefined;
   const overviewScene = calcOverviewScene(gameState);
   if (!isDefined(overviewScene)) return undefined;
   const { scope, component, avatar, scene, spectators } = resolveResets(
