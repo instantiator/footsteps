@@ -8,7 +8,6 @@ import {
   floorHomography,
   floorToViewport,
   floorWidthRatio,
-  placeOnFloor,
   sceneBox,
   screenFloorForImage,
   viewportToFloor,
@@ -354,20 +353,6 @@ describe("floor and viewport", () => {
     expect(floorWidthRatio(view(false), viewport, 100)).toBeCloseTo(1);
     expect(floorWidthRatio(view(false), viewport, 0)).toBeCloseTo(0.5 / 0.84);
     expect(floorWidthRatio(view(true), viewport, 0)).toBeCloseTo(0.5 / 0.84);
-  });
-
-  it("moves an item's anchor onto its floor spot, raised by its height at that depth", () => {
-    const anchor = { x: 100, y: 200 };
-    const flat = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 100 }, height: 0 });
-    expect(flat.translate.x).toBeCloseTo(620 - 100);
-    expect(flat.translate.y).toBeCloseTo(1000 - 200);
-    expect(flat.scale).toBeCloseTo(1);
-
-    const back = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 0 }, height: 10 });
-    const ground = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 0 }, height: 0 });
-    expect(back.scale).toBeCloseTo(0.5 / 0.84);
-    // 10 units of a row that is 0.5 / 0.84 of the 1240 px front edge
-    expect(ground.translate.y - back.translate.y).toBeCloseTo(0.1 * 1240 * (0.5 / 0.84));
   });
 });
 

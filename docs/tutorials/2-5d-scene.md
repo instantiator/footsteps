@@ -279,7 +279,7 @@ the player.
   <div id="lava" class="floor-background lava"></div>
   <!-- A zig-zag bridge about 0.5 m wide (on the default floor) in five sections, drawn in floor percentages; only its
        painted shapes catch feet -->
-  <div class="bridge-floor" data-floor-area="0 0 100 100">
+  <div class="bridge-floor" data-floor-area="0 0 100 100" data-floor-load-bearing>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
 …
 ```

@@ -1,6 +1,11 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
+import { loadCameraChoice } from "../../camera/CameraChoice";
+import { cameraKeyOf, loadFloorSize } from "../../camera/FloorCalibration";
+import { DEFAULT_FLOOR_SIZE, type FloorSize } from "../../camera/FloorSize";
+import { matrix3dFor } from "../../camera/FloorSurfaces";
+import { uprightQuad } from "../../camera/UprightQuad";
 import { isDefined } from "../../../util/ObjectUtils";
-import { placeOnFloor, sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
+import { sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
 import type { FloorArea } from "../../camera/FloorSurfaces";
 import { SPAWNED_ATTRIBUTE } from "../effects/Spawns";
 import { sceneRoots } from "../logic/TemplateUtils";
@@ -32,6 +37,8 @@ export interface FloorItem {
   anchor: string;
   /** The band of floor y, centred on the item, that a player must stand in to interact with it; none for anywhere. */
   thickness?: number;
+  /** How far it is turned about its upright axis, in degrees: 0 faces the floor's front. */
+  rotate: number;
 }
 
 /** The anchor when none is given: the middle of the item's bottom edge, the point that touches the floor. */
@@ -48,6 +55,7 @@ export const parseFloorItem = (element: Element): FloorItem | null => {
     height: numberOf(element.getAttribute("data-floor-height")) ?? 0,
     anchor: anchor === undefined || anchor === "" ? DEFAULT_ANCHOR : anchor,
     thickness: numberOf(element.getAttribute("data-floor-thickness")),
+    rotate: numberOf(element.getAttribute("data-floor-rotate")) ?? 0,
   };
 };
 
@@ -90,15 +98,21 @@ const offsetIn = (element: HTMLElement, viewport: HTMLElement): Point => {
 };
 
 /** The properties placement sets, which it takes off again when it stops. */
-const PLACEMENT_PROPERTIES = ["transform-origin", "translate", "scale", "z-index"];
+const PLACEMENT_PROPERTIES = ["transform-origin", "transform", "z-index"];
+
+/** What placing items needs beyond the floor shown: the floor's real size, so turned items keep their proportions. */
+interface PlacementSettings {
+  floorSize: FloorSize;
+}
 
 /**
- * Places one item on the floor: its anchor becomes its `transform-origin`, so `scale` keeps it fixed, and `translate`
- * moves it from where the layout put it onto the item's floor spot. A challenge foreground item also sorts among the
- * players by its depth.
+ * Places one item on the floor, standing in the floor's perspective: its box is drawn onto the quad
+ * {@link uprightQuad} finds, from where the layout put it. Its anchor stays its `transform-origin`, so effects that
+ * scale or turn it do so about the point it stands on. A challenge foreground item also sorts among the players by
+ * its depth.
  * @returns whether it was placed
  */
-const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement): boolean => {
+const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement, settings: PlacementSettings) => {
   const item = parseFloorItem(element);
   if (!item) return false;
   const size = { width: viewport.clientWidth, height: viewport.clientHeight };
@@ -107,13 +121,27 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement)
   if (!Number.isFinite(originX) || !Number.isFinite(originY) || size.width === 0) return false;
 
   const at = offsetIn(element, viewport);
-  const anchor = { x: at.x + originX, y: at.y + originY };
   const scene = sceneBoxOf(view);
-  const across = (anchor.x / size.width - scene.left) / (scene.right - scene.left);
-  const floor = { x: item.x ?? 100 * across, y: item.y };
-  const { translate, scale } = placeOnFloor(view, size, anchor, { floor, height: item.height });
-  setStyle(element, "translate", `${translate.x.toFixed(1)}px ${translate.y.toFixed(1)}px`);
-  setStyle(element, "scale", scale.toFixed(4));
+  const across = ((at.x + originX) / size.width - scene.left) / (scene.right - scene.left);
+  const box = { width: element.offsetWidth, height: element.offsetHeight };
+  const upright = { box, anchor: { x: originX, y: originY }, height: item.height, rotate: item.rotate, scale: 1 };
+  const quad = uprightQuad(
+    view,
+    size,
+    { ...upright, floor: { x: item.x ?? 100 * across, y: item.y } },
+    settings.floorSize,
+  );
+  const shift = ({ x, y }: Point): Point => ({ x: x - at.x, y: y - at.y });
+  const matrix = matrix3dFor(box, {
+    backLeft: shift(quad.backLeft),
+    backRight: shift(quad.backRight),
+    frontRight: shift(quad.frontRight),
+    frontLeft: shift(quad.frontLeft),
+  });
+  if (!matrix) return false;
+  // The matrix maps from the box's top left, so it is moved there and back about the anchor its origin stays at
+  const [x, y] = [originX.toFixed(2), originY.toFixed(2)];
+  setStyle(element, "transform", `translate(${-x}px, ${-y}px) ${matrix} translate(${x}px, ${y}px)`);
   if (element.closest(`.${DEPTH_STACK_CLASS}`)) setStyle(element, "z-index", String(depthZIndex(item.y)));
   return true;
 };
@@ -164,9 +192,10 @@ const placeAll = (
   viewport: HTMLElement,
   view: FloorView,
   placed: { items: Set<HTMLElement>; surfaces: Set<HTMLElement> },
+  settings: PlacementSettings,
 ) => {
   for (const element of viewport.querySelectorAll<HTMLElement>(FLOOR_ITEM_SELECTOR)) {
-    if (placeItem(element, view, viewport)) placed.items.add(element);
+    if (placeItem(element, view, viewport, settings)) placed.items.add(element);
   }
   const size = { width: viewport.clientWidth, height: viewport.clientHeight };
   if (size.width === 0 || size.height === 0) return;
@@ -197,6 +226,10 @@ const warnOfDepthItems = (viewport: HTMLElement, warned: WeakSet<Element>) => {
  * @param view the floor shown, or undefined in a 2D scene; keep it the same object while it doesn't change
  */
 export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, view: FloorView | undefined): void {
+  const settings = useMemo(
+    () => ({ floorSize: loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE }),
+    [],
+  );
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
@@ -205,7 +238,7 @@ export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, vi
     let frame = 0;
     const place = () => {
       warnOfDepthItems(viewport, warned);
-      if (view) placeAll(viewport, view, placed);
+      if (view) placeAll(viewport, view, placed, settings);
       frame = requestAnimationFrame(place);
     };
     place();
@@ -216,7 +249,7 @@ export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, vi
       clear(placed.items, PLACEMENT_PROPERTIES);
       clear(placed.surfaces, SURFACE_PROPERTIES);
     };
-  }, [viewportRef, view]);
+  }, [viewportRef, view, settings]);
 }
 
 /** Whether a floor point is on the floor. */

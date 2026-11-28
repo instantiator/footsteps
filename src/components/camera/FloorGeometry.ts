@@ -306,43 +306,6 @@ export const rowLength = (view: FloorView, { width, height }: MaskSize, y: numbe
 export const floorWidthRatio = (view: FloorView, viewport: MaskSize, y: number): number =>
   rowLength(view, viewport, y) / rowLength(view, viewport, 100);
 
-/** Where an item goes on the floor, and how far its anchor sits above it. */
-export interface FloorSpot {
-  /** Its screen floor point. */
-  floor: Point;
-  /** How high its anchor is above the floor, in floor x units at its depth. */
-  height: number;
-}
-
-/** How to move and scale an item, in pixels, so its anchor stands on its floor spot. */
-export interface FloorPlacement {
-  /** Moves the anchor from where the layout put it. */
-  translate: Point;
-  /** Applied about the anchor, so it doesn't move it. */
-  scale: number;
-}
-
-/**
- * Places an item on the floor. Its author sized it as it would appear at the front edge, so it is scaled by the floor's
- * width at its depth relative to the front's, about its anchor, and moved so the anchor stands on its floor spot.
- * @param anchor where the layout put the item's anchor, in viewport pixels
- * @param viewport the viewport's size, in pixels
- */
-export const placeOnFloor = (
-  view: FloorView,
-  viewport: MaskSize,
-  anchor: Point,
-  { floor, height }: FloorSpot,
-): FloorPlacement => {
-  const row = rowLength(view, viewport, floor.y);
-  const spot = floorToViewport(view, floor);
-  const rise = (height / 100) * row;
-  return {
-    translate: { x: spot.x * viewport.width - anchor.x, y: spot.y * viewport.height - rise - anchor.y },
-    scale: row / rowLength(view, viewport, 100),
-  };
-};
-
 /** Whether an image point is on the floor. */
 export const isOnFloor = (corners: Corners, image: Point): boolean => {
   const { x, y } = floorHomography(corners).toFloor(image);

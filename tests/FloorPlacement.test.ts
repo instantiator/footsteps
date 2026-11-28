@@ -25,6 +25,7 @@ describe("parseFloorItem", () => {
       height: 0,
       anchor: "center bottom",
       thickness: undefined,
+      rotate: 0,
     });
   });
 
@@ -35,8 +36,16 @@ describe("parseFloorItem", () => {
       "data-floor-height": "15",
       "data-floor-anchor": "40% 70%",
       "data-floor-thickness": "20",
+      "data-floor-rotate": "-30",
     });
-    expect(parseFloorItem(item)).toEqual({ y: -10, x: 120, height: 15, anchor: "40% 70%", thickness: 20 });
+    expect(parseFloorItem(item)).toEqual({
+      y: -10,
+      x: 120,
+      height: 15,
+      anchor: "40% 70%",
+      thickness: 20,
+      rotate: -30,
+    });
   });
 
   it.each(["", " ", "near", "Infinity", "1; z-index: 9"])("isn't on the floor with a floor y of %j", (value) => {
@@ -105,7 +114,7 @@ describe("isUnreachable", () => {
 describe("keepPlacement", () => {
   it("keeps floor items and surfaces where placement put them through a re-render, and nothing else", () => {
     const body = document.createElement("div");
-    body.innerHTML = `<div id="post" data-floor-y="50" style="color: red; translate: 10px 20px; scale: 0.5"></div>
+    body.innerHTML = `<div id="post" data-floor-y="50" style="color: red; transform: matrix(2, 0, 0, 2, 1, 1)"></div>
       <div id="tile" data-floor-area="0 0 50 50" style="transform: matrix(1, 0, 0, 1, 5, 5)"></div>
       <div id="wall" class="rear-wall" style="z-index: -3"></div>
       <div id="plain" style="translate: 1px 1px"></div>`;
@@ -119,8 +128,7 @@ describe("keepPlacement", () => {
     );
     const style = (id: string) => body.querySelector<HTMLElement>(`#${id}`)!.style;
     expect(style("post").color).toBe("blue");
-    expect(style("post").translate).toBe("10px 20px");
-    expect(style("post").scale).toBe("0.5");
+    expect(style("post").transform).toBe("matrix(2, 0, 0, 2, 1, 1)");
     expect(style("tile").transform).toBe("matrix(1, 0, 0, 1, 5, 5)");
     expect(style("wall").zIndex).toBe("4");
     expect(style("plain").translate).toBe("");
