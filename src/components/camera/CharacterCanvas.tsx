@@ -460,6 +460,7 @@ const startTrackingLoop = (
     registry.setSpectators(watching.spectators);
     noteReturns(watching, shownSpectators.current);
     const placed = placePlayers(frames.interactive, where, floor.current, virtual);
+    registry.setPlacements(placed.positions, floor.current);
     const playing = placed.frame.people.filter(({ id }) => !watching.spectators.has(id));
     const players = playersOf({ ...placed.frame, people: playing }, placed.positions, offScreenThreshold_percent);
     const trackEnd = performance.now();

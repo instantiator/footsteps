@@ -4,7 +4,7 @@
   <div id="lava" class="floor-background lava"></div>
   <!-- A zig-zag bridge about 0.5 m wide (on the default floor) in five sections, drawn in floor percentages; only its
        painted shapes catch feet -->
-  <div class="bridge-floor" data-floor-area="0 0 100 100">
+  <div class="bridge-floor" data-floor-area="0 0 100 100" data-floor-load-bearing>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
     <defs>
       <!-- Frames of TV static: each shows more of the stone through grey speckle, for section 4 to flicker through as it appears -->
@@ -83,8 +83,8 @@
   <!-- A stone landing where the bridge's last section, along the back, ends: safe from the lava, with the door at the
        very back, and deep enough to stand on the door's front mat (about 0.5 m) without touching the lava. Standing in
        front of the door or beside it opens it, as does a hand or foot on it from close by -->
-  <div class="bridge-landing" data-floor-area="60 0 100 32"></div>
-  <div id="door-mat" class="door-area" data-floor-area="54 -6 106 27"></div>
+  <div class="bridge-landing" data-floor-area="60 0 100 32" data-floor-load-bearing></div>
+  <div id="door-mat" class="door-area" data-floor-area="54 -6 106 27" data-floor-load-bearing></div>
   <div id="door" class="bridge-door" data-floor-x="82" data-floor-y="2" data-floor-thickness="24" role="button" tabindex="0"></div>
   <p id="bridge-message" class="demo-score bridge-message">
     {{#if state.warning}}Get off the lava!{{else}}Cross the bridge to the door.{{/if}}

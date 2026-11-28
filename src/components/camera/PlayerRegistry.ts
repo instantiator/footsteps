@@ -3,6 +3,8 @@ import type { VisionFrame, VisionPerson } from "../../vision/VisionTypes";
 import type { SceneScope } from "../../entities/state/GameState";
 import type { MaskSize } from "./FloorGeometry";
 import type { PlayerStatic } from "./PlayerStatic";
+import type { PlayerPosition } from "./PlayerPosition";
+import type { PlacementFloor } from "./VirtualPlayers";
 
 /**
  * What can happen to a player: `active` is in play, `leaving` is falling or being knocked away, `frozen` is stopped in
@@ -80,6 +82,14 @@ const isLostSpectator = ({ state, trackId }: Player): boolean => state === "acti
 /** Whether a player's image has stopped updating. */
 const isStill = ({ state }: Player): boolean => state === "leaving" || state === "frozen";
 
+/** Where a player stood in a frame, and on what floor. */
+export interface PlayerPlacement {
+  /** Where they stood. */
+  where: PlayerPosition;
+  /** The floor they stood on. */
+  floor: PlacementFloor;
+}
+
 /**
  * Follows what has happened to each player across frames, for longer than the tracker follows the people themselves.
  *
@@ -94,6 +104,10 @@ export class PlayerRegistry {
   private nextId = 1;
   private counts: PlayerCounts = NO_PLAYERS;
   private size: MaskSize = { width: 0, height: 0 };
+  private placed: { positions: ReadonlyMap<number, PlayerPosition>; floor: PlacementFloor } = {
+    positions: new Map(),
+    floor: { mirrored: false },
+  };
 
   /**
    * Hears as the counts change, not on every frame, as a game state update re-renders the game.
@@ -152,6 +166,17 @@ export class PlayerRegistry {
   /** The size of the masks of the latest frame. */
   frameSize(): MaskSize {
     return this.size;
+  }
+
+  /** Notes where each player stood in the latest frame, and on what floor, for effects that follow it (a fall). */
+  setPlacements(positions: ReadonlyMap<number, PlayerPosition>, floor: PlacementFloor): void {
+    this.placed = { positions, floor };
+  }
+
+  /** Where a player stood in the latest frame they were placed in, and on what floor; none if they weren't. */
+  placementOf(id: number): PlayerPlacement | undefined {
+    const where = this.placed.positions.get(id);
+    return where && { where, floor: this.placed.floor };
   }
 
   /** Marks which active players are spectators. Players something has happened to stay in play, wherever they are. */
