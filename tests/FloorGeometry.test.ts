@@ -18,6 +18,7 @@ import {
   maskPointForScreenPoint,
   maskRectForElement,
   screenPointForMaskPoint,
+  shownImageRect,
   type Corners,
   type Rect,
 } from "../src/components/camera/FloorGeometry";
@@ -402,5 +403,35 @@ describe("sceneBox", () => {
     const back = viewportToFloor(view, floorToViewport(view, { x: 30, y: 20 }));
     expect(back.x).toBeCloseTo(30);
     expect(back.y).toBeCloseTo(20);
+  });
+});
+
+describe("shownImageRect", () => {
+  it("is the whole image when the image fills the screen", () => {
+    expect(shownImageRect({ width: 1, height: 1, left: 0, top: 0 }, false)).toEqual({
+      left: 0,
+      top: 0,
+      right: 1,
+      bottom: 1,
+    });
+  });
+
+  it("is the part on screen when the image is enlarged", () => {
+    // twice the screen's size, its left quarter and top half off screen
+    expect(shownImageRect({ width: 2, height: 2, left: -0.5, top: -1 }, false)).toEqual({
+      left: 0.25,
+      top: 0.5,
+      right: 0.75,
+      bottom: 1,
+    });
+  });
+
+  it("flips across for a mirrored image", () => {
+    expect(shownImageRect({ width: 2, height: 1, left: 0, top: 0 }, true)).toEqual({
+      left: 0.5,
+      top: 0,
+      right: 1,
+      bottom: 1,
+    });
   });
 });

@@ -16,7 +16,7 @@
 <p>Each frame is captured as a bitmap and handed to the worker; the masks come back without copying.
 Requests are answered in order, and the tracking loop waits for each frame before sending the next.</p>
 </div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="3711">
+<section class="tsd-panel tsd-hierarchy" data-refl="3733">
 <h4>Hierarchy (<a href="../hierarchy.html#vision/VisionWorkerProxy.VisionWorkerProxy">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html" class="tsd-signature-type tsd-kind-class">FootstepsVisionModelImplementation</a>
@@ -79,7 +79,7 @@ Requests are answered in order, and the tracking loop waits for each frame befor
 <h4 class="tsd-returns-title">Returns <a href="../interfaces/vision_VisionQueries.BodyPartAtPoint.html" class="tsd-signature-type tsd-kind-interface">BodyPartAtPoint</a><span class="tsd-signature-symbol">[]</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html">FootstepsVisionModelImplementation</a>.<a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html#bodypartsat">bodyPartsAt</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/FootstepsVisionModelImplementation.ts#L25">vision/FootstepsVisionModelImplementation.ts:25</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/FootstepsVisionModelImplementation.ts#L26">vision/FootstepsVisionModelImplementation.ts:26</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="bodypartsin"><span>body<wbr/>Parts<wbr/>In</span><a href="#bodypartsin" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -96,12 +96,12 @@ Requests are answered in order, and the tracking loop waits for each frame befor
 <h4 class="tsd-returns-title">Returns <a href="../interfaces/vision_VisionQueries.BodyPartInArea.html" class="tsd-signature-type tsd-kind-interface">BodyPartInArea</a><span class="tsd-signature-symbol">[]</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html">FootstepsVisionModelImplementation</a>.<a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html#bodypartsin">bodyPartsIn</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/FootstepsVisionModelImplementation.ts#L30">vision/FootstepsVisionModelImplementation.ts:30</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/FootstepsVisionModelImplementation.ts#L31">vision/FootstepsVisionModelImplementation.ts:31</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="detect"><span>detect</span><a href="#detect" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="detect-1"><span class="tsd-kind-call-signature">detect</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">source</span><span class="tsd-signature-symbol">:</span> <a href="../types/vision_VisionTypes.VisionSource.html" class="tsd-signature-type tsd-kind-type-alias">VisionSource</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">timestamp</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/vision_VisionTypes.VisionFrame.html" class="tsd-signature-type tsd-kind-interface">VisionFrame</a><span class="tsd-signature-symbol">&gt;</span><a href="#detect-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="detect-1"><span class="tsd-kind-call-signature">detect</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">source</span><span class="tsd-signature-symbol">:</span> <a href="../types/vision_VisionTypes.VisionSource.html" class="tsd-signature-type tsd-kind-type-alias">VisionSource</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">timestamp</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">shown</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/vision_VisionTypes.FrameRect.html" class="tsd-signature-type tsd-kind-interface">FrameRect</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/vision_VisionTypes.VisionFrame.html" class="tsd-signature-type tsd-kind-interface">VisionFrame</a><span class="tsd-signature-symbol">&gt;</span><a href="#detect-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Finds the people in one frame.</p>
 </div>
@@ -113,6 +113,9 @@ Requests are answered in order, and the tracking loop waits for each frame befor
 </div></li>
 <li><span><span class="tsd-kind-parameter">timestamp</span>: <span class="tsd-signature-type">number</span></span>
 <div class="tsd-comment tsd-typography"><p>when the frame was taken, in milliseconds</p>
+</div></li>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">shown</span>: <a href="../interfaces/vision_VisionTypes.FrameRect.html" class="tsd-signature-type tsd-kind-interface">FrameRect</a></span>
+<div class="tsd-comment tsd-typography"><p>the part of the frame shown on screen, if not all of it; a model that can tell drops hands on its edge</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/vision_VisionTypes.VisionFrame.html" class="tsd-signature-type tsd-kind-interface">VisionFrame</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Overrides <a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html">FootstepsVisionModelImplementation</a>.<a href="vision_FootstepsVisionModelImplementation.FootstepsVisionModelImplementation.html#detect">detect</a></p>

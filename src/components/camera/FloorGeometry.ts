@@ -11,7 +11,7 @@
  *   which is the image's right when the camera is mirrored. Games, players and items all use these.
  * - **Viewport fractions** run 0–1 across and down the game viewport.
  */
-import type { Point } from "../../vision/VisionTypes";
+import type { FrameRect, Point } from "../../vision/VisionTypes";
 
 /** The floor's four corners, in image fractions. */
 export interface Corners {
@@ -221,6 +221,21 @@ export const cropPlacement = (
     height: (scene.bottom - scene.top) / bottom,
     left: scene.left - (mirrored ? 1 - right : left) * width,
     top: scene.top,
+  };
+};
+
+/**
+ * The part of the camera image shown on screen, in image fractions, when it is placed as `crop` says. A mirrored
+ * image is flipped, so the screen's left shows the image's right.
+ */
+export const shownImageRect = ({ width, height, left, top }: CropPlacement, mirrored: boolean): FrameRect => {
+  const clamp = (fraction: number) => Math.min(Math.max(fraction, 0), 1);
+  const [from, to] = [clamp(-left / width), clamp((1 - left) / width)];
+  return {
+    left: mirrored ? 1 - to : from,
+    right: mirrored ? 1 - from : to,
+    top: clamp(-top / height),
+    bottom: clamp((1 - top) / height),
   };
 };
 

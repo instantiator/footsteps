@@ -1,5 +1,5 @@
 import { bodyPartsAt, bodyPartsIn, type BodyPartAtPoint, type BodyPartInArea } from "./VisionQueries";
-import type { PixelRect, Point, VisionFrame, VisionSource } from "./VisionTypes";
+import type { FrameRect, PixelRect, Point, VisionFrame, VisionSource } from "./VisionTypes";
 
 /**
  * A vision model that finds players in camera frames, whatever library runs it.
@@ -15,8 +15,9 @@ export abstract class FootstepsVisionModelImplementation {
    * Finds the people in one frame.
    * @param source the camera frame
    * @param timestamp when the frame was taken, in milliseconds
+   * @param shown the part of the frame shown on screen, if not all of it; a model that can tell drops hands on its edge
    */
-  abstract detect(source: VisionSource, timestamp: number): Promise<VisionFrame>;
+  abstract detect(source: VisionSource, timestamp: number, shown?: FrameRect): Promise<VisionFrame>;
 
   /** Releases the model and anything it holds on the GPU. */
   abstract dispose(): void;

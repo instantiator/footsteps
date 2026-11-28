@@ -5,7 +5,7 @@
  * and only the naming uses the labels.
  */
 import _ from "lodash";
-import type { KeyPoints, Point } from "./VisionTypes";
+import type { FrameRect, KeyPoints, Point } from "./VisionTypes";
 
 /** A pixel labelled as a hand. */
 export interface HandPixel {
@@ -45,19 +45,47 @@ const twoClumps = (pixels: HandPixel[]): [HandPixel[], HandPixel[]] => {
   return clumps;
 };
 
+/** A hand's centre and votes, or none if any of its pixels is on the picture's edge, where a hand may run past it. */
+const inPicture = (pixels: HandPixel[], isEdge: (pixel: HandPixel) => boolean) =>
+  pixels.some(isEdge) ? undefined : summary(pixels);
+
+/** One hand, named by most of its labels. */
+const oneHand = (hand: { centre: Point; votes: number } | undefined): Pick<KeyPoints, "leftHand" | "rightHand"> => {
+  if (!hand) return { leftHand: null, rightHand: null };
+  return hand.votes > 0 ? { leftHand: hand.centre, rightHand: null } : { leftHand: null, rightHand: hand.centre };
+};
+
 /**
  * The hands in some hand pixels: two clumps further apart than `minGap` are two hands, each named by most of its
  * labels and never both the same; closer, they are one hand, named by most of all the labels. A tie names the
- * image's left clump the right hand, as a person facing the camera shows it.
+ * image's left clump the right hand, as a person facing the camera shows it. A hand with a pixel on the edge is
+ * dropped: raised past the picture, its marker would stick to the edge (camera session 2, G3).
  * @param minGap the least distance between two hands' centres, in pixels
+ * @param isEdge whether a pixel is on the edge of the picture, or of the part of it shown
  */
-export const handsOf = (pixels: HandPixel[], minGap: number): Pick<KeyPoints, "leftHand" | "rightHand"> => {
+export const handsOf = (
+  pixels: HandPixel[],
+  minGap: number,
+  isEdge: (pixel: HandPixel) => boolean = () => false,
+): Pick<KeyPoints, "leftHand" | "rightHand"> => {
   if (pixels.length === 0) return { leftHand: null, rightHand: null };
-  const [a, b] = twoClumps(pixels).map((clump) => (clump.length > 0 ? summary(clump) : undefined));
+  const clumps = twoClumps(pixels);
+  const [a, b] = clumps.map((clump) => (clump.length > 0 ? summary(clump) : undefined));
   if (!a || !b || Math.hypot(a.centre.x - b.centre.x, a.centre.y - b.centre.y) < minGap) {
-    const one = summary(pixels);
-    return one.votes > 0 ? { leftHand: one.centre, rightHand: null } : { leftHand: null, rightHand: one.centre };
+    return oneHand(inPicture(pixels, isEdge));
   }
+  const [shownA, shownB] = clumps.map((clump) => inPicture(clump, isEdge));
+  if (!shownA || !shownB) return oneHand(shownA ?? shownB);
   // `a` is on the image's left, as it grew from the leftmost pixel
   return a.votes > b.votes ? { leftHand: a.centre, rightHand: b.centre } : { leftHand: b.centre, rightHand: a.centre };
+};
+
+/**
+ * Whether a pixel is on the edge of the picture, or of the part of it shown, or outside that part.
+ * @param shown the part of the picture shown, in fractions of its size; all of it if not given
+ */
+export const edgeOf = (width: number, height: number, shown?: FrameRect) => {
+  const [left, right] = [Math.round((shown?.left ?? 0) * width), Math.round((shown?.right ?? 1) * width) - 1];
+  const [top, bottom] = [Math.round((shown?.top ?? 0) * height), Math.round((shown?.bottom ?? 1) * height) - 1];
+  return ({ x, y }: Point): boolean => x <= left || x >= right || y <= top || y >= bottom;
 };

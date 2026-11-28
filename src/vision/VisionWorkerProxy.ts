@@ -1,6 +1,6 @@
 import type { AppConfig } from "../config/AppConfig";
 import { FootstepsVisionModelImplementation } from "./FootstepsVisionModelImplementation";
-import type { VisionFrame, VisionSource } from "./VisionTypes";
+import type { FrameRect, VisionFrame, VisionSource } from "./VisionTypes";
 import type { VisionWorkerRequest, VisionWorkerResponse } from "./VisionWorkerProtocol";
 
 /**
@@ -28,9 +28,9 @@ export class VisionWorkerProxy extends FootstepsVisionModelImplementation {
     await this.request({ type: "load", config: this.config });
   }
 
-  async detect(source: VisionSource, timestamp: number): Promise<VisionFrame> {
+  async detect(source: VisionSource, timestamp: number, shown?: FrameRect): Promise<VisionFrame> {
     const bitmap = "videoWidth" in source ? await createImageBitmap(source) : source;
-    const response = await this.request({ type: "detect", bitmap, timestamp }, [bitmap]);
+    const response = await this.request({ type: "detect", bitmap, timestamp, shown }, [bitmap]);
     if (response.type !== "frame") throw new Error(`The vision worker answered ${response.type} to a frame`);
     return response.frame;
   }

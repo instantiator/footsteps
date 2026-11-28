@@ -1,5 +1,5 @@
 import type { AppConfig } from "../config/AppConfig";
-import type { VisionFrame } from "./VisionTypes";
+import type { FrameRect, VisionFrame } from "./VisionTypes";
 
 /** Asks the worker to load the configured model. */
 interface LoadRequest {
@@ -17,6 +17,8 @@ interface DetectRequest {
   bitmap: ImageBitmap;
   /** When the frame was taken, in milliseconds. */
   timestamp: number;
+  /** The part of the frame shown on screen, if not all of it. */
+  shown?: FrameRect;
 }
 
 /** Asks the worker to release its model and stop. */
