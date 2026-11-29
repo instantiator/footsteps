@@ -109,7 +109,8 @@ The debug view draws spectators like anyone else. Demo scenes shows spectators f
 
 Every room's calibration differs, so items can't be hand-placed on the floor. Instead, give an item in a template
 floor coordinates, and the engine places it and scales it for its distance. Floor coordinates run 0–100 across the
-floor at the item's depth, and 0–100 from back to front, so every floor point can be reached in any room.
+floor at the item's depth, and 0–100 from back to front, so every floor point can be reached in any room. A `<video>`
+can be a floor item too ([Videos](videos.md#in-a-25d-scene)).
 
 | Attribute                 | Meaning                                                                                                                              | Default                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -359,7 +360,8 @@ a countdown before balloons fall. Until then, the scene's own rules, timers and 
 A rule has a trigger (`on`), an optional condition (`if`, an expression), and actions (`do`), started in order, all
 at once. To run actions one after another, put them in a [series](#series-and-parallel-groups).
 Rules on scenes that aren't showing do nothing. An overview scene counts as showing only while no stage is
-open.
+open. Videos have their own trigger (`passes`) and actions (`play`, `pause`, `resume`, `seek`, `load`, `unload`): see
+[Videos](videos.md#video-state-for-rules-and-templates).
 
 | Trigger                                                      | Fires                                                                                                                                                                                         |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -629,6 +631,8 @@ A **`scroll`** is a dialog on the app's own old-paper image, with margins set to
 | `url`      | Nothing: it must already be an absolute URL                                                                                                                                       |
 
 If a resource can't be resolved, the game's loading state becomes `resource-error`. Media fields such as `media.resource` and `stillImageResource` refer to resources by name. Templates see all of them as `resources`, for example `{{resources.star}}`.
+
+A scene can list resources to download before it shows (`requiredResources`) or in the background (`cachedResources`), and a resource can carry a `sha256` so it is kept between visits: see [Videos](videos.md#resources-and-caching).
 
 ## Landing tile
 

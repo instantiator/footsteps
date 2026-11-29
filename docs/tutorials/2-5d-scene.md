@@ -366,3 +366,4 @@ describes the door's rules).
 - [Using players' floor positions](floor-positions.md): where players stand, in rules and templates.
 - [Converting a scene to 2.5D](converting-to-2-5d.md): moving an existing scene onto the floor.
 - [Sample elements](sample-elements.md) and the scene renderer, for trying surfaces and floor items by themselves.
+- [Videos](../videos.md): cut-scenes, and videos placed in a scene, played by rules.

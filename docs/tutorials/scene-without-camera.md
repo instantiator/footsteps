@@ -228,3 +228,4 @@ stop it.
 - [A 2D scene](2d-scene.md): the camera, with players drawn between the background and foreground.
 - [Rules and state](../game-data.md#rules-and-state): every trigger and action, timers, and reset scenes.
 - [Special effects](../special-effects.md): effects on items and players.
+- [Videos](../videos.md): cut-scenes, and videos placed in a scene, played by rules.
