@@ -7,6 +7,7 @@ import type {
   GameAction,
   GameDespawnAction,
   GameFeedbackAction,
+  GameMediaAction,
   GameOverviewScenePurpose,
   GameSpawnAction,
   GameTrigger,
@@ -68,7 +69,7 @@ export interface QueuedVisualEffect {
   /** Which run of the scene the rule fired in: it is dropped if the scene has moved on from it. */
   run: number;
   /** What to play, its times worked out: an effect, or a spawn or despawn. */
-  effect: ResolvedEffect | GameSpawnAction | GameDespawnAction;
+  effect: ResolvedEffect | GameSpawnAction | GameDespawnAction | GameMediaAction;
   /** The event its rule fired with. */
   event: RuleEvent;
   /** Where the action is in the game's rules, for error messages. */

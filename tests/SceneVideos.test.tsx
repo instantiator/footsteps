@@ -1,9 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enterStage } from "../src/components/core/logic/GameClickUtils";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks";
 import { useSceneVideos } from "../src/components/core/video/SceneVideosHook";
+import { skippedTo } from "../src/components/core/video/MediaActions";
 import { DEBUG_CONTROLS_ATTRIBUTE, keepDebugControls } from "../src/components/core/video/VideoElements";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import { playerExtremes, toGameSnapshot } from "../src/entities/state/GameSnapshot";
@@ -49,11 +50,13 @@ const addVideo = (attributes: Record<string, string>): { video: HTMLVideoElement
 };
 
 /** Runs the hook over a game in stage one, returning the latest state. */
-const setup = (debug = false) =>
+const setup = (debug = false, fireRules: Parameters<typeof useSceneVideos>[1]["fire"] = () => {}) =>
   renderHook(
     ({ on }) => {
       const [state, setState] = useState<GameState>(enterStage(createBlankGameState(data), "one")!);
-      useSceneVideos(on, setState);
+      const stateRef = useRef(state);
+      stateRef.current = state;
+      useSceneVideos(on, { setGameState: setState, stateRef, fire: fireRules });
       return state;
     },
     { initialProps: { on: debug } },
@@ -130,6 +133,33 @@ describe("useSceneVideos", () => {
     expect(video.hasAttribute("src")).toBe(false);
     expect(video.load).toHaveBeenCalled();
     expect(result.current.session.videos.v).toBeUndefined();
+  });
+});
+
+describe("passes rules", () => {
+  data.stages[0].challenges[0].scenes[0].component.rules = [{ on: { video: "#v", passes: 2 }, do: [] }];
+
+  /** Plays a video from 1 s, moves it on to the given time, and returns the scenes whose rules fired for it. */
+  const passingTo = (time: number, seek?: { to: number; skip: boolean }) => {
+    const fired = vi.fn();
+    setup(false, fired);
+    const { video, playback } = addVideo({ id: "v" });
+    Object.assign(playback, { currentTime: 1, paused: false });
+    fire(video, "play");
+    act(() => vi.advanceTimersByTime(20));
+    if (seek?.skip) skippedTo.set(video, seek.to);
+    playback.currentTime = time;
+    act(() => vi.advanceTimersByTime(20));
+    return fired.mock.calls.map(([scope]) => scope);
+  };
+
+  it("fire once as a playing video goes past their point", () => {
+    expect(passingTo(1.5)).toEqual([]);
+    expect(passingTo(2.5)).toEqual([SCOPE]);
+  });
+
+  it("don't fire for a point a seek skipped over", () => {
+    expect(passingTo(5, { to: 5, skip: true })).toEqual([]);
   });
 });
 

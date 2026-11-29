@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,7 +10,11 @@ import {
   type SetStateAction,
 } from "react";
 import type { ResolvedEffect } from "../../../entities/data/scenes/GameEffectData";
-import type { GameDespawnAction, GameSpawnAction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameDespawnAction, GameMediaAction, GameSpawnAction } from "../../../entities/data/scenes/GameSceneData";
+import type { ResourceCache } from "../../../providers/ResourceCache";
+import { ResourceCacheContext } from "../../../providers/ResourceCacheContext";
+import { isMediaAction } from "../logic/RuleActions";
+import { runMediaAction } from "../video/MediaActions";
 import type { SceneScope, GameState, QueuedVisualEffect } from "../../../entities/state/GameState";
 import { useQueueDrain } from "../QueueDrainHook";
 import { targetsPlayers } from "../logic/GameEffectCompile";
@@ -240,6 +245,17 @@ const startSpawn = (
   eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: () => settle() });
 };
 
+/** Carries out a video or resource action once its scene's run is on screen; it ends as `runMediaAction` says. */
+const startMedia = (
+  { scope, run, action, where }: Pick<QueuedVisualEffect, "scope" | "run" | "where"> & { action: GameMediaAction },
+  settle: (element?: Element) => void,
+  waiting: Waiting,
+  cache: ResourceCache | undefined,
+): void => {
+  const attempt = () => isOnScreen(scope, run) && (runMediaAction({ scope, action, where }, settle, cache), true);
+  eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: () => settle() });
+};
+
 /**
  * Says, once, that an effect is over for the action waiting on it (if any): as it first finishes or is cut short on an
  * element, which the action's `actionEnd` then carries, or at once if there is nothing to wait for.
@@ -266,6 +282,7 @@ export function useGameEffects(
   const framesRef = useRef(new Set<number>());
   const waiting = useMemo(() => ({ stateRef, framesRef }), [stateRef]);
   const { visionSmoothing } = useAppConfig();
+  const cache = useContext(ResourceCacheContext);
   const warnedRef = useRef(false);
 
   const start = useCallback(
@@ -273,6 +290,7 @@ export function useGameEffects(
       const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const settle = settler(actionId, onActionEnd);
       if ("spawn" in effect || "despawn" in effect) return startSpawn({ scope, run, effect, where }, settle, waiting);
+      if (isMediaAction(effect)) return startMedia({ scope, run, action: effect, where }, settle, waiting, cache);
       // An effect ended by its scene closing or resetting doesn't count as finishing, nor does one on a removed copy
       const onEnd = (element: Element) => {
         if (sceneRun(stateRef.current, scope) === run && element.isConnected)
@@ -293,7 +311,7 @@ export function useGameEffects(
       const starting = { scope, run, effect, where, effects, players, onEnd, onCancel: settle, settle };
       startOnElements({ ...starting, reducedMotion: reducedMotion() }, waiting);
     },
-    [stateRef, fire, effects, players, playerEffects, visionSmoothing, onActionEnd, waiting],
+    [stateRef, fire, effects, players, playerEffects, visionSmoothing, onActionEnd, waiting, cache],
   );
 
   const withoutUpTo = useCallback(

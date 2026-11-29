@@ -1,9 +1,15 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
 import type { GameState, VideoState } from "../../../entities/state/GameState";
 import { completeChallenge } from "../logic/GameStateUtils";
 import { getShownScenes } from "../logic/RenderDataUtils";
-import { finishReset } from "../logic/RuleActions";
+import type { SceneScope } from "../../../entities/state/GameState";
+import type { fireRules } from "../logic/GameRuleUtils";
+import { finishReset, NO_EVENT } from "../logic/RuleActions";
+import { passesBetween, skippedTo } from "./MediaActions";
 import { releaseVideo, sceneScopeOf, sceneVideos, showDebugControls } from "./VideoElements";
+
+/** Fires a scene's rules, picking the event each one fires with. */
+type FireRules = (scope: SceneScope, pick: Parameters<typeof fireRules>[3]) => void;
 
 /** The events that change what a video's state says. */
 const STATE_EVENTS = ["loadedmetadata", "play", "pause", "seeked", "timeupdate", "ended"] as const;
@@ -94,14 +100,66 @@ function useVideoRelease(setGameState: Dispatch<SetStateAction<GameState>>) {
   }, [setGameState]);
 }
 
+/** Fires a video's `passes` rules, in every shown scene, for points between where it was and where it is. */
+const firePasses = (
+  video: HTMLVideoElement,
+  [before, now]: [number, number],
+  { state, fire }: { state: GameState; fire: FireRules },
+): void => {
+  for (const { scope, component } of getShownScenes(state)) {
+    // Only fire where a rule passes here, as firing changes the state, and this runs every frame
+    if (!(component.rules ?? []).some(({ on }) => passesBetween(on, video, before, now))) continue;
+    fire(scope, (trigger) => (passesBetween(trigger, video, before, now) ? { ...NO_EVENT, id: video.id } : undefined));
+  }
+};
+
+/**
+ * Checks, every frame while a scene video plays (and once as one seeks), which `passes` points each has gone past
+ * since the frame before. A seek that skips its passes starts the next check from where it left the video.
+ */
+function usePasses(stateRef: RefObject<GameState>, fire: FireRules) {
+  useEffect(() => {
+    const last = new WeakMap<HTMLVideoElement, number>();
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const videos = sceneVideos();
+      videos.forEach((video) => {
+        const now = video.currentTime;
+        const before = skippedTo.get(video) ?? last.get(video) ?? now;
+        skippedTo.delete(video);
+        last.set(video, now);
+        if (now > before) firePasses(video, [before, now], { state: stateRef.current, fire });
+      });
+      if (videos.some((video) => !video.paused)) frame = requestAnimationFrame(check);
+    };
+    const wake = (event: Event) => {
+      if (frame === 0 && sceneVideoOf(event)) frame = requestAnimationFrame(check);
+    };
+    ["play", "seeked"].forEach((type) => document.addEventListener(type, wake, true));
+    return () => {
+      ["play", "seeked"].forEach((type) => document.removeEventListener(type, wake, true));
+      cancelAnimationFrame(frame);
+    };
+  }, [stateRef, fire]);
+}
+
+/** What the scene videos need from the game's rules. */
+interface VideoRules {
+  setGameState: Dispatch<SetStateAction<GameState>>;
+  stateRef: RefObject<GameState>;
+  fire: FireRules;
+}
+
 /**
  * Runs the videos in scenes' templates: applies their simple properties as they load, keeps each one's state (by id)
  * in the session for rules, completes a scene when a video marked `data-video-completes-scene` ends, shows controls
- * in debug mode, and releases videos as they leave.
+ * in debug mode, fires `passes` rules, and releases videos as they leave.
  */
-export function useSceneVideos(debug: boolean, setGameState: Dispatch<SetStateAction<GameState>>) {
+export function useSceneVideos(debug: boolean, { setGameState, stateRef, fire }: VideoRules) {
   useDebugControls(debug);
   useVideoRelease(setGameState);
+  usePasses(stateRef, fire);
   useEffect(() => {
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const onEvent = (event: Event) => {

@@ -83,6 +83,24 @@
                 },
                 {
                     "$ref": "#/definitions/GameRewardAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePlayAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePauseAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeAction"
+                },
+                {
+                    "$ref": "#/definitions/GameSeekAction"
+                },
+                {
+                    "$ref": "#/definitions/GameLoadAction"
+                },
+                {
+                    "$ref": "#/definitions/GameUnloadAction"
                 }
             ],
             "description": "Something a rule does."
@@ -952,6 +970,30 @@
             ],
             "type": "object"
         },
+        "GameLoadAction": {
+            "description": "Downloads a resource into the game's cache, so a later scene has it at once. Ends when it is in (or fails).",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "load": {
+                    "description": "The resource's name, a key of the game's `resources`.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "load"
+            ],
+            "type": "object"
+        },
         "GameModulesData": {
             "description": "Game-wide settings, which any scene can override.",
             "properties": {
@@ -1066,6 +1108,59 @@
             },
             "required": [
                 "parallel"
+            ],
+            "type": "object"
+        },
+        "GamePauseAction": {
+            "description": "Pauses the videos matching a selector. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "pause": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pause"
+            ],
+            "type": "object"
+        },
+        "GamePlayAction": {
+            "description": "Plays the videos matching a selector, from a point if given, otherwise from where they are. It ends when they reach\ntheir end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "from": {
+                    "description": "Where to play from, in seconds; where they are if left out.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "play": {
+                    "description": "CSS selector for the videos, eg. `#intro`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "play"
             ],
             "type": "object"
         },
@@ -1672,6 +1767,30 @@
             "description": "Named resources, keyed by the name used to refer to them.\nResolved to absolute URLs when the game loads.",
             "type": "object"
         },
+        "GameResumeAction": {
+            "description": "Plays paused videos on from where they are. Ends when they reach their end, as `play` does.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "resume": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "resume"
+            ],
+            "type": "object"
+        },
         "GameRewardAction": {
             "description": "Shows a celebration, as the game does for a completed stage; not shown to players who prefer reduced motion. It\ndoesn't hold up the rule, and plays alongside any other sounds and rewards.",
             "properties": {
@@ -2101,6 +2220,40 @@
             ],
             "type": "object"
         },
+        "GameSeekAction": {
+            "description": "Moves the videos matching a selector to a point, playing or not. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "seek": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                },
+                "skipPasses": {
+                    "description": "Whether points jumped over don't fire `passes` rules. Defaults to false: jumping forward passes them.",
+                    "type": "boolean"
+                },
+                "to": {
+                    "description": "The point, in seconds from the start.",
+                    "minimum": 0,
+                    "type": "number"
+                }
+            },
+            "required": [
+                "seek",
+                "to"
+            ],
+            "type": "object"
+        },
         "GameSeriesAction": {
             "description": "Runs actions one after another: each starts when the one before it has ended, and the series ends with the last.\nA `delayMs` inside waits from when that action's turn comes. If its scene closes or resets, the rest are dropped.",
             "properties": {
@@ -2469,9 +2622,55 @@
                 },
                 {
                     "$ref": "#/definitions/GameRaisedTrigger"
+                },
+                {
+                    "$ref": "#/definitions/GameVideoPassesTrigger"
                 }
             ],
             "description": "What makes a rule fire."
+        },
+        "GameUnloadAction": {
+            "description": "Lets go of a resource the cache holds in memory; one kept on disk stays there. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "unload": {
+                    "description": "The resource's name.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "unload"
+            ],
+            "type": "object"
+        },
+        "GameVideoPassesTrigger": {
+            "description": "A video passing a point as it plays: its position goes from before `passes` to at or after it, by playing or\njumping forward (unless a `seek` skips its passes). Checked every frame, so a point can't be missed.",
+            "properties": {
+                "passes": {
+                    "description": "The point, in seconds from the video's start.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "video": {
+                    "description": "CSS selector for the video, eg. `#intro`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "passes",
+                "video"
+            ],
+            "type": "object"
         },
         "GameWhenTrigger": {
             "description": "An expression turning from false to true, or staying true for a while after that.",

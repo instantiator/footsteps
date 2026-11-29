@@ -397,7 +397,7 @@ export function useGameRules(debug = false): GameRules {
   const mouseHolds = useMouseHolds(gameState, stateRef, fire);
   useWhenRules(env, gameState, setGameState, fire);
   useDelayedActions(env, gameState, setGameState);
-  useSceneVideos(debug, setGameState);
+  useSceneVideos(debug, { setGameState, stateRef, fire });
   const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd });
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
