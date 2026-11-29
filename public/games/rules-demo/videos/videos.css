@@ -20,56 +20,54 @@
 }
 
 /*
- * The room's bulkheads: walls tall enough to reach the top of the view on any floor, with seams every few panels and
- * a riveted trim band. Everything on them is placed in floor units (`--floor-unit`) up from the floor, so it stays put
- * however tall the wall is drawn. A wall runs the whole width of the scene, past the room's side walls, so the rear
- * wall's screen keeps to the middle third, where the room meets it.
+ * The room's bulkheads. Each wall is sized by the engine (it fills the view's height), so `--floor-unit` is its pixels
+ * per floor unit, and `--m` a metre on it (`--metre-units`, set on the scene from `scale.metre`). Its contents are real
+ * elements stacked up from the floor by the wall's `padding-bottom`, in metres, so they stay at the same height above
+ * the floor however tall the wall is drawn: a riveted trim at waist height, and what sits above it.
  */
 .ship-wall,
 .ship-side {
-  aspect-ratio: 100 / 200;
+  --m: calc(var(--floor-unit) * var(--metre-units));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--m) * 0.08);
+  padding-bottom: calc(var(--m) * 0.55);
+  box-sizing: border-box;
   background:
-    repeating-linear-gradient(90deg, transparent 0 11.5%, rgba(0, 0, 0, 0.25) 11.5% 12%),
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--m) * 1.2), rgba(0, 0, 0, 0.25) 0 calc(var(--m) * 1.22)),
     linear-gradient(#9aa3ad, #5f676f);
 }
-.ship-wall::after,
-.ship-side::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--floor-unit) * 12);
-  height: calc(var(--floor-unit) * 1.6);
+.ship-trim {
+  align-self: stretch;
+  height: calc(var(--m) * 0.06);
   background:
-    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 50% / calc(var(--floor-unit) * 3) 100% repeat-x,
+    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 50% / calc(var(--m) * 0.15) 100% repeat-x,
     #4a5560;
 }
+
+/* The view screen: 16 by 9, 1.6 m across, in a lit frame with a status strip under the picture */
 .ship-screen-frame {
-  position: absolute;
-  left: 33%;
-  bottom: calc(var(--floor-unit) * 24);
-  width: 34%;
-  height: calc(var(--floor-unit) * 24);
-  padding: 0.6%;
-  box-sizing: border-box;
+  width: calc(var(--m) * 1.6);
+  padding: calc(var(--m) * 0.04);
   background: linear-gradient(#2b3440, #151a21);
-  border-radius: calc(var(--floor-unit) * 0.6);
+  border-radius: calc(var(--m) * 0.04);
   box-shadow:
-    0 0 0 0.4cqh #59d8ff55,
-    0 0 3cqh #59d8ff66;
+    0 0 0 calc(var(--m) * 0.02) #59d8ff55,
+    0 0 calc(var(--m) * 0.2) #59d8ff66;
 }
 .ship-screen {
   display: block;
   width: 100%;
-  height: 88%;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   background: #05070a;
 }
 .ship-status {
-  height: 12%;
-  display: grid;
-  place-items: center;
-  font: 600 1.6cqh/1 ui-monospace, monospace;
+  padding-top: calc(var(--m) * 0.03);
+  text-align: center;
+  font: 600 calc(var(--m) * 0.07) / 1 ui-monospace, monospace;
   letter-spacing: 0.3em;
   color: #59d8ff99;
 }
@@ -78,15 +76,11 @@
   animation: ship-blink 1.2s steps(1) infinite;
 }
 .ship-lights {
-  position: absolute;
-  left: 38%;
-  right: 38%;
-  bottom: calc(var(--floor-unit) * 17);
   display: flex;
-  justify-content: space-between;
+  gap: calc(var(--m) * 0.08);
 }
 .ship-lights i {
-  width: 8%;
+  width: calc(var(--m) * 0.1);
   aspect-ratio: 1;
   border-radius: 20%;
   background: #7a5c00;
@@ -101,7 +95,7 @@
 @keyframes ship-lamp {
   50% {
     background: #ffe08a;
-    box-shadow: 0 0 1cqh #ffe08a;
+    box-shadow: 0 0 calc(var(--m) * 0.06) #ffe08a;
   }
 }
 @keyframes ship-blink {
@@ -110,23 +104,21 @@
   }
 }
 
-/* The side walls' lit, framed panels, square on the wall, at head height */
-.ship-side {
+/* The side walls' lit, framed panels, square on the wall, from just above the trim to head height */
+.ship-panels {
+  align-self: stretch;
   display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  padding-bottom: calc(var(--floor-unit) * 18);
-  box-sizing: border-box;
+  justify-content: space-evenly;
 }
 .ship-panel {
-  width: 13%;
-  aspect-ratio: 0.75;
+  width: calc(var(--m) * 0.45);
+  height: calc(var(--m) * 0.6);
   background:
     repeating-linear-gradient(transparent 0 14%, #59d8ff33 14% 18%) 20% 30% / 60% 40% no-repeat,
     linear-gradient(135deg, #3a4552, #1f262e);
-  border: 0.4cqh solid #4a5158;
+  border: calc(var(--m) * 0.02) solid #4a5158;
   border-radius: 6%;
-  box-shadow: inset 0 0 1.5cqh #59d8ff44;
+  box-shadow: inset 0 0 calc(var(--m) * 0.08) #59d8ff44;
 }
 
 /* A way out marked on the floor, lit once it leads on */

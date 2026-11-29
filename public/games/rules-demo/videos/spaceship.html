@@ -1,19 +1,26 @@
-<div class="demo-screen ship" style="--metre: calc(1cqw * {{scale.metre}})">
+<div class="noClicks demo-screen ship" style="--metre: calc(1cqw * {{scale.metre}}); --metre-units: {{scale.metre}}">
   <!-- A ship's bridge: the rear wall is a view screen, with sci-fi panels down the sides and a console facing it -->
   <div class="screen-background ship-dark"></div>
   <div class="floor-background ship-floor"></div>
   <div class="rings-floor" data-floor-area="0 0 100 100"></div>
   <div class="ship-front" data-floor-area="0 66.7 100 100">Front third</div>
-  <!-- <div class="rear-wall ship-wall" data-fill-width> -->
-  <div class="horizon-background ship-wall" data-wall-distance="30">
+  <!-- The room: a rear wall set back, which the side walls run back to meet; they run forward to the screen's edges -->
+  <div class="rear-wall ship-wall" data-wall-distance="30" data-fill-height data-extent-left="left-wall" data-extent-right="right-wall">
     <div class="ship-screen-frame">
       <video id="viewscreen" class="ship-screen" muted playsinline src="{{resources.video-screen}}"></video>
       <div class="ship-status{{#if state.playing}} live{{/if}}">{{#if state.playing}}RECEIVING{{else}}STANDBY{{/if}}</div>
     </div>
     <div class="ship-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ship-trim"></div>
   </div>
-  <div class="left-wall ship-side" data-wall-distance="10"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
-  <div class="right-wall ship-side" data-wall-distance="10"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
+  <div class="left-wall ship-side" data-wall-distance="20" data-fill-height data-extent-rear="rear-wall" data-extent-front="fill">
+    <div class="ship-panels"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
+    <div class="ship-trim"></div>
+  </div>
+  <div class="right-wall ship-side" data-wall-distance="20" data-fill-height data-extent-rear="rear-wall" data-extent-front="fill">
+    <div class="ship-panels"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
+    <div class="ship-trim"></div>
+  </div>
   <div class="ship-console" data-floor-x="50" data-floor-y="35">
     <div class="ship-desk"><i></i><i></i><i></i><i></i></div>
   </div>

@@ -167,16 +167,15 @@ const acrossViewport = (view: FloorView, line: [Point, Point]): [Point, Point] =
 };
 
 /**
- * Where a side surface's ground line, carried forward from its front end, leaves the viewport: past its side edge, or
- * below its bottom, whichever comes first. A crossing behind the camera comes out further back, so is passed over.
- * @returns the front end as it was if the line never leaves the viewport in front of it
+ * Where a side surface's ground line, carried forward from its front end, passes the viewport's side edge: the wall
+ * rising from there covers its side of the screen, even where its base runs on below the bottom. A crossing behind the
+ * camera comes out further back, so is passed over.
+ * @returns the front end as it was if the line is already past the edge there
  */
 const forwardToViewportEdge = (view: FloorView, [back, front]: [Point, Point], edgeX: number): Point => {
   const [a, b] = [back, front].map((point) => floorToViewport(view, point));
-  const leaving = [alongLine(a, b, "x", edgeX), alongLine(a, b, "y", 1 + EDGE_MARGIN)]
-    .map((point) => viewportToFloor(view, point))
-    .filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y) && y > front.y);
-  return leaving.reduce((nearest, point) => (point.y < nearest.y ? point : nearest), leaving[0] ?? front);
+  const edge = viewportToFloor(view, alongLine(a, b, "x", edgeX));
+  return Number.isFinite(edge.x) && Number.isFinite(edge.y) && edge.y > front.y ? edge : front;
 };
 
 /** A side surface's ground line with its front end reaching on to the viewport's edge, if it fills. */
