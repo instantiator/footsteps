@@ -60,14 +60,54 @@ for (const type of ["fade", "fade-direct", "slide", "static", "static-direct"] s
       (videos) => {
         videos.challenges.splice(0, 1);
         videos.challenges[1].scenes[0].transition = { type, durationMs: 600 };
+        // The person's challenge completes by itself a moment after it shows, to change scene without walking
+        videos.challenges[0].scenes[0].component.rules!.push({
+          on: { after: 1500 },
+          do: [{ completeChallenge: true }],
+        });
       },
       true,
     );
-    await expect(page.locator("#npc-done")).toBeVisible({ timeout: 15_000 });
-    await page.locator("#npc-done").click();
-    await expect(page.locator(".sceneTransitionCover")).toBeAttached();
+    await expect(page.locator("#npc")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".sceneTransitionCover")).toBeAttached({ timeout: 5000 });
     await expect(page.locator("#cutscene")).toBeVisible();
     await expect(page.locator(".sceneTransitionCover")).toHaveCount(0);
     await expect(page.locator("#npc")).toHaveCount(0);
   });
 }
+
+test("plays the bridge, then the person, then the cut-scene, each in turn, by mouse", async ({ page }) => {
+  await openVideos(page);
+  const stepsTo = async (box: { x: number; y: number; width: number; height: number }, fx = 0.5, fy = 0.5) =>
+    page.mouse.move(box.x + box.width * fx, box.y + box.height * fy, { steps: 8 });
+
+  // The stage opens on the start scene, which the mouse steps off to begin
+  await page.locator("#reset-start").hover({ force: true });
+
+  // The bridge: stand in the front third, let the viewscreen play (after its first wait), then run it to its end
+  await expect(page.locator("#viewscreen")).toBeAttached({ timeout: 15_000 });
+  await stepsTo((await page.locator(".ship-front").boundingBox())!);
+  await page.waitForTimeout(2000);
+  await page.locator("#viewscreen").evaluate((video: HTMLVideoElement) => {
+    video.currentTime = video.duration - 0.2;
+  });
+  await expect(page.locator("#ship-seat-left")).toHaveClass(/ready/, { timeout: 10_000 });
+  await stepsTo((await page.locator("#ship-seat-left").boundingBox())!, 0.5, 0.85);
+
+  // The person: on the mat the video plays, and its clue comes at 2 s, which opens the exit
+  await expect(page.locator("#npc")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#viewscreen")).toHaveCount(0);
+  await stepsTo((await page.locator("#npc-mat").boundingBox())!);
+  await expect
+    .poll(() => page.locator("#npc").evaluate((video: HTMLVideoElement) => video.currentTime))
+    .toBeGreaterThan(0);
+  await page.locator("#npc").evaluate((video: HTMLVideoElement) => {
+    video.currentTime = 1.9;
+  });
+  await expect(page.locator("#npc-exit")).toHaveClass(/open/, { timeout: 10_000 });
+  await stepsTo((await page.locator("#npc-exit").boundingBox())!);
+
+  // The cut-scene is next, and the stage is still going
+  await expect(page.locator("#cutscene")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#npc")).toHaveCount(0);
+});

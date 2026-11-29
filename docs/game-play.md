@@ -64,6 +64,9 @@ The bar along the bottom has:
 - **New game**, which clears this game's saved progress and starts a fresh game, after asking first if there is
   saved progress to lose.
 
+Continue keeps the challenges already solved, and the HUD's Go to and Reset change them, so a play-test meant to
+start fresh wants New game.
+
 Both start buttons stay disabled until the initial checks have finished, until every permission the game requires
 has been granted, and, with the camera granted, until the chosen configuration's floor is calibrated for a game with
 2.5D scenes.
