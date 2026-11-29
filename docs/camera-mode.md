@@ -370,7 +370,8 @@ raised from it by the same scaling as floor items), so they move with the calibr
 horizon line is where the floor's parallel edges meet: the image of the floor's line at infinity. With the default
 corners it is level, near the screen's top. The horizon background stands at a finite distance just short of it, and
 the floor background reaches back to the same distance, so nothing shows between them. `FloorSurfaces.ts` works out
-every surface's corners on screen.
+every surface's corners on screen. A wall's ends can be moved with
+[extents](templating.2.5D.md#walls-and-backgrounds), to meet another wall, reach the horizon or fill the screen's side.
 
 ### The back of the floor
 
