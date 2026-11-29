@@ -16,7 +16,7 @@ function BasePath() {
   return useAppConfig().debug ? <> Base path: {import.meta.env.BASE_URL}</> : null;
 }
 
-/** The links for planning the play space and designing scenes. */
+/** The links for planning the play space, designing scenes and replaying recordings. */
 function SetupAndDesign() {
   return (
     <>
@@ -25,6 +25,9 @@ function SetupAndDesign() {
       </p>
       <p>
         <Link to="/scene-renderer">Scene designer</Link>: write a scene's HTML, and play it as you type.
+      </p>
+      <p>
+        <Link to="/replay">Replay a recording</Link>: see what the game saw in each frame of a debug recording.
       </p>
     </>
   );
