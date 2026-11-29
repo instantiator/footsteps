@@ -12,37 +12,40 @@
 .ship-front {
   display: grid;
   place-items: center;
-  font-size: 2.5cqh;
+  font-size: 6cqh;
   color: rgba(255, 255, 255, 0.8);
   background: rgba(255, 255, 255, 0.12);
   border-top: 0.3cqh dashed rgba(255, 255, 255, 0.5);
 }
 
-/* The rear wall: a grey bulkhead holding the view screen, with a row of lights under it */
+/*
+ * The rear wall: a grey bulkhead holding the view screen, with a row of lights under it. A wall runs the whole width
+ * of the scene, past the room's side walls, so the screen keeps to the middle third, where the room meets it.
+ */
 .ship-wall {
-  aspect-ratio: 100 / 40;
+  aspect-ratio: 100 / 62;
   background: linear-gradient(#9aa3ad, #6c757d);
 }
 .ship-screen {
   position: absolute;
-  left: 22%;
-  top: 8%;
-  width: 56%;
-  height: 70%;
+  left: 34%;
+  top: 10%;
+  width: 32%;
+  height: 55%;
   object-fit: cover;
   background: #222;
   border: 0.6cqh solid #333;
 }
 .ship-lights {
   position: absolute;
-  left: 30%;
-  right: 30%;
-  bottom: 6%;
+  left: 38%;
+  right: 38%;
+  top: 72%;
   display: flex;
   justify-content: space-between;
 }
 .ship-lights i {
-  width: 4%;
+  width: 8%;
   aspect-ratio: 1;
   border-radius: 20%;
   background: #7a5c00;
@@ -62,18 +65,17 @@
 
 /* The side walls: bulkheads with angled panels */
 .ship-side {
-  aspect-ratio: 100 / 40;
+  aspect-ratio: 100 / 62;
   display: flex;
   justify-content: space-around;
   align-items: center;
   background: linear-gradient(#8c949c, #5f676f);
 }
 .ship-panel {
-  width: 12%;
-  aspect-ratio: 0.6;
+  width: 14%;
+  aspect-ratio: 0.8;
   background: linear-gradient(135deg, #cfd4d9, #8f979f);
   border: 0.3cqh solid #4a5158;
-  transform: skewY(-12deg);
 }
 
 /* The console and its two chairs, facing the screen */
@@ -81,20 +83,22 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--metre) * 2.4);
-  height: calc(var(--metre) * 0.9);
+  width: calc(var(--metre) * 1.6);
+  height: calc(var(--metre) * 0.5);
   background: linear-gradient(#e0e3e6, #9ea6ad);
   border-radius: 0.6cqh 0.6cqh 0 0;
 }
+/* A chair seen from behind: a rounded back over a seat, on a single stem */
 .ship-chair {
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--metre) * 0.6);
-  height: calc(var(--metre) * 1.1);
-  background: linear-gradient(#ffffff 0 60%, #9ea6ad 60% 70%, transparent 70%) center / 100% 100% no-repeat,
-    linear-gradient(90deg, transparent 42%, #8c949c 42% 58%, transparent 58%);
-  border-radius: 1cqh 1cqh 0 0;
+  width: calc(var(--metre) * 0.4);
+  height: calc(var(--metre) * 0.75);
+  background:
+    linear-gradient(90deg, transparent 44%, #6c757d 44% 56%, transparent 56%) bottom / 100% 35% no-repeat,
+    linear-gradient(#5a6b8c, #3f4d68) top / 100% 65% no-repeat;
+  border-radius: 40% 40% 0 0 / 25% 25% 0 0;
 }
 
 /* The person: a player-sized video standing on the floor, transparent round them */
