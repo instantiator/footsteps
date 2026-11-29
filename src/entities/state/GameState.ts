@@ -7,11 +7,11 @@ import type {
   GameAction,
   GameDespawnAction,
   GameFeedbackAction,
-  GameMediaAction,
   GameOverviewScenePurpose,
   GameSpawnAction,
   GameTrigger,
 } from "../data/scenes/GameSceneData";
+import type { GameMediaAction } from "../data/scenes/GameVideoData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
 import type { GameData } from "../data/GameData";
 import type { GameChallengeId } from "../data/GameChallengeData";

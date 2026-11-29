@@ -6,13 +6,13 @@ import type {
   GameDespawnAction,
   GameFeedbackAction,
   GameFinishResetAction,
-  GameMediaAction,
   GameParallelAction,
   GameRaiseAction,
   GameSeriesAction,
   GameSpawnAction,
   GameTime,
 } from "../../../entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { toGameSnapshot } from "../../../entities/state/GameSnapshot";
 import type {
   DelayedAction,
@@ -211,8 +211,8 @@ export const queueSpawn = (
   return isDefined(resolved) ? queueOnScreen(run, state, resolved, at) : undefined;
 };
 
-/** Adds something to what waits for the game to play on screen. */
-const queueOnScreen = (
+/** Adds something (an effect, a spawn, or a video or resource action) to what waits for the game to play on screen. */
+export const queueOnScreen = (
   { scene, event }: RuleRun,
   state: GameState,
   effect: QueuedVisualEffect["effect"],
@@ -254,14 +254,6 @@ const MEDIA_ACTION_KEYS = ["play", "pause", "resume", "seek", "load", "unload"] 
 /** Whether an action is one the game carries out on a video or the resource cache. */
 export const isMediaAction = (action: GameAction): action is GameMediaAction =>
   MEDIA_ACTION_KEYS.some((key) => key in action);
-
-/** Adds a video or resource action to what waits for the game to carry out on screen. */
-export const queueMedia = (
-  run: RuleRun,
-  state: GameState,
-  action: GameMediaAction,
-  at: Pick<QueuedVisualEffect, "where" | "actionId">,
-): GameState => queueOnScreen(run, state, action, at);
 
 /** A series or parallel group of actions. */
 export type GameGroupAction = GameSeriesAction | GameParallelAction;

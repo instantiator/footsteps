@@ -1,10 +1,10 @@
+import type { GameTrigger } from "../../../entities/data/scenes/GameSceneData";
 import type {
   GameMediaAction,
   GameResourceAction,
-  GameTrigger,
   GameVideoAction,
   GameVideoPassesTrigger,
-} from "../../../entities/data/scenes/GameSceneData";
+} from "../../../entities/data/scenes/GameVideoData";
 import type { ResourceCache } from "../../../providers/ResourceCache";
 import { sceneRoots } from "../logic/TemplateUtils";
 

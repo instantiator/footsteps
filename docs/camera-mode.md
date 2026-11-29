@@ -282,8 +282,10 @@ enlarges, so they work unchanged.
   [on the floor](#sorting-players-among-floor-items) of a 2.5D scene.
 - **The HUD** in the top-right: **Menu**, "Close challenge", "To title", and the fullscreen button ([the HUD](game-play.md#the-hud)).
 
-An ordinary scene change fades the old scene out over 1s, swaps, then fades the new one in over
-1s. When camera mode turns on or off, the game view instead eases between the container's shape and
+An ordinary scene change plays the new scene's [transition](videos.md#scene-transitions): by default a 2s fade
+through white, covering the old scene, swapping under the cover, then uncovering the new one. It waits first, with
+a loading bar, for the new scene's [required resources](videos.md#resources-and-caching). When camera mode turns on
+or off, the game view instead eases between the container's shape and
 the camera's over 2s; if the scene changes too, it fades out over the final second of the reshape
 and back in over 1s. With `prefers-reduced-motion: reduce`, every change is immediate.
 
@@ -303,8 +305,8 @@ container's background shows in any space around the view. The game view is a si
 templates can use `cqw` and `cqh` to follow it; `vw` and `vh` still follow the browser window. See the
 [coordinate system](special-effects.md#coordinate-system).
 
-The scene and camera layers sit inside one `.gameScene` wrapper, which fades as a whole; the HUD
-sits outside it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
+The scene and camera layers sit inside one `.gameScene` wrapper, which a transition covers or moves as a whole (or,
+with `includePlayers: false`, all but the players); the HUD sits outside it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
 keyframe between the current shape and the camera's or container's shape, keeping the old scene
 visible until the swap.
 
@@ -640,7 +642,7 @@ made before scenes, states and rules were recorded open too, without them.
 | `src/components/core/layout/MouseFeetAvatar.tsx`      | [mouse-feet](#mouse-feet): the feet drawn at the pointer, and lifted mid-jump                                                                             |
 | `src/components/core/logic/GameClickUtils.ts`         | targets, and the state changes for clicks and interactions                                                                                                |
 | `src/components/core/layout/GameLayersLayout.tsx`     | the layer stack, scene transitions, shared camera state, and the interaction hook                                                                         |
-| `src/components/core/layout/useSceneTransition.ts`    | fades scene changes and times the camera reshape and reduced motion                                                                                       |
+| `src/components/core/layout/useSceneTransition.ts`    | runs scene changes: waits for resources, plays transitions (`SceneTransitions.ts`), times the camera reshape and reduced motion                           |
 | `src/components/core/layout/PlayerInteractionHook.ts` | one monitor per player, and mask-space target rectangles                                                                                                  |
 | `src/components/core/layout/GameLayerWrappers.tsx`    | one wrapper component per layer                                                                                                                           |
 | `src/components/core/effects/`                        | [special effects](special-effects.md): their targets, and playing them on items and players                                                               |

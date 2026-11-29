@@ -10,7 +10,8 @@ import {
   type SetStateAction,
 } from "react";
 import type { ResolvedEffect } from "../../../entities/data/scenes/GameEffectData";
-import type { GameDespawnAction, GameMediaAction, GameSpawnAction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameDespawnAction, GameSpawnAction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import type { ResourceCache } from "../../../providers/ResourceCache";
 import { ResourceCacheContext } from "../../../providers/ResourceCacheContext";
 import { isMediaAction } from "../logic/RuleActions";

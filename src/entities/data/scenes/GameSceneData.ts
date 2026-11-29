@@ -1,6 +1,7 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
 import type { GameTransitionData } from "./GameTransitionData";
+import type { GameMediaAction, GameVideoPassesTrigger } from "./GameVideoData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -103,7 +104,7 @@ export interface GameSceneBase {
 export type GameResetSceneName = string;
 
 /** A scene that helps the player get ready for its parent scene, eg. "Return to the start". */
-export interface GameResetScene {
+export interface GameResetScene extends Pick<GameSceneBase, "transition" | "requiredResources" | "cachedResources"> {
   /** How this scene is rendered, and the rules that finish it (`finishReset`). */
   component: GameSceneComponentData;
   /** How it is laid out, over its parent's setting. */
@@ -112,8 +113,6 @@ export interface GameResetScene {
   avatar?: GameSceneAvatarData;
   /** How spectators are shown while it shows, over its parent's settings. */
   spectators?: GameSpectatorsData;
-  /** How the game moves to it, over its parent's setting. */
-  transition?: GameTransitionData;
   /**
    * When it shows: before its parent is first shown since the game loaded (the default), or before every showing.
    * It always shows again when its parent's challenge is reset. A nested reset scene shows with this one.
@@ -121,10 +120,6 @@ export interface GameResetScene {
   showOn?: "first-show" | "every-show";
   /** A reset scene for this reset scene, shown before it. */
   resetScene?: GameResetScene;
-  /** Resources that must be downloaded before it shows, as its parent's `requiredResources`. */
-  requiredResources?: string[];
-  /** Resources it uses, downloaded in the background, as its parent's `cachedResources`. */
-  cachedResources?: string[];
 }
 
 /** Fields common to every scene component. */
@@ -272,21 +267,6 @@ export interface GameRaisedTrigger {
   raised: string;
 }
 
-/**
- * A video passing a point as it plays: its position goes from before `passes` to at or after it, by playing or
- * jumping forward (unless a `seek` skips its passes). Checked every frame, so a point can't be missed.
- */
-export interface GameVideoPassesTrigger {
-  /** CSS selector for the video, eg. `#intro`. */
-  video: string;
-  /**
-   * The point, in seconds from the video's start.
-   *
-   * @minimum 0
-   */
-  passes: number;
-}
-
 /** What makes a rule fire. */
 export type GameTrigger =
   | GameInteractTrigger
@@ -420,68 +400,6 @@ export interface GameRaiseAction extends GameActionBase {
   raise: string;
 }
 
-/**
- * Plays the videos matching a selector, from a point if given, otherwise from where they are. It ends when they reach
- * their end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.
- */
-export interface GamePlayAction extends GameActionBase {
-  /** CSS selector for the videos, eg. `#intro`. */
-  play: string;
-  /**
-   * Where to play from, in seconds; where they are if left out.
-   *
-   * @minimum 0
-   */
-  from?: number;
-}
-
-/** Pauses the videos matching a selector. Ends at once. */
-export interface GamePauseAction extends GameActionBase {
-  /** CSS selector for the videos. */
-  pause: string;
-}
-
-/** Plays paused videos on from where they are. Ends when they reach their end, as `play` does. */
-export interface GameResumeAction extends GameActionBase {
-  /** CSS selector for the videos. */
-  resume: string;
-}
-
-/** Moves the videos matching a selector to a point, playing or not. Ends at once. */
-export interface GameSeekAction extends GameActionBase {
-  /** CSS selector for the videos. */
-  seek: string;
-  /**
-   * The point, in seconds from the start.
-   *
-   * @minimum 0
-   */
-  to: number;
-  /** Whether points jumped over don't fire `passes` rules. Defaults to false: jumping forward passes them. */
-  skipPasses?: boolean;
-}
-
-/** Downloads a resource into the game's cache, so a later scene has it at once. Ends when it is in (or fails). */
-export interface GameLoadAction extends GameActionBase {
-  /** The resource's name, a key of the game's `resources`. */
-  load: string;
-}
-
-/** Lets go of a resource the cache holds in memory; one kept on disk stays there. Ends at once. */
-export interface GameUnloadAction extends GameActionBase {
-  /** The resource's name. */
-  unload: string;
-}
-
-/** Something a rule does to a video. */
-export type GameVideoAction = GamePlayAction | GamePauseAction | GameResumeAction | GameSeekAction;
-
-/** Something a rule does to the game's resource cache. */
-export type GameResourceAction = GameLoadAction | GameUnloadAction;
-
-/** Something a rule does to a video or the resource cache, which the game carries out on screen. */
-export type GameMediaAction = GameVideoAction | GameResourceAction;
-
 /** Something a rule does. */
 export type GameAction =
   | GameSetAction
@@ -498,8 +416,7 @@ export type GameAction =
   | GameFinishResetAction
   | GameSoundAction
   | GameRewardAction
-  | GameVideoAction
-  | GameResourceAction
+  | GameMediaAction
   | GameEffect;
 
 /** A scene shown when no stage is active. */

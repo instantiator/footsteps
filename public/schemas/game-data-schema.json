@@ -4,6 +4,24 @@
         "GameAction": {
             "anyOf": [
                 {
+                    "$ref": "#/definitions/GamePlayAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePauseAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeAction"
+                },
+                {
+                    "$ref": "#/definitions/GameSeekAction"
+                },
+                {
+                    "$ref": "#/definitions/GameLoadAction"
+                },
+                {
+                    "$ref": "#/definitions/GameUnloadAction"
+                },
+                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -83,24 +101,6 @@
                 },
                 {
                     "$ref": "#/definitions/GameRewardAction"
-                },
-                {
-                    "$ref": "#/definitions/GamePlayAction"
-                },
-                {
-                    "$ref": "#/definitions/GamePauseAction"
-                },
-                {
-                    "$ref": "#/definitions/GameResumeAction"
-                },
-                {
-                    "$ref": "#/definitions/GameSeekAction"
-                },
-                {
-                    "$ref": "#/definitions/GameLoadAction"
-                },
-                {
-                    "$ref": "#/definitions/GameUnloadAction"
                 }
             ],
             "description": "Something a rule does."
@@ -1547,7 +1547,7 @@
                     "description": "What stands in for the player while it shows, over its parent's settings."
                 },
                 "cachedResources": {
-                    "description": "Resources it uses, downloaded in the background, as its parent's `cachedResources`.",
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
                     "items": {
                         "type": "string"
                     },
@@ -1558,7 +1558,7 @@
                     "description": "How this scene is rendered, and the rules that finish it (`finishReset`)."
                 },
                 "requiredResources": {
-                    "description": "Resources that must be downloaded before it shows, as its parent's `requiredResources`.",
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
                     "items": {
                         "type": "string"
                     },
@@ -1590,7 +1590,7 @@
                 },
                 "transition": {
                     "$ref": "#/definitions/GameTransitionData",
-                    "description": "How the game moves to it, over its parent's setting."
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -2525,6 +2525,9 @@
         "GameTrigger": {
             "anyOf": [
                 {
+                    "$ref": "#/definitions/GameVideoPassesTrigger"
+                },
+                {
                     "$ref": "#/definitions/GameInteractTrigger"
                 },
                 {
@@ -2556,9 +2559,6 @@
                 },
                 {
                     "$ref": "#/definitions/GameRaisedTrigger"
-                },
-                {
-                    "$ref": "#/definitions/GameVideoPassesTrigger"
                 }
             ],
             "description": "What makes a rule fire."

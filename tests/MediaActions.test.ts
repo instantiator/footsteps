@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import { runMediaAction, skippedTo } from "../src/components/core/video/MediaActions";
-import type { GameMediaAction, GameRule } from "../src/entities/data/scenes/GameSceneData";
+import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../src/entities/data/scenes/GameVideoData";
 import { ResourceCache } from "../src/providers/ResourceCache";
 import { challenge, game, stage } from "./data/GameBuilders";
 

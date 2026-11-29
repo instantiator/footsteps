@@ -1,8 +1,7 @@
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
-import type { GameState, VideoState } from "../../../entities/state/GameState";
+import type { GameState, SceneScope, VideoState } from "../../../entities/state/GameState";
 import { completeChallenge } from "../logic/GameStateUtils";
 import { getShownScenes } from "../logic/RenderDataUtils";
-import type { SceneScope } from "../../../entities/state/GameState";
 import type { fireRules } from "../logic/GameRuleUtils";
 import { finishReset, NO_EVENT } from "../logic/RuleActions";
 import { passesBetween, skippedTo } from "./MediaActions";
