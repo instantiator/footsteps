@@ -347,24 +347,58 @@ describe("rules demo, played by camera", () => {
       await waitFor(() => expect($("#viewscreen")).not.toBeNull());
     };
 
-    it("plays the view screen once everyone is in the front third, and keeps playing as they leave", async () => {
+    /** Ends the view screen's video, as it reaches its end. */
+    const endScreen = () => act(() => void $("#viewscreen")!.dispatchEvent(new Event("ended")));
+
+    it("plays the view screen once everyone is in the front third, after a moment, and keeps playing as they leave", async () => {
       const { play, pause } = stubMediaPlayback();
       await openVideos();
       standAt({ 1: { x: 50, y: 50 } });
       standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 50 } });
-      await wait(100);
+      await wait(2000);
       expect(calledOn(play)).not.toContain("viewscreen");
       standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 70 } });
+      await wait(1000);
+      expect(calledOn(play)).not.toContain("viewscreen"); // the first showing waits a moment
       await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
       standAt({ 1: { x: 50, y: 10 } });
+      standAt({ 1: { x: 50, y: 80 } });
       await wait(100);
       expect(calledOn(pause)).not.toContain("viewscreen");
+      expect(calledOn(play).filter((id) => id === "viewscreen")).toHaveLength(1); // no restart while it plays
+    });
+
+    it("moves on from a seat only once the transmission is over, and plays it again from the front", async () => {
+      const { play } = stubMediaPlayback();
+      await openVideos();
+      standAt({ 1: { x: 50, y: 80 } });
+      await wait(1600);
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      touch("#ship-seat-left", "foot-enter");
+      await wait(100);
+      expect($("#viewscreen")).not.toBeNull(); // still on the bridge
+
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      standAt({ 1: { x: 50, y: 40 } });
+      standAt({ 1: { x: 50, y: 80 } });
+      await waitFor(() => expect(calledOn(play).filter((id) => id === "viewscreen")).toHaveLength(2));
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      touch("#ship-seat-right", "foot-enter");
+      await wait(3000);
+      await waitFor(() => expect($("#npc-mat")).not.toBeNull());
     });
 
     it("plays the person from the start while someone stands on their mat, and pauses as they step off", async () => {
       const { play, pause } = stubMediaPlayback();
       await openVideos();
-      fireEvent.click($("#spaceship-done")!);
+      standAt({ 1: { x: 50, y: 80 } });
+      await wait(1600);
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      touch("#ship-seat-left", "foot-enter");
       await wait(3000);
       await waitFor(() => expect($("#npc-mat")).not.toBeNull());
       touch("#npc-mat", "foot-enter");

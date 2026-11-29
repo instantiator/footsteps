@@ -2018,19 +2018,25 @@
                   "component": {
                     "type": "template",
                     "data": {},
-                    "initialState": { "started": false, "ended": false },
+                    "initialState": { "playing": false, "ended": false },
                     "resetStateOnShow": true,
                     "rules": [
                       {
                         "on": { "when": "exists(game.players.rearmostY) and game.players.rearmostY > 66.7" },
-                        "if": "not state.started",
+                        "if": "not state.playing",
                         "do": [
-                          { "set": { "started": "true" } },
-                          { "series": [{ "play": "#viewscreen", "from": 0 }, { "set": { "ended": "true" } }] }
+                          {
+                            "series": [
+                              { "set": { "playing": "true" } },
+                              { "play": "#viewscreen", "from": 0, "delayMs": "if state.ended then 0 else 1500" },
+                              { "set": { "playing": "false", "ended": "true" } }
+                            ]
+                          }
                         ]
                       },
                       {
-                        "on": { "interact": ["click"], "target": "#spaceship-done" },
+                        "on": { "interact": ["foot-enter"], "target": ".ship-seat", "holdMs": 500 },
+                        "if": "state.ended and not state.playing",
                         "do": [{ "completeChallenge": true }]
                       }
                     ],

@@ -5,16 +5,23 @@
   <div class="rings-floor" data-floor-area="0 0 100 100"></div>
   <div class="ship-front" data-floor-area="0 66.7 100 100">Front third</div>
   <div class="rear-wall ship-wall" data-fill-width>
-    <video id="viewscreen" class="ship-screen" muted playsinline src="{{resources.video-screen}}"></video>
+    <div class="ship-screen-frame">
+      <video id="viewscreen" class="ship-screen" muted playsinline src="{{resources.video-screen}}"></video>
+      <div class="ship-status{{#if state.playing}} live{{/if}}">{{#if state.playing}}RECEIVING{{else}}STANDBY{{/if}}</div>
+    </div>
     <div class="ship-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
-  <div class="left-wall ship-side"><i class="ship-panel"></i><i class="ship-panel"></i></div>
-  <div class="right-wall ship-side"><i class="ship-panel"></i><i class="ship-panel"></i></div>
-  <div class="ship-console" data-floor-x="50" data-floor-y="35"></div>
+  <div class="left-wall ship-side" data-wall-distance="40"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
+  <div class="right-wall ship-side" data-wall-distance="40"><i class="ship-panel"></i><i class="ship-panel"></i><i class="ship-panel"></i></div>
+  <div class="ship-console" data-floor-x="50" data-floor-y="35">
+    <div class="ship-desk"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <!-- Where each crew member stands to take their seat: once the transmission is over, that moves the game on -->
+  <div id="ship-seat-left" class="ship-seat{{#if state.ended}} ready{{/if}}" data-floor-area="28 38 44 54"></div>
+  <div id="ship-seat-right" class="ship-seat{{#if state.ended}} ready{{/if}}" data-floor-area="56 38 72 54"></div>
   <div class="ship-chair" data-floor-x="36" data-floor-y="45"></div>
   <div class="ship-chair" data-floor-x="64" data-floor-y="45"></div>
   <p class="video-hint">
-    {{#if state.ended}}Transmission over. Press Done to move on.{{else if state.started}}Incoming transmission…{{else}}Everyone to the front third of the bridge, to start the view screen.{{/if}}
+    {{#if state.playing}}Incoming transmission…{{else if state.ended}}Transmission over. Take a seat to move on, or go back to the front to watch it again.{{else}}Everyone to the front third of the bridge, to start the view screen.{{/if}}
   </p>
-  <button id="spaceship-done" type="button" class="demo-depth-done">Done</button>
 </div>

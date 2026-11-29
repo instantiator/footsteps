@@ -5,7 +5,10 @@
 }
 /* Round the floor, which has the rings stage's grid (.rings-floor, in rules-demo.css) */
 .ship-floor {
-  background: #2a2f38;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 5%),
+    repeating-linear-gradient(rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 5%),
+    #3a4048;
 }
 .ship-front {
   display: grid;
@@ -17,22 +20,55 @@
 }
 
 /*
- * The rear wall: a grey bulkhead holding the view screen, with a row of lights under it. A wall runs the whole width
- * of the scene, past the room's side walls, so the screen keeps to the middle third, where the room meets it.
+ * The rear wall: a bulkhead holding the view screen in a lit frame, with a status strip and a row of lights under it. A
+ * wall runs the whole width of the scene, past the room's side walls, so the screen keeps to the middle third, where
+ * the room meets it. Bulkheads have seams every few panels and a riveted trim band.
  */
-.ship-wall {
+.ship-wall,
+.ship-side {
   aspect-ratio: 100 / 62;
-  background: linear-gradient(#9aa3ad, #6c757d);
+  background:
+    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 86% / 3% 3% repeat-x,
+    linear-gradient(transparent 84%, #4a5560 84% 88%, transparent 88%),
+    repeating-linear-gradient(90deg, transparent 0 11.5%, rgba(0, 0, 0, 0.25) 11.5% 12%),
+    linear-gradient(#9aa3ad, #5f676f);
+}
+/* The rear wall stands further back than the side walls, so it is taller to reach the top of the view */
+.ship-wall {
+  aspect-ratio: 100 / 85;
+}
+.ship-screen-frame {
+  position: absolute;
+  left: 33%;
+  top: 22%;
+  width: 34%;
+  height: 46%;
+  padding: 0.6%;
+  box-sizing: border-box;
+  background: linear-gradient(#2b3440, #151a21);
+  border-radius: 1.2% / 2%;
+  box-shadow:
+    0 0 0 0.4cqh #59d8ff55,
+    0 0 3cqh #59d8ff66;
 }
 .ship-screen {
-  position: absolute;
-  left: 34%;
-  top: 10%;
-  width: 32%;
-  height: 55%;
+  display: block;
+  width: 100%;
+  height: 88%;
   object-fit: cover;
-  background: #222;
-  border: 0.6cqh solid #333;
+  background: #05070a;
+}
+.ship-status {
+  height: 12%;
+  display: grid;
+  place-items: center;
+  font: 600 1.6cqh/1 ui-monospace, monospace;
+  letter-spacing: 0.3em;
+  color: #59d8ff99;
+}
+.ship-status.live {
+  color: #7dffb0;
+  animation: ship-blink 1.2s steps(1) infinite;
 }
 .ship-lights {
   position: absolute;
@@ -47,7 +83,7 @@
   aspect-ratio: 1;
   border-radius: 20%;
   background: #7a5c00;
-  animation: ship-blink 2.4s steps(1) infinite;
+  animation: ship-lamp 2.4s steps(1) infinite;
 }
 .ship-lights i:nth-child(3n) {
   animation-delay: 0.8s;
@@ -55,37 +91,72 @@
 .ship-lights i:nth-child(3n + 1) {
   animation-delay: 1.6s;
 }
-@keyframes ship-blink {
+@keyframes ship-lamp {
   50% {
     background: #ffe08a;
+    box-shadow: 0 0 1cqh #ffe08a;
+  }
+}
+@keyframes ship-blink {
+  50% {
+    opacity: 0.35;
   }
 }
 
-/* The side walls: bulkheads with angled panels */
+/* The side walls: bulkheads with lit, framed panels, square on the wall */
 .ship-side {
-  aspect-ratio: 100 / 62;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  background: linear-gradient(#8c949c, #5f676f);
 }
 .ship-panel {
-  width: 14%;
-  aspect-ratio: 0.8;
-  background: linear-gradient(135deg, #cfd4d9, #8f979f);
-  border: 0.3cqh solid #4a5158;
+  width: 13%;
+  aspect-ratio: 0.75;
+  background:
+    repeating-linear-gradient(transparent 0 14%, #59d8ff33 14% 18%) 20% 30% / 60% 40% no-repeat,
+    linear-gradient(135deg, #3a4552, #1f262e);
+  border: 0.4cqh solid #4a5158;
+  border-radius: 6%;
+  box-shadow: inset 0 0 1.5cqh #59d8ff44;
 }
 
-/* The console and its two chairs, facing the screen */
+/*
+ * The console: an upright front with vents, and a desktop on top, drawn as a lighter band that narrows to the back so
+ * it reads as a flat surface seen from in front and above. Glowing readouts sit on the desk.
+ */
 .ship-console {
   position: absolute;
   left: 0;
   top: 0;
   width: calc(var(--metre) * 1.6);
-  height: calc(var(--metre) * 0.5);
-  background: linear-gradient(#e0e3e6, #9ea6ad);
-  border-radius: 0.6cqh 0.6cqh 0 0;
+  height: calc(var(--metre) * 0.6);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6%, rgba(0, 0, 0, 0.18) 6% 7%) 10% 80% / 80% 18% no-repeat,
+    linear-gradient(transparent 30%, #c3c9cf 30%, #7f8890);
 }
+.ship-desk {
+  position: absolute;
+  inset: 0 0 70%;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 0 12%;
+  background: linear-gradient(#aab2ba, #e4e8eb);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+}
+.ship-desk i {
+  width: 14%;
+  height: 45%;
+  border-radius: 10%;
+  background: linear-gradient(#123, #0a1622);
+  box-shadow: inset 0 0 0.8cqh #59d8ff;
+  animation: ship-blink 3s ease-in-out infinite;
+}
+.ship-desk i:nth-child(2n) {
+  box-shadow: inset 0 0 0.8cqh #7dffb0;
+  animation-delay: 1s;
+}
+
 /* A chair seen from behind: a rounded back over a seat, on a single stem */
 .ship-chair {
   position: absolute;
@@ -97,6 +168,17 @@
     linear-gradient(90deg, transparent 44%, #6c757d 44% 56%, transparent 56%) bottom / 100% 35% no-repeat,
     linear-gradient(#5a6b8c, #3f4d68) top / 100% 65% no-repeat;
   border-radius: 40% 40% 0 0 / 25% 25% 0 0;
+}
+
+/* Where to stand to take a seat: dim until the transmission is over, then lit */
+.ship-seat {
+  border: 0.3cqh dashed #59d8ff33;
+  border-radius: 20%;
+}
+.ship-seat.ready {
+  background: #59d8ff33;
+  border-color: #59d8ffcc;
+  box-shadow: 0 0 2cqh #59d8ff88;
 }
 
 /* The person: a player-sized video standing on the floor, transparent round them */
