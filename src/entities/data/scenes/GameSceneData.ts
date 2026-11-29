@@ -1,5 +1,6 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
+import type { GameTransitionData } from "./GameTransitionData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -85,6 +86,8 @@ export interface GameSceneBase {
   avatar?: GameSceneAvatarData;
   /** How spectators are shown in this scene, over broader scenes' settings. */
   spectators?: GameSpectatorsData;
+  /** How the game moves to this scene, over broader settings. */
+  transition?: GameTransitionData;
   /**
    * Shown in this scene's place first, to help the player get ready for it, until one of its rules finishes it: the
    * scene itself, or the name of one of the game's `resetScenes`.
@@ -109,6 +112,8 @@ export interface GameResetScene {
   avatar?: GameSceneAvatarData;
   /** How spectators are shown while it shows, over its parent's settings. */
   spectators?: GameSpectatorsData;
+  /** How the game moves to it, over its parent's setting. */
+  transition?: GameTransitionData;
   /**
    * When it shows: before its parent is first shown since the game loaded (the default), or before every showing.
    * It always shows again when its parent's challenge is reset. A nested reset scene shows with this one.

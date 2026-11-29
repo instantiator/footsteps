@@ -26,6 +26,7 @@ import {
   challengesResetOnReturn,
   resolveAvatarMode,
   resolveSceneMode,
+  resolveTransition,
   resolveSpectators,
 } from "./logic/AvatarModeUtils";
 import { SpectatorsContext } from "../../providers/SpectatorsContext";
@@ -314,7 +315,7 @@ function useAnswerHandler(): GameAnswerFunction {
   );
 }
 
-/** The avatar, layout and spectator settings for the scenes shown, the same objects while they are. */
+/** The avatar, layout, transition and spectator settings for the scenes shown, the same objects while they are. */
 function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRenderData) {
   const { setGameState } = useGameState();
   return useMemo(() => {
@@ -324,8 +325,11 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
         resets.reduce((reset, { stageId, challengeId }) => resetChallenge(reset, stageId!, challengeId!), state),
       );
     return {
-      avatar: resolveAvatarMode(gameData, renderData),
-      sceneMode: resolveSceneMode(gameData, renderData),
+      layout: {
+        avatar: resolveAvatarMode(gameData, renderData),
+        sceneMode: resolveSceneMode(gameData, renderData),
+        transition: resolveTransition(gameData, renderData),
+      },
       spectators: {
         settings: resolveSpectators(gameData, renderData),
         ...(resets.length > 0 && { onReturnElsewhere }),
@@ -386,7 +390,7 @@ export default function Game() {
     () => createLayers(renderData, { onAnswer, onSceneEvent }),
     [renderData, onAnswer, onSceneEvent],
   );
-  const { avatar, sceneMode, spectators } = useSceneSettings(gameState.gameData, renderData);
+  const { layout, spectators } = useSceneSettings(gameState.gameData, renderData);
 
   return (
     <div
@@ -417,8 +421,7 @@ export default function Game() {
             gameLayers={layers}
             sceneKey={sceneKey}
             loading={loading}
-            avatar={avatar}
-            sceneMode={sceneMode}
+            {...layout}
             cameraRules={cameraRules}
             onPlayerInteraction={onPlayerInteraction}
             onPlayerPositions={onPlayerPositions}

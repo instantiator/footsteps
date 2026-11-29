@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_TRANSITION } from "../src/components/core/layout/SceneTransitions";
 import useSceneTransition, {
   LOADING_BAR_DELAY_MS,
   SCENE_FADE_MS,
@@ -16,6 +17,8 @@ const options = (layers: string, sceneKey = "scene-a", ready = true) => ({
   reducedMotion: false,
   measureViewport: () => 1.5,
   measureContainer: () => 1.5,
+  transition: DEFAULT_TRANSITION,
+  viewportRef: { current: null },
 });
 
 describe("useSceneTransition", () => {
@@ -71,7 +74,7 @@ describe("useSceneTransition", () => {
     it("changes without a loading bar when they are already in", async () => {
       const { result } = changeTo(true);
       await advance(SCENE_FADE_MS / 2);
-      expect(result.current).toMatchObject({ opacity: 0, loading: false });
+      expect(result.current).toMatchObject({ layers: "first", loading: false, transitioning: true });
       await advance(SCENE_FADE_MS * 2);
       expect(result.current.layers).toBe("other");
     });

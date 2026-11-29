@@ -296,6 +296,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -1012,6 +1016,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators, people standing off a 2.5D scene's floor, are shown, unless a scene says otherwise."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves from one scene to another, unless a stage or scene says otherwise. Defaults to a white fade."
                 }
             },
             "type": "object"
@@ -1067,6 +1075,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -1705,6 +1717,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown while it shows, over its parent's settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to it, over its parent's setting."
                 }
             },
             "required": [
@@ -2447,6 +2463,10 @@
                 "showOverview": {
                     "description": "Whether the game's overview shows behind this stage, for stages drawn over it. Default: false.",
                     "type": "boolean"
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this stage's scenes, over the game's setting and under its scenes' own."
                 }
             },
             "required": [
@@ -2507,6 +2527,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -2568,6 +2592,46 @@
             "required": [
                 "effect"
             ],
+            "type": "object"
+        },
+        "GameTransitionData": {
+            "description": "How the game moves to a scene: set on the game's `modules`, a stage, or a scene (a reset scene's over its parent's).\nThe scene being moved to decides; each key left out comes from the broader setting. See docs/videos.md.",
+            "properties": {
+                "colour": {
+                    "description": "The colour `fade` and `static` go through: any CSS colour. Defaults to white.",
+                    "type": "string"
+                },
+                "direction": {
+                    "description": "The way `slide` moves: the new scene comes in from the other side. Defaults to `left`.",
+                    "enum": [
+                        "down",
+                        "left",
+                        "right",
+                        "up"
+                    ],
+                    "type": "string"
+                },
+                "durationMs": {
+                    "description": "How long the whole transition takes, in milliseconds. Defaults to 2000.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "includePlayers": {
+                    "description": "Whether the players go with the old scene and come with the new; false keeps them in view. Defaults to true.",
+                    "type": "boolean"
+                },
+                "type": {
+                    "description": "`fade` (the default): fades to `colour`, then to the new scene. `fade-direct`: fades straight from one scene to\nthe other. `slide`: the new scene slides in, pushing the old one out. `static`: blocks of static in `colour` take\nover, then clear to the new scene. `static-direct`: the old scene breaks up into static, showing the new one.",
+                    "enum": [
+                        "fade",
+                        "fade-direct",
+                        "slide",
+                        "static",
+                        "static-direct"
+                    ],
+                    "type": "string"
+                }
+            },
             "type": "object"
         },
         "GameTransitionEndTrigger": {

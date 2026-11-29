@@ -54,6 +54,8 @@ import { PlayerRegistryContext } from "../../../providers/PlayerRegistryContext"
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import type { Point } from "../../../vision/VisionTypes";
 import LoadingBar from "./LoadingBar";
+import { DEFAULT_TRANSITION } from "./SceneTransitions";
+import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
 
 /** Props for {@link GameLayersLayout}. */
@@ -62,6 +64,8 @@ interface GameLayersLayoutProps {
   gameLayers?: GameLayers;
   /** Identifies the scene these layers belong to, so a cut to another scene can fade. */
   sceneKey?: string;
+  /** How the game moves to these scenes; a white fade if not given. */
+  transition?: GameTransitionData;
   /** Whether the scene's required resources are in, and how far their download has got; ready if not given. */
   loading?: { ready: boolean; progress: number | undefined };
   /** The game's avatar settings, already resolved for the scenes currently shown. */
@@ -513,17 +517,31 @@ const viewportStyle = (scene: SceneTransition<GameLayers>, floor: FloorView | un
   return style;
 };
 
-/** The chosen camera's mirror setting and floor, as the landing page left them. */
+/**
+ * The chosen camera's mirror setting and floor, as the landing page left them. Read once: changing them means going
+ * back to the landing page.
+ */
 const loadCameraSetup = () => {
   const choice = loadCameraChoice();
   return { mirror: choice.mirror, corners: calibrationOrDefault(cameraKeyOf(choice)) };
 };
+
+/**
+ * What a scene change waits for, and how it plays: a white fade unless the scenes say otherwise, and at once for
+ * players who prefer reduced motion.
+ */
+const useChangeOptions = (loading: GameLayersLayoutProps["loading"], transition: GameTransitionData | undefined) => ({
+  ready: loading?.ready ?? true,
+  transition: { ...DEFAULT_TRANSITION, ...transition },
+  reducedMotion: useMediaQuery("(prefers-reduced-motion: reduce)"),
+});
 
 /** Stacks the game's scene layers, the optional camera character, debug overlay, and HUD, and runs mouse-feet input. */
 export default function GameLayersLayout({
   gameLayers = {},
   sceneKey = "default",
   loading,
+  transition,
   avatar: requestedAvatar,
   sceneMode = "2D",
   cameraRules,
@@ -532,9 +550,9 @@ export default function GameLayersLayout({
   ...aids
 }: GameLayersLayoutProps) {
   const [cameraAspectRatio, setCameraAspectRatio] = useState<number>();
-  // Read once: changing them means going back to the landing page
   const [{ mirror, corners }] = useState(loadCameraSetup);
-  const { viewportRef, measureViewport, measureContainer } = useViewportMeasurements();
+  const measured = useViewportMeasurements();
+  const { viewportRef } = measured;
   const { mouseFeet, camera, onCameraError } = useCameraFallback(requestedAvatar);
   const scene = useSceneTransition({
     layers: gameLayers,
@@ -542,14 +560,11 @@ export default function GameLayersLayout({
     camera,
     sceneMode,
     shape: viewportShapeOf(sceneMode, camera, cameraAspectRatio),
-    ready: loading?.ready ?? true,
-    reducedMotion: useMediaQuery("(prefers-reduced-motion: reduce)"),
-    measureViewport,
-    measureContainer,
+    ...useChangeOptions(loading, transition),
+    ...measured,
   });
   // Keep the media until the shown camera goes too, so a camera-off reshape keeps its preview alive
   const media = useCameraMedia(camera.enabled || scene.camera.enabled);
-
   const floor = useShownFloor(scene, { corners, mirror }, { screen: viewportRef, camera: cameraAspectRatio });
   const input = usePlayerInput(viewportRef, {
     scene,

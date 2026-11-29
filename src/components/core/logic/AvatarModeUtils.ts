@@ -1,3 +1,4 @@
+import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import type { GameInteraction, GameSceneMode } from "../../../entities/data/scenes/GameSceneData";
 import type {
   GameAvatarFeetData,
@@ -8,7 +9,7 @@ import type { GameSpectatorsData } from "../../../entities/data/scenes/GameSpect
 import { POINTER_INTERACTIONS } from "../../../entities/data/scenes/GameSceneData";
 import type { GameData } from "../../../entities/data/GameData";
 import { isDefined } from "../../../util/ObjectUtils";
-import type { LayeredGameSceneRenderData } from "./RenderDataUtils";
+import type { GameSceneRenderData, LayeredGameSceneRenderData } from "./RenderDataUtils";
 
 /** Whether camera mode and its preview are on for the scenes currently shown. */
 export interface ResolvedCameraMode {
@@ -171,4 +172,29 @@ export const challengesResetOnReturn = (
   return renderData.challengesRenderData?.filter(
     ({ spectators }) => ({ ...broader, ...spectators }).resetOnReturn === true,
   );
+};
+
+/** What the transition to the scenes shown is worked out from: each scene's setting, and the stage it belongs to. */
+type TransitionSources = {
+  [K in keyof LayeredGameSceneRenderData]?: K extends "challengesRenderData"
+    ? Pick<GameSceneRenderData, "transition" | "stageId">[]
+    : Pick<GameSceneRenderData, "transition" | "stageId">;
+};
+
+/**
+ * Resolves how the game moves to the scenes shown: the first active challenge with a setting over the stage scene's,
+ * the stage's own, the overview scene's and the game's, key by key.
+ */
+export const resolveTransition = (gameData: GameData, renderData: TransitionSources): GameTransitionData => ({
+  ...gameData.modules?.transition,
+  ...renderData.overviewRenderData?.transition,
+  ...shownStage(gameData, renderData)?.transition,
+  ...renderData.stageRenderData?.transition,
+  ...renderData.challengesRenderData?.find(({ transition }) => isDefined(transition))?.transition,
+});
+
+/** The stage whose scenes are shown, if any. */
+const shownStage = (gameData: GameData, renderData: TransitionSources) => {
+  const stageId = renderData.stageRenderData?.stageId ?? renderData.challengesRenderData?.[0]?.stageId;
+  return gameData.stages.find(({ id }) => id === stageId);
 };

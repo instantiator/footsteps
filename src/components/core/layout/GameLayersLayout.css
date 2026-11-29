@@ -191,7 +191,13 @@
   right: 0;
 }
 
-/* The scene and camera layers, faded together when the game cuts to another scene */
+/* While a transition leaves the players out, they show over its cover, which goes in the depth stack */
+.gameViewport[data-players-over] .characterCanvasStack,
+.gameViewport[data-players-over] .mouse-feet-avatar {
+  z-index: 2 !important;
+}
+
+/* The scene and camera layers, faded together as the viewport reshapes */
 .gameScene {
   position: absolute;
   inset: 0;

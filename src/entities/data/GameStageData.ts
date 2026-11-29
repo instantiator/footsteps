@@ -1,3 +1,4 @@
+import type { GameTransitionData } from "./scenes/GameTransitionData";
 import type { GameChallengeData } from "./GameChallengeData";
 import type { GameStageScene } from "./scenes/GameSceneData";
 
@@ -17,6 +18,9 @@ export interface GameStageData {
 
   /** Whether the game's overview shows behind this stage, for stages drawn over it. Default: false. */
   showOverview?: boolean;
+
+  /** How the game moves to this stage's scenes, over the game's setting and under its scenes' own. */
+  transition?: GameTransitionData;
 
   /** How many challenges to show together at once in the stage layout. Default: 1. */
   challengeChunking?: number;

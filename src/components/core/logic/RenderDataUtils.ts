@@ -14,6 +14,7 @@ import type {
 } from "../../../entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../../../entities/data/scenes/GameAvatarData";
 import type { GameSpectatorsData } from "../../../entities/data/scenes/GameSpectatorsData";
+import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import type { GameData, GameId } from "../../../entities/data/GameData";
 import type { GameChallengeState } from "../../../entities/state/GameChallengeState";
 import { toGameSnapshot, type GameSnapshot } from "../../../entities/state/GameSnapshot";
@@ -142,6 +143,8 @@ interface ResolvedScene {
   scene: GameSceneMode | undefined;
   /** How spectators show: a reset scene's settings over its parent's. */
   spectators: GameSpectatorsData | undefined;
+  /** How the game moves to it: a reset scene's settings over its parent's. */
+  transition: GameTransitionData | undefined;
   /** Whether what shows is a reset scene. */
   isReset: boolean;
 }
@@ -153,7 +156,7 @@ interface ResolvedScene {
 export const resolveResets = (
   state: GameState,
   scope: SceneScope,
-  scene: Pick<GameSceneBase, "component" | "avatar" | "scene" | "spectators" | "resetScene">,
+  scene: Pick<GameSceneBase, "component" | "avatar" | "scene" | "spectators" | "transition" | "resetScene">,
 ): ResolvedScene => {
   let shown: ResolvedScene = {
     scope,
@@ -161,6 +164,7 @@ export const resolveResets = (
     avatar: scene.avatar,
     scene: scene.scene,
     spectators: scene.spectators,
+    transition: scene.transition,
     isReset: false,
   };
   for (let reset = resetSceneOf(scene); isDefined(reset); reset = reset.resetScene) {
@@ -172,6 +176,7 @@ export const resolveResets = (
       avatar: avatarOver(shown.avatar, reset.avatar),
       scene: reset.scene ?? shown.scene,
       spectators: { ...shown.spectators, ...reset.spectators },
+      transition: { ...shown.transition, ...reset.transition },
       isReset: true,
     };
   }
@@ -285,7 +290,7 @@ const getOverviewRenderData = (gameState: GameState, shared: SharedTemplateData)
   if (!showsOverview(gameState)) return undefined;
   const overviewScene = calcOverviewScene(gameState);
   if (!isDefined(overviewScene)) return undefined;
-  const { scope, component, avatar, scene, spectators } = resolveResets(
+  const { scope, component, avatar, scene, spectators, transition } = resolveResets(
     gameState,
     overviewScope(overviewScene.purpose),
     overviewScene,
@@ -296,6 +301,7 @@ const getOverviewRenderData = (gameState: GameState, shared: SharedTemplateData)
     avatar,
     scene,
     spectators,
+    transition,
     scope,
     run: sceneRun(gameState, scope),
     templateData: templateDataFor(shared, gameState, { scope, component }),
@@ -311,7 +317,7 @@ const getStageSceneRenderData = (gameState: GameState, shared: SharedTemplateDat
   if (!isDefined(stageState)) return undefined;
   const sharedStageScene = calcStageScene(stageState.stage, "shared");
   if (!isDefined(sharedStageScene)) return undefined;
-  const { scope, component, avatar, scene, spectators } = resolveResets(
+  const { scope, component, avatar, scene, spectators, transition } = resolveResets(
     gameState,
     stageScope(stageState.stage.id),
     sharedStageScene,
@@ -322,6 +328,7 @@ const getStageSceneRenderData = (gameState: GameState, shared: SharedTemplateDat
     avatar,
     scene,
     spectators,
+    transition,
     scope,
     run: sceneRun(gameState, scope),
     templateData: templateDataFor(shared, gameState, { scope, component }),
@@ -346,7 +353,7 @@ const getChallengesRenderData = (
     if (!isDefined(challengeScene)) {
       throw new Error(`No scene for challenge ${challengeState.challenge.id} in stage ${stageState.stage.id}.`);
     }
-    const { scope, component, avatar, scene, spectators } = resolveResets(
+    const { scope, component, avatar, scene, spectators, transition } = resolveResets(
       gameState,
       challengeScope(stageState.stage.id, challengeState.challenge.id, challengeScene.purpose),
       challengeScene,
@@ -357,6 +364,7 @@ const getChallengesRenderData = (
       avatar,
       scene,
       spectators,
+      transition,
       scope,
       run: sceneRun(gameState, scope),
       templateData: templateDataFor(shared, gameState, { scope, component }, challengeState),

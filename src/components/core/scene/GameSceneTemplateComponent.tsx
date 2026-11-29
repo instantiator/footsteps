@@ -70,7 +70,8 @@ const renderStyle = (style: React.CSSProperties | undefined, data: object): Reac
 
 /** Game content may come from a remote repository: strip script, event handlers and forms from the HTML. */
 const SANITIZE_OPTIONS = { FORBID_TAGS: ["form"] };
-DOMPurify.addHook("afterSanitizeAttributes", preloadVideos);
+// Without a window (as the build prerenders pages) DOMPurify can't sanitise, and has no hooks to add
+if (DOMPurify.isSupported) DOMPurify.addHook("afterSanitizeAttributes", preloadVideos);
 
 /**
  * Renders a compiled template body over the data. The result is unsanitised: sanitise it where it's inserted.
