@@ -19,6 +19,7 @@ import { PlayerRegistryContext } from "../../providers/PlayerRegistryContext";
 import { isDefined } from "../../util/ObjectUtils";
 import GameSceneComponent, { type LayerHint } from "./scene/GameSceneComponent";
 import { centreOnScreen, resolveTargets } from "./effects/EffectTargets";
+import { PLACEMENT_WAIT_FRAMES, awaitsPlacement } from "./layout/FloorPlacement";
 import type { PlayerEffects } from "./effects/PlayerEffects";
 import "./Game.css";
 import GameStylesheets from "./GameStylesheets";
@@ -123,22 +124,32 @@ interface ShownReward {
   actionId?: number;
 }
 
+/** The mouse's feet, while they show: the player when the mouse plays. */
+const mouseAvatars = (): Element[] => [...document.querySelectorAll(".mouse-feet-avatar:not([hidden])")];
+
 /**
- * The rewards a rule's reward action shows: one from each element it targets, or one from the middle of the game if it
- * has no target. So does one whose element has gone by now, as rewards outlive their scene.
+ * The rewards a rule's reward action shows: one from each element or player it targets (the mouse's feet, if the
+ * mouse is playing), or one from the middle of the game if it has none. So does one whose element has gone by now, as
+ * rewards outlive their scene.
+ * @returns undefined while a floor item it starts from hasn't been placed yet, as it isn't where it's drawn
  */
 const rewardsFor = (
   { id, effect, scope, event, actionId }: QueuedEffect,
   reward: GameRewardData,
   { shownScopes, playerEffects }: { shownScopes: SceneScope[]; playerEffects: PlayerEffects },
-): ShownReward[] => {
+  waitForPlacement: boolean,
+): ShownReward[] | undefined => {
   const selector = "reward" in effect ? effect.target : undefined;
   const choice = "reward" in effect ? effect.players : undefined;
+  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event.player) : [];
   const elements = isDefined(choice)
-    ? playerEffects.wrappersOf(choice, event.player)
+    ? players.length > 0
+      ? players
+      : mouseAvatars()
     : isDefined(selector)
       ? resolveTargets(scope, selector, shownScopes)
       : [];
+  if (waitForPlacement && elements.some(awaitsPlacement)) return undefined;
   if (elements.length === 0) return [{ id, reward, actionId }];
   // A player's canvas fills the scene, so its centre would be the middle of the scene, not the player
   const centreOf = (element: Element) =>
@@ -200,8 +211,14 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
         timersRef.current.delete(timer);
         if ("sound" in effect) void playSound(resources[effect.sound], queued.actionId, onActionEnd);
         else if (!reducedMotion) {
-          const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);
-          setShown((rewards) => [...rewards, ...rewardsFor(queued, effect.reward, { shownScopes, playerEffects })]);
+          const show = (frames: number) => {
+            const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);
+            const context = { shownScopes, playerEffects };
+            const bursts = rewardsFor(queued, effect.reward, context, frames < PLACEMENT_WAIT_FRAMES);
+            if (bursts) setShown((rewards) => [...rewards, ...bursts]);
+            else requestAnimationFrame(() => show(frames + 1));
+          };
+          show(0);
           const { actionId } = queued;
           if (isDefined(actionId)) timersRef.current.add(setTimeout(() => onActionEnd(actionId), REWARD_END_MS));
         } else if (isDefined(queued.actionId)) onActionEnd(queued.actionId);

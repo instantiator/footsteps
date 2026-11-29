@@ -635,6 +635,15 @@ test.describe("rules demo", () => {
   });
 
   test.describe("ring collection", () => {
+    /** Moves the clock on until the next ring has come, as its wait may start a little after the collection. */
+    const awaitRing = async (page: Page, index: number) =>
+      expect
+        .poll(async () => {
+          await page.clock.runFor(200);
+          return page.locator(`#ring-${index}`).count();
+        })
+        .toBe(1);
+
     /** Opens the stage under a controllable clock, stands on Start, and runs out the 3-2-1 for the first ring. */
     const startRings = async (page: Page) => {
       await page.clock.install();
@@ -656,6 +665,9 @@ test.describe("rules demo", () => {
       await moveTo(page, "#ring-near-0");
 
       await expect(page.locator(".rings-scroll")).toHaveText("Collected 1 ring");
+      // The next ring comes a moment later
+      await expect(page.locator("#ring-1")).toHaveCount(0);
+      await awaitRing(page, 1);
       await expect(page.locator("#ring-1")).toBeVisible();
       await expect(page.locator("#ring-0")).toHaveCount(0);
       const second = (await page.locator("#ring-1").boundingBox())!;
@@ -688,9 +700,9 @@ test.describe("rules demo", () => {
         const gone = page.locator(`#ring-gone-${collected}`);
         await expect(gone).toBeAttached();
         await expect.poll(() => gone.evaluate((element) => element.getAnimations().length)).toBeGreaterThan(0);
-        // Off the new ring, so the next move is a fresh step onto it
+        // Off the new ring, which comes a moment later, so the next move is a fresh step onto it
         await page.mouse.move(5, 5);
-        await page.clock.runFor(100);
+        await awaitRing(page, collected);
       }
     });
 
@@ -707,7 +719,7 @@ test.describe("rules demo", () => {
     test("at 0 the ring goes and the score shows large, then the stage completes after 10 s", async ({ page }) => {
       await startRings(page);
       await moveTo(page, "#ring-near-0");
-      await expect(page.locator("#ring-1")).toBeVisible();
+      await awaitRing(page, 1);
 
       await page.clock.runFor(31_000);
 

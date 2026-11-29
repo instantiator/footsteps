@@ -272,7 +272,7 @@ The game defines it once, by name, and each stage asks for it:
     "avatar": { "mode": "camera", "fallback": "mouse-feet" },
 ```
 
-**Look for:** "Stand on Start, or put your mouse on it". Put the pointer on the yellow cell: a chime and sparkles, a
+**Look for:** "Stand on Start, or put your mouse on it". Put the pointer on the yellow cell: a chime, a
 countdown from 3, and then the posts appear.
 
 ## Bridge across lava

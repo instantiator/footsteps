@@ -27,6 +27,7 @@ import { sceneRoots } from "../logic/TemplateUtils";
 import { resolveTargets, warnIfTrappingFloorItems } from "./EffectTargets";
 import { ItemEffects, type EffectRun } from "./ItemEffects";
 import { despawn, spawn } from "./Spawns";
+import { PLACEMENT_WAIT_FRAMES, awaitsPlacement } from "../layout/FloorPlacement";
 import { PlayerEffects } from "./PlayerEffects";
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import useAppConfig from "../../../providers/AppConfigHook";
@@ -197,12 +198,16 @@ const startOnElements = (
   waiting: Waiting,
 ): void => {
   const selector = targetOf(effect);
+  let placementFrames = 0;
   const attempt = () => {
     const shownScopes = getShownScenes(waiting.stateRef.current).map((scene) => scene.scope);
     const elements = resolveTargets(scope, selector, shownScopes);
     // Stopping nothing is fine, so a stop needn't wait for its elements
     const needsElements = selector !== undefined && effect.effect !== "stop";
-    const ready = targetsPlayers(selector) || (isOnScreen(scope, run) && (!needsElements || elements.length > 0));
+    // A floor item is measured where it's drawn, so an effect waits a while for a new one to be placed
+    const placed = !elements.some(awaitsPlacement) || ++placementFrames > PLACEMENT_WAIT_FRAMES;
+    const found = !needsElements || (elements.length > 0 && placed);
+    const ready = targetsPlayers(selector) || (isOnScreen(scope, run) && found);
     if (!ready) return false;
     warnIfTrappingFloorItems(elements, selector, where);
     noteAffectedPlayers(elements, scope, players);
