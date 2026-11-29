@@ -24,6 +24,13 @@ export const videosIn = (scope: string, selector: string): HTMLVideoElement[] =>
     [...root.querySelectorAll(selector)].filter((element) => element instanceof HTMLVideoElement),
   );
 
+/**
+ * Whether a media action can be carried out now: a resource action at once, a video action once its videos have
+ * rendered, as a scene's run reaches the screen before its template's content does.
+ */
+export const mediaReady = (scope: string, action: GameMediaAction): boolean =>
+  "load" in action || "unload" in action || videosIn(scope, selectorOf(action)).length > 0;
+
 /** Plays videos, ending (via `settle`) when the first reaches its end or is released; at once if none will play. */
 const playVideos = (videos: HTMLVideoElement[], settle: (element?: Element) => void, where: string): void => {
   videos.forEach((video) => {

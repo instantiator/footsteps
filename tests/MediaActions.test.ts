@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
-import { runMediaAction, skippedTo } from "../src/components/core/video/MediaActions";
+import { mediaReady, runMediaAction, skippedTo } from "../src/components/core/video/MediaActions";
 import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
 import type { GameMediaAction } from "../src/entities/data/scenes/GameVideoData";
 import { ResourceCache } from "../src/providers/ResourceCache";
@@ -78,6 +78,15 @@ describe("runMediaAction", () => {
     expect(blob).toHaveBeenCalledWith("film");
     expect(run({ unload: "film" }, cache)).toHaveBeenCalled();
     expect(forget).toHaveBeenCalledWith("film");
+  });
+});
+
+describe("mediaReady", () => {
+  it("waits for a video action's videos to render, as a scene's run reaches the screen before its content", () => {
+    expect(mediaReady(SCOPE, { play: "#film" })).toBe(false);
+    sceneVideo();
+    expect(mediaReady(SCOPE, { play: "#film" })).toBe(true);
+    expect(mediaReady(SCOPE, { load: "film" })).toBe(true);
   });
 });
 

@@ -15,7 +15,7 @@ import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoDat
 import type { ResourceCache } from "../../../providers/ResourceCache";
 import { ResourceCacheContext } from "../../../providers/ResourceCacheContext";
 import { isMediaAction } from "../logic/RuleActions";
-import { runMediaAction } from "../video/MediaActions";
+import { mediaReady, runMediaAction } from "../video/MediaActions";
 import type { SceneScope, GameState, QueuedVisualEffect } from "../../../entities/state/GameState";
 import { useQueueDrain } from "../QueueDrainHook";
 import { targetsPlayers } from "../logic/GameEffectCompile";
@@ -246,15 +246,17 @@ const startSpawn = (
   eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: () => settle() });
 };
 
-/** Carries out a video or resource action once its scene's run is on screen; it ends as `runMediaAction` says. */
+/** Carries out a video or resource action once its scene's run and its videos are on screen; it ends as `runMediaAction` says. */
 const startMedia = (
   { scope, run, action, where }: Pick<QueuedVisualEffect, "scope" | "run" | "where"> & { action: GameMediaAction },
   settle: (element?: Element) => void,
   waiting: Waiting,
   cache: ResourceCache | undefined,
 ): void => {
-  const attempt = () => isOnScreen(scope, run) && (runMediaAction({ scope, action, where }, settle, cache), true);
-  eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: () => settle() });
+  const play = () => runMediaAction({ scope, action, where }, settle, cache);
+  const attempt = () => isOnScreen(scope, run) && mediaReady(scope, action) && (play(), true);
+  // Giving up plays it anyway, which warns of the videos it can't find and ends the action
+  eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: play });
 };
 
 /**

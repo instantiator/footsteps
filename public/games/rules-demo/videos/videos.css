@@ -3,11 +3,9 @@
 .ship-dark {
   background: radial-gradient(ellipse at 50% 30%, #3d4a5c, #12161c);
 }
+/* Round the floor, which has the rings stage's grid (.rings-floor, in rules-demo.css) */
 .ship-floor {
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 2px, transparent 2px) 0 0 / 10% 10%,
-    linear-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px) 0 0 / 10% 10%,
-    #b9b3d6;
+  background: #2a2f38;
 }
 .ship-front {
   display: grid;
