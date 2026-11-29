@@ -333,7 +333,13 @@ describe("play-test settings", () => {
   /** What the game beneath the HUD sees: the settings in force through the app config. */
   const Probe = () => {
     const { debug, playerScale, motionGain } = useAppConfig();
-    return <output data-testid="config">{JSON.stringify({ debug, playerScale, motionGain })}</output>;
+    const { skipResets } = useAppConfig();
+    return (
+      <>
+        <output data-testid="config">{JSON.stringify({ debug, playerScale, motionGain })}</output>
+        <output data-testid="skipping">{String(skipResets)}</output>
+      </>
+    );
   };
   /** A game whose config started with the query's player size, playing with the HUD and its play-test settings. */
   const PlayTesting = () => {
@@ -356,6 +362,7 @@ describe("play-test settings", () => {
       </InGame>,
     );
   const config = () => JSON.parse(screen.getByTestId("config").textContent!) as Record<string, unknown>;
+  const skipping = () => screen.getByTestId("skipping").textContent === "true";
 
   it("changes player size and motion gain for the game at once, refusing values out of range", () => {
     renderPlayTest();
@@ -369,6 +376,17 @@ describe("play-test settings", () => {
     expect(config()).toMatchObject({ motionGain: 2 });
   });
 
+  it("switches skipping reset scenes for the game, and resets it with the rest", () => {
+    renderPlayTest();
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Skip resets on" }));
+    expect(skipping()).toBe(true);
+    openMenu();
+    expect(screen.getByRole("button", { name: "Skip resets off" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Reset play-test settings" }));
+    expect(skipping()).toBe(false);
+  });
+
   it("resets debug, player size and motion gain to what the game started with", () => {
     renderPlayTest();
     openMenu();
@@ -376,7 +394,7 @@ describe("play-test settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Debug on" }));
     expect(config()).toMatchObject({ debug: true, playerScale: 1.5 });
     openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Reset debug and scale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset play-test settings" }));
     expect(config()).toEqual({
       debug: DEFAULT_APP_CONFIG.debug,
       playerScale: 0.5,

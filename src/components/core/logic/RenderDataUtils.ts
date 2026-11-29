@@ -169,7 +169,7 @@ export const resolveResets = (
   };
   for (let reset = resetSceneOf(scene); isDefined(reset); reset = reset.resetScene) {
     const nextScope = resetScope(shown.scope);
-    if (state.session.finishedResets.includes(nextScope)) break;
+    if (state.session.skipResets || state.session.finishedResets.includes(nextScope)) break;
     shown = {
       scope: nextScope,
       component: reset.component,

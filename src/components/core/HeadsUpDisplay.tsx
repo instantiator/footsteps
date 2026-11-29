@@ -159,13 +159,18 @@ function PlayTestFactor({
 }
 
 /**
- * Player size and motion gain, to try different scales during a play-test, and a reset of them and the debug aids to
- * what the game started with. Fields start again from the settings after a reset.
+ * Skipping reset scenes, and player size and motion gain, to try a game quickly and at different scales during a
+ * play-test, and a reset of them and the debug aids to what the game started with. Fields start again from the
+ * settings after a reset.
  */
 function PlayTestFields({ onDone }: { onDone: () => void }) {
   const playTest = useContext(PlayTestContext);
   if (!playTest) return null;
-  const factor = (setting: keyof Omit<PlayTestSettings, "debug">, label: string, range: NumberRange) => (
+  const factor = (
+    setting: keyof Pick<PlayTestSettings, "playerScale" | "motionGain">,
+    label: string,
+    range: NumberRange,
+  ) => (
     <PlayTestFactor
       key={`${setting}-${playTest.resets}`}
       playTest={playTest}
@@ -174,8 +179,19 @@ function PlayTestFields({ onDone }: { onDone: () => void }) {
       setting={setting}
     />
   );
+  const { skipResets } = playTest.settings;
   return (
     <>
+      <button
+        style={buttonStyle}
+        aria-pressed={skipResets}
+        onClick={() => {
+          playTest.change({ skipResets: !skipResets });
+          onDone();
+        }}
+      >
+        {skipResets ? "Skip resets off" : "Skip resets on"}
+      </button>
       {factor("playerScale", "Player size", PLAYER_SCALE_RANGE)}
       {factor("motionGain", "Motion gain", MOTION_GAIN_RANGE)}
       <button
@@ -185,7 +201,7 @@ function PlayTestFields({ onDone }: { onDone: () => void }) {
           onDone();
         }}
       >
-        Reset debug and scale
+        Reset play-test settings
       </button>
     </>
   );

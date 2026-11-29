@@ -7,6 +7,7 @@ import type { CameraInteraction } from "../src/components/camera/PlayerMonitor";
 import Game from "../src/components/core/Game";
 import { resetSceneOf, resolveNamedResets } from "../src/components/core/logic/NamedResets";
 import type GameLayersLayout from "../src/components/core/layout/GameLayersLayout";
+import type { AppConfig } from "../src/config/AppConfig";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase, GameResetScene } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
@@ -100,9 +101,9 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("rules demo, played by camera", () => {
-  const start = async (change: (game: GameData) => void = () => {}) => {
+  const start = async (change: (game: GameData) => void = () => {}, config: Partial<AppConfig> = NO_CAMERA) => {
     render(
-      <GameProviders repository={{ games: { "rules-demo": demo(change) } }} gameId="rules-demo" config={NO_CAMERA}>
+      <GameProviders repository={{ games: { "rules-demo": demo(change) } }} gameId="rules-demo" config={config}>
         <Game />
       </GameProviders>,
     );
@@ -349,6 +350,13 @@ describe("rules demo, played by camera", () => {
 
     /** Ends the view screen's video, as it reaches its end. */
     const endScreen = () => act(() => void $("#viewscreen")!.dispatchEvent(new Event("ended")));
+
+    it("skips the start, as every reset scene, while play-testing with skipResets", async () => {
+      await start(() => {}, { ...NO_CAMERA, skipResets: true });
+      touch("#stage-link-videos", "hand-enter");
+      await waitFor(() => expect($("#viewscreen")).not.toBeNull());
+      expect($("#reset-start")).toBeNull();
+    });
 
     it("plays the view screen once everyone is in the front third, after a moment, and keeps playing as they leave", async () => {
       const { play, pause } = stubMediaPlayback();

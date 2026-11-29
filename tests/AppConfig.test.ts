@@ -53,6 +53,11 @@ describe("configFromQuery", () => {
     expect(configFromQuery(params, base)).toEqual({ ...base, visionModel: "mediapipe", debug: true });
   });
 
+  it("skips reset scenes with ?skipResets alone", () => {
+    expect(configFromQuery(new URLSearchParams("skipResets"), base).skipResets).toBe(true);
+    expect(base.skipResets).toBe(false);
+  });
+
   it("ignores parameters that are not settings, and env-style names", () => {
     expect(configFromQuery(new URLSearchParams("other=1&VITE_DEBUG=true"), base)).toEqual(base);
   });

@@ -139,6 +139,8 @@ export interface VideoState {
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
   finishedResets: SceneScope[];
+  /** Whether every reset scene counts as finished, so none shows: a play-testing aid (`skipResets`). */
+  skipResets: boolean;
   /** Sounds and rewards rules have asked for, until the game plays them. */
   effects: QueuedEffect[];
   /** Effects rules have started, until the game plays them. */
@@ -177,6 +179,7 @@ export interface GameSession {
 /** A session with nothing in it, as a game starts or loads. */
 export const newGameSession = (): GameSession => ({
   finishedResets: [],
+  skipResets: false,
   effects: [],
   visualEffects: [],
   delayedActions: [],
