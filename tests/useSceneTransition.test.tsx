@@ -1,11 +1,15 @@
-import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import useSceneTransition from "../src/components/core/layout/useSceneTransition";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import useSceneTransition, {
+  LOADING_BAR_DELAY_MS,
+  SCENE_FADE_MS,
+} from "../src/components/core/layout/useSceneTransition";
 
 /** The hook's options for a scene, with the given layers and key. */
-const options = (layers: string, sceneKey = "scene-a") => ({
+const options = (layers: string, sceneKey = "scene-a", ready = true) => ({
   layers,
   sceneKey,
+  ready,
   camera: { enabled: false, preview: false },
   sceneMode: "2D" as const,
   shape: "fill" as const,
@@ -36,5 +40,40 @@ describe("useSceneTransition", () => {
     });
     rerender(options("other", "scene-b"));
     expect(result.current.layers).toBe("first");
+  });
+
+  describe("waiting for a scene's resources", () => {
+    afterEach(() => vi.useRealTimers());
+
+    /** Renders the hook on scene a, then asks for scene b, whose resources are `ready` or not. */
+    const changeTo = (ready: boolean) => {
+      vi.useFakeTimers();
+      const hook = renderHook((props: ReturnType<typeof options>) => useSceneTransition(props), {
+        initialProps: options("first"),
+      });
+      hook.rerender(options("other", "scene-b", ready));
+      return hook;
+    };
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    it("keeps the old scene in full view, with a loading bar after a moment, until they are in", async () => {
+      const { result, rerender } = changeTo(false);
+      await advance(LOADING_BAR_DELAY_MS + 200);
+      expect(result.current).toMatchObject({ layers: "first", opacity: 1, loading: true, transitioning: true });
+
+      rerender(options("other", "scene-b", true));
+      await advance(200);
+      expect(result.current.loading).toBe(false);
+      await advance(SCENE_FADE_MS * 2);
+      expect(result.current).toMatchObject({ layers: "other", opacity: 1, transitioning: false });
+    });
+
+    it("changes without a loading bar when they are already in", async () => {
+      const { result } = changeTo(true);
+      await advance(SCENE_FADE_MS / 2);
+      expect(result.current).toMatchObject({ opacity: 0, loading: false });
+      await advance(SCENE_FADE_MS * 2);
+      expect(result.current.layers).toBe("other");
+    });
   });
 });

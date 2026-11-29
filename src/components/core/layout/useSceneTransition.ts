@@ -9,6 +9,12 @@ export const SCENE_FADE_MS = 1000;
 /** How long the viewport takes to reshape for a change of shape. */
 export const CAMERA_RESHAPE_MS = 2000;
 
+/** How often a waiting scene change checks for its resources (`ponytail:` polling; an event if it ever lags). */
+const READY_POLL_MS = 100;
+
+/** How long a scene change waits for resources before showing the loading bar, so a quick read doesn't flash it. */
+export const LOADING_BAR_DELAY_MS = 300;
+
 /**
  * The shape the viewport takes: a width-to-height ratio, `fill` to fill its container, or undefined while it waits
  * for a camera that has not yet reported its shape.
@@ -22,6 +28,8 @@ interface SceneTarget<T> {
   camera: ResolvedCameraMode;
   sceneMode: GameSceneMode;
   shape: ViewportTarget;
+  /** Whether the scene's required resources are downloaded, so it can show. */
+  ready: boolean;
 }
 
 /** The ratio the viewport's style takes for a shape: none while it fills its container or the shape is unknown. */
@@ -51,6 +59,8 @@ export interface SceneTransition<T> {
   opacity: 0 | 1;
   /** Whether a scene or camera change is running, so interactions must wait. */
   transitioning: boolean;
+  /** Whether a scene change is waiting for its required resources, so a loading bar should show. */
+  loading: boolean;
 }
 
 /** The latest scene, camera and motion preference. */
@@ -65,6 +75,8 @@ interface SceneTransitionOptions<T> {
   sceneMode: GameSceneMode;
   /** The shape the latest scene needs the viewport to take. */
   shape: ViewportTarget;
+  /** Whether the latest scene's required resources are downloaded; a change to it waits until they are. */
+  ready: boolean;
   /** Skip the waits when the player prefers reduced motion. */
   reducedMotion: boolean;
   /** Measures the viewport's current width-to-height ratio, if it has a size. */
@@ -86,6 +98,7 @@ interface TransitionRun<T> {
   setReshaping: (reshaping: boolean) => void;
   setViewport: (viewport: ViewportShape) => void;
   setTransitioning: (transitioning: boolean) => void;
+  setLoading: (loading: boolean) => void;
 }
 
 /** Resolves after the given number of milliseconds. */
@@ -150,6 +163,31 @@ const reshapeScene = async <T>(run: TransitionRun<T>) => {
   await wait(SCENE_FADE_MS);
 };
 
+/** Waits, with the old scene still showing, until the latest scene's required resources are downloaded. */
+const untilReady = async <T>(run: TransitionRun<T>) => {
+  const started = Date.now();
+  while (run.mountedRef.current && !run.latestRef.current.ready) {
+    if (Date.now() - started >= LOADING_BAR_DELAY_MS) run.setLoading(true);
+    await wait(READY_POLL_MS);
+  }
+  run.setLoading(false);
+};
+
+/** Shows the latest scene and shape at once, for players who prefer reduced motion. */
+const swapAtOnce = <T>(run: TransitionRun<T>) => {
+  run.show(run.latestRef.current);
+  run.setViewport({ ratio: ratioOf(run.latestRef.current.shape), from: undefined });
+  run.setOpacity(1);
+  run.setReshaping(false);
+};
+
+/** One step towards the latest scene: wait for its resources, or swap at once with reduced motion, reshape, or fade. */
+const stepTowards = async <T>(run: TransitionRun<T>, waiting: boolean, shapeChanged: boolean) => {
+  if (waiting) return untilReady(run);
+  if (run.reducedMotionRef.current) return swapAtOnce(run);
+  return shapeChanged ? reshapeScene(run) : fadeScene(run);
+};
+
 /** Runs fades and reshapes until the shown scene matches the latest target. */
 const runTransition = async <T>(run: TransitionRun<T>) => {
   while (run.mountedRef.current) {
@@ -171,15 +209,7 @@ const runTransition = async <T>(run: TransitionRun<T>) => {
     }
 
     run.setTransitioning(true);
-    if (run.reducedMotionRef.current) {
-      run.show(run.latestRef.current);
-      run.setViewport({ ratio: ratioOf(latest.shape), from: undefined });
-      run.setOpacity(1);
-      run.setReshaping(false);
-      continue;
-    }
-    if (shapeChanged) await reshapeScene(run);
-    else await fadeScene(run);
+    await stepTowards(run, sceneChanged && !latest.ready, shapeChanged);
   }
 };
 
@@ -240,11 +270,20 @@ export default function useSceneTransition<T>({
   const { shown, transitioning, transitioningRef, run } = useSceneTargets<T>(target, reducedMotion);
   const [opacity, setOpacity] = useState<0 | 1>(1);
   const [reshaping, setReshaping] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [viewport, setViewport] = useState<ViewportShape>({ ratio: ratioOf(target.shape), from: undefined });
   // Start a run whenever a target changes while nothing is running
   useEffect(() => {
     if (transitioningRef.current) return;
-    void runTransition({ ...run, measureViewport, measureContainer, setOpacity, setReshaping, setViewport });
+    void runTransition({
+      ...run,
+      measureViewport,
+      measureContainer,
+      setOpacity,
+      setReshaping,
+      setViewport,
+      setLoading,
+    });
   }, [
     target.layers,
     target.sceneKey,
@@ -273,5 +312,6 @@ export default function useSceneTransition<T>({
     reshaping,
     opacity,
     transitioning,
+    loading,
   };
 }

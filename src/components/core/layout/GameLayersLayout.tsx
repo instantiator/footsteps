@@ -53,6 +53,7 @@ import { usePositionVariables, type PublishedPositions } from "../../camera/Posi
 import { PlayerRegistryContext } from "../../../providers/PlayerRegistryContext";
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import type { Point } from "../../../vision/VisionTypes";
+import LoadingBar from "./LoadingBar";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
 
 /** Props for {@link GameLayersLayout}. */
@@ -61,6 +62,8 @@ interface GameLayersLayoutProps {
   gameLayers?: GameLayers;
   /** Identifies the scene these layers belong to, so a cut to another scene can fade. */
   sceneKey?: string;
+  /** Whether the scene's required resources are in, and how far their download has got; ready if not given. */
+  loading?: { ready: boolean; progress: number | undefined };
   /** The game's avatar settings, already resolved for the scenes currently shown. */
   avatar: ResolvedAvatarMode;
   /** How the scenes currently shown are laid out; `2D` if not given. */
@@ -520,6 +523,7 @@ const loadCameraSetup = () => {
 export default function GameLayersLayout({
   gameLayers = {},
   sceneKey = "default",
+  loading,
   avatar: requestedAvatar,
   sceneMode = "2D",
   cameraRules,
@@ -531,7 +535,6 @@ export default function GameLayersLayout({
   // Read once: changing them means going back to the landing page
   const [{ mirror, corners }] = useState(loadCameraSetup);
   const { viewportRef, measureViewport, measureContainer } = useViewportMeasurements();
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { mouseFeet, camera, onCameraError } = useCameraFallback(requestedAvatar);
   const scene = useSceneTransition({
     layers: gameLayers,
@@ -539,7 +542,8 @@ export default function GameLayersLayout({
     camera,
     sceneMode,
     shape: viewportShapeOf(sceneMode, camera, cameraAspectRatio),
-    reducedMotion,
+    ready: loading?.ready ?? true,
+    reducedMotion: useMediaQuery("(prefers-reduced-motion: reduce)"),
     measureViewport,
     measureContainer,
   });
@@ -575,6 +579,7 @@ export default function GameLayersLayout({
         floor={floor}
         {...input}
       />
+      {scene.loading && <LoadingBar progress={loading?.progress} />}
       <HudLayerWrapper zIndex={10} {...aids} />
     </div>
   );

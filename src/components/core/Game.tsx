@@ -335,17 +335,19 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
 }
 
 /**
- * The render data for the game state, with the person-scale sizes of the chosen camera's measured floor, and the
- * resource URLs of the scenes on screen.
+ * The render data for the game state, with the person-scale sizes of the chosen camera's measured floor and the
+ * resource URLs of the scenes on screen; the key of those scenes; and whether their required resources are in.
  */
 const useRenderData = (gameState: GameState, gameId: GameId) => {
-  const { resources } = useSceneResources(gameState);
+  const { resources, ready, progress } = useSceneResources(gameState);
   // The floor is measured on the calibration page, so it can't change while the game runs
   const scale = useMemo(() => floorScale(loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE), []);
-  return useMemo(
+  const renderData = useMemo(
     () => getLayeredRenderData(gameState, resources, gameId, scale),
     [gameState, resources, gameId, scale],
   );
+  const loading = useMemo(() => ({ ready, progress }), [ready, progress]);
+  return { renderData, sceneKey: useSceneKey(gameId, renderData), loading };
 };
 
 /**
@@ -376,8 +378,7 @@ export default function Game() {
   useWakeLock(!gameState.stages.every((stage) => stage.completion === "completed"));
 
   const onAnswer = useAnswerHandler();
-  const renderData = useRenderData(gameState, gameId);
-  const sceneKey = useSceneKey(gameId, renderData);
+  const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
   const { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd } =
     useGameRules();
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
@@ -415,6 +416,7 @@ export default function Game() {
             onToggleDebug={toggleDebug}
             gameLayers={layers}
             sceneKey={sceneKey}
+            loading={loading}
             avatar={avatar}
             sceneMode={sceneMode}
             cameraRules={cameraRules}
