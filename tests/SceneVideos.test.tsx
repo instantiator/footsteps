@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { sanitise } from "../src/components/core/scene/TemplateSanitise";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enterStage } from "../src/components/core/logic/GameClickUtils";
@@ -180,5 +181,14 @@ describe("playerExtremes", () => {
     ).toEqual({ rearmostY: 70, frontmostY: 90, leftmostX: 10, rightmostX: 60 });
     expect(playerExtremes({ 1: { x: 5, y: 6 } })).toEqual({ rearmostY: 6, frontmostY: 6, leftmostX: 5, rightmostX: 5 });
     expect(playerExtremes({})).toEqual({});
+  });
+});
+
+describe("sanitising templates", () => {
+  it("keeps the blob URLs cached resources reach templates as, and still strips scripts", () => {
+    const html = '<video src="blob:http://localhost/abc"></video><a href="javascript:alert(1)">x</a>';
+    const clean = sanitise(html);
+    expect(clean).toContain('src="blob:http://localhost/abc"');
+    expect(clean).not.toContain("javascript:");
   });
 });

@@ -1,0 +1,12 @@
+<div class="demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+  <!-- A person with a clue: they talk while someone stands on their mat, and start again each time -->
+  <div class="screen-background ship-dark"></div>
+  <div class="floor-background ship-floor"></div>
+  <div id="npc-mat" class="door-area" data-floor-area="30 40 70 75"></div>
+  <video id="npc" class="npc" muted playsinline poster="{{resources.video-npc-poster}}" data-floor-x="50" data-floor-y="40" data-floor-player-sized>
+    <source src="{{resources.video-npc-hevc}}" type='video/mp4; codecs="hvc1"' />
+    <source src="{{resources.video-npc-webm}}" type="video/webm" />
+  </video>
+  <p class="video-hint">{{#if state.clue}}The clue: look behind you.{{else}}Stand on the mat in front of them to listen. Walk behind them too.{{/if}}</p>
+  <button id="npc-done" type="button" class="demo-depth-done">Done</button>
+</div>

@@ -90,7 +90,7 @@ const touch = (selector: string, interaction: CameraInteraction) => {
   );
 };
 
-const $ = (selector: string) => document.querySelector(selector);
+const $ = <E extends Element = Element>(selector: string) => document.querySelector<E>(selector);
 
 beforeEach(() => {
   stubMediaPlayback();
@@ -327,6 +327,52 @@ describe("rules demo, played by camera", () => {
     await waitFor(() => expect(animated).toContain("crate"));
     touch("#restore", "foot-enter");
     await waitFor(() => expect($("#effects-message")).toHaveTextContent("Restored"));
+  });
+
+  describe("videos", () => {
+    /** The videos `play` (or `pause`) was called on, by id. */
+    const calledOn = (spy: { mock: { contexts: unknown[] } }) =>
+      spy.mock.contexts.map((video) => (video instanceof HTMLVideoElement ? video.id : ""));
+    /** Reports where players stand, as the camera does. */
+    const standAt = (positions: Record<number, { x: number; y: number }>) =>
+      act(() => receivedLayout.at(-1)!.onPlayerPositions!(positions));
+
+    /** Opens the Videos stage and gets past its start. */
+    const openVideos = async () => {
+      await start();
+      touch("#stage-link-videos", "hand-enter");
+      await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+      touch("#reset-start", "foot-enter");
+      await wait(3000);
+      await waitFor(() => expect($("#viewscreen")).not.toBeNull());
+    };
+
+    it("plays the view screen once everyone is in the front third, and keeps playing as they leave", async () => {
+      const { play, pause } = stubMediaPlayback();
+      await openVideos();
+      standAt({ 1: { x: 50, y: 50 } });
+      standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 50 } });
+      await wait(100);
+      expect(calledOn(play)).not.toContain("viewscreen");
+      standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 70 } });
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      standAt({ 1: { x: 50, y: 10 } });
+      await wait(100);
+      expect(calledOn(pause)).not.toContain("viewscreen");
+    });
+
+    it("plays the person from the start while someone stands on their mat, and pauses as they step off", async () => {
+      const { play, pause } = stubMediaPlayback();
+      await openVideos();
+      fireEvent.click($("#spaceship-done")!);
+      await wait(3000);
+      await waitFor(() => expect($("#npc-mat")).not.toBeNull());
+      touch("#npc-mat", "foot-enter");
+      await waitFor(() => expect(calledOn(play)).toContain("npc"));
+      expect($<HTMLVideoElement>("#npc")!.currentTime).toBe(0);
+      touch("#npc-mat", "foot-exit");
+      await waitFor(() => expect(calledOn(pause)).toContain("npc"));
+    });
   });
 
   it("asks the camera not to count covered elements, as clicks don't", async () => {
