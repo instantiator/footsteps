@@ -8,6 +8,9 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - [Tutorials](tutorials/index.md): building games and scenes, step by step, with sample elements and the scene
   renderer.
 - [Game data](game-data.md): how a game's data, scenes, resources, and templates fit together.
+- [Rules](rules.md): every trigger and action a scene's rules can use, with links to the detail.
+- [Writing a 2.5D template scene](templating.2.5D.md): a template scene in game data, its stylesheets and rules, and every
+  class and attribute of its elements.
 - [Positions, sizes and units](positions-sizes-units.md): how a 2.5D scene measures positions and sizes, and the classes and attributes of its elements.
 - [Game repository data](game-repository-data.md): the repository file that holds games, and where it's loaded from.
 - [Special effects](special-effects.md): effects, animations and rewards, and the coordinate system for positions and distances.

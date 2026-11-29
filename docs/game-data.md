@@ -110,7 +110,7 @@ The debug view draws spectators like anyone else. Demo scenes shows spectators f
 Every room's calibration differs, so items can't be hand-placed on the floor. Instead, give an item in a template
 floor coordinates, and the engine places it and scales it for its distance. Floor coordinates run 0–100 across the
 floor at the item's depth, and 0–100 from back to front, so every floor point can be reached in any room. A `<video>`
-can be a floor item too ([Videos](videos.md#in-a-25d-scene)).
+can be a floor item too ([Videos](videos.md#in-a-25d-scene)). [Writing a 2.5D template scene](templating.2.5D.md) lists every attribute.
 
 | Attribute                 | Meaning                                                                                                                              | Default                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -357,6 +357,8 @@ a countdown before balloons fall. Until then, the scene's own rules, timers and 
 
 #### Rules
 
+[Rules](rules.md) lists every trigger and action in one place.
+
 A rule has a trigger (`on`), an optional condition (`if`, an expression), and actions (`do`), started in order, all
 at once. To run actions one after another, put them in a [series](#series-and-parallel-groups).
 Rules on scenes that aren't showing do nothing. An overview scene counts as showing only while no stage is
@@ -376,6 +378,7 @@ open. Videos have their own trigger (`passes`) and actions (`play`, `pause`, `re
 | `{ "actionStart": "<name>" }`                                | When a [named action](#named-actions-and-raised-events) starts, in any shown scene                                                                                                            |
 | `{ "actionEnd": "<name>", "target"?: "<selector>" }`         | When a [named action](#named-actions-and-raised-events) ends, in any shown scene; with `target`, only if the element it ended with matches                                                    |
 | `{ "raised": "<name>" }`                                     | When a `raise` action raises the event, in any shown scene                                                                                                                                    |
+| `{ "video": "<selector>", "passes": <seconds> }`             | Each time the [video](videos.md#triggers) plays or jumps forward past that point                                                                                                              |
 
 | Action                                                                   | Does                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -394,6 +397,8 @@ open. Videos have their own trigger (`passes`) and actions (`play`, `pause`, `re
 | `{ "raise": "<name>" }`                                                  | Raises a named event, for `raised` rules in every shown scene                                                                                                                            |
 | `{ "series": [ … ] }`                                                    | Runs its actions one after another ([groups](#series-and-parallel-groups))                                                                                                               |
 | `{ "parallel": [ … ] }`                                                  | Runs its actions together, ending with the last                                                                                                                                          |
+| `{ "play": "<selector>", "from"?: <s> }`                                 | Plays [videos](videos.md#actions), ending when they reach their end; `pause`, `resume` and `seek` (`to`, `skipPasses`) are the others                                                    |
+| `{ "load": "<resource>" }`                                               | Downloads a [resource](videos.md#resources-and-caching) into the cache; `unload` lets go of it                                                                                           |
 
 Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#named-actions-and-raised-events).
 
@@ -669,6 +674,8 @@ For example, magic-trifle sets `"openingMusicResource": "music-opening"`, where 
 `stylesheets` lists resource names whose files are CSS the game needs, such as a web font. They load when the game is shown, and the game appears once they have loaded (or failed to). Only `https:` or same-site URLs are used; any other is skipped with a console warning. For example, magic-trifle loads its font with `"stylesheets": ["font-dynapuff"]` and sets `"fontFamily"` in `gameContainerStyle`.
 
 ## Templating
+
+For 2.5D scenes, see [Writing a 2.5D template scene](templating.2.5D.md).
 
 Templates are [Handlebars](https://handlebarsjs.com/guide/), rendered to HTML. In templates, `{{value}}` is HTML-escaped as usual, so use `{{{value}}}` to insert markup. Values in styles are not escaped, so URLs in CSS stay intact.
 

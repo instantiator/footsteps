@@ -21,6 +21,9 @@ Start with "Your first game"; the others build on it.
 
 - [Sample elements](sample-elements.md): copy-and-paste HTML for each part of a 2.5D scene, with how it looks, and
   [a whole courtyard](sample-elements.md#putting-it-together) made from them.
+- [Rules](../rules.md): every trigger and action, with links to the detail.
+- [Writing a 2.5D template scene](../templating.2.5D.md): every class and attribute of a 2.5D scene's elements, and where each is
+  allowed.
 - [Videos](../videos.md): cut-scenes, videos on walls and floors, video rules, and scene transitions.
 - [Positions, sizes and units](../positions-sizes-units.md): how a 2.5D scene measures things, with examples, and
   every class and attribute.
