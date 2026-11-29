@@ -32,3 +32,20 @@ describe("templateMessages", () => {
     expect(templateMessages(text, true)).toEqual({ problems: [], warnings: [] });
   });
 });
+
+describe("wall extents", () => {
+  it("warns of an extent on a surface it doesn't shape, and of one it can't read", () => {
+    expect(templateMessages('<div class="rear-wall" data-extent-rear="horizon"></div>', true).warnings).toEqual([
+      "data-extent-rear does nothing here: it only sets how far back a side wall or background reaches",
+    ]);
+    expect(templateMessages('<div class="left-wall" data-extent-rear="far"></div>', true).warnings).toEqual([
+      'data-extent-rear="far" is ignored: give a number of floor units, or horizon or rear-wall',
+    ]);
+  });
+
+  it("takes numbers and each attribute's keywords", () => {
+    const html = `<div class="left-wall" data-extent-rear="rear-wall" data-extent-front="fill"></div>
+      <div class="rear-wall" data-extent-left="left-wall" data-extent-right="12.5"></div>`;
+    expect(templateMessages(html, true).warnings).toEqual([]);
+  });
+});

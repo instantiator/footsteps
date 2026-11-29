@@ -9,11 +9,12 @@ import {
   screenSurface,
   uprightSurface,
   type Drawn,
+  type Ends,
   type FloorArea,
   type FloorSide,
 } from "../../camera/FloorSurfaces";
 import { DEPTH_STACK_CLASS, depthZIndex } from "../../camera/PlayerPosition";
-import { FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "./FloorSurfaceClasses";
+import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "./FloorSurfaceClasses";
 
 /** A kind of floor surface: one of the classes, or a floor area. */
 export type SurfaceKind = (typeof SURFACE_CLASSES)[number] | "floor-area";
@@ -42,7 +43,12 @@ export interface Surface {
   fillWidth: boolean;
   /** Which end of a side surface reaches the top when it fills the height (`data-fill-edge`). */
   fillEdge: "near" | "far";
+  /** How far its ends reach (`data-extent-rear`, `-front`, `-left`, `-right`), each as written: a number or a keyword. */
+  extents: Partial<Record<ExtentEnd, string>>;
 }
+
+/** The ends of an upright surface whose reach can be set. */
+export type ExtentEnd = keyof Ends;
 
 /** A finite number from game content, or undefined. */
 export const numberOf = (value: string | null): number | undefined => {
@@ -77,6 +83,12 @@ export const parseSurface = (element: Element): Surface | null => {
     fillHeight: element.hasAttribute("data-fill-height"),
     fillWidth: element.hasAttribute("data-fill-width"),
     fillEdge: element.getAttribute("data-fill-edge") === "near" ? ("near" as const) : ("far" as const),
+    extents: Object.fromEntries(
+      (Object.keys(EXTENT_ATTRIBUTES) as ExtentEnd[]).flatMap((end) => {
+        const value = element.getAttribute(EXTENT_ATTRIBUTES[end].attribute)?.trim();
+        return value ? [[end, value]] : [];
+      }),
+    ),
   };
   if (element.hasAttribute(FLOOR_AREA_ATTRIBUTE)) {
     const area = parseFloorArea(element.getAttribute(FLOOR_AREA_ATTRIBUTE));
@@ -116,7 +128,7 @@ export const surfaceZIndex = (kind: SurfaceKind, inDepthStack: boolean): number 
  * @param horizon how far back the horizon background in the surface's template stands, if it has one
  */
 const drawSurface = (
-  surface: Surface,
+  surface: Surface & { ends: Ends },
   view: FloorView,
   size: MaskSize,
   { aspect, horizon }: { aspect: number; horizon: number | undefined },
@@ -164,10 +176,34 @@ export const SURFACE_PROPERTIES = [
  */
 const MAX_BOX_PIXELS = 4096;
 
+/** How far out a surface of the given class stands in the same template as an element, if there is one. */
+const distanceNear = (element: Element, kind: SurfaceKind): number | undefined => {
+  const surface = element.closest(".templateBody")?.querySelector(`.${kind}`);
+  return surface ? parseSurface(surface)?.distance : undefined;
+};
+
 /** How far back the horizon background stands in the same template as an element, if there is one. */
-const horizonNear = (element: Element): number | undefined => {
-  const horizon = element.closest(".templateBody")?.querySelector(".horizon-background");
-  return horizon ? parseSurface(horizon)?.distance : undefined;
+const horizonNear = (element: Element): number | undefined => distanceNear(element, "horizon-background");
+
+/**
+ * How far a surface's ends reach, with keywords worked out against its template: `horizon` and `rear-wall` as far back
+ * as they stand, `left-wall` and `right-wall` as far out. One that names a surface the template lacks, or that isn't a
+ * number or `fill`, keeps its default (the validator warns of it).
+ */
+export const resolveEnds = (element: Element, extents: Surface["extents"]): Ends => {
+  const resolve = (value: string | undefined): number | "fill" | undefined => {
+    if (value === undefined || value === "fill") return value;
+    if (value === "horizon") return horizonNear(element) ?? HORIZON_DISTANCE;
+    if (value === "rear-wall" || value === "left-wall" || value === "right-wall") return distanceNear(element, value);
+    return numberOf(value);
+  };
+  const rear = resolve(extents.rear);
+  return {
+    rear: rear === "fill" ? undefined : rear,
+    front: resolve(extents.front),
+    left: resolve(extents.left),
+    right: resolve(extents.right),
+  };
 };
 
 /**
@@ -214,7 +250,11 @@ const sizeBox = (element: HTMLElement, view: FloorView, size: MaskSize, drawn: D
 export const placeSurface = (element: HTMLElement, view: FloorView, size: MaskSize, offset: Point): boolean => {
   const surface = parseSurface(element);
   if (!surface) return false;
-  const drawn = drawSurface(surface, view, size, { aspect: ownAspect(element), horizon: horizonNear(element) });
+  const ends = resolveEnds(element, surface.extents);
+  const drawn = drawSurface({ ...surface, ends }, view, size, {
+    aspect: ownAspect(element),
+    horizon: horizonNear(element),
+  });
   const box = sizeBox(element, view, size, drawn);
   const quad = drawn?.quad;
   const shift = ({ x, y }: Point): Point => ({ x: x - offset.x, y: y - offset.y });

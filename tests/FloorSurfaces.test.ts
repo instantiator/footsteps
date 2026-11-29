@@ -29,6 +29,14 @@ const LOPSIDED: Corners = {
   frontLeft: { x: 0.12, y: 0.8 },
 };
 
+/** A floor in the middle of the picture, whose front corners are well inside the screen. */
+const DEEP: Corners = {
+  backLeft: { x: 0.38, y: 0.35 },
+  backRight: { x: 0.62, y: 0.35 },
+  frontRight: { x: 0.85, y: 0.9 },
+  frontLeft: { x: 0.15, y: 0.9 },
+};
+
 const view = (mirrored: boolean, corners: Corners = DEFAULT_CORNERS): FloorView => ({
   corners,
   crop: cropPlacement(floorCrop(corners), mirrored),
@@ -193,6 +201,66 @@ describe("uprightSurface", () => {
     const left = uprightSurface(view(mirrored, LOPSIDED), viewport, { ...WALL, side: "left" }).quad;
     const right = uprightSurface(view(mirrored, LOPSIDED), viewport, { ...WALL, side: "right" }).quad;
     expect(Math.max(left.frontLeft.x, left.frontRight.x)).toBeLessThan(Math.min(right.frontLeft.x, right.frontRight.x));
+  });
+});
+
+describe("uprightSurface ends", () => {
+  it("runs a side wall back to a rear wall at another distance, meeting it at the corner", () => {
+    const rear = uprightSurface(view(false), viewport, { ...WALL, distance: 30, ends: { left: 10 } }).quad;
+    const left = uprightSurface(view(false), viewport, {
+      ...WALL,
+      side: "left",
+      distance: 10,
+      ends: { rear: 30 },
+    }).quad;
+    close(left.frontRight, pixels(DEFAULT_CORNERS, { x: -10, y: -30 }));
+    close(rear.frontLeft, left.frontRight);
+  });
+
+  it("runs a side wall forward past the floor's front edge by a number of floor units", () => {
+    const left = uprightSurface(view(false), viewport, {
+      ...WALL,
+      side: "left",
+      distance: 10,
+      ends: { front: 20 },
+    }).quad;
+    close(left.frontLeft, pixels(DEFAULT_CORNERS, { x: -10, y: 120 }));
+  });
+
+  it.each([DEFAULT_CORNERS, LOPSIDED, DEEP])(
+    "runs a side wall forward until it leaves the screen when it fills",
+    (corners) => {
+      for (const side of ["left", "right"] as const) {
+        const { quad, extent } = uprightSurface(view(false, corners), viewport, {
+          ...WALL,
+          side,
+          distance: 10,
+          ends: { front: "fill" },
+        });
+        const near = side === "left" ? quad.frontLeft : quad.frontRight;
+        const leaves = near.x <= 0 || near.x >= viewport.width || near.y >= viewport.height;
+        expect(leaves).toBe(true);
+        // At least as long as before: a front corner already off the screen has nowhere further to reach
+        expect(extent!.width).toBeGreaterThanOrEqual(110);
+      }
+    },
+  );
+
+  it("runs one end of a rear wall to the screen's side when it fills, and the other end as set", () => {
+    const { quad } = uprightSurface(view(false, LOPSIDED), viewport, {
+      ...WALL,
+      distance: 30,
+      ends: { left: "fill", right: 5 },
+    });
+    expect(quad.frontLeft.x).toBeLessThan(0);
+    close(quad.frontRight, pixels(LOPSIDED, { x: 105, y: -30 }));
+  });
+
+  it("keeps a wall's ends as before when none are given", () => {
+    const plain = uprightSurface(view(false), viewport, { ...WALL, side: "right", distance: 10 });
+    expect(uprightSurface(view(false), viewport, { ...WALL, side: "right", distance: 10, ends: {} })).toEqual(plain);
+    close(plain.quad.frontLeft, pixels(DEFAULT_CORNERS, { x: 110, y: -10 }));
+    close(plain.quad.frontRight, pixels(DEFAULT_CORNERS, { x: 110, y: 100 }));
   });
 });
 
