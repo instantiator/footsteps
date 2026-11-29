@@ -34,6 +34,9 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
 | `data-floor-height`                                      | floor item                          | How high its anchor sits above the floor, in floor units; it shrinks with distance.                                                                                                             |
 | `data-floor-anchor`                                      | floor item                          | Which point of the element stands on the spot (default `center bottom`).                                                                                                                        |
 | `data-floor-thickness`                                   | floor item                          | The depth of floor it covers, for feet interactions.                                                                                                                                            |
+| `data-floor-rotate`                                      | floor item                          | Turns it about its upright axis, in degrees (default 0, facing the floor's front; 90 faces its left edge).                                                                                      |
+| `data-floor-player-sized`                                | floor item                          | Draws it at the players' scale, as calibration sets it: for person-sized items like doors.                                                                                                      |
+| `data-floor-load-bearing`                                | floor area                          | The area holds a player up: a player who falls there sinks into it, and one falling elsewhere falls behind it.                                                                                  |
 | `data-floor-area="left back right front"`                | any element                         | Lays the element flat on that floor rectangle. Feet count only where it's drawn. `"0 0 100 100"` is the floor.                                                                                  |
 | `screen-background`                                      | class                               | Fills the whole screen, square on, behind everything. For a scene with no floor or horizon.                                                                                                     |
 | `screen-foreground`                                      | class                               | Fills the whole screen, square on, in front of everything in its layer; it lets the pointer through. For a full-screen tint or overlay, in a foreground template to be in front of the players. |
@@ -98,6 +101,11 @@ out from the floor size measured at [calibration](camera-mode.md#calibrating-the
 For example, `data-floor-height="{{scale.chest}}"` floats an item at chest height in any room. Handlebars can't do
 arithmetic, so use the nearest named size.
 
+The `scale` values are life-size, whatever [player size](camera-mode.md#drawing-players-smaller-a-spike) the
+calibration sets, as floor tiles and areas sized with them must still cover their places. To have a person-sized item
+follow the players' size, give it `data-floor-player-sized`: it is drawn, and its height above the floor raised, at the
+players' scale.
+
 **Sizing items in metres.** A floor item is sized as it would appear at the front edge, where a floor unit is `1cqw`.
 So set a metre once on the template's outer element, and size items with CSS `calc`, which can do arithmetic:
 
@@ -116,9 +124,9 @@ So set a metre once on the template's outer element, and size items with CSS `ca
 for it in real life:
 
 - **Things to touch by hand** float between waist and chest: anchor their bottom at `{{scale.waist}}` and make them
-  about 0.4 m tall. Give each a floor area beneath it too, so standing near counts, as hands aren't always found from
+  about 0.4 m tall. Give them `data-floor-player-sized`, so they stay in reach when players are drawn smaller. Give each a floor area beneath it too, so standing near counts, as hands aren't always found from
   behind.
-- **Doors** are about 2 m × 0.9 m, and open on any of: standing in front of them or beside them (floor areas, held for
+- **Doors** are about 2 m × 0.9 m (and `data-floor-player-sized`), and open on any of: standing in front of them or beside them (floor areas, held for
   0.5 s), a hand or foot on them while standing near, or a click. Give the door `data-floor-thickness`, so a hand or
   foot only counts from someone standing near it in depth, then one rule covers both:
 

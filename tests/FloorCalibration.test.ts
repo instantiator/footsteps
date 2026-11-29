@@ -7,8 +7,10 @@ import {
   isCalibrated,
   loadCalibration,
   loadFloorSize,
+  loadPlayerScaling,
   saveCalibration,
   saveFloorSize,
+  savePlayerScaling,
 } from "../src/components/camera/FloorCalibration";
 import { DEFAULT_CORNERS, type Corners } from "../src/components/camera/FloorGeometry";
 
@@ -79,6 +81,26 @@ describe("floor calibration storage", () => {
     expect(loadCalibration("laptop")).toBeUndefined();
     expect(loadCalibration("rear")).toBeUndefined();
     expect(loadCalibration("ok")).toEqual(NARROW);
+  });
+
+  it("keeps each camera's player scaling, not keeping life-size, and forgets it with the corners", () => {
+    savePlayerScaling("laptop", { playerScale: 0.6, motionGain: 1 });
+    savePlayerScaling("rear", { playerScale: 1, motionGain: 1.5 });
+    expect(loadPlayerScaling("laptop")).toEqual({ playerScale: 0.6, motionGain: 1 });
+
+    savePlayerScaling("laptop", { playerScale: 1, motionGain: 1 });
+    expect(loadPlayerScaling("laptop")).toBeUndefined();
+    forgetCalibration("rear");
+    expect(loadPlayerScaling("rear")).toBeUndefined();
+
+    savePlayerScaling("laptop", { playerScale: 0.6, motionGain: 1 });
+    forgetAllCalibrations();
+    expect(loadPlayerScaling("laptop")).toBeUndefined();
+  });
+
+  it("ignores a stored player scaling out of range", () => {
+    localStorage.setItem("footsteps:player-scalings", JSON.stringify({ laptop: { playerScale: 9, motionGain: 1 } }));
+    expect(loadPlayerScaling("laptop")).toBeUndefined();
   });
 
   it("keeps each camera's measured floor size, forgetting it with the corners", () => {

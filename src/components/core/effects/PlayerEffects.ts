@@ -13,6 +13,8 @@ import { isDefined } from "../../../util/ObjectUtils";
 import { centreOf } from "../../../vision/Tracking";
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import { PlayerStatic } from "../../camera/PlayerStatic";
+import { groundPointOf } from "../../camera/PlayerPosition";
+import { fallKeyframes, fallLine, floorTilesIn } from "./FallClip";
 import type { RuleEvent } from "../logic/GameRuleUtils";
 import { easingFunction } from "./EasingProbe";
 import type { ScreenPoint } from "./EffectTargets";
@@ -26,6 +28,12 @@ const wrapperOfNumber = (number: number | undefined): HTMLElement | null =>
 /** Whether a player's image is mirrored on screen, so their body is on the other side of their canvas. */
 const isMirrored = (wrapper: HTMLElement): boolean =>
   wrapper.querySelector("canvas")?.style.transform.includes("scaleX(-1)") === true;
+
+/** How large a falling player is by the time they've gone, for a gentle sense of distance. */
+const FALL_SCALE = 0.8;
+
+/** Where a falling player's feet are taken to be, as percentages of the frame, when nothing says: bottom centre. */
+const FEET_UNKNOWN = { x: 50, y: 100 };
 
 /** How far up the frame the top of a person's silhouette is, as a fraction of its height. */
 export const silhouetteTop = (mask: Uint8Array, width: number, height: number): number => {
@@ -199,13 +207,23 @@ export class PlayerEffects {
     else this.players.finishLeaving(id);
   }
 
-  /** Drops a player off the scene. */
+  /**
+   * Drops a player off the scene, shrinking a little about their feet, and into the floor where they stood: hidden
+   * below the floor line {@link fallLine} finds, if any.
+   */
   private fall(wrapper: HTMLElement, id: number, effect: Resolved<GamePlayerFallEffect>, run: EffectRun): void {
     const person = this.players.lastOf(id);
     const { width, height } = this.players.frameSize();
     const top = person === undefined ? 0 : silhouetteTop(person.mask, width, height);
-    const distance = (1 - top) * 100;
-    const keyframes = [{ translate: "0 0" }, { translate: `0 ${distance}%` }];
+    const placement = this.players.placementOf(id);
+    const ground = placement?.where.ground ?? (person && groundPointOf(person.mask, width)) ?? FEET_UNKNOWN;
+    const mirrored = isMirrored(wrapper);
+    const inWrapper = ({ x, y }: ScreenPoint): ScreenPoint => ({ x: mirrored ? 1 - x : x, y });
+    const origin = inWrapper({ x: ground.x / 100, y: ground.y / 100 });
+    const line = placement && fallLine(placement, floorTilesIn(document));
+    wrapper.style.transformOrigin = `${origin.x * 100}% ${origin.y * 100}%`;
+    const motion = { origin, distance: 1 - top, scale: FALL_SCALE };
+    const keyframes = fallKeyframes(motion, line && [inWrapper(line[0]), inWrapper(line[1])]);
     this.effects.playToEnd({ element: wrapper, name: effect.effect }, keyframes, effect, this.leaving(id, run));
   }
 

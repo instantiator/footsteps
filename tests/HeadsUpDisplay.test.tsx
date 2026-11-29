@@ -273,8 +273,8 @@ describe("HeadsUpDisplay debug button, in the menu", () => {
 
 describe("HeadsUpDisplay recording, while debugging", () => {
   /** The HUD with a recorder that has a camera to record, or none. */
-  const renderHud = (debug: boolean, withCamera = true) => {
-    const recorder = new Recorder({ maxMs: 60_000 });
+  const renderHud = (debug: boolean, withCamera = true, countdownMs = 0) => {
+    const recorder = new Recorder({ maxMs: 60_000, countdownMs });
     if (withCamera)
       recorder.setSource({ video: () => new FakeVideo(), describe: () => ({ config: DEFAULT_APP_CONFIG }) });
     render(
@@ -309,6 +309,18 @@ describe("HeadsUpDisplay recording, while debugging", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Stop" })));
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByRole("button", { name: "Download" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
+  });
+
+  it("counts down, large over the scene, before it records", async () => {
+    renderHud(true, true, 3000);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Record" })));
+    expect(screen.getByText("Recording in 3…")).toBeVisible();
+    expect(document.querySelector("output.recording-countdown")).toHaveTextContent("3");
+    expect(screen.getByRole("button", { name: "Stop" })).toBeVisible();
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Stop" })));
+    expect(document.querySelector("output.recording-countdown")).toBeNull();
     expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
   });
 });

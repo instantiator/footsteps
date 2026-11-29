@@ -502,6 +502,30 @@ test.describe("on players, with a fake camera", () => {
     expect(await page.locator(".player-1").evaluate((element) => element.getAnimations().length)).toBe(0);
   });
 
+  test("a fall onto load-bearing floor sinks them into it, shrinking, clipped at where they stood", async ({
+    page,
+  }) => {
+    await openWithPlayer(page, [onGo([{ effect: "player-fall", players: "all", durationMs: 5000 }])]);
+    await page.evaluate(() => {
+      const floor = document.createElement("div");
+      floor.setAttribute("data-floor-area", "0 0 100 100");
+      floor.setAttribute("data-floor-load-bearing", "");
+      floor.hidden = true;
+      document.body.append(floor);
+    });
+    await page.locator("#go").click();
+    const keyframes = await page
+      .locator(".player-1")
+      .evaluate((element) =>
+        element.getAnimations().flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes()),
+      );
+    expect(keyframes.length).toBeGreaterThan(2);
+    expect(keyframes.at(-1)).toMatchObject({ scale: "0.8" });
+    expect(keyframes.every(({ clipPath }) => typeof clipPath === "string" && clipPath.startsWith("polygon("))).toBe(
+      true,
+    );
+  });
+
   test("a removed player stays removed when the model loses them and finds them again", async ({ page }) => {
     await openWithPlayer(page, [onGo([{ effect: "player-fall", players: "all", durationMs: 100 }])]);
     await page.locator("#go").click();

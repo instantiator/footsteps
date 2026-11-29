@@ -335,6 +335,24 @@ test.describe("rules demo", () => {
     await expect(page.locator("#stage-link-pits")).toHaveClass(/completed/);
   });
 
+  test("draws the player-sized door at the players' scale, standing where it was", async ({ page }) => {
+    const doorAt = async (query: string) => {
+      await page.goto(`/game/${GAME_ID}/play?noCamera=true${query}`);
+      await page.evaluate(() => localStorage.clear()); // so the game starts at its title, not the stage it was in
+      await page.reload();
+      await page.locator("#demo-title").click();
+      await page.locator("#stage-link-pits").click();
+      await returnToStart(page);
+      await page.waitForTimeout(300); // a frame or two for placement
+      return (await page.locator("#door").boundingBox())!;
+    };
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const life = await doorAt("");
+    const half = await doorAt("&playerScale=0.5");
+    expect(half.height).toBeCloseTo(life.height / 2, 0);
+    expect(half.y + half.height).toBeCloseTo(life.y + life.height, 0);
+  });
+
   test("walks the clear path to the door without falling", async ({ page }) => {
     await openDemo(page);
     await page.locator("#stage-link-pits").click();

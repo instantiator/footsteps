@@ -15,7 +15,7 @@
 <div class="tsd-comment tsd-typography"><p>One player, as the camera saw them in a frame: the model's view of them, in a mask of the given size.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">PlayerFrame</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#feet">feet</a><span class="tsd-signature-symbol">:</span> <a href="components_camera_CameraSupport.FootPosition.html" class="tsd-signature-type tsd-kind-interface">FootPosition</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#filled">filled</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#height">height</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#held">held</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">opacity</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#id">id</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#keypoints">keyPoints</a><span class="tsd-signature-symbol">:</span> <a href="../types/vision_VisionTypes.KeyPoints.html" class="tsd-signature-type tsd-kind-type-alias">KeyPoints</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#mask">mask</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#position">position</a><span class="tsd-signature-symbol">:</span> <a href="vision_VisionTypes.Point.html" class="tsd-signature-type tsd-kind-interface">Point</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#scale">scale</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#strays">strays</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#width">width</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
-<section class="tsd-panel tsd-hierarchy" data-refl="533">
+<section class="tsd-panel tsd-hierarchy" data-refl="532">
 <h4>Hierarchy (<a href="../hierarchy.html#components/camera/PlayerMonitor.PlayerFrame">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="vision_VisionTypes.VisionPerson.html" class="tsd-signature-type tsd-kind-interface">VisionPerson</a>
@@ -60,7 +60,7 @@ frame). Drawing only: interactions use <code>mask</code>.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#filled">filled</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L50">vision/VisionTypes.ts:50</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L62">vision/VisionTypes.ts:62</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="height"><span>height</span><a href="#height" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">height</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -83,7 +83,7 @@ Held people are only drawn, never interacted with.</p>
 </div></li></ul></div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#held">held</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L42">vision/VisionTypes.ts:42</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L54">vision/VisionTypes.ts:54</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="id"><span>id</span><a href="#id" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -91,7 +91,7 @@ Held people are only drawn, never interacted with.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#id">id</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L31">vision/VisionTypes.ts:31</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L43">vision/VisionTypes.ts:43</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="keypoints"><span>key<wbr/>Points</span><a href="#keypoints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">keyPoints</span><span class="tsd-signature-symbol">:</span> <a href="../types/vision_VisionTypes.KeyPoints.html" class="tsd-signature-type tsd-kind-type-alias">KeyPoints</a></div>
@@ -99,7 +99,7 @@ Held people are only drawn, never interacted with.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#keypoints">keyPoints</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L35">vision/VisionTypes.ts:35</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L47">vision/VisionTypes.ts:47</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="mask"><span>mask</span><a href="#mask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">mask</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Uint8Array</span></div>
@@ -107,7 +107,7 @@ Held people are only drawn, never interacted with.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#mask">mask</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L33">vision/VisionTypes.ts:33</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L45">vision/VisionTypes.ts:45</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="position"><span>position</span><a href="#position" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">position</span><span class="tsd-signature-symbol">:</span> <a href="vision_VisionTypes.Point.html" class="tsd-signature-type tsd-kind-interface">Point</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -123,7 +123,7 @@ jumps. Null until their ground has been seen.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#scale">scale</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L37">vision/VisionTypes.ts:37</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L49">vision/VisionTypes.ts:49</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="strays"><code class="tsd-tag">Optional</code><span>strays</span><a href="#strays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">strays</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Uint8Array</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBufferLike</span><span class="tsd-signature-symbol">&gt;</span></div>
@@ -131,7 +131,7 @@ jumps. Null until their ground has been seen.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="vision_VisionTypes.VisionPerson.html">VisionPerson</a>.<a href="vision_VisionTypes.VisionPerson.html#strays">strays</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L52">vision/VisionTypes.ts:52</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/vision/VisionTypes.ts#L64">vision/VisionTypes.ts:64</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="width"><span>width</span><a href="#width" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">width</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>

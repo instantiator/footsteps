@@ -5,6 +5,7 @@ import {
   RECORDING_VERSION,
   type RecordedFrameEntry,
   type RecordedPlayer,
+  type RecordedRule,
   type RecordedScene,
   type Recording,
   type RecordingContext,
@@ -93,13 +94,15 @@ export interface RecordingSource {
   screen?: () => Promise<VideoRecorder | undefined>;
 }
 
-/** Whether nothing is recorded, a recording is running, or one is held to download. */
-export type RecorderState = "idle" | "recording" | "held";
+/** Whether nothing is recorded, a recording is counting down to start, is running, or is held to download. */
+export type RecorderState = "idle" | "counting" | "recording" | "held";
 
 /** What the recorder is made with. */
 export interface RecorderOptions {
   /** The longest a recording runs before it stops itself, in milliseconds. */
   maxMs: number;
+  /** How long after `record` recording starts, in milliseconds, so the player can get into place; none if not given. */
+  countdownMs?: number;
   /** The clock frames are timed by. */
   now?: () => number;
 }
@@ -114,6 +117,7 @@ interface Take {
   startedAt: number;
   frames: RecordedFrameEntry[];
   scenes: RecordedScene[];
+  rules: RecordedRule[];
   zip: Zip;
   chunks: Uint8Array<ArrayBuffer>[];
   blob?: Blob;
@@ -143,19 +147,27 @@ const addFile = (zip: Zip, path: string, data: Uint8Array, deflate = true) => {
  */
 export class Recorder {
   private take?: Take;
+  /** The countdown to a recording, and the screen recorder it will start with. */
+  private countdown?: { endsAt: number; timer: ReturnType<typeof setTimeout>; screen?: VideoRecorder };
   private source?: RecordingSource;
   private scene?: Omit<RecordedScene, "fromMs">;
   private listeners = new Set<() => void>();
   private readonly options: Required<RecorderOptions>;
 
   constructor(options: RecorderOptions) {
-    this.options = { now: () => performance.now(), ...options };
+    this.options = { now: () => performance.now(), countdownMs: 0, ...options };
   }
 
-  /** Whether nothing is recorded, a recording is running, or one is held. */
+  /** Whether nothing is recorded, a recording is counting down or running, or one is held. */
   get state(): RecorderState {
+    if (this.countdown) return "counting";
     if (!this.take) return "idle";
     return this.take.blob ? "held" : "recording";
+  }
+
+  /** How long until a recording counting down starts, in milliseconds; 0 if none is. */
+  get countdownLeftMs(): number {
+    return this.countdown ? Math.max(this.countdown.endsAt - this.options.now(), 0) : 0;
   }
 
   /** How long the recording has run, in milliseconds. */
@@ -188,13 +200,43 @@ export class Recorder {
     if (take && !take.blob) take.scenes.push({ ...scene, fromMs: this.elapsedMs });
   }
 
-  /** Starts recording the camera, and the screen if the source records it, discarding any recording held. */
+  /** Notes rules the game fired, while recording; ignored otherwise. */
+  addRules(rules: Omit<RecordedRule, "atMs">[]) {
+    const take = this.take;
+    if (!take || take.blob) return;
+    const atMs = this.elapsedMs;
+    take.rules.push(...rules.map((rule) => ({ ...rule, atMs })));
+  }
+
+  /**
+   * Starts recording the camera, and the screen if the source records it, discarding any recording held. It starts
+   * after the countdown, if there is one, so the player can walk from the laptop into place (camera session 2, G8).
+   */
   async record() {
-    const source = this.source;
-    if (!source) return;
+    if (!this.source || this.countdown) return;
     // Asked first, as sharing the screen waits on the player
-    const screen = await source.screen?.();
-    this.start(source.video(), source.describe(), screen);
+    const screen = await this.source.screen?.();
+    const begin = () => {
+      this.countdown = undefined;
+      const source = this.source;
+      if (source) this.start(source.video(), source.describe(), screen);
+      else void screen?.stop();
+    };
+    const { countdownMs } = this.options;
+    if (countdownMs <= 0) return begin();
+    this.countdown = { endsAt: this.options.now() + countdownMs, timer: setTimeout(begin, countdownMs), screen };
+    this.changed();
+  }
+
+  /** Calls off a countdown, releasing the screen it would have recorded. @returns whether there was one */
+  private cancelCountdown(): boolean {
+    const countdown = this.countdown;
+    if (!countdown) return false;
+    this.countdown = undefined;
+    clearTimeout(countdown.timer);
+    void countdown.screen?.stop();
+    this.changed();
+    return true;
   }
 
   /**
@@ -219,6 +261,7 @@ export class Recorder {
       screen,
       frames: [],
       scenes: this.scene ? [{ ...this.scene, fromMs: 0 }] : [],
+      rules: [],
       zip,
       chunks,
       stopTimer: setTimeout(() => void this.stop(), this.options.maxMs),
@@ -251,8 +294,9 @@ export class Recorder {
     });
   }
 
-  /** Stops recording, and holds the recording to download. */
+  /** Stops recording, and holds the recording to download; during a countdown, calls it off. */
   async stop() {
+    if (this.cancelCountdown()) return;
     const take = this.take;
     if (!take || take.blob) return;
     clearTimeout(take.stopTimer);
@@ -276,6 +320,7 @@ export class Recorder {
       ...(take.screenBlob && take.screen && { screen: videoPath(take.screen.mimeType, "screen") }),
       labels: [],
       scenes: take.scenes,
+      rules: take.rules,
       frames: take.frames,
     };
     addFile(take.zip, video, new Uint8Array(await take.blob.arrayBuffer()), false);
@@ -301,6 +346,7 @@ export class Recorder {
 
   /** Drops the recording, stopping its video if it's still running. */
   discard() {
+    this.cancelCountdown();
     const take = this.take;
     if (!take) return;
     this.take = undefined;

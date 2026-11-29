@@ -55,6 +55,8 @@ export interface AppConfig {
   motionGain: number;
   /** The longest a debug recording runs before it stops itself, in seconds. */
   recordingMaxSeconds: number;
+  /** How long after Record a debug recording starts, in seconds, so the player can walk into place; 0 for at once. */
+  recordingCountdownSeconds: number;
   /** Whether a debug recording asks to record the game's screen too, beside the camera. */
   recordingScreen: boolean;
   /** The grid players' positions are rounded to for rules and templates: the size of a cell, in position units. */
@@ -117,6 +119,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   playerScale: 1,
   motionGain: 1,
   recordingMaxSeconds: 60,
+  recordingCountdownSeconds: 5,
   recordingScreen: false,
   positionCellSize: 5,
   positionUpdatesPerSecond: 10,
@@ -154,6 +157,20 @@ const fraction: Parser<number> = (raw) => {
   const value = Number(raw);
   return raw.trim() !== "" && value >= 0 && value <= 1 ? value : undefined;
 };
+
+/** The numbers a setting can take, inclusive. */
+export interface NumberRange {
+  /** The least. */
+  min: number;
+  /** The most. */
+  max: number;
+}
+
+/** The sizes players can be drawn at, compared with life. */
+export const PLAYER_SCALE_RANGE: NumberRange = { min: 0.2, max: 2 };
+
+/** How much further than they walk players can be moved. */
+export const MOTION_GAIN_RANGE: NumberRange = { min: 0.5, max: 4 };
 
 /** A number from `min` to `max`. */
 const between =
@@ -194,9 +211,10 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   spectatorMargin: int(0),
   spectatorHoldMs: int(0),
   spectatorReturnMs: int(0),
-  playerScale: between(0.2, 2),
-  motionGain: between(0.5, 4),
+  playerScale: between(PLAYER_SCALE_RANGE.min, PLAYER_SCALE_RANGE.max),
+  motionGain: between(MOTION_GAIN_RANGE.min, MOTION_GAIN_RANGE.max),
   recordingMaxSeconds: int(1),
+  recordingCountdownSeconds: int(0),
   recordingScreen: bool,
   positionCellSize: int(1),
   positionUpdatesPerSecond: int(1),

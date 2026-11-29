@@ -25,7 +25,7 @@ const handle = async (request: VisionWorkerRequest) => {
   if (request.type === "detect") {
     try {
       if (!model) throw new Error("the vision model is not loaded");
-      return respond({ type: "frame", frame: await model.detect(request.bitmap, request.timestamp) });
+      return respond({ type: "frame", frame: await model.detect(request.bitmap, request.timestamp, request.shown) });
     } finally {
       request.bitmap.close();
     }

@@ -8,8 +8,10 @@ import {
   cameraKeyOf,
   loadCalibration,
   loadFloorSize,
+  loadPlayerScaling,
   saveCalibration,
   saveFloorSize,
+  savePlayerScaling,
 } from "../src/components/camera/FloorCalibration";
 import { DEFAULT_CORNERS, isValidFloor, type Corners } from "../src/components/camera/FloorGeometry";
 import type { PlayerFrame } from "../src/components/camera/PlayerMonitor";
@@ -211,6 +213,28 @@ describe("CalibrationView", () => {
     expect(screen.getByLabelText(/Width/)).toHaveValue(3);
     fireEvent.change(screen.getByLabelText(/Depth/), { target: { value: "" } });
     expect(screen.getByRole("alert")).toHaveTextContent(/Enter both/);
+    expect(screen.getByRole("button", { name: "Save and close" })).toBeDisabled();
+  });
+
+  it("starts player size and motion gain at life-size, and saves them with the corners", () => {
+    saveCalibration(cameraKeyOf({}), DEFAULT_CORNERS);
+    renderView();
+    expect(screen.getByLabelText(/Player size/)).toHaveValue(1);
+    expect(screen.getByLabelText(/Motion gain/)).toHaveValue(1);
+    fireEvent.change(screen.getByLabelText(/Player size/), { target: { value: "0.6" } });
+    expect(heading()).toHaveTextContent(/\*$/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save and close" }));
+    expect(loadPlayerScaling(cameraKeyOf({}))).toEqual({ playerScale: 0.6, motionGain: 1 });
+  });
+
+  it("won't save a player size out of range, and shows a saved one to change", () => {
+    savePlayerScaling(cameraKeyOf({}), { playerScale: 0.7, motionGain: 1.2 });
+    renderView();
+    expect(screen.getByLabelText(/Player size/)).toHaveValue(0.7);
+    expect(screen.getByLabelText(/Motion gain/)).toHaveValue(1.2);
+    fireEvent.change(screen.getByLabelText(/Player size/), { target: { value: "5" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(/Player size must be/);
     expect(screen.getByRole("button", { name: "Save and close" })).toBeDisabled();
   });
 

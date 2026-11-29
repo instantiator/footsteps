@@ -124,11 +124,12 @@ spot rather than at a place on the screen, which works whatever the room:
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
 <div id="depth-far" class="demo-depth-item" data-floor-x="20" data-floor-y="30">Far</div>
-<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80" data-floor-thickness="20">Near</div>
+<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80">Near</div>
 ```
 
 - `left`, `right` and `bottom` go: `data-floor-x` and `data-floor-y` place the item, by its bottom centre.
-- `data-floor-thickness` is new: the near post's interactions only count while a camera player stands beside it.
+- The near post gained a mat round its base, a floor area whose feet light it, so it lights wherever the player
+  stands around it ([posts on the floor](2-5d-scene.md#step-5-posts-on-the-floor)).
 
 ## Step 5: check it
 

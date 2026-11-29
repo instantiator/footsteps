@@ -4,13 +4,14 @@ import type { AppConfig } from "../../config/AppConfig";
 import { FootstepsVisionModelImplementation } from "../FootstepsVisionModelImplementation";
 import {
   noKeyPoints,
+  type FrameRect,
   sourceSize,
   type KeyPoints,
   type VisionFrame,
   type VisionPerson,
   type VisionSource,
 } from "../VisionTypes";
-import { handsOf, type HandPixel } from "../HandClumps";
+import { edgeOf, handsOf, type HandPixel } from "../HandClumps";
 import { keepMainBody } from "../MaskComponents";
 import { selectTfBackend } from "./TfBackend";
 
@@ -49,8 +50,13 @@ const meanOf = ({ x, y, count }: Centroid): KeyPoints["leftHand"] =>
  * Turns one BodyPix part segmentation into a person: a silhouette, and key points from the part pixels.
  *
  * One pass over the pixels builds the mask, the hand and foot centroids, and the face's extent.
+ * @param shown the part of the frame shown on screen, if not all of it: a hand on its edge is dropped
  */
-export const personFromParts = (id: number, { data, width, height }: bodyPix.PartSegmentation): VisionPerson => {
+export const personFromParts = (
+  id: number,
+  { data, width, height }: bodyPix.PartSegmentation,
+  shown?: FrameRect,
+): VisionPerson => {
   const mask = new Uint8Array(width * height);
   const centroids = {
     leftFoot: { x: 0, y: 0, count: 0 },
@@ -100,7 +106,7 @@ export const personFromParts = (id: number, { data, width, height }: bodyPix.Par
     keyPoints.headRight = { x: face.minX, y: midY };
     scale = PART_RADIUS_PER_HEAD_WIDTH * (face.maxX - face.minX + 1);
   }
-  Object.assign(keyPoints, handsOf(hands, HANDS_MIN_GAP_PER_RADIUS * scale));
+  Object.assign(keyPoints, handsOf(hands, HANDS_MIN_GAP_PER_RADIUS * scale, edgeOf(width, height, shown)));
   return { id, mask, keyPoints, scale };
 };
 
@@ -126,14 +132,14 @@ export class BodyPixModel extends FootstepsVisionModelImplementation {
   }
 
   /** A person from their segmentation, without the stray patches, which are noted for the debug view. */
-  private personOf(id: number, segmentation: bodyPix.PartSegmentation): VisionPerson {
+  private personOf(id: number, segmentation: bodyPix.PartSegmentation, shown?: FrameRect): VisionPerson {
     const { visionBlobMinShare: minShare, visionBlobMaxGap: maxGap } = this.config;
     const { parts, strays } = keepMainBody(segmentation.data, segmentation.width, { minShare, maxGap });
-    const person = personFromParts(id, { ...segmentation, data: parts });
+    const person = personFromParts(id, { ...segmentation, data: parts }, shown);
     return strays ? { ...person, strays } : person;
   }
 
-  async detect(source: VisionSource, timestamp: number): Promise<VisionFrame> {
+  async detect(source: VisionSource, timestamp: number, shown?: FrameRect): Promise<VisionFrame> {
     if (!this.net) throw new Error("BodyPix is not loaded");
     // BodyPix reads a video directly; a bitmap (from a worker) goes in as a tensor
     const isVideo = "videoWidth" in source;
@@ -145,7 +151,7 @@ export class BodyPixModel extends FootstepsVisionModelImplementation {
         maxDetections: this.config.visionMaxPeople,
         refineSteps: this.config.bodypixRefineSteps,
       });
-      const people = segmentations.map((segmentation, id) => this.personOf(id, segmentation));
+      const people = segmentations.map((segmentation, id) => this.personOf(id, segmentation, shown));
       return { ...sourceSize(source), timestamp, people };
     } finally {
       if (input instanceof tf.Tensor) input.dispose();

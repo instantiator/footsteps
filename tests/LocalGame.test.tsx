@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cameraKeyOf, saveCalibration } from "../src/components/camera/FloorCalibration";
+import { cameraKeyOf, saveCalibration, savePlayerScaling } from "../src/components/camera/FloorCalibration";
 import { DEFAULT_CORNERS } from "../src/components/camera/FloorGeometry";
 import type { GameData } from "../src/entities/data/GameData";
 import LocalGame from "../src/pages/LocalGame";
@@ -10,6 +10,18 @@ import { simpleGameData } from "./data/SampleGameState";
 import { stubMediaPlayback } from "./helpers/media";
 import { stubPermissionQuery } from "./helpers/permissions";
 import { server } from "./mocks/server";
+
+/** The props each AppConfigProvider was given, to see what the game was configured with. */
+const configured = vi.hoisted((): Record<string, unknown>[] => []);
+vi.mock("../src/providers/AppConfigProvider", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/providers/AppConfigProvider")>();
+  return {
+    default: (props: Parameters<typeof actual.default>[0]) => {
+      configured.push(props);
+      return actual.default(props);
+    },
+  };
+});
 
 const restores: (() => void)[] = [];
 
@@ -66,6 +78,14 @@ describe("LocalGame", () => {
     await waitFor(() =>
       expect(container.querySelector("#overview-foreground-container #magic-trifle-title")).not.toBeNull(),
     );
+  });
+
+  it("draws and moves players as the camera's calibration says", async () => {
+    savePlayerScaling(cameraKeyOf({}), { playerScale: 0.6, motionGain: 1.2 });
+    configured.length = 0;
+    renderAt("/game/unknown/play");
+    await waitFor(() => expect(configured.at(-1)).toMatchObject({ playerScale: 0.6, motionGain: 1.2 }));
+    savePlayerScaling(cameraKeyOf({}), { playerScale: 1, motionGain: 1 });
   });
 
   it("renders no game for an unknown id", async () => {

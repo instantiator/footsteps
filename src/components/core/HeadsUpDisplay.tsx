@@ -170,20 +170,45 @@ const minutesAndSeconds = (ms: number): string => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
+/** The seconds left before recording starts, large over the scene, so the player can read them from across the room. */
+const countdownStyle: React.CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  fontSize: "40vh",
+  fontWeight: "bold",
+  color: "#e00",
+  textShadow: "0 0 2vh #fff",
+  pointerEvents: "none",
+};
+
 /**
- * Record, then Stop, and Download once a recording is held: shown while debugging a game with a camera. A red
- * indicator shows while the camera is being recorded.
+ * Record, then a countdown, then Stop, and Download once a recording is held: shown while debugging a game with a
+ * camera. A red indicator shows while the camera is being recorded.
  */
 function RecordButtons() {
-  const { recorder, state, canRecord, elapsedMs } = useRecorder();
+  const { recorder, state, canRecord, elapsedMs, countdownLeftMs } = useRecorder();
   if (!recorder || (!canRecord && state === "idle")) return null;
+  const secondsLeft = Math.ceil(countdownLeftMs / 1000);
   return (
     <>
-      {state === "recording" ? (
+      {state === "counting" && (
         <>
-          <output style={{ ...buttonStyle, color: "#e00", fontWeight: "bold" }}>
-            ● Recording {minutesAndSeconds(elapsedMs)}
+          <output style={{ ...buttonStyle, color: "#e00", fontWeight: "bold" }}>Recording in {secondsLeft}…</output>
+          <output className="recording-countdown" aria-hidden="true" style={countdownStyle}>
+            {secondsLeft}
           </output>
+        </>
+      )}
+      {state === "recording" || state === "counting" ? (
+        <>
+          {state === "recording" && (
+            <output style={{ ...buttonStyle, color: "#e00", fontWeight: "bold" }}>
+              ● Recording {minutesAndSeconds(elapsedMs)}
+            </output>
+          )}
           <button style={buttonStyle} onClick={() => void recorder.stop()}>
             Stop
           </button>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import _ from "lodash";
 import { useNavigate } from "react-router";
 import { isDefined } from "../../util/ObjectUtils";
 import { sizeOf } from "../camera/CameraChoice";
@@ -8,9 +9,13 @@ import {
   cameraKeyOf,
   loadCalibration,
   loadFloorSize,
+  loadPlayerScaling,
   saveCalibration,
   saveFloorSize,
+  savePlayerScaling,
 } from "../camera/FloorCalibration";
+import { LIFE_SIZE, playerScalingOfText, textOfPlayerScaling } from "../camera/PlayerScaling";
+import PlayerScalingFields from "./PlayerScalingFields";
 import { floorSizeOfText, textOfFloorSize, type FloorSize } from "../camera/FloorSize";
 import FloorSizeFields from "./FloorSizeFields";
 import {
@@ -136,12 +141,32 @@ function useFloorSize(cameraKey: string) {
   };
 }
 
+/** How players are drawn and moved, as it is being typed, and what is saved. */
+function usePlayerScaling(cameraKey: string) {
+  const [saved, setSaved] = useState(() => loadPlayerScaling(cameraKey) ?? LIFE_SIZE);
+  const [text, setText] = useState(() => textOfPlayerScaling(saved));
+  const scaling = playerScalingOfText(text);
+  return {
+    text,
+    setText,
+    invalid: scaling === "invalid",
+    unsaved: scaling !== "invalid" && !_.isEqual(scaling, saved),
+    /** @returns whether the scaling was saved */
+    save: () => scaling !== "invalid" && savePlayerScaling(cameraKey, scaling),
+    cleared: () => {
+      setSaved(LIFE_SIZE);
+      setText(textOfPlayerScaling(LIFE_SIZE));
+    },
+  };
+}
+
 /**
  * The chosen camera's corners and floor size as they are being changed, what is saved, and how far through the steps
  * the player is.
  */
 function useCalibration(cameraKey: string, players: PlayerFrame[]) {
   const floorSize = useFloorSize(cameraKey);
+  const scaling = usePlayerScaling(cameraKey);
   const [corners, setCorners] = useState(() => calibrationOrDefault(cameraKey));
   const [saved, setSaved] = useState(() => loadCalibration(cameraKey));
   const [moved, setMoved] = useState(false);
@@ -153,8 +178,9 @@ function useCalibration(cameraKey: string, players: PlayerFrame[]) {
   return {
     corners,
     floorSize,
+    scaling,
     // An uncalibrated configuration starts on the default corners, which aren't saved yet
-    unsaved: !sameCorners(corners, saved) || floorSize.unsaved,
+    unsaved: !sameCorners(corners, saved) || floorSize.unsaved || scaling.unsaved,
     onePerson,
     step: !moved ? 0 : !seenOnFloor ? 1 : 2,
     move: (name: CornerName, to: { x: number; y: number }) => {
@@ -162,11 +188,12 @@ function useCalibration(cameraKey: string, players: PlayerFrame[]) {
       setMoved(true);
     },
     reset: () => setCorners(DEFAULT_CORNERS),
-    /** @returns whether the corners and floor size were saved */
-    save: () => saveCalibration(cameraKey, corners) && floorSize.save(),
+    /** @returns whether the corners, floor size and player scaling were saved */
+    save: () => saveCalibration(cameraKey, corners) && floorSize.save() && scaling.save(),
     cleared: () => {
       setSaved(undefined);
       floorSize.cleared();
+      scaling.cleared();
     },
   };
 }
@@ -253,7 +280,7 @@ export default function CalibrationView({ backTo, title, style }: CalibrationVie
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [players, setPlayers] = useState<PlayerFrame[]>([]);
   const calibration = useCalibration(cameraKeyOf(choice), players);
-  const { corners, onePerson, unsaved, floorSize } = calibration;
+  const { corners, onePerson, unsaved, floorSize, scaling } = calibration;
   const label = cameras.find(({ deviceId }) => deviceId === activeDeviceId)?.label ?? "";
 
   // Share the video with the tracking once it exists, as the game's camera does
@@ -291,13 +318,14 @@ export default function CalibrationView({ backTo, title, style }: CalibrationVie
             <PictureWarnings warnings={onePerson ? [] : ["Only one person should be in view to calibrate"]} />
           </div>
           <FloorSizeFields text={floorSize.text} invalid={floorSize.invalid} onChange={floorSize.setText} />
+          <PlayerScalingFields text={scaling.text} invalid={scaling.invalid} onChange={scaling.setText} />
         </section>
       </div>
       <div hidden>
         <CharacterCanvas video={video} mediaStream={stream} onPlayersChange={setPlayers} />
       </div>
       <CalibrationBar
-        canSave={onePerson && !floorSize.invalid}
+        canSave={onePerson && !floorSize.invalid && !scaling.invalid}
         onClose={close}
         onReset={calibration.reset}
         onCleared={calibration.cleared}

@@ -111,23 +111,28 @@ Every room's calibration differs, so items can't be hand-placed on the floor. In
 floor coordinates, and the engine places it and scales it for its distance. Floor coordinates run 0–100 across the
 floor at the item's depth, and 0–100 from back to front, so every floor point can be reached in any room.
 
-| Attribute              | Meaning                                                                                                                              | Default                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `data-floor-y`         | How far forward the item stands: 0 at the back edge, 100 at the front. Its presence makes the item floor-placed.                     | required                                                       |
-| `data-floor-x`         | Where across the floor it stands: 0 at the left edge on screen, 100 at the right, at that depth.                                     | where the layout puts it across the scene box, read as floor x |
-| `data-floor-height`    | How high above the floor its anchor sits, in the same units as x, so it shrinks with distance.                                       | `0`                                                            |
-| `data-floor-anchor`    | The point on the item that sits at those coordinates, in CSS `transform-origin` syntax: `center bottom`, `left center`, `40% 70%`, … | `center bottom`, the point that touches the floor              |
-| `data-floor-thickness` | The band of floor y, centred on the item, that a player must stand in for their camera interactions with it to count.                | none: interactions count from anywhere                         |
+| Attribute                 | Meaning                                                                                                                              | Default                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `data-floor-y`            | How far forward the item stands: 0 at the back edge, 100 at the front. Its presence makes the item floor-placed.                     | required                                                       |
+| `data-floor-x`            | Where across the floor it stands: 0 at the left edge on screen, 100 at the right, at that depth.                                     | where the layout puts it across the scene box, read as floor x |
+| `data-floor-height`       | How high above the floor its anchor sits, in the same units as x, so it shrinks with distance.                                       | `0`                                                            |
+| `data-floor-anchor`       | The point on the item that sits at those coordinates, in CSS `transform-origin` syntax: `center bottom`, `left center`, `40% 70%`, … | `center bottom`, the point that touches the floor              |
+| `data-floor-thickness`    | The band of floor y, centred on the item, that a player must stand in for their camera interactions with it to count.                | none: interactions count from anywhere                         |
+| `data-floor-rotate`       | How far the item is turned about its upright axis, in degrees: 90 faces the floor's left edge, -90 its right, 180 its back.          | `0`, facing the floor's front                                  |
+| `data-floor-player-sized` | Marks an item sized for a person (a door), so it is drawn at the players' scale when calibration draws them smaller or larger.       | not player-sized: drawn as sized                               |
 
 ```html
 <div id="tree" data-floor-x="20" data-floor-y="40" style="position: absolute; width: 15cqw; height: 40cqh">…</div>
 ```
 
-- **Size an item as it would appear at the front edge.** The engine scales it by the floor's width at its depth,
-  relative to the front edge's, and moves its anchor onto its floor point. It uses the CSS `translate` and `scale`
-  properties, not `transform`, so the layout is untouched, and animations and effects that use `transform` still
-  work. The anchor becomes the item's `transform-origin`, so such an animation pivots on it. Effects that `replace`
-  rather than add to an item's motion override its placement while they run.
+- **Size an item as it would appear at the front edge.** The engine stands it upright on its floor point, in the
+  floor's perspective, facing the floor's front edge (or turned by `data-floor-rotate`): on a floor seen at an angle,
+  its foot follows the floor's slope rather than the screen's. It works out where the item's corners stand on the
+  floor, raises them by their height there, and draws the item onto them with a CSS `transform` (a `matrix3d`), as
+  surfaces are drawn. The layout is untouched, and the anchor stays the item's `transform-origin`, so animations and
+  effects that use the `translate`, `rotate` and `scale` properties still work, and pivot on it. An item is a flat
+  card: it isn't drawn shorter at the top on a floor seen steeply from above. Give an inner element any `transform`
+  of its own, as placement owns the outer one's.
 - **Layering.** Floor items in a challenge's foreground sort among the players by depth. Elsewhere, they are placed and
   scaled, but stay behind the players (overview and stage foregrounds) or in front of them (anything in a challenge's
   foreground that isn't floor-placed, like a dialog or a HUD).
@@ -142,7 +147,9 @@ floor at the item's depth, and 0–100 from back to front, so every floor point 
 - A scene's `backgroundStyle` fills the scene box, not the whole screen, so a background picture stays lined up with
   what is placed on it. Fill the rest of the screen with [surfaces](#floor-surfaces).
 
-The demo's "Walk around" stage shows floor items, thickness, and an item following a player's position.
+The demo's "Walk around" stage shows floor items, a mat that lights a post, and an item following a player's position.
+Its pits and bridge stages show doors with thickness, standing on a floor seen at an angle, and drawn at the players'
+scale.
 
 #### Floor surfaces
 
@@ -206,6 +213,10 @@ element holds (colour, images, text) is drawn in perspective.
 - **Standing on a floor area.** Feet interactions with a floor area (camera players and mouse-feet) count only where
   the area is drawn, as its box on screen is wider than the area. A floor area is hit-tested where it is drawn, so
   mouse moves and clicks on it are too.
+- **Floor that holds a player up.** `data-floor-load-bearing` on a floor area says players stand on it. A player who
+  falls sinks into load-bearing floor where they stand, or, standing anywhere else (a pit), drops behind the first
+  load-bearing floor in front of them. The topmost area under their feet decides, so a pit laid over a load-bearing
+  floor is a hole in it ([falling](special-effects.md#falling)).
 - **Effects** that move or drop an item use the CSS `translate` property, which applies on top of a surface's
   `matrix3d`, so a floor area falls down the screen as other items do.
 - **Validation** warns of these attributes and classes in a 2D scene, where they do nothing, and of a fill or depth

@@ -18,7 +18,8 @@ import type { PlayerEffects } from "./effects/PlayerEffects";
 import { useDelayedActions, useWhenRules } from "./RuleWaitsHook";
 import { leaveTitleScreen } from "./logic/GameClickUtils";
 import { endAction, type EndedWith } from "./logic/ActionRuns";
-import { EVENT_TARGET } from "./logic/RuleActions";
+import { EVENT_TARGET, type GameExpressions } from "./logic/RuleActions";
+import type { GameId } from "../../entities/data/GameData";
 import { targetsPlayers } from "./logic/GameEffectCompile";
 import { sceneRun } from "./logic/GameStateUtils";
 import {
@@ -36,6 +37,7 @@ import { sceneRoots, matchTarget, type SceneDomEvent } from "./logic/TemplateUti
 import type { CameraRuleEvent, CameraRuleTarget } from "./layout/PlayerInteractionHook";
 import type { CameraInteraction } from "../camera/PlayerMonitor";
 import { PlayerRegistry } from "../camera/PlayerRegistry";
+import { useForwardFiredRules, useLoggingRules } from "../../debug/RuleLog";
 import type { PublishedPositions } from "../camera/PositionPublisher";
 import {
   DEFAULT_INTERACTION_THRESHOLD,
@@ -344,6 +346,24 @@ function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>) {
 }
 
 /**
+ * The rules' environment. Whether they log themselves for a debug recording is read as they fire, so starting a
+ * recording doesn't make new callbacks for the camera and layout.
+ */
+const useRuleEnvironment = (gameId: GameId, expressions: GameExpressions): RuleEnvironment => {
+  const logging = useLoggingRules();
+  return useMemo(
+    () => ({
+      gameId,
+      expressions,
+      get logRules() {
+        return logging.current;
+      },
+    }),
+    [gameId, expressions, logging],
+  );
+};
+
+/**
  * Runs the shown scenes' rules: fires them for events inside their templates, when they are shown (`start`),
  * on timers (`every`, `after`), and when a `when` expression becomes true after any change.
  *
@@ -355,7 +375,8 @@ function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>) {
 export function useGameRules(): GameRules {
   const { gameId, expressions } = useGameData();
   const { gameState, setGameState } = useGameState();
-  const env: RuleEnvironment = useMemo(() => ({ gameId, expressions }), [gameId, expressions]);
+  const env = useRuleEnvironment(gameId, expressions);
+  useForwardFiredRules(gameState.session.firedRules);
   const { players, onPlayerPositions } = usePlayerSession(setGameState);
   const stateRef = useRef(gameState);
   useEffect(() => {

@@ -18,6 +18,18 @@ export interface PixelRect {
   bottom: number;
 }
 
+/** A part of a frame, in fractions of its size from the top left. */
+export interface FrameRect {
+  /** The left edge. */
+  left: number;
+  /** The top edge. */
+  top: number;
+  /** The right edge. */
+  right: number;
+  /** The bottom edge. */
+  bottom: number;
+}
+
 /** The points the game tracks on each person. */
 export type KeyPointName =
   "leftFoot" | "rightFoot" | "leftHand" | "rightHand" | "headTop" | "headBottom" | "headLeft" | "headRight";

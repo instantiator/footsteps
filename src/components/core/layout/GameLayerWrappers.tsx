@@ -169,6 +169,7 @@ export const CharacterCanvasLayerWrapper = ({
         showPeople={debug}
         floor={corners}
         mirrored={mirror}
+        crop={crop}
       />
     </div>
   );

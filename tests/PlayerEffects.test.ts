@@ -191,8 +191,36 @@ describe("PlayerEffects", () => {
     it("moves their wrapper by enough to take the top of them off the scene", () => {
       const { effects } = withPlayers(1);
       effects.play(fall, run());
-      expect(keyframesOf(0)).toEqual([{ translate: "0 0" }, { translate: "0 60%" }]);
+      const keyframes = keyframesOf(0);
+      expect(keyframes[0]).toMatchObject({ translate: "0 0.00%", scale: "1" });
+      expect(keyframes.at(-1)).toMatchObject({ translate: "0 60.00%", scale: "0.8" });
+      expect(keyframes.some((keyframe) => "clipPath" in keyframe)).toBe(false); // nothing load-bearing to fall into
       expect(optionsOf(0)).toMatchObject({ duration: 700, easing: "ease-in", fill: "forwards", composite: "add" });
+    });
+
+    it("shrinks them about their feet, and hides them below the floor line where they stood on something load-bearing", () => {
+      const { players, ids, effects } = withPlayers(1);
+      const ground = { x: 30, y: 90 };
+      players.setPlacements(new Map([[ids[0], { ground, position: { x: 50, y: 40 } }]]), { mirrored: false });
+      const floor = document.createElement("div");
+      floor.setAttribute("data-floor-area", "0 0 100 100");
+      floor.setAttribute("data-floor-load-bearing", "");
+      document.body.append(floor);
+
+      effects.play(fall, run());
+      expect(wrapperOf(1).style.transformOrigin).toBe("30% 90%");
+      // With no floor corners, the line is level at the player's floor y, 40% down the frame
+      expect(keyframesOf(0)[0].clipPath).toBe("polygon(-1000% -1000%, 1000% -1000%, 200.00% 40.00%, -100.00% 40.00%)");
+      floor.remove();
+    });
+
+    it("finds a mirrored player's feet on the other side of their wrapper", () => {
+      const { players, ids, effects } = withPlayers(1, true);
+      players.setPlacements(new Map([[ids[0], { ground: { x: 30, y: 90 }, position: { x: 50, y: 40 } }]]), {
+        mirrored: true,
+      });
+      effects.play(fall, run());
+      expect(wrapperOf(1).style.transformOrigin).toBe("70% 90%");
     });
 
     it("removes them as it ends, before rules hear of it", () => {

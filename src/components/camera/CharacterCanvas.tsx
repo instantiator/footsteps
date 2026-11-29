@@ -5,8 +5,8 @@ import { isDefined } from "../../util/ObjectUtils";
 import { createVisionModel } from "../../vision/createVisionModel";
 import type { FootstepsVisionModelImplementation } from "../../vision/FootstepsVisionModelImplementation";
 import { PersonTracker, type HoldTimes } from "../../vision/Tracking";
-import type { VisionFrame } from "../../vision/VisionTypes";
-import type { Corners } from "./FloorGeometry";
+import type { FrameRect, VisionFrame } from "../../vision/VisionTypes";
+import { shownImageRect, type Corners, type CropPlacement } from "./FloorGeometry";
 import { feetOf } from "./CameraSupport";
 import type { MaskType } from "./DrawPeople";
 import { drawPlayers } from "./DrawPlayers";
@@ -58,6 +58,8 @@ interface CharacterCanvasProps {
   floor?: Corners;
   /** Whether the canvas is shown flipped like a mirror, so positions run from the screen's left. */
   mirrored?: boolean;
+  /** Where the camera image sits on screen when a 2.5D scene enlarges it; it fills the screen if not given. */
+  crop?: CropPlacement;
 }
 
 /** A ref holding the latest value, for the tracking loop to read each frame without restarting. */
@@ -70,11 +72,21 @@ const useLatest = <T,>(value: T): RefObject<T> => {
 };
 
 /** The floor players stand on now, for the tracking loop to read each frame. */
-const usePlayersFloor = (floor: Corners | undefined, mirrored: boolean): RefObject<PlayersFloor> =>
+const usePlayersFloor = (
+  floor: Corners | undefined,
+  mirrored: boolean,
+  crop: CropPlacement | undefined,
+): RefObject<PlayersFloor> =>
   useLatest(
     useMemo(
-      () => ({ toPosition: positionMapping(floor, mirrored), sorted: isDefined(floor), corners: floor, mirrored }),
-      [floor, mirrored],
+      () => ({
+        toPosition: positionMapping(floor, mirrored),
+        sorted: isDefined(floor),
+        corners: floor,
+        mirrored,
+        shown: crop && shownImageRect(crop, mirrored),
+      }),
+      [floor, mirrored, crop],
     ),
   );
 
@@ -166,14 +178,14 @@ const onNextFrame = (video: HTMLVideoElement, callback: () => void): (() => void
 const detectFrame = async (
   model: FootstepsVisionModelImplementation,
   video: HTMLVideoElement,
-  inputWidth: number,
+  { inputWidth, shown }: { inputWidth: number; shown?: FrameRect },
   timestamp: number,
 ): Promise<VisionFrame> => {
-  if (inputWidth <= 0 || video.videoWidth <= inputWidth) return model.detect(video, timestamp);
+  if (inputWidth <= 0 || video.videoWidth <= inputWidth) return model.detect(video, timestamp, shown);
   const resizeHeight = Math.round((video.videoHeight * inputWidth) / video.videoWidth);
   const bitmap = await createImageBitmap(video, { resizeWidth: inputWidth, resizeHeight, resizeQuality: "medium" });
   try {
-    return await model.detect(bitmap, timestamp);
+    return await model.detect(bitmap, timestamp, shown);
   } finally {
     bitmap.close(); // harmless if the bitmap was handed to a worker
   }
@@ -198,6 +210,8 @@ interface PlayersFloor extends PlacementFloor {
   toPosition: ReturnType<typeof positionMapping>;
   /** Whether players sort among the foreground by depth, which they do on a floor. */
   sorted: boolean;
+  /** The part of the camera image shown on screen, if not all of it. */
+  shown?: FrameRect;
 }
 
 /** The app config settings the tracking loop uses. */
@@ -316,7 +330,12 @@ const modelWork = new WeakMap<FootstepsVisionModelImplementation, Promise<unknow
  * hasn't had it, or else the next frame as it arrives. So a failed frame waits for a new one, rather than retrying.
  * @returns how to give the model the next frame, and how to stop
  */
-const videoDetections = (model: FootstepsVisionModelImplementation, video: HTMLVideoElement, inputWidth: number) => {
+const videoDetections = (
+  model: FootstepsVisionModelImplementation,
+  video: HTMLVideoElement,
+  inputWidth: number,
+  floor: RefObject<PlayersFloor>,
+) => {
   let cancelled = false;
   let cancelFrame: (() => void) | undefined;
   let newFrame = true;
@@ -338,7 +357,10 @@ const videoDetections = (model: FootstepsVisionModelImplementation, video: HTMLV
     const timestamp = performance.now();
     const work = async () => {
       try {
-        return { detected: await detectFrame(model, video, inputWidth, timestamp), inferenceEnd: performance.now() };
+        return {
+          detected: await detectFrame(model, video, { inputWidth, shown: floor.current.shown }, timestamp),
+          inferenceEnd: performance.now(),
+        };
       } finally {
         if (modelWork.get(model) === result) modelWork.delete(model);
       }
@@ -422,7 +444,7 @@ const startTrackingLoop = (
     recorder,
   }: LoopHandlers,
 ): (() => void) => {
-  const detections = videoDetections(model, video, inputWidth);
+  const detections = videoDetections(model, video, inputWidth, floor);
   sizeToVideo(video, reference, canvases, registry);
   const positions = new PlayerPositions(position);
   const watch = new SpectatorWatch(spectators);
@@ -438,6 +460,7 @@ const startTrackingLoop = (
     registry.setSpectators(watching.spectators);
     noteReturns(watching, shownSpectators.current);
     const placed = placePlayers(frames.interactive, where, floor.current, virtual);
+    registry.setPlacements(placed.positions, floor.current);
     const playing = placed.frame.people.filter(({ id }) => !watching.spectators.has(id));
     const players = playersOf({ ...placed.frame, people: playing }, placed.positions, offScreenThreshold_percent);
     const trackEnd = performance.now();
@@ -514,6 +537,16 @@ const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
   </output>
 );
 
+/**
+ * Pins the readouts to the screen's top left, which is not the camera image's when a 2.5D scene enlarges the image
+ * (camera session 2, G9). Percentages are of the image's box, so the screen's corner is minus its offset over its size.
+ */
+const readoutsCorner = (crop: CropPlacement | undefined): React.CSSProperties => ({
+  position: "absolute",
+  left: `${(-(crop?.left ?? 0) / (crop?.width ?? 1)) * 100}%`,
+  top: `${(-(crop?.top ?? 0) / (crop?.height ?? 1)) * 100}%`,
+});
+
 /** What the tracking loop needs from the component: the camera, the players, and its handlers. */
 type TrackingLoopProps = LoopHandlers & {
   /** The webcam video. */
@@ -581,6 +614,7 @@ export default function CharacterCanvas({
   showPeople = false,
   floor,
   mirrored = false,
+  crop,
   ...loopProps
 }: CharacterCanvasProps) {
   const config = useAppConfig();
@@ -591,7 +625,7 @@ export default function CharacterCanvas({
   const canvas = canvasRef ?? internalCanvasRef;
   const players = useContext(PlayerRegistryContext);
   const { video, mediaStream, offScreenThreshold_percent, onPlayersChange } = loopProps;
-  const floorRef = usePlayersFloor(floor, mirrored);
+  const floorRef = usePlayersFloor(floor, mirrored, crop);
   const spectatorsRef = useLatest(useContext(SpectatorsContext));
   const recorder = useContext(RecorderContext);
   useRecordingSource(recorder, mediaStream, { floor, mirrored, config });
@@ -614,8 +648,12 @@ export default function CharacterCanvas({
   return (
     <>
       <canvas ref={canvas} className={className} style={style} />
-      {stats && <FrameStatsReadout stats={stats} />}
-      {people && <PeopleReadout people={people} />}
+      {(stats || people) && (
+        <div className="vision-readouts" style={readoutsCorner(crop)}>
+          {stats && <FrameStatsReadout stats={stats} />}
+          {people && <PeopleReadout people={people} />}
+        </div>
+      )}
     </>
   );
 }

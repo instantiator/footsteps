@@ -22,19 +22,20 @@ export interface UnzippedRecording {
 }
 
 /** A `recording.json` as first recorded: its scenes and the players' states came later (camera session 1's have neither). */
-type FirstRecording = Omit<Recording, "scenes" | "frames"> & {
+type FirstRecording = Omit<Recording, "scenes" | "rules" | "frames"> & {
   scenes?: Recording["scenes"];
+  rules?: Recording["rules"];
   frames: (Omit<RecordedFrameEntry, "states"> & { states?: RecordedFrameEntry["states"] })[];
 };
 
-/** Unzips a debug recording, as the HUD's Download button saves it; an older one gets no scenes and no states. */
+/** Unzips a debug recording, as the HUD's Download button saves it; an older one gets no scenes, rules or states. */
 export const readRecording = (zip: Uint8Array): UnzippedRecording => {
   const files = unzipSync(zip);
   const json = files[RECORDING_JSON];
   if (!json) throw new Error(`Not a debug recording: it has no ${RECORDING_JSON}`);
   const read = JSON.parse(strFromU8(json)) as FirstRecording;
   const frames = read.frames.map((frame) => ({ ...frame, states: frame.states ?? {} }));
-  return { recording: { ...read, scenes: read.scenes ?? [], frames }, files };
+  return { recording: { ...read, scenes: read.scenes ?? [], rules: read.rules ?? [], frames }, files };
 };
 
 /** The frame the game was working on at a time in the video: the last given to the model by then; none before the first. */

@@ -48,6 +48,7 @@ describe("readRecording", () => {
   it("reads one recorded before scenes and players' states were, as having none", () => {
     const first = { ..._.omit(RECORDING, "scenes"), frames: RECORDING.frames.map((frame) => _.omit(frame, "states")) };
     const { recording } = readRecording(zipOf(first));
+    expect(recording.rules).toEqual([]);
     expect(recording.scenes).toEqual([]);
     expect(recording.frames.map(({ states }) => states)).toEqual([{}, {}, {}]);
   });

@@ -11,7 +11,7 @@
  *   which is the image's right when the camera is mirrored. Games, players and items all use these.
  * - **Viewport fractions** run 0–1 across and down the game viewport.
  */
-import type { Point } from "../../vision/VisionTypes";
+import type { FrameRect, Point } from "../../vision/VisionTypes";
 
 /** The floor's four corners, in image fractions. */
 export interface Corners {
@@ -224,6 +224,21 @@ export const cropPlacement = (
   };
 };
 
+/**
+ * The part of the camera image shown on screen, in image fractions, when it is placed as `crop` says. A mirrored
+ * image is flipped, so the screen's left shows the image's right.
+ */
+export const shownImageRect = ({ width, height, left, top }: CropPlacement, mirrored: boolean): FrameRect => {
+  const clamp = (fraction: number) => Math.min(Math.max(fraction, 0), 1);
+  const [from, to] = [clamp(-left / width), clamp((1 - left) / width)];
+  return {
+    left: mirrored ? 1 - to : from,
+    right: mirrored ? 1 - from : to,
+    top: clamp(-top / height),
+    bottom: clamp((1 - top) / height),
+  };
+};
+
 /** The floor a 2.5D scene shows, and how the camera image is placed so the floor's crop fills the scene box. */
 export interface FloorView {
   /** The floor's corners, in image fractions. */
@@ -290,43 +305,6 @@ export const rowLength = (view: FloorView, { width, height }: MaskSize, y: numbe
 /** How wide the floor is on screen at depth `y`, compared with its front edge: what an item there is scaled by. */
 export const floorWidthRatio = (view: FloorView, viewport: MaskSize, y: number): number =>
   rowLength(view, viewport, y) / rowLength(view, viewport, 100);
-
-/** Where an item goes on the floor, and how far its anchor sits above it. */
-export interface FloorSpot {
-  /** Its screen floor point. */
-  floor: Point;
-  /** How high its anchor is above the floor, in floor x units at its depth. */
-  height: number;
-}
-
-/** How to move and scale an item, in pixels, so its anchor stands on its floor spot. */
-export interface FloorPlacement {
-  /** Moves the anchor from where the layout put it. */
-  translate: Point;
-  /** Applied about the anchor, so it doesn't move it. */
-  scale: number;
-}
-
-/**
- * Places an item on the floor. Its author sized it as it would appear at the front edge, so it is scaled by the floor's
- * width at its depth relative to the front's, about its anchor, and moved so the anchor stands on its floor spot.
- * @param anchor where the layout put the item's anchor, in viewport pixels
- * @param viewport the viewport's size, in pixels
- */
-export const placeOnFloor = (
-  view: FloorView,
-  viewport: MaskSize,
-  anchor: Point,
-  { floor, height }: FloorSpot,
-): FloorPlacement => {
-  const row = rowLength(view, viewport, floor.y);
-  const spot = floorToViewport(view, floor);
-  const rise = (height / 100) * row;
-  return {
-    translate: { x: spot.x * viewport.width - anchor.x, y: spot.y * viewport.height - rise - anchor.y },
-    scale: row / rowLength(view, viewport, 100),
-  };
-};
 
 /** Whether an image point is on the floor. */
 export const isOnFloor = (corners: Corners, image: Point): boolean => {

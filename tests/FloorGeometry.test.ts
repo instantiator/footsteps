@@ -8,7 +8,6 @@ import {
   floorHomography,
   floorToViewport,
   floorWidthRatio,
-  placeOnFloor,
   sceneBox,
   screenFloorForImage,
   viewportToFloor,
@@ -18,6 +17,7 @@ import {
   maskPointForScreenPoint,
   maskRectForElement,
   screenPointForMaskPoint,
+  shownImageRect,
   type Corners,
   type Rect,
 } from "../src/components/camera/FloorGeometry";
@@ -354,20 +354,6 @@ describe("floor and viewport", () => {
     expect(floorWidthRatio(view(false), viewport, 0)).toBeCloseTo(0.5 / 0.84);
     expect(floorWidthRatio(view(true), viewport, 0)).toBeCloseTo(0.5 / 0.84);
   });
-
-  it("moves an item's anchor onto its floor spot, raised by its height at that depth", () => {
-    const anchor = { x: 100, y: 200 };
-    const flat = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 100 }, height: 0 });
-    expect(flat.translate.x).toBeCloseTo(620 - 100);
-    expect(flat.translate.y).toBeCloseTo(1000 - 200);
-    expect(flat.scale).toBeCloseTo(1);
-
-    const back = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 0 }, height: 10 });
-    const ground = placeOnFloor(view(false), viewport, anchor, { floor: { x: 50, y: 0 }, height: 0 });
-    expect(back.scale).toBeCloseTo(0.5 / 0.84);
-    // 10 units of a row that is 0.5 / 0.84 of the 1240 px front edge
-    expect(ground.translate.y - back.translate.y).toBeCloseTo(0.1 * 1240 * (0.5 / 0.84));
-  });
 });
 
 describe("sceneBox", () => {
@@ -402,5 +388,35 @@ describe("sceneBox", () => {
     const back = viewportToFloor(view, floorToViewport(view, { x: 30, y: 20 }));
     expect(back.x).toBeCloseTo(30);
     expect(back.y).toBeCloseTo(20);
+  });
+});
+
+describe("shownImageRect", () => {
+  it("is the whole image when the image fills the screen", () => {
+    expect(shownImageRect({ width: 1, height: 1, left: 0, top: 0 }, false)).toEqual({
+      left: 0,
+      top: 0,
+      right: 1,
+      bottom: 1,
+    });
+  });
+
+  it("is the part on screen when the image is enlarged", () => {
+    // twice the screen's size, its left quarter and top half off screen
+    expect(shownImageRect({ width: 2, height: 2, left: -0.5, top: -1 }, false)).toEqual({
+      left: 0.25,
+      top: 0.5,
+      right: 0.75,
+      bottom: 1,
+    });
+  });
+
+  it("flips across for a mirrored image", () => {
+    expect(shownImageRect({ width: 2, height: 1, left: 0, top: 0 }, true)).toEqual({
+      left: 0.5,
+      top: 0,
+      right: 1,
+      bottom: 1,
+    });
   });
 });

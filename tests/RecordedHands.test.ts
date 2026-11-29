@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { handsOf, type HandPixel } from "../src/vision/HandClumps";
+import { edgeOf, handsOf, type HandPixel } from "../src/vision/HandClumps";
 import { keepSides } from "../src/vision/Tracking";
 import { noKeyPoints, type KeyPoints, type Point } from "../src/vision/VisionTypes";
 import type { FixtureWrist, HandsFixture, HandsFixtureFrame } from "./data/recordings/HandsFixture";
@@ -110,5 +110,29 @@ describe.each(FIXTURES)("hands in $recording", (fixture) => {
     console.info(`${fixture.recording}: swaps ${old.swaps.toFixed(2)} → ${now.swaps.toFixed(2)}`);
     expect(now.swaps).toBeLessThanOrEqual(old.swaps);
     expect(now.swaps).toBeLessThanOrEqual(0.05);
+  });
+});
+
+/**
+ * Camera session 2's R2b, with hands raised past the top of the picture (G3): BodyPix's hand pixels reach the top row
+ * at 15.8 s, and the marker stuck near the top edge.
+ */
+describe("hands at the edge in camera session 2's R2b", () => {
+  const fixture = JSON.parse(readFileSync("tests/data/recordings/session-2-r2b-hands.json", "utf8")) as HandsFixture;
+  const frameAt = (index: number) => fixture.frames.find((frame) => frame.index === index) as HandsFixtureFrame;
+  const hands = (frame: HandsFixtureFrame, edge?: ReturnType<typeof edgeOf>) =>
+    [handsOf(pixelsOf(frame), MIN_GAP, edge)].flatMap(({ leftHand, rightHand }) => [leftHand, rightHand]);
+  const edge = edgeOf(fixture.width, fixture.height);
+
+  it("found a hand by the top edge before", () => {
+    expect(hands(frameAt(186)).some((hand) => hand !== null && hand.y < 12)).toBe(true);
+  });
+
+  it("drops the hand whose pixels reach the edge", () => {
+    expect(hands(frameAt(186), edge).filter((hand) => hand !== null)).toEqual([]);
+  });
+
+  it("keeps a hand that stops short of the edge", () => {
+    expect(hands(frameAt(183), edge).some((hand) => hand !== null)).toBe(true);
   });
 });

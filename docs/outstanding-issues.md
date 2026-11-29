@@ -616,22 +616,45 @@ wasn't kept. It clicks the floating title and stage links with `force: true`, wh
 
 **Act when:** it fails again. Keep the run's `test-results/` and read its error context before changing the test.
 
-## Camera session 2's findings are waiting in prompt 995
+## Dev-only advisories fail the aislop gate
 
-Session 2 found smaller problems that don't block play: hands at the picture's edge, stage links opening by accident,
-the Near post counting only from behind, shallow door mats, no way to start a recording from the room, debug readouts
-cut off, recordings not saying which rule fired, flat falls, and standing items drawn flat to the screen. Each is in
-`docs/prompts/995.00.00.prompt - small tweaks.md`, and the evidence is in
-`docs/testing/sessions/2026-11-28-camera-session-2.report.md`.
+`npx aislop@latest ci` (in `check.sh --comprehensive`) fails on two moderate, dev-only advisories, `glob` (through
+`typescript-json-schema`) and `minimatch` (through `eslint`, `typescript-eslint` and `markdownlint-cli`). Neither is
+in the built app. They predate 003.03.07 (003.00.05 noted them), and aren't in `.aislop/ci-baseline.json`.
 
-**Act when:** 995 is planned, or before the demo is shown to new players, as stage links opening by accident confuse a
-first game.
+**Act when:** the next dependency audit (`deps-audit` skill): try the `minimatch` override and a newer
+`typescript-json-schema`, or baseline them as accepted dev-only risks with the user's agreement.
+
+## Camera session 2's fixes aren't checked on a real camera
+
+003.03.07 built session 2's fixes (G3–G14), tested with the fake camera, the mouse and unit tests, and one measured
+on a real recording (the hand at the top edge in R2b). None has been seen on a real camera: hands dropped at the
+edge of an enlarged floor, the stage links' hold, the Near post's mat, the deeper mats and landing, the readouts
+in the corner, the countdown from across the room, the rules on the replay timeline, falls into a pit and onto
+lava, the doors standing in the floor's perspective, and player size set on the calibration page.
+
+**Act when:** camera session 3 is planned; give each a step.
+
+## A fall's clip follows the camera's feet, not the drawn player's
+
+With `playerScale` or `motionGain` other than 1, a player is drawn somewhere other than where the camera sees them,
+but a fall shrinks and clips them about the camera's feet and the drawn position's floor line.
+
+**Act when:** player size or motion gain is used in a game with falls, and the clip shows in the wrong place.
+
+## The bridge's landing is near bridge section 3
+
+Deepening the landing to 0.5 m mats (`60 0 100 32`) leaves its corner about 8 floor units (0.16 m on the default
+floor) from bridge section 3, down from 16. Only the lava's 2 s hold stands in the way of a step across.
+
+**Act when:** a tester skips bridge sections 4 and 5 by stepping across. Move the landing's left edge right, or
+section 3 forward.
 
 ## The scale spike is kept, but not finished
 
-`playerScale` and `motionGain` are off by default. Session 2 found `motionGain` jerky, and that it places players past
-the floor's edges; the user wants `playerScale` alone, with person-sized items shrinking with the player. The next
-steps are in prompt 995 ("From camera session 2").
+Player size and motion gain are 1 by default, and set per camera on the calibration page; person-sized items marked
+`data-floor-player-sized` shrink with the player. Session 2 found `motionGain` jerky, and that it places players past
+the floor's edges. Smoothing between the depth follower's steps, and keeping the placed position on the floor, are in
+prompt 995 ("From camera session 2").
 
-**Act when:** a game wants players to look smaller than life, or the next camera session: try `?playerScale=0.6` alone
-first.
+**Act when:** a game wants motion gain, or the next camera session: try player size alone first.

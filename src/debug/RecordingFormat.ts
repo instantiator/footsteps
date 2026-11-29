@@ -2,6 +2,7 @@ import type { Corners } from "../components/camera/FloorGeometry";
 import type { PlayerState } from "../components/camera/PlayerRegistry";
 import type { PersonReadout } from "../components/camera/Spectators";
 import type { AppConfig } from "../config/AppConfig";
+import type { FiredRule } from "../entities/state/GameState";
 import type { KeyPoints } from "../vision/VisionTypes";
 
 /**
@@ -86,6 +87,12 @@ export interface RecordedScene {
   scenes: string;
 }
 
+/** A rule the game fired while recording, so a recording shows what the game did as well as what it saw. */
+export type RecordedRule = Omit<FiredRule, "seq"> & {
+  /** When it fired, in milliseconds from the video's start. */
+  atMs: number;
+};
+
 /** A label for a stretch of the recording (eg. "jump"), for 993's calibration game to fill in. */
 export interface RecordingLabel {
   /** What was happening. */
@@ -112,6 +119,8 @@ export interface Recording extends RecordingContext {
   labels: RecordingLabel[];
   /** The scenes played, in order. */
   scenes: RecordedScene[];
+  /** The rules fired, in order. */
+  rules: RecordedRule[];
   /** Every frame processed while recording, in order. */
   frames: RecordedFrameEntry[];
 }

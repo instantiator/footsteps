@@ -22,6 +22,9 @@ You never place anything in screen pixels. Instead you use **floor coordinates**
 
 - x runs from 0 at the floor's left edge to 100 at its right; y from 0 at the back to 100 at the front.
 - Heights and distances are in the same units: 100 is the floor's width.
+- Things standing on the floor stand upright and face its front edge, so on a floor the camera sees at an angle they
+  line up with it. `data-floor-rotate` turns one about its upright axis, in degrees: 90 faces the floor's left edge,
+  -90 its right, and 180 its back.
 - The scene's HTML lays out in the **scene box**, a rectangle at the floor's shape, standing on the screen's bottom
   edge. `%`, `cqw` and `cqh` are fractions of it ([fitting the view](../camera-mode.md#fitting-the-view-to-the-floor)).
 
@@ -171,7 +174,7 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
 <div id="depth-far" class="demo-depth-item" data-floor-x="20" data-floor-y="30">Far</div>
-<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80" data-floor-thickness="20">Near</div>
+<div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80">Near</div>
 ```
 
 ```css [public/games/rules-demo/rules-demo.css]
@@ -184,30 +187,45 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
 
 - The item's bottom centre stands on the spot. `data-floor-anchor` picks another point, and `data-floor-height` lifts
   it off the floor, as the [floor items sample](sample-elements.md#floor-items) does with a lantern.
+- **Facing the floor.** The engine stands the item upright in the floor's perspective, facing the floor's front, as if
+  it were a card standing on the floor: on a floor seen at an angle, its foot follows the floor's slope. Give it
+  `data-floor-rotate` to turn it, for a wall across the room or a sign facing the side. Placement sets the item's CSS
+  `transform`, so put any `transform` of your own, such as a lean, on an element inside it.
+- **Sized for a person.** A thing sized for a person, such as a door, or a ring to reach for, can have
+  `data-floor-player-sized`. When the [calibration page](../camera-mode.md#drawing-players-smaller-a-spike) draws
+  players smaller or larger than life, it is drawn at their scale too, so it stays in reach. Floor tiles and areas
+  never change size, as they must cover their places on the floor.
 - **Depth sorting.** Floor items in a challenge's foreground sort among the players by their floor y: a player
   further back than a post walks behind it, and one further forward walks in front
   ([sorting players](../camera-mode.md#sorting-players-among-floor-items)). Don't wrap floor items in an element with
   a `transform`, `opacity` or `isolation`, which would stop them sorting.
-- **Thickness.** `data-floor-thickness="20"` is a band of floor 20 units deep, centred on the post. A camera player's
-  interactions with the post only count while they stand in that band, beside it, rather than anywhere their
-  silhouette overlaps it on screen. The mouse points at things rather than standing by them, so for the mouse it
-  counts from anywhere.
+- **Standing by an item.** A player's feet only overlap a post on screen when they stand behind it, so to light the
+  post from anywhere around it, give it a floor area round its base, a mat, and watch feet on that instead:
 
-The near post lights while the player stands by it:
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/depth.html]
+<div id="depth-near-mat" class="door-area" data-floor-area="56 55 94 105"></div>
+```
+
+The near post lights while the player stands on its mat:
 
 ```json [public/game-repository.json]
 {
-  "on": { "interact": ["foot-enter"], "target": "#depth-near" },
+  "on": { "interact": ["foot-enter"], "target": "#depth-near-mat" },
   "do": [{ "set": { "lit": "true" } }]
 },
 {
-  "on": { "interact": ["foot-exit"], "target": "#depth-near" },
+  "on": { "interact": ["foot-exit"], "target": "#depth-near-mat" },
   "do": [{ "set": { "lit": "false" } }]
 }
 ```
 
-**Look for:** two posts, the far one smaller. Move the pointer to the foot of the near post, and it turns yellow; move
-away, and it goes dark.
+`data-floor-thickness` is the other way to tie an item to where the player stands: a band of floor y, centred on the
+item, that a camera player must stand in for their interactions with it to count. The demo's doors use it, so a hand
+on a door only counts from close by.
+
+**Look for:** two posts, the far one smaller, and a mat round the near one. Move the pointer onto the mat, and the
+post turns yellow; move off it, and it goes dark.
 
 ## Step 6: text and buttons over the scene
 
@@ -217,7 +235,7 @@ cover the floor for the mouse.
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
-<p class="noClicks demo-depth-hint">Walk around the posts. Stand beside the near one to light it. Mind the spring!</p>
+<p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
 …
 <button id="depth-done" type="button" class="demo-depth-done">Done</button>
 ```
@@ -272,7 +290,7 @@ the player.
   <div id="lava" class="floor-background lava"></div>
   <!-- A zig-zag bridge about 0.5 m wide (on the default floor) in five sections, drawn in floor percentages; only its
        painted shapes catch feet -->
-  <div class="bridge-floor" data-floor-area="0 0 100 100">
+  <div class="bridge-floor" data-floor-area="0 0 100 100" data-floor-load-bearing>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
 …
 ```
@@ -318,6 +336,25 @@ only the paths' painted shapes catch it, so the lava shows through everywhere el
 The bridge covers the lava, so standing on it isn't standing on the lava: an element drawn over another takes the
 touch ([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)). Once a section has gone, the
 lava shows through where it was.
+
+**Floor that holds a player up.** The bridge's floor area has `data-floor-load-bearing`. A player who falls
+(`player-fall`) drops into the floor where they stood, shrinking a little as they go, and load-bearing floor decides
+where they disappear ([falling](../special-effects.md#falling)):
+
+- standing on load-bearing floor, they sink into it below their own feet: on the bridge's floor area, which covers
+  the whole floor, a player who stays on the lava sinks into it;
+- standing anywhere else, such as a pit, they drop behind the first load-bearing floor in front of them.
+
+The topmost floor area under the player's feet decides, so a pit (with no `data-floor-load-bearing`) laid over a
+load-bearing floor is a hole in it. The pits stage marks its floor, and its start and door mat, but not its pits:
+
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/pits.html]
+<div class="demo-pits-floor" data-floor-area="0 0 100 100" data-floor-load-bearing></div>
+…
+<div id="pit-1" class="pit" data-floor-area="0 63 70 80"></div>
+<div id="pit-2" class="pit" data-floor-area="30 31 100 49"></div>
+```
 
 **Look for:** stand on Start and the bridge appears under you. Step along it, and each section falls behind you. Step
 off onto the lava, and the screen's edge glows red; stay there and you fall and start again. From the last section, stand in

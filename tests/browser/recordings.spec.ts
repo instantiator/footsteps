@@ -55,11 +55,16 @@ const nearest = <T>(items: T[], key: (item: T) => number, value: number): T =>
 test("records the camera with each frame's masks and players, timed to the video", async ({ page }, testInfo) => {
   test.setTimeout(MODEL_TIMEOUT + 60_000);
   await watchModelInput(page);
-  await openCameraGame(page, { query: "?debug=true", photos: peoplePhotoUrls(), timeCode: true });
+  await openCameraGame(page, {
+    query: "?debug=true&recordingCountdownSeconds=1",
+    photos: peoplePhotoUrls(),
+    timeCode: true,
+  });
   await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
   await page.getByRole("button", { name: "Record" }).click();
+  await expect(page.locator("output.recording-countdown")).toHaveText("1"); // counts down before it records
   await expect(page.getByText(/● Recording \d/)).toBeVisible();
   await page.waitForTimeout(RECORD_MS);
   await page.getByRole("button", { name: "Stop" }).click();
@@ -98,7 +103,10 @@ test("records the camera with each frame's masks and players, timed to the video
 
 test("records the game's screen beside the camera with recordingScreen on, and replays both", async ({ page }) => {
   test.setTimeout(MODEL_TIMEOUT + 30_000);
-  await openCameraGame(page, { query: "?debug=true&recordingScreen=true", photos: peoplePhotoUrls() });
+  await openCameraGame(page, {
+    query: "?debug=true&recordingScreen=true&recordingCountdownSeconds=0",
+    photos: peoplePhotoUrls(),
+  });
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
   await page.getByRole("button", { name: "Record" }).click();
@@ -119,4 +127,24 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   await expect(page.locator("video")).toHaveCount(2);
   await page.getByRole("button", { name: "Next frame" }).click();
   await expect(page.locator("#replay-frame")).toContainText(`Frame 1 of ${recording.frames.length}`);
+  const total = recording.frames.length;
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 1 / ${total}`);
+  await expect(page.locator("figcaption").first()).toHaveText(`Camera view, frame 1 / ${total}`);
+  await expect(page.locator("figcaption").last()).toHaveText(`Scene view, frame 1 / ${total}`);
+  await page.getByRole("button", { name: "Next frame" }).click();
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 2 / ${total}`);
+
+  // A bar for each player the recording saw, and the marker dragged to the end and dropped moves the video there
+  const seen = new Set(recording.frames.flatMap(({ players }) => players.map(({ id }) => id)));
+  await expect(page.locator(".replay-bar")).toHaveCount(seen.size);
+  const track = (await page.locator("#replay-marker").locator("..").boundingBox())!;
+  const marker = (await page.locator("#replay-marker").boundingBox())!;
+  const before = await page.locator("#replay-frame-count").textContent();
+  await page.mouse.move(marker.x + 1, track.y + track.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(track.x + track.width * 0.6, track.y + track.height / 2, { steps: 5 });
+  await expect(page.locator("#replay-frame-count")).toHaveText(before!); // not until it's dropped
+  await page.mouse.move(track.x + track.width - 1, track.y + track.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${total} / ${total}`);
 });

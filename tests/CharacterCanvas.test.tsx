@@ -374,14 +374,31 @@ describe("CharacterCanvas", () => {
         wideVideo,
         expect.objectContaining({ resizeWidth: 640, resizeHeight: 360 }),
       );
-      expect(model.detect).toHaveBeenCalledWith(bitmap, expect.any(Number));
+      expect(model.detect).toHaveBeenCalledWith(bitmap, expect.any(Number), undefined);
       await waitFor(() => expect(bitmap.close).toHaveBeenCalled());
     });
 
     it("gives the model the video itself when it is no wider than the cap, or the cap is 0", async () => {
       renderWithInputWidth(wideVideo, 0);
-      await waitFor(() => expect(model.detect).toHaveBeenCalledWith(wideVideo, expect.any(Number)));
+      await waitFor(() => expect(model.detect).toHaveBeenCalledWith(wideVideo, expect.any(Number), undefined));
       expect(createImageBitmap).not.toHaveBeenCalled();
+    });
+
+    it("tells the model the part of the frame an enlarged floor shows, so it can drop hands at its edge", async () => {
+      render(
+        <MemoryRouter>
+          <AppConfigProvider visionInputWidth={0}>
+            <CharacterCanvas
+              video={wideVideo}
+              mediaStream={mediaStream}
+              onPlayersChange={vi.fn()}
+              crop={{ width: 2, height: 1, left: -0.5, top: 0 }}
+            />
+          </AppConfigProvider>
+        </MemoryRouter>,
+      );
+      const shown = { left: 0.25, top: 0, right: 0.75, bottom: 1 };
+      await waitFor(() => expect(model.detect).toHaveBeenCalledWith(wideVideo, expect.any(Number), shown));
     });
   });
 
