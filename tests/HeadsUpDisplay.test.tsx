@@ -10,6 +10,10 @@ import { GameStateContext } from "../src/providers/GameStateContext";
 import { Recorder } from "../src/debug/Recorder";
 import { RecorderContext } from "../src/debug/RecorderContext";
 import { DEFAULT_APP_CONFIG } from "../src/config/AppConfig";
+import { usePlayTest } from "../src/components/core/PlayTestContext";
+import PlayTestProvider from "../src/components/core/PlayTestProvider";
+import { AppConfigContext } from "../src/providers/AppConfigContext";
+import useAppConfig from "../src/providers/AppConfigHook";
 import { FakeVideo } from "./data/FakeVideo";
 import { simpleGameData } from "./data/SampleGameState";
 import { smallGame } from "./data/SmallGame";
@@ -322,5 +326,63 @@ describe("HeadsUpDisplay recording, while debugging", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Stop" })));
     expect(document.querySelector("output.recording-countdown")).toBeNull();
     expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
+  });
+});
+
+describe("play-test settings", () => {
+  /** What the game beneath the HUD sees: the settings in force through the app config. */
+  const Probe = () => {
+    const { debug, playerScale, motionGain } = useAppConfig();
+    return <output data-testid="config">{JSON.stringify({ debug, playerScale, motionGain })}</output>;
+  };
+  /** A game whose config started with the query's player size, playing with the HUD and its play-test settings. */
+  const PlayTesting = () => {
+    const playTest = usePlayTest();
+    return (
+      <PlayTestProvider playTest={playTest}>
+        <HeadsUpDisplay debug={playTest.settings.debug} onToggleDebug={playTest.toggleDebug} />
+        <Probe />
+      </PlayTestProvider>
+    );
+  };
+  const renderPlayTest = () =>
+    render(
+      <InGame gameState={titleState}>
+        <GameStateContext.Provider value={{ gameState: titleState, setGameState: () => {} }}>
+          <AppConfigContext.Provider value={{ ...DEFAULT_APP_CONFIG, playerScale: 0.5 }}>
+            <PlayTesting />
+          </AppConfigContext.Provider>
+        </GameStateContext.Provider>
+      </InGame>,
+    );
+  const config = () => JSON.parse(screen.getByTestId("config").textContent!) as Record<string, unknown>;
+
+  it("changes player size and motion gain for the game at once, refusing values out of range", () => {
+    renderPlayTest();
+    openMenu();
+    expect(screen.getByLabelText("Player size")).toHaveValue(0.5);
+    fireEvent.change(screen.getByLabelText("Player size"), { target: { value: "0.8" } });
+    fireEvent.change(screen.getByLabelText("Motion gain"), { target: { value: "2" } });
+    expect(config()).toMatchObject({ playerScale: 0.8, motionGain: 2 });
+    fireEvent.change(screen.getByLabelText("Motion gain"), { target: { value: "9" } });
+    expect(screen.getByLabelText("Motion gain")).toHaveAttribute("aria-invalid", "true");
+    expect(config()).toMatchObject({ motionGain: 2 });
+  });
+
+  it("resets debug, player size and motion gain to what the game started with", () => {
+    renderPlayTest();
+    openMenu();
+    fireEvent.change(screen.getByLabelText("Player size"), { target: { value: "1.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Debug on" }));
+    expect(config()).toMatchObject({ debug: true, playerScale: 1.5 });
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Reset debug and scale" }));
+    expect(config()).toEqual({
+      debug: DEFAULT_APP_CONFIG.debug,
+      playerScale: 0.5,
+      motionGain: DEFAULT_APP_CONFIG.motionGain,
+    });
+    openMenu();
+    expect(screen.getByLabelText("Player size")).toHaveValue(0.5);
   });
 });

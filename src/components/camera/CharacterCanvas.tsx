@@ -492,7 +492,7 @@ const startTrackingLoop = (
 const PeopleReadout = ({ people }: { people: PersonReadout[] }) => (
   <output
     className="vision-people"
-    style={{ position: "absolute", top: "1.6em", left: 0, padding: "2px 6px", background: "#000a", color: "#fff" }}
+    style={{ display: "block", padding: "2px 6px", background: "#000a", color: "#fff" }}
   >
     {people.map(({ id, number, role, position, offBy, pendingMs }) => (
       <div key={id} data-person-id={id} data-role={role} data-off-by={offBy.toFixed(1)}>
@@ -530,7 +530,7 @@ const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
     data-feet={stats.feet}
     data-coverage={stats.coverage.toFixed(1)}
     data-reach={stats.reach.toFixed(1)}
-    style={{ position: "absolute", top: 0, left: 0, padding: "2px 6px", background: "#000a", color: "#fff" }}
+    style={{ display: "block", padding: "2px 6px", background: "#000a", color: "#fff" }}
   >
     {stats.fps.toFixed(1)} fps · {stats.inferenceMs.toFixed(0)} ms · {stats.people} people · {stats.hands} hands ·{" "}
     {stats.feet} feet
@@ -540,9 +540,13 @@ const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
 /**
  * Pins the readouts to the screen's top left, which is not the camera image's when a 2.5D scene enlarges the image
  * (camera session 2, G9). Percentages are of the image's box, so the screen's corner is minus its offset over its size.
+ * They run along the top on one line, wrapping only where they'd reach the HUD (`--hud-width`, of the game view, a
+ * size container).
  */
 const readoutsCorner = (crop: CropPlacement | undefined): React.CSSProperties => ({
   position: "absolute",
+  width: "max-content",
+  maxWidth: "calc(100cqw - var(--hud-width, 0px) - 8px)",
   left: `${(-(crop?.left ?? 0) / (crop?.width ?? 1)) * 100}%`,
   top: `${(-(crop?.top ?? 0) / (crop?.height ?? 1)) * 100}%`,
 });

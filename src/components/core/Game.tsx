@@ -9,7 +9,8 @@ import type { GameChallengeAnswerValidation } from "../../entities/data/GameChal
 import type { GameStageId } from "../../entities/data/GameStageData";
 import type { SceneScope, GameState, QueuedEffect } from "../../entities/state/GameState";
 import { RecorderContext } from "../../debug/RecorderContext";
-import useAppConfig from "../../providers/AppConfigHook";
+import { usePlayTest } from "./PlayTestContext";
+import PlayTestProvider from "./PlayTestProvider";
 import { useGameData } from "../../providers/GameDataHook";
 import { useSceneResources } from "./SceneResourcesHook";
 import useGameMusic from "../../providers/GameMusicHook";
@@ -367,13 +368,12 @@ const useSceneKey = (game: GameId, renderData: LayeredGameSceneRenderData): stri
 
 /**
  * The game itself: builds layered render data from the game state, and hands it to {@link GameLayersLayout}
- * along with the click handling, feedback (music, sound effects, rewards) and title screen keys.
+ * along with the click handling, feedback (music, sound effects, rewards), title screen keys, and the play-test
+ * settings the HUD can change (debug, player size, motion gain).
  */
 export default function Game() {
-  const config = useAppConfig();
-  // Starts as the config says, and the HUD switches it
-  const [debug, setDebug] = useState(config.debug);
-  const toggleDebug = useCallback(() => setDebug((on) => !on), []);
+  const playTest = usePlayTest();
+  const { debug } = playTest.settings;
   const { gameId } = useGameData();
   const { gameState } = useGameState();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -413,21 +413,23 @@ export default function Game() {
       {ruleRewards.shown.map(({ id, reward, at, actionId }) => (
         <RewardBurst key={id} id={id} reward={reward} at={at} onDone={() => ruleRewards.done({ id, actionId })} />
       ))}
-      <PlayerRegistryContext.Provider value={players}>
-        <SpectatorsContext.Provider value={spectators}>
-          <GameLayersLayout
-            debug={debug}
-            onToggleDebug={toggleDebug}
-            gameLayers={layers}
-            sceneKey={sceneKey}
-            loading={loading}
-            {...layout}
-            cameraRules={cameraRules}
-            onPlayerInteraction={onPlayerInteraction}
-            onPlayerPositions={onPlayerPositions}
-          />
-        </SpectatorsContext.Provider>
-      </PlayerRegistryContext.Provider>
+      <PlayTestProvider playTest={playTest}>
+        <PlayerRegistryContext.Provider value={players}>
+          <SpectatorsContext.Provider value={spectators}>
+            <GameLayersLayout
+              debug={debug}
+              onToggleDebug={playTest.toggleDebug}
+              gameLayers={layers}
+              sceneKey={sceneKey}
+              loading={loading}
+              {...layout}
+              cameraRules={cameraRules}
+              onPlayerInteraction={onPlayerInteraction}
+              onPlayerPositions={onPlayerPositions}
+            />
+          </SpectatorsContext.Provider>
+        </PlayerRegistryContext.Provider>
+      </PlayTestProvider>
     </div>
   );
 }
