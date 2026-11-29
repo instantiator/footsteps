@@ -234,6 +234,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -241,6 +248,13 @@
                 "purpose": {
                     "$ref": "#/definitions/GameChallengeScenePurpose",
                     "description": "When this scene is shown."
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [
@@ -967,6 +981,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -974,6 +995,13 @@
                 "purpose": {
                     "$ref": "#/definitions/GameOverviewScenePurpose",
                     "description": "When this scene is shown."
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [
@@ -1541,9 +1569,23 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player while it shows, over its parent's settings."
                 },
+                "cachedResources": {
+                    "description": "Resources it uses, downloaded in the background, as its parent's `cachedResources`.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered, and the rules that finish it (`finishReset`)."
+                },
+                "requiredResources": {
+                    "description": "Resources that must be downloaded before it shows, as its parent's `requiredResources`.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "$ref": "#/definitions/GameResetScene",
@@ -1603,6 +1645,10 @@
         "GameResourceDefinitions": {
             "additionalProperties": {
                 "properties": {
+                    "sha256": {
+                        "description": "The file's SHA-256, in hex, written by `npm run checksums`. A resource with one is kept on disk between visits,\nand fetched again when it changes; one without is kept only for the session.",
+                        "type": "string"
+                    },
                     "target": {
                         "description": "The path or URL, interpreted according to `type`.",
                         "type": "string"
@@ -2263,6 +2309,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -2271,6 +2324,13 @@
                     "const": "shared",
                     "description": "When this scene is shown.",
                     "type": "string"
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [

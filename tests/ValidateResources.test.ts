@@ -331,6 +331,43 @@ describe("resource names", () => {
     ]);
     expect(result.checked.names).toBe(3);
   });
+
+  it("checks the names a scene and its reset scene list to download", async () => {
+    const scene: GameOverviewScene = {
+      ...templateScene(undefined),
+      requiredResources: ["known", "missing-required"],
+      resetScene: { component: { type: "template", data: {} }, cachedResources: ["missing-cached"] },
+    };
+
+    const result = await checkGame(gameWith({ resources, scenes: [scene] }), optionsWith(["/site/games/known.png"]));
+
+    expect(result.problems.map((problem) => problem.path)).toEqual([
+      "scenes[0].requiredResources[1]",
+      "scenes[0].resetScene.cachedResources[0]",
+    ]);
+  });
+});
+
+describe("checksums", () => {
+  const withSha = (sha256: string) =>
+    gameWith({ resources: { film: { type: "local", target: "games/film.mp4", sha256 } } });
+  const hashing = { ...optionsWith(["/site/games/film.mp4"]), hashFile: async () => "abc" };
+
+  it("passes a file whose contents match its sha256, and fails one that doesn't, saying how to fix it", async () => {
+    expect((await checkGame(withSha("abc"), hashing)).problems).toEqual([]);
+    expect((await checkGame(withSha("def"), hashing)).problems).toEqual([
+      {
+        path: "resources.film.target",
+        message: "sha256 doesn't match /site/games/film.mp4: run npm run checksums",
+      },
+    ]);
+  });
+
+  it("reports a missing file rather than its checksum, and skips checksums without a hasher", async () => {
+    const missing = { ...optionsWith([]), hashFile: async () => "abc" };
+    expect((await checkGame(withSha("def"), missing)).problems[0].message).toMatch(/^file not found/);
+    expect((await checkGame(withSha("def"), optionsWith(["/site/games/film.mp4"]))).problems).toEqual([]);
+  });
 });
 
 describe("checkRepository", () => {

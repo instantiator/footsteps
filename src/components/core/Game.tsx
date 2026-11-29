@@ -11,6 +11,7 @@ import type { SceneScope, GameState, QueuedEffect } from "../../entities/state/G
 import { RecorderContext } from "../../debug/RecorderContext";
 import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
+import { useSceneResources } from "./SceneResourcesHook";
 import useGameMusic from "../../providers/GameMusicHook";
 import { useGameState } from "../../providers/GameStateHook";
 import { PlayerRegistryContext } from "../../providers/PlayerRegistryContext";
@@ -333,8 +334,12 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
   }, [gameData, renderData, setGameState]);
 }
 
-/** The render data for the game state, with the person-scale sizes of the chosen camera's measured floor. */
-const useRenderData = (gameState: GameState, resources: Record<string, string>, gameId: GameId) => {
+/**
+ * The render data for the game state, with the person-scale sizes of the chosen camera's measured floor, and the
+ * resource URLs of the scenes on screen.
+ */
+const useRenderData = (gameState: GameState, gameId: GameId) => {
+  const { resources } = useSceneResources(gameState);
   // The floor is measured on the calibration page, so it can't change while the game runs
   const scale = useMemo(() => floorScale(loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE), []);
   return useMemo(
@@ -363,7 +368,7 @@ export default function Game() {
   // Starts as the config says, and the HUD switches it
   const [debug, setDebug] = useState(config.debug);
   const toggleDebug = useCallback(() => setDebug((on) => !on), []);
-  const { gameId, resources } = useGameData();
+  const { gameId } = useGameData();
   const { gameState } = useGameState();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGameFeedback(reducedMotion);
@@ -371,7 +376,7 @@ export default function Game() {
   useWakeLock(!gameState.stages.every((stage) => stage.completion === "completed"));
 
   const onAnswer = useAnswerHandler();
-  const renderData = useRenderData(gameState, resources, gameId);
+  const renderData = useRenderData(gameState, gameId);
   const sceneKey = useSceneKey(gameId, renderData);
   const { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd } =
     useGameRules();

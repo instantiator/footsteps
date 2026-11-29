@@ -90,6 +90,10 @@ export interface GameSceneBase {
    * scene itself, or the name of one of the game's `resetScenes`.
    */
   resetScene?: GameResetScene | GameResetSceneName;
+  /** Resources (names in the game's `resources`) that must be downloaded before this scene shows. */
+  requiredResources?: string[];
+  /** Resources this scene uses, downloaded in the background from when the game is chosen. */
+  cachedResources?: string[];
 }
 
 /** The name of a reset scene in the game's `resetScenes`, which many scenes may share. */
@@ -112,6 +116,10 @@ export interface GameResetScene {
   showOn?: "first-show" | "every-show";
   /** A reset scene for this reset scene, shown before it. */
   resetScene?: GameResetScene;
+  /** Resources that must be downloaded before it shows, as its parent's `requiredResources`. */
+  requiredResources?: string[];
+  /** Resources it uses, downloaded in the background, as its parent's `cachedResources`. */
+  cachedResources?: string[];
 }
 
 /** Fields common to every scene component. */
