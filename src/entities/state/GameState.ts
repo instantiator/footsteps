@@ -120,6 +120,20 @@ export interface FiredRule {
   playerId?: number;
 }
 
+/** Where a video with an id has got to, for rules (`game.videos.<id>`) and templates. */
+export interface VideoState {
+  /** The playback position, in seconds, to a tenth. */
+  time: number;
+  /** Its length in seconds, once known. */
+  duration: number | undefined;
+  /** Whether it is playing. */
+  playing: boolean;
+  /** Whether it has played to its end (until it plays or seeks again). */
+  ended: boolean;
+  /** Whether enough is loaded to know its length and first frame. */
+  loaded: boolean;
+}
+
 /** What lasts only while the game is open, and is never saved with its progress. */
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
@@ -136,6 +150,8 @@ export interface GameSession {
   players: PlayerCounts;
   /** Where each player stands, by number, quantised and rate-limited, as an update re-renders the game. */
   playerPositions: PublishedPositions;
+  /** Each video on screen with an id, by id. Updated a few times a second while one plays. */
+  videos: Record<string, VideoState>;
   /** The id the next queued effect or delayed action gets. */
   nextEffectId: number;
   /**
@@ -166,6 +182,7 @@ export const newGameSession = (): GameSession => ({
   runningActions: {},
   players: NO_PLAYERS,
   playerPositions: {},
+  videos: {},
   nextEffectId: 1,
   sceneRuns: {},
   firedRules: [],

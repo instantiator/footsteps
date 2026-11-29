@@ -611,6 +611,22 @@ describe("rule engine", () => {
       expect(runWhens(env, result.state, result.edges).state).toBe(result.state);
     });
 
+    it("fires a when rule on a video's time once, as it passes", () => {
+      const watching = playing([{ on: { when: "game.videos.v.time > 2" }, do: [{ set: { fired: "true" } }] }], {});
+      const at = (state: GameState, time: number): GameState => ({
+        ...state,
+        session: {
+          ...state.session,
+          videos: { v: { time, duration: 8, playing: true, ended: false, loaded: true } },
+        },
+      });
+      const early = runWhens(env, at(watching, 1), new Map());
+      expect(stateOf(early.state)?.fired).toBeUndefined();
+      const passed = runWhens(env, at(early.state, 2.5), early.edges);
+      expect(stateOf(passed.state)).toMatchObject({ fired: true });
+      expect(runWhens(env, at(passed.state, 3), passed.edges).state.sceneStates).toBe(at(passed.state, 3).sceneStates);
+    });
+
     it("records a when rule seen for the first time without firing it while false", () => {
       const state = counting();
       const result = runWhens(env, state, new Map());

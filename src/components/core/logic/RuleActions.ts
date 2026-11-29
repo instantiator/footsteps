@@ -162,7 +162,7 @@ export const queueEffect = (
 };
 
 /** Marks a reset scene finished, revealing what it was shown for. */
-const finishReset = (state: GameState, scope: SceneScope): GameState =>
+export const finishReset = (state: GameState, scope: SceneScope): GameState =>
   state.session.finishedResets.includes(scope)
     ? state
     : { ...state, session: { ...state.session, finishedResets: [...state.session.finishedResets, scope] } };

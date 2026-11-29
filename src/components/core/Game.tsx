@@ -380,7 +380,7 @@ export default function Game() {
   const onAnswer = useAnswerHandler();
   const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
   const { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd } =
-    useGameRules();
+    useGameRules(debug);
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
   const layers = useMemo(
     () => createLayers(renderData, { onAnswer, onSceneEvent }),

@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { SceneScope, GameState } from "../../entities/state/GameState";
 import { useGameData } from "../../providers/GameDataHook";
+import { useSceneVideos } from "./video/SceneVideosHook";
 import { useGameState } from "../../providers/GameStateHook";
 import { isDefined } from "../../util/ObjectUtils";
 import { resolveTargets } from "./effects/EffectTargets";
@@ -370,9 +371,10 @@ const useRuleEnvironment = (gameId: GameId, expressions: GameExpressions): RuleE
  * Rules change the game only through pure functions of the latest state, so events that arrive between renders
  * compose, and no rule ever receives `setGameState`.
  *
+ * @param debug whether debug aids are on: scene videos then show their controls
  * @returns the handler for events inside a scene's templates, and the rules the camera can fire with their handler
  */
-export function useGameRules(): GameRules {
+export function useGameRules(debug = false): GameRules {
   const { gameId, expressions } = useGameData();
   const { gameState, setGameState } = useGameState();
   const env = useRuleEnvironment(gameId, expressions);
@@ -395,6 +397,7 @@ export function useGameRules(): GameRules {
   const mouseHolds = useMouseHolds(gameState, stateRef, fire);
   useWhenRules(env, gameState, setGameState, fire);
   useDelayedActions(env, gameState, setGameState);
+  useSceneVideos(debug, setGameState);
   const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd });
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
