@@ -476,6 +476,20 @@
         }
       },
       "config": { "sequential": false, "autoAdvanceStages": false },
+      "credits": [
+        {
+          "text": "Big Buck Bunny (c) Blender Foundation, CC BY 3.0, trimmed to an 8 second clip",
+          "url": "https://peach.blender.org/"
+        },
+        {
+          "text": "Sintel trailer (c) Blender Foundation, CC BY 3.0, trimmed to a 6 second clip",
+          "url": "https://durian.blender.org/"
+        },
+        {
+          "text": "Climate Resilience through Knowledge, Lightning Talk, Wikimania 2025 Nairobi, by Christopher Liberty, CC BY-SA 4.0; trimmed, cropped and background removed, and this adaptation shared under CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Climate_Resilience_through_Knowledge_-_Lightning_Talk_-_Wikimania_Day_3_-_Nairobi.webm"
+        }
+      ],
       "stylesheets": ["demo-css", "jd-css", "ndc-css"],
       "resetScenes": {
         "start": {
