@@ -476,7 +476,21 @@
         }
       },
       "config": { "sequential": false, "autoAdvanceStages": false },
-      "stylesheets": ["demo-css", "jd-css", "ndc-css"],
+      "credits": [
+        {
+          "text": "Big Buck Bunny (c) Blender Foundation, CC BY 3.0, trimmed to an 8 second clip",
+          "url": "https://peach.blender.org/"
+        },
+        {
+          "text": "Sintel trailer (c) Blender Foundation, CC BY 3.0, trimmed to a 6 second clip",
+          "url": "https://durian.blender.org/"
+        },
+        {
+          "text": "Climate Resilience through Knowledge, Lightning Talk, Wikimania 2025 Nairobi, by Christopher Liberty, CC BY-SA 4.0; trimmed, cropped and background removed, and this adaptation shared under CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Climate_Resilience_through_Knowledge_-_Lightning_Talk_-_Wikimania_Day_3_-_Nairobi.webm"
+        }
+      ],
+      "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css"],
       "resetScenes": {
         "start": {
           "showOn": "every-show",
@@ -490,11 +504,7 @@
               {
                 "on": { "interact": ["foot-enter", "mouse-enter"], "target": "#reset-start", "threshold": 0.05 },
                 "if": "not state.ready",
-                "do": [
-                  { "set": { "ready": "true" } },
-                  { "sound": "chime" },
-                  { "reward": { "animation": "sparkles", "particleCount": 60 } }
-                ]
+                "do": [{ "set": { "ready": "true" } }, { "sound": "chime" }]
               },
               {
                 "on": { "every": 1000 },
@@ -516,7 +526,33 @@
         "fanfare": { "type": "local", "target": "games/rules-demo/fanfare.wav" },
         "jd-css": { "type": "local", "target": "games/rules-demo/jump-and-duck/jump-and-duck.css" },
         "tile": { "type": "local", "target": "games/rules-demo/demo-no-camera/tile.svg" },
-        "ndc-css": { "type": "local", "target": "games/rules-demo/demo-no-camera/demo-no-camera.css" }
+        "ndc-css": { "type": "local", "target": "games/rules-demo/demo-no-camera/demo-no-camera.css" },
+        "videos-css": { "type": "local", "target": "games/rules-demo/videos/videos.css" },
+        "video-screen": {
+          "type": "local",
+          "target": "games/rules-demo/videos/screen.mp4",
+          "sha256": "8b3b01c22be725908698a6f9cd6e310e543f32d7f7508436f9da3046e0b853d8"
+        },
+        "video-cutscene": {
+          "type": "local",
+          "target": "games/rules-demo/videos/cutscene.mp4",
+          "sha256": "647e877b528766d9f354d0a5927b2bd912e5df7e5840cdf170d28b7356749da4"
+        },
+        "video-npc-hevc": {
+          "type": "local",
+          "target": "games/rules-demo/videos/npc.mov",
+          "sha256": "7dc6a91c9c90f542395becb7736969197696e9cc721035fb773a9d95e2fff647"
+        },
+        "video-npc-webm": {
+          "type": "local",
+          "target": "games/rules-demo/videos/npc.webm",
+          "sha256": "975b6d3e04b7c5c105758d50dbabef4af398c2c91c0e613fea65cd32a1b87bcb"
+        },
+        "video-npc-poster": {
+          "type": "local",
+          "target": "games/rules-demo/videos/npc.webp",
+          "sha256": "2fc8e78138b91e585357be56802625210a5418bccc456e9fde1e469064b31bb1"
+        }
       },
       "scenes": [
         {
@@ -545,7 +581,8 @@
                 "lamps": "Light the lamps",
                 "riddle": "A riddle",
                 "doors": "Pick a door",
-                "rings": "Ring collection"
+                "rings": "Ring collection",
+                "videos": "Videos"
               }
             },
             "initialState": { "leftLit": false, "rightLit": false },
@@ -626,6 +663,11 @@
               {
                 "on": { "interact": ["hand-enter"], "target": "#stage-link-rings", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "rings" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-videos" }, "do": [{ "enterStage": "videos" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-videos", "threshold": 0.5, "holdMs": 500 },
+                "do": [{ "enterStage": "videos" }]
               }
             ],
             "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/stages.html" },
@@ -1786,6 +1828,7 @@
                       "goneX": 0,
                       "goneY": 0,
                       "one": false,
+                      "waiting": false,
                       "done": false
                     },
                     "resetStateOnShow": true,
@@ -1807,6 +1850,7 @@
                                   "goneIndex": "state.index + 1",
                                   "goneX": "state.x",
                                   "goneY": "state.y",
+                                  "waiting": "true",
                                   "index": "state.index + 1",
                                   "x": "round(random(10, 90))",
                                   "y": "round(random(10, 65))"
@@ -1825,19 +1869,26 @@
                                   {
                                     "effect": "item-spin-away",
                                     "target": ".ring-gone",
-                                    "durationMs": 600,
+                                    "durationMs": 1500,
                                     "opacity": 0,
-                                    "zoom": 1.5
+                                    "zoom": 1.2,
+                                    "rotations": 1
                                   },
                                   {
                                     "reward": {
-                                      "animation": "sparkles",
-                                      "particleCount": 40
+                                      "animation": "stars",
+                                      "particleCount": 20
                                     },
-                                    "target": ".ring-gone"
+                                    "players": "triggering"
                                   },
                                   {
                                     "sound": "chime"
+                                  },
+                                  {
+                                    "set": {
+                                      "waiting": "false"
+                                    },
+                                    "delayMs": 800
                                   }
                                 ]
                               }
@@ -1862,6 +1913,7 @@
                                   "goneIndex": "state.index + 1",
                                   "goneX": "state.x",
                                   "goneY": "state.y",
+                                  "waiting": "true",
                                   "index": "state.index + 1",
                                   "x": "round(random(10, 90))",
                                   "y": "round(random(10, 65))"
@@ -1880,19 +1932,26 @@
                                   {
                                     "effect": "item-spin-away",
                                     "target": ".ring-gone",
-                                    "durationMs": 600,
+                                    "durationMs": 1500,
                                     "opacity": 0,
-                                    "zoom": 1.5
+                                    "zoom": 1.2,
+                                    "rotations": 1
                                   },
                                   {
                                     "reward": {
-                                      "animation": "sparkles",
-                                      "particleCount": 40
+                                      "animation": "stars",
+                                      "particleCount": 20
                                     },
-                                    "target": ".ring-gone"
+                                    "players": "triggering"
                                   },
                                   {
                                     "sound": "chime"
+                                  },
+                                  {
+                                    "set": {
+                                      "waiting": "false"
+                                    },
+                                    "delayMs": 800
                                   }
                                 ]
                               }
@@ -1930,6 +1989,35 @@
                       },
                       {
                         "on": {
+                          "when": "state.done and state.score > 0"
+                        },
+                        "do": [
+                          {
+                            "reward": {
+                              "animation": "coins",
+                              "particleCount": 30
+                            },
+                            "target": "#rings-final"
+                          }
+                        ]
+                      },
+                      {
+                        "on": {
+                          "every": 2000
+                        },
+                        "if": "state.done and state.score > 0",
+                        "do": [
+                          {
+                            "reward": {
+                              "animation": "coins",
+                              "particleCount": 30
+                            },
+                            "target": "#rings-final"
+                          }
+                        ]
+                      },
+                      {
+                        "on": {
                           "when": "state.done",
                           "forMs": 10000
                         },
@@ -1950,6 +2038,152 @@
                     }
                   },
                   "resetScene": "start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "videos",
+          "transition": { "type": "fade", "colour": "black" },
+          "challenges": [
+            {
+              "id": "spaceship",
+              "solution": { "answers": [] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "scene": "2.5D",
+                  "avatar": { "mode": "camera", "fallback": "mouse-feet" },
+                  "requiredResources": ["video-screen"],
+                  "transition": { "type": "slide", "direction": "left" },
+                  "component": {
+                    "type": "template",
+                    "data": {},
+                    "initialState": { "playing": false, "ended": false },
+                    "resetStateOnShow": true,
+                    "rules": [
+                      {
+                        "on": { "when": "exists(game.players.rearmostY) and game.players.rearmostY > 66.7" },
+                        "if": "not state.playing",
+                        "do": [
+                          {
+                            "series": [
+                              { "set": { "playing": "true" } },
+                              { "play": "#viewscreen", "from": 0, "delayMs": "if state.ended then 0 else 1500" },
+                              { "set": { "playing": "false", "ended": "true" } }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "on": {
+                          "interact": ["foot-enter"],
+                          "target": ".ship-seat",
+                          "threshold": 0.3,
+                          "holdMs": 500,
+                          "includeCovered": true
+                        },
+                        "if": "state.ended and not state.playing",
+                        "do": [{ "completeChallenge": true }]
+                      }
+                    ],
+                    "foregroundTemplate": {
+                      "sourceType": "relative",
+                      "templateSource": "games/rules-demo/videos/spaceship.html"
+                    },
+                    "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  },
+                  "resetScene": "start"
+                }
+              ]
+            },
+            {
+              "id": "npc",
+              "solution": { "answers": [] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "scene": "2.5D",
+                  "avatar": { "mode": "camera", "fallback": "mouse-feet" },
+                  "requiredResources": ["video-npc-hevc", "video-npc-webm", "video-npc-poster"],
+                  "transition": { "type": "static", "colour": "black", "includePlayers": false },
+                  "component": {
+                    "type": "template",
+                    "data": {},
+                    "initialState": { "near": false, "clue": false },
+                    "resetStateOnShow": true,
+                    "rules": [
+                      {
+                        "on": { "interact": ["foot-enter"], "target": "#npc-mat", "threshold": 0.3 },
+                        "do": [{ "set": { "near": "true" } }, { "play": "#npc", "from": 0 }]
+                      },
+                      {
+                        "on": { "interact": ["foot-exit"], "target": "#npc-mat", "threshold": 0.3 },
+                        "do": [{ "set": { "near": "false" } }, { "pause": "#npc" }]
+                      },
+                      {
+                        "on": { "when": "game.videos.npc.ended", "forMs": 3000 },
+                        "if": "state.near",
+                        "do": [{ "play": "#npc", "from": 0 }]
+                      },
+                      { "on": { "video": "#npc", "passes": 2 }, "do": [{ "set": { "clue": "true" } }] },
+                      {
+                        "on": { "interact": ["foot-enter"], "target": "#npc-exit", "threshold": 0.3, "holdMs": 500 },
+                        "if": "state.clue",
+                        "do": [{ "completeChallenge": true }]
+                      }
+                    ],
+                    "foregroundTemplate": {
+                      "sourceType": "relative",
+                      "templateSource": "games/rules-demo/videos/npc.html"
+                    },
+                    "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cutscene",
+              "solution": { "answers": [] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "scene": "2D",
+                  "avatar": { "mode": "mouse" },
+                  "requiredResources": ["video-cutscene"],
+                  "transition": { "type": "fade-direct" },
+                  "component": {
+                    "type": "template",
+                    "data": { "caption": "A cut-scene without the camera: it moves on as it ends." },
+                    "backgroundTemplate": {
+                      "sourceType": "relative",
+                      "templateSource": "games/rules-demo/videos/cutscene.html"
+                    },
+                    "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cutscene-camera",
+              "solution": { "answers": [] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "scene": "2D",
+                  "avatar": { "mode": "camera", "fallback": "mouse" },
+                  "requiredResources": ["video-cutscene"],
+                  "transition": { "type": "static-direct", "includePlayers": false },
+                  "component": {
+                    "type": "template",
+                    "data": { "caption": "A cut-scene with the camera on: walk around while it plays." },
+                    "backgroundTemplate": {
+                      "sourceType": "relative",
+                      "templateSource": "games/rules-demo/videos/cutscene.html"
+                    },
+                    "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  }
                 }
               ]
             }

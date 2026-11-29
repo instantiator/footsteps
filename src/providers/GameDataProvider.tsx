@@ -11,6 +11,7 @@ import {
   type GameDataLoadingState,
 } from "./GameDataContext";
 import { GameRepositoryContext } from "./GameRepositoryContext";
+import ResourceCacheProvider from "./ResourceCacheProvider";
 
 interface GameDataProviderParams {
   /** The game to provide, picked from the repository. */
@@ -52,7 +53,11 @@ export function GameDataProvider({ id, children, loadingView }: React.PropsWithC
       {isDefined(data) ? (
         <GameDataContext.Provider value={data}>
           {/* Keyed by game, so per-game state beneath (content cache, game state) starts afresh for each game */}
-          <GameContentCacheProvider key={id}>{children}</GameContentCacheProvider>
+          <GameContentCacheProvider key={id}>
+            <ResourceCacheProvider key={id} gameData={data.gameData} resources={data.resources}>
+              {children}
+            </ResourceCacheProvider>
+          </GameContentCacheProvider>
         </GameDataContext.Provider>
       ) : (
         loadingView

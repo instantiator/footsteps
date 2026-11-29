@@ -275,6 +275,16 @@ test("pins the debug readouts to the screen's corner, not the enlarged camera im
   }
 });
 
+test("runs the frame readout along the top on one line, left of the HUD", async ({ page }) => {
+  await openWalkAround(page, { query: "?debug=true" });
+  const stats = page.locator("output.vision-stats");
+  await expect(stats).toBeAttached({ timeout: MODEL_TIMEOUT });
+  const [readout, hud] = await Promise.all([stats.boundingBox(), page.locator("#hud-layer-container").boundingBox()]);
+  const lineHeight = await stats.evaluate((element) => parseFloat(getComputedStyle(element).lineHeight) || 20);
+  expect(readout!.height).toBeLessThan(lineHeight * 1.8);
+  expect(readout!.x + readout!.width).toBeLessThanOrEqual(hud!.x + 1);
+});
+
 test("lists each person when debugging: player or spectator, where they stand, and how far off the floor", async ({
   page,
 }) => {

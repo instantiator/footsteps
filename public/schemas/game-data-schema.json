@@ -4,6 +4,24 @@
         "GameAction": {
             "anyOf": [
                 {
+                    "$ref": "#/definitions/GamePlayAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePauseAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeAction"
+                },
+                {
+                    "$ref": "#/definitions/GameSeekAction"
+                },
+                {
+                    "$ref": "#/definitions/GameLoadAction"
+                },
+                {
+                    "$ref": "#/definitions/GameUnloadAction"
+                },
+                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -234,6 +252,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -241,6 +266,13 @@
                 "purpose": {
                     "$ref": "#/definitions/GameChallengeScenePurpose",
                     "description": "When this scene is shown."
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [
@@ -264,6 +296,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -808,6 +844,30 @@
             ],
             "type": "object"
         },
+        "GameLoadAction": {
+            "description": "Downloads a resource into the game's cache, so a later scene has it at once. Ends when it is in (or fails).",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "load": {
+                    "description": "The resource's name, a key of the game's `resources`.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "load"
+            ],
+            "type": "object"
+        },
         "GameModulesData": {
             "description": "Game-wide settings, which any scene can override.",
             "properties": {
@@ -826,6 +886,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators, people standing off a 2.5D scene's floor, are shown, unless a scene says otherwise."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves from one scene to another, unless a stage or scene says otherwise. Defaults to a white fade."
                 }
             },
             "type": "object"
@@ -837,6 +901,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -844,6 +915,13 @@
                 "purpose": {
                     "$ref": "#/definitions/GameOverviewScenePurpose",
                     "description": "When this scene is shown."
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [
@@ -867,6 +945,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -908,6 +990,59 @@
             },
             "required": [
                 "parallel"
+            ],
+            "type": "object"
+        },
+        "GamePauseAction": {
+            "description": "Pauses the videos matching a selector. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "pause": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pause"
+            ],
+            "type": "object"
+        },
+        "GamePlayAction": {
+            "description": "Plays the videos matching a selector, from a point if given, otherwise from where they are. It ends when they reach\ntheir end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "from": {
+                    "description": "Where to play from, in seconds; where they are if left out.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "play": {
+                    "description": "CSS selector for the videos, eg. `#intro`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "play"
             ],
             "type": "object"
         },
@@ -1411,9 +1546,23 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player while it shows, over its parent's settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered, and the rules that finish it (`finishReset`)."
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "$ref": "#/definitions/GameResetScene",
@@ -1438,6 +1587,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown while it shows, over its parent's settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -1473,6 +1626,10 @@
         "GameResourceDefinitions": {
             "additionalProperties": {
                 "properties": {
+                    "sha256": {
+                        "description": "The file's SHA-256, in hex, written by `npm run checksums`. A resource with one is kept on disk between visits,\nand fetched again when it changes; one without is kept only for the session.",
+                        "type": "string"
+                    },
                     "target": {
                         "description": "The path or URL, interpreted according to `type`.",
                         "type": "string"
@@ -1494,6 +1651,30 @@
                 "type": "object"
             },
             "description": "Named resources, keyed by the name used to refer to them.\nResolved to absolute URLs when the game loads.",
+            "type": "object"
+        },
+        "GameResumeAction": {
+            "description": "Plays paused videos on from where they are. Ends when they reach their end, as `play` does.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "resume": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "resume"
+            ],
             "type": "object"
         },
         "GameRewardAction": {
@@ -1925,6 +2106,40 @@
             ],
             "type": "object"
         },
+        "GameSeekAction": {
+            "description": "Moves the videos matching a selector to a point, playing or not. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "seek": {
+                    "description": "CSS selector for the videos.",
+                    "type": "string"
+                },
+                "skipPasses": {
+                    "description": "Whether points jumped over don't fire `passes` rules. Defaults to false: jumping forward passes them.",
+                    "type": "boolean"
+                },
+                "to": {
+                    "description": "The point, in seconds from the start.",
+                    "minimum": 0,
+                    "type": "number"
+                }
+            },
+            "required": [
+                "seek",
+                "to"
+            ],
+            "type": "object"
+        },
         "GameSeriesAction": {
             "description": "Runs actions one after another: each starts when the one before it has ended, and the series ends with the last.\nA `delayMs` inside waits from when that action's turn comes. If its scene closes or resets, the rest are dropped.",
             "properties": {
@@ -2118,6 +2333,10 @@
                 "showOverview": {
                     "description": "Whether the game's overview shows behind this stage, for stages drawn over it. Default: false.",
                     "type": "boolean"
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this stage's scenes, over the game's setting and under its scenes' own."
                 }
             },
             "required": [
@@ -2133,6 +2352,13 @@
                     "$ref": "#/definitions/GameSceneAvatarData",
                     "description": "What stands in for the player in this scene, over broader scenes' settings."
                 },
+                "cachedResources": {
+                    "description": "Resources this scene uses, downloaded in the background from when the game is chosen.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "component": {
                     "$ref": "#/definitions/GameSceneComponentData",
                     "description": "How this scene is rendered."
@@ -2141,6 +2367,13 @@
                     "const": "shared",
                     "description": "When this scene is shown.",
                     "type": "string"
+                },
+                "requiredResources": {
+                    "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "resetScene": {
                     "anyOf": [
@@ -2164,6 +2397,10 @@
                 "spectators": {
                     "$ref": "#/definitions/GameSpectatorsData",
                     "description": "How spectators are shown in this scene, over broader scenes' settings."
+                },
+                "transition": {
+                    "$ref": "#/definitions/GameTransitionData",
+                    "description": "How the game moves to this scene, over broader settings."
                 }
             },
             "required": [
@@ -2227,6 +2464,46 @@
             ],
             "type": "object"
         },
+        "GameTransitionData": {
+            "description": "How the game moves to a scene: set on the game's `modules`, a stage, or a scene (a reset scene's over its parent's).\nThe scene being moved to decides; each key left out comes from the broader setting. See docs/videos.md.",
+            "properties": {
+                "colour": {
+                    "description": "The colour `fade` and `static` go through: any CSS colour. Defaults to white.",
+                    "type": "string"
+                },
+                "direction": {
+                    "description": "The way `slide` moves: the new scene comes in from the other side. Defaults to `left`.",
+                    "enum": [
+                        "down",
+                        "left",
+                        "right",
+                        "up"
+                    ],
+                    "type": "string"
+                },
+                "durationMs": {
+                    "description": "How long the whole transition takes, in milliseconds. Defaults to 2000.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "includePlayers": {
+                    "description": "Whether the players go with the old scene and come with the new; false keeps them in view. Defaults to true.",
+                    "type": "boolean"
+                },
+                "type": {
+                    "description": "`fade` (the default): fades to `colour`, then to the new scene. `fade-direct`: fades straight from one scene to\nthe other. `slide`: the new scene slides in, pushing the old one out. `static`: blocks of static in `colour` take\nover, then clear to the new scene. `static-direct`: the old scene breaks up into static, showing the new one.",
+                    "enum": [
+                        "fade",
+                        "fade-direct",
+                        "slide",
+                        "static",
+                        "static-direct"
+                    ],
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
         "GameTransitionEndTrigger": {
             "description": "A CSS transition ending on an element of the scene.",
             "properties": {
@@ -2247,6 +2524,9 @@
         },
         "GameTrigger": {
             "anyOf": [
+                {
+                    "$ref": "#/definitions/GameVideoPassesTrigger"
+                },
                 {
                     "$ref": "#/definitions/GameInteractTrigger"
                 },
@@ -2282,6 +2562,49 @@
                 }
             ],
             "description": "What makes a rule fire."
+        },
+        "GameUnloadAction": {
+            "description": "Lets go of a resource the cache holds in memory; one kept on disk stays there. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "unload": {
+                    "description": "The resource's name.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "unload"
+            ],
+            "type": "object"
+        },
+        "GameVideoPassesTrigger": {
+            "description": "A video passing a point as it plays: its position goes from before `passes` to at or after it, by playing or\njumping forward (unless a `seek` skips its passes). Checked every frame, so a point can't be missed.",
+            "properties": {
+                "passes": {
+                    "description": "The point, in seconds from the video's start.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "video": {
+                    "description": "CSS selector for the video, eg. `#intro`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "passes",
+                "video"
+            ],
+            "type": "object"
         },
         "GameWhenTrigger": {
             "description": "An expression turning from false to true, or staying true for a while after that.",

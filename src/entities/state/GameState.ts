@@ -11,6 +11,7 @@ import type {
   GameSpawnAction,
   GameTrigger,
 } from "../data/scenes/GameSceneData";
+import type { GameMediaAction } from "../data/scenes/GameVideoData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
 import type { GameData } from "../data/GameData";
 import type { GameChallengeId } from "../data/GameChallengeData";
@@ -68,7 +69,7 @@ export interface QueuedVisualEffect {
   /** Which run of the scene the rule fired in: it is dropped if the scene has moved on from it. */
   run: number;
   /** What to play, its times worked out: an effect, or a spawn or despawn. */
-  effect: ResolvedEffect | GameSpawnAction | GameDespawnAction;
+  effect: ResolvedEffect | GameSpawnAction | GameDespawnAction | GameMediaAction;
   /** The event its rule fired with. */
   event: RuleEvent;
   /** Where the action is in the game's rules, for error messages. */
@@ -120,10 +121,26 @@ export interface FiredRule {
   playerId?: number;
 }
 
+/** Where a video with an id has got to, for rules (`game.videos.<id>`) and templates. */
+export interface VideoState {
+  /** The playback position, in seconds, to a tenth. */
+  time: number;
+  /** Its length in seconds, once known. */
+  duration: number | undefined;
+  /** Whether it is playing. */
+  playing: boolean;
+  /** Whether it has played to its end (until it plays or seeks again). */
+  ended: boolean;
+  /** Whether enough is loaded to know its length and first frame. */
+  loaded: boolean;
+}
+
 /** What lasts only while the game is open, and is never saved with its progress. */
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
   finishedResets: SceneScope[];
+  /** Whether every reset scene counts as finished, so none shows: a play-testing aid (`skipResets`). */
+  skipResets: boolean;
   /** Sounds and rewards rules have asked for, until the game plays them. */
   effects: QueuedEffect[];
   /** Effects rules have started, until the game plays them. */
@@ -136,6 +153,8 @@ export interface GameSession {
   players: PlayerCounts;
   /** Where each player stands, by number, quantised and rate-limited, as an update re-renders the game. */
   playerPositions: PublishedPositions;
+  /** Each video on screen with an id, by id. Updated a few times a second while one plays. */
+  videos: Record<string, VideoState>;
   /** The id the next queued effect or delayed action gets. */
   nextEffectId: number;
   /**
@@ -160,12 +179,14 @@ export interface GameSession {
 /** A session with nothing in it, as a game starts or loads. */
 export const newGameSession = (): GameSession => ({
   finishedResets: [],
+  skipResets: false,
   effects: [],
   visualEffects: [],
   delayedActions: [],
   runningActions: {},
   players: NO_PLAYERS,
   playerPositions: {},
+  videos: {},
   nextEffectId: 1,
   sceneRuns: {},
   firedRules: [],

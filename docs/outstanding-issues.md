@@ -468,7 +468,7 @@ pictures.
 
 ## The scene renderer shows how a scene looks, not how it plays
 
-The [scene renderer](dev-overview.md#scene-renderer) takes a scene's HTML only, so rules, state and effects can't be
+The [scene renderer](dev-overview.md#scene-renderer) takes a scene's HTML and CSS only, so rules, state and effects can't be
 tried in it. It uses the floor saved for the chosen camera, or the default floor if there is none, so a calibrated
 browser shows a different floor from the docs' pictures.
 
@@ -658,3 +658,54 @@ the floor's edges. Smoothing between the depth follower's steps, and keeping the
 prompt 995 ("From camera session 2").
 
 **Act when:** a game wants motion gain, or the next camera session: try player size alone first.
+
+## Videos and transitions are unproven on real browsers and a real camera
+
+004.00.01's videos, caching and transitions pass jsdom and Playwright's Chromium, which can't decode H.264 (the
+browser test plays a WebM instead) and has no camera. Still to check by hand: Safari shows the NPC's HEVC
+transparency and draws a video in 3D perspective without flicker; a video with sound plays once the landing page
+was clicked; each transition looks right with real players, including `includePlayers: false`, which lifts the
+players over the cover and so loses their depth sorting against foreground items while it runs; and the rules
+demo's Videos stage plays as intended (the view screen with two players, the NPC's mat from in front and behind).
+
+**Act when:** camera session 3, or before a game ships video. Add the Videos stage to the session's instructions.
+
+## No mask at playback for browsers without transparent video
+
+A transparent video needs WebM VP9 (Chrome, Edge, Firefox) or HEVC with alpha (Safari), and HEVC with alpha can only
+be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari shows the poster). A "stacked alpha" video
+(colour above, matte below) drawn through a canvas would work everywhere from one H.264 file, at a per-frame cost.
+
+**Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
+mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
+
+## No captions for videos with speech
+
+A template can give a video a `<track kind="captions">` itself, but nothing checks for one, and the rules demo's NPC
+talks without captions.
+
+**Act when:** a game ships a video with speech. Caption it, and have the validator warn of a video with sound and no
+track.
+
+## Video actions can't target the element a rule fired for
+
+`play`, `pause`, `resume` and `seek` take a CSS selector; `"event"` isn't resolved for them, as it is for effects.
+
+**Act when:** a rule needs to play whichever of several videos a player touched. Resolve `"event"` as
+`resolveEventTarget` does for effects, and allow it in the compile check.
+
+## Resources without a checksum stay in memory all session
+
+A listed resource without a `sha256` is held as a blob in memory until the game closes, as there is no disk copy to
+read back. `unload` lets it go.
+
+**Act when:** a game lists large files without checksums and memory use shows in a session. Give them checksums
+(`npm run checksums`), or release memory-only blobs as their scenes close.
+
+## A scene change polls for its resources
+
+A scene change waiting for its required resources checks every 100 ms (`useSceneTransition.ts`), rather than being
+told when they arrive.
+
+**Act when:** the wait visibly lags a download's end. Have `useSceneResources` resolve a promise the transition
+awaits.

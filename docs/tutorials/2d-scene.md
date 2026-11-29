@@ -337,3 +337,4 @@ returns. Reach 15, and fireworks.
 - [A 2.5D scene](2-5d-scene.md): scenes on the floor, where players walk among the items.
 - [Special effects](../special-effects.md): effects on items and players, such as making a player fall or spin away.
 - [Camera mode](../camera-mode.md): what the player sees, and how players are tracked.
+- [Videos](../videos.md): cut-scenes, and videos placed in a scene, played by rules.

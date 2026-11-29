@@ -2,12 +2,12 @@
   <div class="screen-background rings-dark"></div>
   <div class="rings-floor" data-floor-area="0 0 100 100"></div>
   <div class="rings-start" data-floor-area="0 80 20 100">Start</div>
-  {{#unless state.done}}
+  {{#unless state.done}}{{#unless state.waiting}}
   <!-- The ring's shadow is where a foot counts as near, and the ring hovers above it from waist to chest height, in
-       reach of a hand, and is drawn at the players' scale so it stays in reach; each new ring is a fresh element -->
+       reach of a hand, and is drawn at the players' scale so it stays in reach; each new ring is a fresh element, which fades in a moment after the last is collected -->
   <div id="ring-near-{{state.index}}" class="ring-near" data-floor-area="{{state.left}} {{state.back}} {{state.right}} {{state.front}}"></div>
   <div id="ring-{{state.index}}" class="ring" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{state.y}}" data-floor-height="{{scale.waist}}"><div class="ring-bob"><div class="ring-body"></div></div></div>
-  {{/unless}}
+  {{/unless}}{{/unless}}
   {{#if state.goneIndex}}{{#unless state.done}}
   <div id="ring-gone-{{state.goneIndex}}" class="ring-gone" data-floor-player-sized data-floor-x="{{state.goneX}}" data-floor-y="{{state.goneY}}" data-floor-height="{{scale.waist}}"><div class="ring-body"></div></div>
   {{/unless}}{{/if}}

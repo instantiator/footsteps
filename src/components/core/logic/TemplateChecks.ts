@@ -2,7 +2,7 @@
  * Checks on a template's text that need nothing but the text: shared by the resource validator and the scene renderer
  * page. This module imports nothing from the browser or Node, so both can use it.
  */
-import { FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
+import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
 
 /** What a template's text gets wrong. */
 export interface TemplateMessages {
@@ -20,7 +20,7 @@ const floorOnlyWarnings = (text: string) => [
   ...(/\bdata-floor-(?!area)/.test(text) ? ["data-floor-* does nothing here, as this scene never shows in 2.5D"] : []),
   ...(SURFACE_CLASS.test(text) ||
   text.includes(FLOOR_AREA_ATTRIBUTE) ||
-  /\bdata-(wall-distance|fill-height|fill-width|fill-edge)\b/.test(text)
+  /\bdata-(wall-distance|fill-height|fill-width|fill-edge|extent-(rear|front|left|right))\b/.test(text)
     ? ["floor surfaces do nothing here, as this scene never shows in 2.5D"]
     : []),
 ];
@@ -28,8 +28,16 @@ const floorOnlyWarnings = (text: string) => [
 const WALLS = ["rear-wall", "left-wall", "right-wall", "front-wall"];
 const BACKGROUNDS = ["rear-background", "left-background", "right-background"];
 
+/** The side and the rear and front surfaces, whose ends can reach further. */
+const SIDES = ["left-wall", "right-wall", "left-background", "right-background"];
+const ACROSS = ["rear-wall", "front-wall", "rear-background"];
+
 /** The surface attributes that only shape some surfaces, which ones, and what each does. */
 const SURFACE_ATTRIBUTES = [
+  { name: "data-extent-rear", on: SIDES, does: "sets how far back a side wall or background reaches" },
+  { name: "data-extent-front", on: SIDES, does: "sets how far forward a side wall or background reaches" },
+  { name: "data-extent-left", on: ACROSS, does: "sets how far left a rear or front wall reaches" },
+  { name: "data-extent-right", on: ACROSS, does: "sets how far right a rear or front wall reaches" },
   { name: "data-fill-height", on: [...WALLS, ...BACKGROUNDS], does: "stretches a wall or background up to the top" },
   {
     name: "data-fill-width",
@@ -44,9 +52,10 @@ const SURFACE_ATTRIBUTES = [
   { name: "data-floor-depth", on: ["floor-background"], does: "lowers the floor background" },
 ];
 
-/** Each start tag in a template's text: its class names, and whether it has an attribute. */
+/** Each start tag in a template's text: its name, its class names, and whether it has an attribute. */
 const startTags = (text: string) =>
   [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => ({
+    name: /^<([a-zA-Z][\w-]*)/.exec(tag)![1].toLowerCase(),
     classes: /\bclass\s*=\s*["']([^"']*)["']/.exec(tag)?.[1].split(/\s+/) ?? [],
     has: (name: string) => new RegExp(`\\s${name}(?=[\\s=/>])`).test(tag),
   }));
@@ -59,6 +68,24 @@ const misplacedSurfaceAttributes = (text: string) =>
     ),
   );
 
+/** An extent that is neither a number nor one of its attribute's keywords, which is ignored. */
+const unknownExtents = (text: string) =>
+  Object.values(EXTENT_ATTRIBUTES).flatMap(({ attribute, keywords }) =>
+    [...text.matchAll(new RegExp(`\\s${attribute}\\s*=\\s*["']([^"']*)["']`, "g"))]
+      .map(([, value]) => value.trim())
+      .filter((value) => {
+        const known = keywords.some((keyword) => keyword === value);
+        return !known && (value === "" || !Number.isFinite(Number(value)));
+      })
+      .map((value) => `${attribute}="${value}" is ignored: give a number of floor units, or ${keywords.join(" or ")}`),
+  );
+
+/** A video showing its own controls, which players can't use; the game shows them in debug mode. */
+const videoControlsWarnings = (text: string) =>
+  startTags(text).some(({ name, has }) => name === "video" && has("controls"))
+    ? ["a video has controls, which players can't use; debug mode shows them anyway, so leave them off"]
+    : [];
+
 /**
  * What a template's text gets wrong: `data-depth`, which has gone, and floor items and surfaces where they do nothing.
  * `can25D` says whether its scene can ever show in 2.5D.
@@ -67,5 +94,8 @@ export const templateMessages = (text: string, can25D: boolean): TemplateMessage
   problems: /\bdata-depth\b/.test(text)
     ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
     : [],
-  warnings: can25D ? misplacedSurfaceAttributes(text) : floorOnlyWarnings(text),
+  warnings: [
+    ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
+    ...videoControlsWarnings(text),
+  ],
 });

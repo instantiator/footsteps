@@ -1,0 +1,241 @@
+/* The rules demo's Videos stage: a ship's bridge with a view screen, a person to talk to, and cut-scenes */
+
+.ship-dark {
+  background: radial-gradient(ellipse at 50% 30%, #3d4a5c, #12161c);
+}
+/* Round the floor, which has the rings stage's grid (.rings-floor, in rules-demo.css) */
+.ship-floor {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 5%),
+    repeating-linear-gradient(rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 5%),
+    #3a4048;
+}
+.ship-front {
+  display: grid;
+  place-items: center;
+  font-size: 6cqh;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.12);
+  border-top: 0.3cqh dashed rgba(255, 255, 255, 0.5);
+}
+
+/*
+ * The room's bulkheads. Each wall is sized by the engine (it fills the view's height), so `--floor-unit` is its pixels
+ * per floor unit, and `--m` a metre on it (`--metre-units`, set on the scene from `scale.metre`). Its contents are real
+ * elements stacked up from the floor by the wall's `padding-bottom`, in metres, so they stay at the same height above
+ * the floor however tall the wall is drawn: a riveted trim at waist height, and what sits above it.
+ */
+.ship-wall,
+.ship-side {
+  --m: calc(var(--floor-unit) * var(--metre-units));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--m) * 0.08);
+  padding-bottom: calc(var(--m) * 0.55);
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--m) * 1.2), rgba(0, 0, 0, 0.25) 0 calc(var(--m) * 1.22)),
+    linear-gradient(#9aa3ad, #5f676f);
+}
+.ship-trim {
+  align-self: stretch;
+  height: calc(var(--m) * 0.06);
+  background:
+    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 50% / calc(var(--m) * 0.15) 100% repeat-x,
+    #4a5560;
+}
+
+/* The view screen: 16 by 9, 1.6 m across, in a lit frame with a status strip under the picture */
+.ship-screen-frame {
+  width: calc(var(--m) * 1.6);
+  padding: calc(var(--m) * 0.04);
+  background: linear-gradient(#2b3440, #151a21);
+  border-radius: calc(var(--m) * 0.04);
+  box-shadow:
+    0 0 0 calc(var(--m) * 0.02) #59d8ff55,
+    0 0 calc(var(--m) * 0.2) #59d8ff66;
+}
+.ship-screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #05070a;
+}
+.ship-status {
+  padding-top: calc(var(--m) * 0.03);
+  text-align: center;
+  font: 600 calc(var(--m) * 0.07) / 1 ui-monospace, monospace;
+  letter-spacing: 0.3em;
+  color: #59d8ff99;
+}
+.ship-status.live {
+  color: #7dffb0;
+  animation: ship-blink 1.2s steps(1) infinite;
+}
+.ship-lights {
+  display: flex;
+  gap: calc(var(--m) * 0.08);
+}
+.ship-lights i {
+  width: calc(var(--m) * 0.1);
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: #7a5c00;
+  animation: ship-lamp 2.4s steps(1) infinite;
+}
+.ship-lights i:nth-child(3n) {
+  animation-delay: 0.8s;
+}
+.ship-lights i:nth-child(3n + 1) {
+  animation-delay: 1.6s;
+}
+@keyframes ship-lamp {
+  50% {
+    background: #ffe08a;
+    box-shadow: 0 0 calc(var(--m) * 0.06) #ffe08a;
+  }
+}
+@keyframes ship-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The side walls' lit, framed panels, square on the wall, from just above the trim to head height */
+.ship-panels {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-evenly;
+}
+.ship-panel {
+  width: calc(var(--m) * 0.45);
+  height: calc(var(--m) * 0.6);
+  background:
+    repeating-linear-gradient(transparent 0 14%, #59d8ff33 14% 18%) 20% 30% / 60% 40% no-repeat,
+    linear-gradient(135deg, #3a4552, #1f262e);
+  border: calc(var(--m) * 0.02) solid #4a5158;
+  border-radius: 6%;
+  box-shadow: inset 0 0 calc(var(--m) * 0.08) #59d8ff44;
+}
+
+/* A way out marked on the floor, lit once it leads on */
+.ship-exit {
+  display: grid;
+  place-items: center;
+  font-size: 5cqh;
+  color: #59d8ff66;
+  border: 0.3cqh dashed #59d8ff44;
+}
+.ship-exit.open {
+  color: #7dffb0;
+  background: #7dffb033;
+  border-color: #7dffb0;
+  box-shadow: 0 0 2cqh #7dffb088;
+}
+
+/*
+ * The console: an upright front with vents, and a desktop on top, drawn as a lighter band that narrows to the back so
+ * it reads as a flat surface seen from in front and above. Glowing readouts sit on the desk.
+ */
+.ship-console {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--metre) * 1.6);
+  height: calc(var(--metre) * 0.6);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6%, rgba(0, 0, 0, 0.18) 6% 7%) 10% 80% / 80% 18% no-repeat,
+    linear-gradient(transparent 30%, #c3c9cf 30%, #7f8890);
+}
+.ship-desk {
+  position: absolute;
+  inset: 0 0 70%;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 0 12%;
+  background: linear-gradient(#aab2ba, #e4e8eb);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+}
+.ship-desk i {
+  width: 14%;
+  height: 45%;
+  border-radius: 10%;
+  background: linear-gradient(#123, #0a1622);
+  box-shadow: inset 0 0 0.8cqh #59d8ff;
+  animation: ship-blink 3s ease-in-out infinite;
+}
+.ship-desk i:nth-child(2n) {
+  box-shadow: inset 0 0 0.8cqh #7dffb0;
+  animation-delay: 1s;
+}
+
+/* A chair seen from behind: a rounded back over a seat, on a single stem */
+.ship-chair {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--metre) * 0.4);
+  height: calc(var(--metre) * 0.75);
+  background:
+    linear-gradient(90deg, transparent 44%, #6c757d 44% 56%, transparent 56%) bottom / 100% 35% no-repeat,
+    linear-gradient(#5a6b8c, #3f4d68) top / 100% 65% no-repeat;
+  border-radius: 40% 40% 0 0 / 25% 25% 0 0;
+}
+
+/* Where to stand to take a seat: dim until the transmission is over, then lit */
+.ship-seat {
+  border: 0.3cqh dashed #59d8ff33;
+  border-radius: 20%;
+}
+.ship-seat.ready {
+  background: #59d8ff33;
+  border-color: #59d8ffcc;
+  box-shadow: 0 0 2cqh #59d8ff88;
+}
+
+/* The person: a player-sized video standing on the floor, transparent round them */
+.npc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--metre) * 0.75);
+  height: calc(var(--metre) * 1.2);
+  object-fit: contain;
+}
+
+.video-hint {
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 0 4px #000;
+  font-size: 3cqh;
+}
+
+/* A cut-scene: the video fills the screen, letterboxed */
+.video-cutscene {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.video-fill {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.video-caption {
+  position: absolute;
+  inset: auto 0 3cqh;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 0 4px #000;
+  font-size: 3cqh;
+}

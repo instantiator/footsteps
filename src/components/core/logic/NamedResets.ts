@@ -53,3 +53,26 @@ export const unknownResetNames = (game: GameData): string[] => {
     ]),
   ];
 };
+
+/** A scene and its reset scenes, in the order they show: the deepest reset first. */
+export const withResets = <T extends GameSceneBase>(scene: T): (T | GameResetScene)[] => {
+  const resets: GameResetScene[] = [];
+  for (let reset = resetSceneOf(scene); reset !== undefined; reset = reset.resetScene) resets.unshift(reset);
+  return [...resets, scene];
+};
+
+/**
+ * The resources a game's scenes list to download (`requiredResources`, then `cachedResources`), each once, roughly
+ * in the order the scenes show. Shared by the game's cache and the checksum script.
+ */
+export const cachedResourceNames = (authored: GameData): string[] => {
+  const game = resolveNamedResets(authored);
+  const scenes: GameSceneBase[] = [
+    ...game.scenes,
+    ...game.stages.flatMap((stage) => [...(stage.scenes ?? []), ...stage.challenges.flatMap((c) => c.scenes)]),
+  ];
+  const lists = scenes
+    .flatMap(withResets)
+    .flatMap((s) => [...(s.requiredResources ?? []), ...(s.cachedResources ?? [])]);
+  return [...new Set(lists)];
+};

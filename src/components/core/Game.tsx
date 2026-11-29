@@ -9,14 +9,17 @@ import type { GameChallengeAnswerValidation } from "../../entities/data/GameChal
 import type { GameStageId } from "../../entities/data/GameStageData";
 import type { SceneScope, GameState, QueuedEffect } from "../../entities/state/GameState";
 import { RecorderContext } from "../../debug/RecorderContext";
-import useAppConfig from "../../providers/AppConfigHook";
+import { usePlayTest } from "./PlayTestContext";
+import PlayTestProvider from "./PlayTestProvider";
 import { useGameData } from "../../providers/GameDataHook";
+import { useSceneResources } from "./SceneResourcesHook";
 import useGameMusic from "../../providers/GameMusicHook";
 import { useGameState } from "../../providers/GameStateHook";
 import { PlayerRegistryContext } from "../../providers/PlayerRegistryContext";
 import { isDefined } from "../../util/ObjectUtils";
 import GameSceneComponent, { type LayerHint } from "./scene/GameSceneComponent";
 import { centreOnScreen, resolveTargets } from "./effects/EffectTargets";
+import { PLACEMENT_WAIT_FRAMES, awaitsPlacement } from "./layout/FloorPlacement";
 import type { PlayerEffects } from "./effects/PlayerEffects";
 import "./Game.css";
 import GameStylesheets from "./GameStylesheets";
@@ -25,6 +28,7 @@ import {
   challengesResetOnReturn,
   resolveAvatarMode,
   resolveSceneMode,
+  resolveTransition,
   resolveSpectators,
 } from "./logic/AvatarModeUtils";
 import { SpectatorsContext } from "../../providers/SpectatorsContext";
@@ -120,22 +124,32 @@ interface ShownReward {
   actionId?: number;
 }
 
+/** The mouse's feet, while they show: the player when the mouse plays. */
+const mouseAvatars = (): Element[] => [...document.querySelectorAll(".mouse-feet-avatar:not([hidden])")];
+
 /**
- * The rewards a rule's reward action shows: one from each element it targets, or one from the middle of the game if it
- * has no target. So does one whose element has gone by now, as rewards outlive their scene.
+ * The rewards a rule's reward action shows: one from each element or player it targets (the mouse's feet, if the
+ * mouse is playing), or one from the middle of the game if it has none. So does one whose element has gone by now, as
+ * rewards outlive their scene.
+ * @returns undefined while a floor item it starts from hasn't been placed yet, as it isn't where it's drawn
  */
 const rewardsFor = (
   { id, effect, scope, event, actionId }: QueuedEffect,
   reward: GameRewardData,
   { shownScopes, playerEffects }: { shownScopes: SceneScope[]; playerEffects: PlayerEffects },
-): ShownReward[] => {
+  waitForPlacement: boolean,
+): ShownReward[] | undefined => {
   const selector = "reward" in effect ? effect.target : undefined;
   const choice = "reward" in effect ? effect.players : undefined;
+  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event.player) : [];
   const elements = isDefined(choice)
-    ? playerEffects.wrappersOf(choice, event.player)
+    ? players.length > 0
+      ? players
+      : mouseAvatars()
     : isDefined(selector)
       ? resolveTargets(scope, selector, shownScopes)
       : [];
+  if (waitForPlacement && elements.some(awaitsPlacement)) return undefined;
   if (elements.length === 0) return [{ id, reward, actionId }];
   // A player's canvas fills the scene, so its centre would be the middle of the scene, not the player
   const centreOf = (element: Element) =>
@@ -197,8 +211,14 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
         timersRef.current.delete(timer);
         if ("sound" in effect) void playSound(resources[effect.sound], queued.actionId, onActionEnd);
         else if (!reducedMotion) {
-          const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);
-          setShown((rewards) => [...rewards, ...rewardsFor(queued, effect.reward, { shownScopes, playerEffects })]);
+          const show = (frames: number) => {
+            const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);
+            const context = { shownScopes, playerEffects };
+            const bursts = rewardsFor(queued, effect.reward, context, frames < PLACEMENT_WAIT_FRAMES);
+            if (bursts) setShown((rewards) => [...rewards, ...bursts]);
+            else requestAnimationFrame(() => show(frames + 1));
+          };
+          show(0);
           const { actionId } = queued;
           if (isDefined(actionId)) timersRef.current.add(setTimeout(() => onActionEnd(actionId), REWARD_END_MS));
         } else if (isDefined(queued.actionId)) onActionEnd(queued.actionId);
@@ -313,7 +333,7 @@ function useAnswerHandler(): GameAnswerFunction {
   );
 }
 
-/** The avatar, layout and spectator settings for the scenes shown, the same objects while they are. */
+/** The avatar, layout, transition and spectator settings for the scenes shown, the same objects while they are. */
 function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRenderData) {
   const { setGameState } = useGameState();
   return useMemo(() => {
@@ -323,8 +343,11 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
         resets.reduce((reset, { stageId, challengeId }) => resetChallenge(reset, stageId!, challengeId!), state),
       );
     return {
-      avatar: resolveAvatarMode(gameData, renderData),
-      sceneMode: resolveSceneMode(gameData, renderData),
+      layout: {
+        avatar: resolveAvatarMode(gameData, renderData),
+        sceneMode: resolveSceneMode(gameData, renderData),
+        transition: resolveTransition(gameData, renderData),
+      },
       spectators: {
         settings: resolveSpectators(gameData, renderData),
         ...(resets.length > 0 && { onReturnElsewhere }),
@@ -333,14 +356,20 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
   }, [gameData, renderData, setGameState]);
 }
 
-/** The render data for the game state, with the person-scale sizes of the chosen camera's measured floor. */
-const useRenderData = (gameState: GameState, resources: Record<string, string>, gameId: GameId) => {
+/**
+ * The render data for the game state, with the person-scale sizes of the chosen camera's measured floor and the
+ * resource URLs of the scenes on screen; the key of those scenes; and whether their required resources are in.
+ */
+const useRenderData = (gameState: GameState, gameId: GameId) => {
+  const { resources, ready, progress } = useSceneResources(gameState);
   // The floor is measured on the calibration page, so it can't change while the game runs
   const scale = useMemo(() => floorScale(loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE), []);
-  return useMemo(
+  const renderData = useMemo(
     () => getLayeredRenderData(gameState, resources, gameId, scale),
     [gameState, resources, gameId, scale],
   );
+  const loading = useMemo(() => ({ ready, progress }), [ready, progress]);
+  return { renderData, sceneKey: useSceneKey(gameId, renderData), loading };
 };
 
 /**
@@ -356,14 +385,13 @@ const useSceneKey = (game: GameId, renderData: LayeredGameSceneRenderData): stri
 
 /**
  * The game itself: builds layered render data from the game state, and hands it to {@link GameLayersLayout}
- * along with the click handling, feedback (music, sound effects, rewards) and title screen keys.
+ * along with the click handling, feedback (music, sound effects, rewards), title screen keys, and the play-test
+ * settings the HUD can change (debug, player size, motion gain).
  */
 export default function Game() {
-  const config = useAppConfig();
-  // Starts as the config says, and the HUD switches it
-  const [debug, setDebug] = useState(config.debug);
-  const toggleDebug = useCallback(() => setDebug((on) => !on), []);
-  const { gameId, resources } = useGameData();
+  const playTest = usePlayTest();
+  const { debug } = playTest.settings;
+  const { gameId } = useGameData();
   const { gameState } = useGameState();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGameFeedback(reducedMotion);
@@ -371,16 +399,15 @@ export default function Game() {
   useWakeLock(!gameState.stages.every((stage) => stage.completion === "completed"));
 
   const onAnswer = useAnswerHandler();
-  const renderData = useRenderData(gameState, resources, gameId);
-  const sceneKey = useSceneKey(gameId, renderData);
+  const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
   const { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd } =
-    useGameRules();
+    useGameRules(debug);
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
   const layers = useMemo(
     () => createLayers(renderData, { onAnswer, onSceneEvent }),
     [renderData, onAnswer, onSceneEvent],
   );
-  const { avatar, sceneMode, spectators } = useSceneSettings(gameState.gameData, renderData);
+  const { layout, spectators } = useSceneSettings(gameState.gameData, renderData);
 
   return (
     <div
@@ -403,21 +430,23 @@ export default function Game() {
       {ruleRewards.shown.map(({ id, reward, at, actionId }) => (
         <RewardBurst key={id} id={id} reward={reward} at={at} onDone={() => ruleRewards.done({ id, actionId })} />
       ))}
-      <PlayerRegistryContext.Provider value={players}>
-        <SpectatorsContext.Provider value={spectators}>
-          <GameLayersLayout
-            debug={debug}
-            onToggleDebug={toggleDebug}
-            gameLayers={layers}
-            sceneKey={sceneKey}
-            avatar={avatar}
-            sceneMode={sceneMode}
-            cameraRules={cameraRules}
-            onPlayerInteraction={onPlayerInteraction}
-            onPlayerPositions={onPlayerPositions}
-          />
-        </SpectatorsContext.Provider>
-      </PlayerRegistryContext.Provider>
+      <PlayTestProvider playTest={playTest}>
+        <PlayerRegistryContext.Provider value={players}>
+          <SpectatorsContext.Provider value={spectators}>
+            <GameLayersLayout
+              debug={debug}
+              onToggleDebug={playTest.toggleDebug}
+              gameLayers={layers}
+              sceneKey={sceneKey}
+              loading={loading}
+              {...layout}
+              cameraRules={cameraRules}
+              onPlayerInteraction={onPlayerInteraction}
+              onPlayerPositions={onPlayerPositions}
+            />
+          </SpectatorsContext.Provider>
+        </PlayerRegistryContext.Provider>
+      </PlayTestProvider>
     </div>
   );
 }

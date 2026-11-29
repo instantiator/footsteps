@@ -241,3 +241,25 @@ describe("groups", () => {
     expect(logOf(state)).toBe("end;");
   });
 });
+
+describe("video and resource actions", () => {
+  it("queue for the game to carry out on screen, a series waiting for a video to play to its end", () => {
+    const fired = start(
+      playing([{ on: { start: true }, do: [{ series: [{ play: "#film", from: 2 }, { set: { log: '"after"' } }] }] }]),
+    );
+    const [queued] = fired.session.visualEffects;
+    expect(queued.effect).toEqual({ play: "#film", from: 2 });
+    expect(logOf(fired)).toBe("");
+    expect(logOf(endAction(env, fired, queued.actionId!))).toBe("after");
+  });
+
+  it("queue a resource load the same way, and an unwatched pause without an action to end", () => {
+    const fired = start(
+      playing([{ on: { start: true }, do: [{ load: "film", name: "loading" }, { pause: "#film" }] }]),
+    );
+    expect(fired.session.visualEffects.map(({ effect, actionId }) => [effect, actionId !== undefined])).toEqual([
+      [{ load: "film", name: "loading" }, true],
+      [{ pause: "#film" }, false],
+    ]);
+  });
+});

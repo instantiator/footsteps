@@ -1,14 +1,27 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
+import "./Tabs.css";
 
-/** One tab: its id, which is also its URL hash, the label on it, and what it shows. */
+/** One tab: its id, the label on it, and what it shows. */
 export interface Tab {
-  /** Its URL hash, without the `#`. */
+  /** Its URL hash, without the `#`, when the tabs keep the choice there. */
   id: string;
   /** What the tab says. */
   label: string;
   /** What the panel shows while it's chosen. */
   content: ReactNode;
+}
+
+/** The tabs, and how they behave. */
+interface TabsProps {
+  /** The tabs, in order. */
+  tabs: Tab[];
+  /** A class for the whole tab set. */
+  className?: string;
+  /** Whether the chosen tab is kept in the URL hash (the default). */
+  useHash?: boolean;
+  /** Whether every panel stays rendered, hidden while not chosen, so its state survives a switch. */
+  keepMounted?: boolean;
 }
 
 /** How each key moves the choice, from the current tab's index among `count`. */
@@ -20,20 +33,22 @@ const KEY_MOVES: Record<string, (index: number, count: number) => number> = {
 };
 
 /**
- * An accessible tab set: a row of tabs over one panel. The chosen tab is kept in the URL hash, replaced rather than
- * pushed, so a reload or a shared link opens it without filling the history. No hash, or an unknown one, chooses the
- * first tab. The arrow keys, Home and End move between the tabs, and only the chosen one is in the Tab order.
+ * An accessible tab set: a row of tabs over one panel. By default the chosen tab is kept in the URL hash, replaced
+ * rather than pushed, so a reload or a shared link opens it without filling the history; no hash, or an unknown one,
+ * chooses the first tab. Without `useHash` the choice is only remembered while the tabs are shown. With `keepMounted`
+ * every panel stays rendered, the others hidden, so what's typed in one survives a switch. The arrow keys, Home and End
+ * move between the tabs, and only the chosen one is in the Tab order.
  */
-export default function Tabs({ tabs, className }: { tabs: Tab[]; className?: string }) {
+export default function Tabs({ tabs, className, useHash = true, keepMounted = false }: TabsProps) {
   const { hash } = useLocation();
   const navigate = useNavigate();
+  const [chosen, setChosen] = useState(0);
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const index = Math.max(
-    0,
-    tabs.findIndex((tab) => `#${tab.id}` === hash),
-  );
-  const choose = (next: number) => navigate({ hash: tabs[next].id }, { replace: true, preventScrollReset: true });
+  const hashIndex = tabs.findIndex((tab) => `#${tab.id}` === hash);
+  const index = useHash ? Math.max(0, hashIndex) : chosen;
+  const choose = (next: number) =>
+    useHash ? navigate({ hash: tabs[next].id }, { replace: true, preventScrollReset: true }) : setChosen(next);
   const onKeyDown = (event: KeyboardEvent) => {
     const move = KEY_MOVES[event.key];
     if (!move) return;
@@ -56,7 +71,7 @@ export default function Tabs({ tabs, className }: { tabs: Tab[]; className?: str
             role="tab"
             id={`${id}-${tab.id}`}
             aria-selected={i === index}
-            aria-controls={`${id}-panel`}
+            aria-controls={`${id}-panel-${tab.id}`}
             tabIndex={i === index ? 0 : -1}
             className="tabs-tab"
             onClick={() => choose(i)}
@@ -66,9 +81,21 @@ export default function Tabs({ tabs, className }: { tabs: Tab[]; className?: str
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tabs[index].id}`} className="tabs-panel">
-        {tabs[index].content}
-      </div>
+      {tabs.map(
+        (tab, i) =>
+          (keepMounted || i === index) && (
+            <div
+              key={tab.id}
+              role="tabpanel"
+              id={`${id}-panel-${tab.id}`}
+              aria-labelledby={`${id}-${tab.id}`}
+              hidden={i !== index}
+              className="tabs-panel"
+            >
+              {tab.content}
+            </div>
+          ),
+      )}
     </div>
   );
 }

@@ -432,31 +432,29 @@ describe("GameLayersLayout scene transitions", () => {
   /** The scene wrapper that fades the scene and camera layers together. */
   const sceneOf = (container: HTMLElement) => container.querySelector<HTMLElement>(".gameScene")!;
 
-  it("fades the old scene out, swaps, and fades the new scene in", async () => {
+  it("covers the old scene, swaps to the new under the cover, then uncovers it", async () => {
     setReducedMotion(false);
     vi.useFakeTimers();
     const { container, rerender } = renderLayout({ gameLayers: sceneLayers("old scene"), sceneKey: "old" });
     const scene = () => sceneOf(container);
+    const cover = () => container.querySelector(".sceneTransitionCover");
 
     rerender(layout({ gameLayers: sceneLayers("new scene"), sceneKey: "new" }));
 
     expect(screen.getByText("old scene")).toBeInTheDocument();
     expect(screen.queryByText("new scene")).toBeNull();
-    expect(scene()).toHaveStyle({ opacity: "0", pointerEvents: "none" });
+    expect(scene()).toHaveStyle({ pointerEvents: "none" });
     expect(scene()).toHaveAttribute("inert");
+    expect(cover()).not.toBeNull();
 
+    // jsdom can't animate, so the fade's halves take no time: the swap waits only for a frame
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(50);
     });
 
     expect(screen.queryByText("old scene")).toBeNull();
     expect(screen.getByText("new scene")).toBeInTheDocument();
-    expect(scene()).toHaveStyle({ opacity: "1", pointerEvents: "none" });
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-
+    expect(cover()).toBeNull();
     expect(scene().style.pointerEvents).toBe("");
     expect(scene()).not.toHaveAttribute("inert");
   });

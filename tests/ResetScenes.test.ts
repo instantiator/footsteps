@@ -50,6 +50,15 @@ const shownScope = (state: GameState) => getShownScenes(state).map(({ scope }) =
 describe("reset scenes", () => {
   afterEach(() => clearGameState("reset-test"));
 
+  it("are all skipped while the session skips them, nested ones too, and show again once it doesn't", () => {
+    const state = playing(gameWithReset(resetScene("outer", { resetScene: resetScene("inner") })));
+    expect(shownScope(state)).toEqual([INNER_RESET]);
+    const skipping = { ...state, session: { ...state.session, skipResets: true } };
+    expect(shownScope(skipping)).toEqual([CHALLENGE]);
+    expect(getShownScenes(skipping)[0].isReset).toBe(false);
+    expect(shownScope({ ...skipping, session: { ...skipping.session, skipResets: false } })).toEqual([INNER_RESET]);
+  });
+
   it("show in their parent's place, as part of its challenge, until a rule finishes them", () => {
     const state = playing(gameWithReset(resetScene("get-ready")));
 

@@ -61,6 +61,8 @@ export interface CheckOptions {
   request: UrlRequest;
   /** Reads a file that exists, to check a template's text; without it, only embedded templates are read. */
   readText?: (path: string) => Promise<string>;
+  /** Hashes a file that exists (SHA-256, hex), to check a resource's `sha256`; without it, checksums aren't checked. */
+  hashFile?: (path: string) => Promise<string>;
 }
 
 /** A target resolved to a path on disk, or the reason it cannot be. */
@@ -95,6 +97,8 @@ interface TargetReference {
   path: string;
   kind: "local" | "relative" | "url";
   target: string;
+  /** The checksum the data declares for the file, if any. */
+  sha256?: string;
 }
 
 /** A resource name referred to by the data, to be found in the game's `resources`. */
@@ -124,7 +128,10 @@ interface GameReferences {
 }
 
 /** A scene to visit: one of the game's scenes, or a reset scene. */
-type VisitedScene = Pick<GameSceneBase, "component" | "resetScene" | "avatar">;
+type VisitedScene = Pick<
+  GameSceneBase,
+  "component" | "resetScene" | "avatar" | "requiredResources" | "cachedResources"
+>;
 
 /**
  * Visits every scene in the game, and their reset scenes, with its path relative to the game, and whether it can show
@@ -183,16 +190,27 @@ const templateReferences = (
   return { target, template: { path: sourcePath, file, can25D } };
 };
 
+/** The resources a scene lists to download: `requiredResources` and `cachedResources`. */
+const sceneResourceNames = (scene: VisitedScene, scenePath: string): NameReference[] =>
+  (["requiredResources", "cachedResources"] as const).flatMap((field) =>
+    (scene[field] ?? []).map((name, index) => ({ path: `${scenePath}.${field}[${index}]`, name })),
+  );
+
+/** The game's resource files and URLs, with the checksums declared for them. */
+const resourceTargets = (game: GameData): TargetReference[] =>
+  Object.entries(game.resources ?? {}).map(([name, { type, target, sha256 }]) => ({
+    path: `resources.${name}.target`,
+    kind: type,
+    target,
+    sha256,
+  }));
+
 /** Collects every resource path, template source and resource name a game refers to. */
 function collectReferences(game: GameData): GameReferences {
-  const targets: TargetReference[] = [];
+  const targets = resourceTargets(game);
   const names: NameReference[] = [];
   const templates: TemplateReference[] = [];
   const problems: ResourceProblem[] = [];
-
-  Object.entries(game.resources ?? {}).forEach(([name, definition]) => {
-    targets.push({ path: `resources.${name}.target`, kind: definition.type, target: definition.target });
-  });
 
   game.stylesheets?.forEach((name, index) => names.push({ path: `stylesheets[${index}]`, name }));
 
@@ -222,6 +240,7 @@ function collectReferences(game: GameData): GameReferences {
     const { component } = scene;
     const componentPath = `${scenePath}.component`;
     addFeet(scene.avatar, `${scenePath}.avatar`);
+    names.push(...sceneResourceNames(scene, scenePath));
 
     const addTemplate = (template: GameSceneTemplateSourceData | undefined, path: string) => {
       const found = templateReferences(template, path, can25D);
@@ -298,6 +317,18 @@ async function checkTemplates(
   return result;
 }
 
+/** Whether an existing file's contents match the checksum the data declares for it. */
+async function checksumProblem(
+  { kind, target, sha256 }: TargetReference,
+  options: CheckOptions,
+): Promise<string | undefined> {
+  if (kind === "url" || !isDefined(sha256) || !isDefined(options.hashFile)) return undefined;
+  const resolved = resolveTargetOnDisk(kind, target, options);
+  if ("problem" in resolved) return undefined;
+  const actual = await options.hashFile(resolved.path);
+  return actual === sha256 ? undefined : `sha256 doesn't match ${resolved.path}: run npm run checksums`;
+}
+
 /** Builds a check function that shares file and URL results, so each is only examined once. */
 function createChecker(options: CheckOptions) {
   const fileProblems = new Map<string, string | undefined>();
@@ -343,15 +374,13 @@ function createChecker(options: CheckOptions) {
     const found = problems.map((problem) => ({ ...problem, path: at(prefix, problem.path) }));
 
     for (const reference of targets) {
-      if (reference.kind === "url") {
-        checked.urls += 1;
-        const problem = await checkUrl(reference.target);
-        if (isDefined(problem)) found.push({ path: at(prefix, reference.path), message: problem });
-      } else {
-        checked.files += 1;
-        const problem = await checkFile(reference.kind, reference.target);
-        if (isDefined(problem)) found.push({ path: at(prefix, reference.path), message: problem });
-      }
+      const { kind } = reference;
+      checked[kind === "url" ? "urls" : "files"] += 1;
+      const problem =
+        kind === "url"
+          ? await checkUrl(reference.target)
+          : ((await checkFile(kind, reference.target)) ?? (await checksumProblem(reference, options)));
+      if (isDefined(problem)) found.push({ path: at(prefix, reference.path), message: problem });
     }
 
     for (const reference of names) {

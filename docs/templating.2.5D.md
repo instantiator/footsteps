@@ -1,0 +1,173 @@
+# Writing a 2.5D template scene
+
+A reference for writing a scene's HTML for the floor: how the scene is declared in game data, where its styles and
+rules go, and every class and attribute the engine reads. It links to longer explanations rather than repeating them:
+[Positions, sizes and units](positions-sizes-units.md) covers how things are measured, the
+[2.5D tutorial](tutorials/2-5d-scene.md) builds a scene step by step,
+[Using players' floor positions](tutorials/floor-positions.md) uses where players stand, and
+[Converting a scene to 2.5D](tutorials/converting-to-2-5d.md) moves an existing one.
+[`public/games/rules-demo/videos/spaceship.html`](https://github.com/instantiator/footsteps/blob/main/public/games/rules-demo/videos/spaceship.html)
+is a whole room made this way.
+
+Paste a template into the scene renderer (`/scene-renderer`) to see it and the validator's warnings as you write.
+
+## 1. A template scene in game data
+
+A scene is a template scene when its `component.type` is `"template"`. Set `"scene": "2.5D"` on it, its stage or the
+game's `modules` to lay it out on the floor ([scene and avatar modes](game-data.md#scene-and-avatar-modes)).
+
+```json
+{
+  "purpose": "challenge-in-progress",
+  "scene": "2.5D",
+  "component": {
+    "type": "template",
+    "data": { "title": "The bridge" },
+    "backgroundTemplate": { "sourceType": "relative", "templateSource": "bridge/background.html" },
+    "foregroundTemplate": {
+      "sourceType": "embedded",
+      "content": "<div data-floor-x=\"50\" data-floor-y=\"60\">…</div>"
+    },
+    "rules": []
+  }
+}
+```
+
+| Key                                                  | What it does                                                                                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `backgroundTemplate`, `foregroundTemplate`           | The HTML of the two layers. The background is behind the players; in a challenge, only the foreground is sorted among them by depth ([layers](game-data.md#layers)).           |
+| `sourceType`                                         | Where a template's text comes from: `embedded` (the `content` inline), or `local`, `relative` or `url`, read from `templateSource`. See [templating](game-data.md#templating). |
+| `backgroundStyle`, `foregroundStyle`                 | CSS for each layer's container. A background's fills the scene box, not the screen.                                                                                            |
+| `backgroundTemplateStyle`, `foregroundTemplateStyle` | CSS for the element wrapping each rendered template. Values may use Handlebars, eg. `url('{{resources.bg}}')`.                                                                 |
+| `data`                                               | Values for the templates, as `{{data.title}}` (and `componentData`). Rules' expressions see it as `data`.                                                                      |
+| `initialState`                                       | The scene's [state](game-data.md#state), as `{{state.x}}`.                                                                                                                     |
+| `rules`                                              | What the scene does: see [3. Rules](#3-rules).                                                                                                                                 |
+
+Templates are [Handlebars](game-data.md#templating) over the [template data](game-data.md#template-data):
+`state`, `data`, `game`, `resources`, and `scale`, the person-scale sizes in floor units (`{{scale.metre}}`, `{{scale.door}}`;
+the full list is in [person scale](positions-sizes-units.md#person-scale)). Template files are best named `.html`.
+
+## 2. Stylesheets
+
+A game's `stylesheets` lists the names of resources whose files are CSS. They load before the game shows, and style every scene's
+templates, so put a game's shared classes, fonts and animations there rather than in each template's `<style>`.
+
+```json
+"resources": { "ship-css": { "type": "relative", "target": "ship.css" } },
+"stylesheets": ["ship-css"]
+```
+
+See [stylesheets](game-data.md#stylesheets) and [resources](game-data.md#resources). The scene renderer has a Stylesheet
+tab beside its Template tab, which restyles the playing scene without restarting it.
+
+## 3. Rules
+
+A scene's `rules` are triggers and actions: [rules](rules.md) lists them all. Selectors in rules match the elements in
+your templates, so give elements `id`s and classes to target.
+
+## 4. Elements
+
+Everything below goes in a template's HTML. Floor units run 0 to 100 across the floor's width; floor x and y run 0 to 100
+(left to right, back to front).
+
+### Surfaces and where they go
+
+A **surface** is drawn in the floor's perspective, and can reach the screen's edges. Walls and backgrounds are upright,
+and an area lies on the floor. The validator warns of an attribute on an element it does nothing for.
+
+| Class                                                    | What it is                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `screen-background`                                      | Fills the screen, square on, behind everything. For a scene with no floor or horizon. |
+| `screen-foreground`                                      | Fills the screen, square on, in front of its layer; lets the pointer through.         |
+| `horizon-background`                                     | The furthest backdrop, filling the screen above the horizon.                          |
+| `floor-background`                                       | The endless floor plane, from the screen's bottom to the horizon.                     |
+| `rear-background`, `left-background`, `right-background` | Upright backdrops behind the walls (default distance 50).                             |
+| `rear-wall`, `left-wall`, `right-wall`, `front-wall`     | Upright walls on the floor's edges (default distance 0).                              |
+
+Surfaces paint beneath the rest of their template, back to front: screen background, horizon, floor background,
+backgrounds, floor areas, walls, screen foreground. In a challenge's foreground the rear and side walls stand behind every player and the front wall in front.
+Wrap them in an element with `noClicks` if the wrapper would otherwise take the pointer, and never `overflow: hidden`.
+See [floor surfaces](game-data.md#floor-surfaces).
+
+### Walls and backgrounds
+
+| Attribute                    | Allowed on                                                       | Meaning                                                                                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-wall-distance`         | walls, backgrounds, `horizon-background`                         | How far out from the floor's edge it stands, in floor units. Walls: 0. Backgrounds: 50. Horizon: 1000.                                                                                       |
+| `data-floor-height`          | walls, backgrounds                                               | Fixes its height in floor units. Otherwise its box's shape sets it: a box a tenth as high as it is wide makes a wall 10 units high.                                                          |
+| `data-fill-height`           | walls, backgrounds                                               | Stretches it up to the screen's top.                                                                                                                                                         |
+| `data-fill-width`            | `rear-wall`, `front-wall`, `rear-background`                     | Stretches it sideways to both of the screen's edges.                                                                                                                                         |
+| `data-fill-edge="near\|far"` | `left-wall`, `right-wall`, `left-background`, `right-background` | With `data-fill-height`, which end reaches the top. Default `far`, which never leaves a gap.                                                                                                 |
+| `data-extent-rear`           | side walls and backgrounds                                       | How far back it reaches: floor units behind the floor's back edge, `horizon` (the template's horizon distance) or `rear-wall` (that wall's distance). Default: its own `data-wall-distance`. |
+| `data-extent-front`          | side walls and backgrounds                                       | How far forward it reaches: floor units in front of the floor's front edge, or `fill` to the screen's edge. Default: the front edge (0).                                                     |
+| `data-extent-left`           | `rear-wall`, `front-wall`, `rear-background`                     | How far left it reaches: floor units out from the floor's left edge, `left-wall` (that wall's distance, so they meet) or `fill` to the screen's left edge. Default: its own distance.        |
+| `data-extent-right`          | `rear-wall`, `front-wall`, `rear-background`                     | The same, to the right: floor units, `right-wall` or `fill`.                                                                                                                                 |
+
+- **Keywords.** `rear-wall`, `left-wall` and `right-wall` mean that wall's `data-wall-distance` in the same template;
+  `horizon` the template's `horizon-background`'s (1000 without one). A keyword whose surface the template lacks keeps the default.
+- **Extents and `fill-width`.** `data-fill-width` is `data-extent-left="fill" data-extent-right="fill"` in one
+  attribute; the extents do one side at a time, or end a wall exactly where its neighbour stands. A front `fill` only lengthens a
+  wall where the screen is wider than the scene box.
+- **A number or a keyword.** The validator warns of any other value, which is ignored.
+- **A room.** The spaceship's rear wall is set back (`data-wall-distance="30"`) with `data-extent-left="left-wall"` and
+  `data-extent-right="right-wall"`; its side walls (distance 20) run back to it (`data-extent-rear="rear-wall"`) and forward to the screen's edge (`data-extent-front="fill"`).
+- **The box.** Where the engine works out a surface's size (a set height, a fill, the floor background) it sizes the box and
+  sets `--floor-unit` on it; see [CSS variables](#css-variables-and-scale).
+
+### Floor
+
+| Class or attribute   | Allowed on         | Meaning                                                                                                             |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `floor-background`   | class              | The floor plane to the horizon: texture it with `--floor-unit`.                                                     |
+| `horizon-background` | class              | The sky and what is furthest away; the floor background stops at it. Bring it close to stand a sky behind a forest. |
+| `data-floor-depth`   | `floor-background` | How far below the floor the plane lies, in floor units. Default 0.                                                  |
+
+### Floor tiles and areas
+
+| Attribute                   | Allowed on   | Meaning                                                                                                                                                                           |
+| --------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-floor-area="l b r f"` | any element  | Lays the element flat on that floor rectangle (left, back, right, front). `"0 0 100 100"` is the floor. Feet count only where it is drawn. A malformed value makes it no surface. |
+| `data-floor-load-bearing`   | a floor area | The area holds a player up: a player who falls there sinks into it, and one falling elsewhere falls behind it.                                                                    |
+
+### Floor-positioned elements
+
+Any element with `data-floor-y` is a floor item: stood on a floor spot, in perspective, and scaled with distance. Size it as it
+would appear at the front edge. See [floor-placed items](game-data.md#floor-placed-items).
+
+| Attribute                 | Meaning                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `data-floor-y`            | How far forward it stands: 0 at the back edge, 100 at the front. Its presence makes the element a floor item. |
+| `data-floor-x`            | Where across the floor, 0 at the left, 100 at the right. Default: where the layout puts it.                   |
+| `data-floor-height`       | How high its anchor sits above the floor, in floor units. Default 0.                                          |
+| `data-floor-anchor`       | The point on it that stands on the spot, in `transform-origin` syntax. Default `center bottom`.               |
+| `data-floor-thickness`    | The band of floor y a camera player must stand in for their interactions with it to count.                    |
+| `data-floor-rotate`       | Turns it about its upright axis, in degrees. Default 0, facing the front; 90 faces the left edge.             |
+| `data-floor-player-sized` | Draws it at the players' scale, as calibration sets it: for person-sized items such as doors.                 |
+
+`data-floor-height` also fixes a wall's or background's height, as above. In a 2D scene these attributes do nothing and
+the validator warns; `data-depth`, which came before them, fails validation.
+
+### CSS variables and scale
+
+| Name                      | What it is                                                                                                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--floor-unit`            | Set by the engine on a surface whose box it sizes: the pixels a floor unit takes there. Size textures with it, eg. `background-size: calc(var(--floor-unit) * 20)`. A box the author's shape sizes has none.                                     |
+| `{{scale.metre}}` and kin | Person-scale sizes in floor units from the calibrated floor, eg. `data-floor-height="{{scale.chest}}"`. [Person scale](positions-sizes-units.md#person-scale) lists them: `metre`, `metreDeep`, `person`, `waist`, `chest`, `door`, `doorWidth`. |
+| `--metre`                 | Not built in: the spaceship sets `--metre: calc(1cqw * {{scale.metre}})` on its outer element to size items in metres.                                                                                                                           |
+
+### Other classes
+
+| Class               | Meaning                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `noClicks`          | Lets the pointer through to what is beneath; its children still take it.             |
+| `mouse-feet-avatar` | Set by the engine on the pointer's feet in `mouse-feet`; restyle it in a stylesheet. |
+
+### Videos
+
+A `<video>` is an element like any other: on a wall, or a floor item. It needs an `id`, a size, and `muted` to play by
+itself. Its own attributes are `data-video-delay` (play after that many milliseconds), `data-video-start` (start that many seconds in) and
+`data-video-completes-scene` (completes the challenge, or finishes a reset, when it ends). See [videos](videos.md).
+
+### Set by the engine
+
+You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), and `data-airborne` and `data-cursor` on the mouse-feet avatar.

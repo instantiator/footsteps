@@ -108,32 +108,51 @@ export const uprightQuad = (
 };
 
 /**
- * The ground line of an upright surface `distance` beyond one side of the floor, left then right as seen on screen.
- * Surfaces at the same distance meet at the corners: the rear and front run across from side to side, and the sides
- * run from the rear to the floor's front edge.
+ * How far an upright surface's ends reach, in floor units: a side surface's back (`rear`, behind the floor's back edge)
+ * and front (`front`, in front of its front edge), and a rear or front surface's `left` and `right` (out from the
+ * floor's sides). `fill` reaches on to the viewport's edge. One left out keeps its default: a side surface runs from as
+ * far back as it stands out to the floor's front edge, and a rear or front surface as far out each side as it stands
+ * back, so surfaces at the same distance meet at the corners.
  */
-const sideLine = (side: FloorSide, distance: number): [Point, Point] => {
-  const [near, far] = [-distance, 100 + distance];
+export interface Ends {
+  /** How far behind the floor's back edge a side surface's back end is. */
+  rear?: number;
+  /** How far in front of the floor's front edge a side surface's front end is, or `fill` to the viewport's edge. */
+  front?: number | "fill";
+  /** How far out from the floor's left a rear or front surface's left end is, or `fill` to the viewport's side. */
+  left?: number | "fill";
+  /** How far out from the floor's right a rear or front surface's right end is, or `fill` to the viewport's side. */
+  right?: number | "fill";
+}
+
+/** A reach as a number of floor units, or undefined for `fill` or none. */
+const unitsOf = (reach: number | "fill" | undefined): number | undefined =>
+  typeof reach === "number" ? reach : undefined;
+
+/** The ground line of an upright surface `distance` beyond one side of the floor, left then right as seen on screen. */
+const sideLine = (side: FloorSide, distance: number, ends: Ends = {}): [Point, Point] => {
+  const [left, right] = [-(unitsOf(ends.left) ?? distance), 100 + (unitsOf(ends.right) ?? distance)];
+  const [back, front] = [-(ends.rear ?? distance), 100 + (unitsOf(ends.front) ?? 0)];
   switch (side) {
     case "rear":
       return [
-        { x: near, y: near },
-        { x: far, y: near },
+        { x: left, y: -distance },
+        { x: right, y: -distance },
       ];
     case "front":
       return [
-        { x: near, y: far },
-        { x: far, y: far },
+        { x: left, y: 100 + distance },
+        { x: right, y: 100 + distance },
       ];
     case "left":
       return [
-        { x: near, y: 100 },
-        { x: near, y: near },
+        { x: -distance, y: front },
+        { x: -distance, y: back },
       ];
     case "right":
       return [
-        { x: far, y: near },
-        { x: far, y: 100 },
+        { x: 100 + distance, y: back },
+        { x: 100 + distance, y: front },
       ];
   }
 };
@@ -146,6 +165,38 @@ const acrossViewport = (view: FloorView, line: [Point, Point]): [Point, Point] =
     viewportToFloor(view, alongLine(left, right, "x", 1 + EDGE_MARGIN)),
   ];
 };
+
+/**
+ * Where a side surface's ground line, carried forward from its front end, passes the viewport's side edge: the wall
+ * rising from there covers its side of the screen, even where its base runs on below the bottom. A crossing behind the
+ * camera comes out further back, so is passed over.
+ * @returns the front end as it was if the line is already past the edge there
+ */
+const forwardToViewportEdge = (view: FloorView, [back, front]: [Point, Point], edgeX: number): Point => {
+  const [a, b] = [back, front].map((point) => floorToViewport(view, point));
+  const edge = viewportToFloor(view, alongLine(a, b, "x", edgeX));
+  return Number.isFinite(edge.x) && Number.isFinite(edge.y) && edge.y > front.y ? edge : front;
+};
+
+/** A side surface's ground line with its front end reaching on to the viewport's edge, if it fills. */
+const filledSide = (view: FloorView, side: "left" | "right", line: [Point, Point], ends: Ends | undefined) => {
+  if (ends?.front !== "fill") return line;
+  if (side === "left")
+    return [forwardToViewportEdge(view, [line[1], line[0]], -EDGE_MARGIN), line[1]] as [Point, Point];
+  return [line[0], forwardToViewportEdge(view, line, 1 + EDGE_MARGIN)] as [Point, Point];
+};
+
+/** A rear or front surface's ground line with each end that fills (both with `fillWidth`) reaching the viewport's side. */
+const filledAcross = (view: FloorView, line: [Point, Point], { fillWidth, ends }: Upright) => {
+  const [fillsLeft, fillsRight] = [fillWidth || ends?.left === "fill", fillWidth || ends?.right === "fill"];
+  if (!fillsLeft && !fillsRight) return line;
+  const across = acrossViewport(view, line);
+  return [fillsLeft ? across[0] : line[0], fillsRight ? across[1] : line[1]] as [Point, Point];
+};
+
+/** A surface's ground line with any end that fills reaching on to the viewport's edge; the line itself if none does. */
+const filledBase = (view: FloorView, side: FloorSide, line: [Point, Point], upright: Upright): [Point, Point] =>
+  side === "left" || side === "right" ? filledSide(view, side, line, upright.ends) : filledAcross(view, line, upright);
 
 /** The height, in floor x units, that stands a point on the ground up to just above the viewport's top. */
 const heightToTop = (view: FloorView, viewport: MaskSize, floor: Point): number => {
@@ -169,6 +220,8 @@ export interface Upright {
   fillWidth: boolean;
   /** Which end of a side surface reaches the top when it fills the height: the far end never leaves a gap. */
   fillEdge: "near" | "far";
+  /** How far its ends reach, where not their defaults. */
+  ends?: Ends;
 }
 
 /** A surface's size in floor units. */
@@ -224,11 +277,11 @@ const uprightHeight = (
  * the floor's scale rather than stretching.
  */
 export const uprightSurface = (view: FloorView, viewport: MaskSize, upright: Upright): Drawn => {
-  const { side, distance, height, fillHeight, fillWidth } = upright;
-  const line = sideLine(side, distance);
-  const base = fillWidth && (side === "rear" || side === "front") ? acrossViewport(view, line) : line;
+  const { side, distance, height, fillHeight, fillWidth, ends } = upright;
+  const line = sideLine(side, distance, ends);
+  const base = filledBase(view, side, line, upright);
   const rise = uprightHeight(view, viewport, upright, { base, line });
-  const sized = fillHeight || fillWidth || height !== undefined;
+  const sized = fillHeight || fillWidth || height !== undefined || base !== line;
   return {
     quad: uprightQuad(view, viewport, base, rise),
     ...(sized && { extent: { width: lengthOf(base), height: rise } }),

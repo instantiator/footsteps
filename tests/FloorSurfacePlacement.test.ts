@@ -6,6 +6,7 @@ import { useFloorPlacement } from "../src/components/core/layout/FloorPlacement"
 import { HORIZON_DISTANCE } from "../src/components/camera/FloorSurfaces";
 import {
   BACKGROUND_DISTANCE,
+  resolveEnds,
   parseFloorArea,
   parseSurface,
   placeSurface,
@@ -40,6 +41,38 @@ describe("parseFloorArea", () => {
   });
 });
 
+describe("resolveEnds", () => {
+  /** An element in a template body holding a rear wall 30 back, a left wall 10 out and a horizon 400 back. */
+  const inRoom = (html: string) => {
+    const body = document.createElement("div");
+    body.className = "templateBody";
+    body.innerHTML = `<div class="rear-wall" data-wall-distance="30"></div><div class="left-wall" data-wall-distance="10"></div><div class="horizon-background" data-wall-distance="400"></div>${html}`;
+    return body.lastElementChild!;
+  };
+
+  it("works out keywords against the surfaces in the same template", () => {
+    const side = inRoom(`<div class="right-wall" data-extent-rear="rear-wall" data-extent-front="fill"></div>`);
+    expect(resolveEnds(side, parseSurface(side)!.extents)).toEqual({
+      rear: 30,
+      front: "fill",
+      left: undefined,
+      right: undefined,
+    });
+    const rear = inRoom(`<div class="rear-wall" data-extent-left="left-wall" data-extent-right="7"></div>`);
+    expect(resolveEnds(rear, parseSurface(rear)!.extents)).toMatchObject({ left: 10, right: 7 });
+    const far = inRoom(`<div class="left-wall" data-extent-rear="horizon"></div>`);
+    expect(resolveEnds(far, parseSurface(far)!.extents).rear).toBe(400);
+  });
+
+  it("keeps the default for a surface the template lacks, or a value that isn't a number or keyword", () => {
+    const element = document.createElement("div");
+    element.className = "left-wall";
+    element.setAttribute("data-extent-rear", "rear-wall");
+    element.setAttribute("data-extent-front", "lots");
+    expect(resolveEnds(element, parseSurface(element)!.extents)).toMatchObject({ rear: undefined, front: undefined });
+  });
+});
+
 describe("parseSurface", () => {
   it("knows every surface class: walls on the edge, backgrounds set back, and the horizon far away", () => {
     const far = ["horizon-background", "floor-background"];
@@ -62,6 +95,7 @@ describe("parseSurface", () => {
       fillHeight: false,
       fillWidth: false,
       fillEdge: "far",
+      extents: {},
     });
     const wall = parseSurface(
       element(
@@ -70,6 +104,13 @@ describe("parseSurface", () => {
     );
     expect(wall).toMatchObject({ height: 20, distance: 5, fillHeight: true, fillWidth: true, fillEdge: "near" });
     expect(parseSurface(element(`<div class="floor-background" data-floor-depth="4"></div>`))?.depth).toBe(4);
+  });
+
+  it("reads how far a wall's ends reach, as written", () => {
+    const wall = parseSurface(
+      element(`<div class="left-wall" data-extent-rear="rear-wall" data-extent-front=" fill "></div>`),
+    );
+    expect(wall?.extents).toEqual({ rear: "rear-wall", front: "fill" });
   });
 
   it("isn't a surface without a class, or with a malformed floor area", () => {

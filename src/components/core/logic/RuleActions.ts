@@ -12,6 +12,7 @@ import type {
   GameSpawnAction,
   GameTime,
 } from "../../../entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { toGameSnapshot } from "../../../entities/state/GameSnapshot";
 import type {
   DelayedAction,
@@ -162,7 +163,7 @@ export const queueEffect = (
 };
 
 /** Marks a reset scene finished, revealing what it was shown for. */
-const finishReset = (state: GameState, scope: SceneScope): GameState =>
+export const finishReset = (state: GameState, scope: SceneScope): GameState =>
   state.session.finishedResets.includes(scope)
     ? state
     : { ...state, session: { ...state.session, finishedResets: [...state.session.finishedResets, scope] } };
@@ -210,8 +211,8 @@ export const queueSpawn = (
   return isDefined(resolved) ? queueOnScreen(run, state, resolved, at) : undefined;
 };
 
-/** Adds something to what waits for the game to play on screen. */
-const queueOnScreen = (
+/** Adds something (an effect, a spawn, or a video or resource action) to what waits for the game to play on screen. */
+export const queueOnScreen = (
   { scene, event }: RuleRun,
   state: GameState,
   effect: QueuedVisualEffect["effect"],
@@ -247,16 +248,32 @@ export const delayAction = (
   };
 };
 
+/** The keys that tell media actions apart. */
+const MEDIA_ACTION_KEYS = ["play", "pause", "resume", "seek", "load", "unload"] as const;
+
+/** Whether an action is one the game carries out on a video or the resource cache. */
+export const isMediaAction = (action: GameAction): action is GameMediaAction =>
+  MEDIA_ACTION_KEYS.some((key) => key in action);
+
 /** A series or parallel group of actions. */
 export type GameGroupAction = GameSeriesAction | GameParallelAction;
 
 /** Whether an action is a group of others. */
 export const isGroup = (action: GameAction): action is GameGroupAction => "series" in action || "parallel" in action;
 
-/** The actions {@link applyAction} applies at once: all but sounds, rewards, effects, spawns, raised events and groups. */
+/**
+ * The actions {@link applyAction} applies at once: all but sounds, rewards, effects, spawns, raised events, groups,
+ * and video and resource actions.
+ */
 export type ImmediateAction = Exclude<
   GameAction,
-  GameFeedbackAction | GameEffect | GameSpawnAction | GameDespawnAction | GameRaiseAction | GameGroupAction
+  | GameFeedbackAction
+  | GameEffect
+  | GameSpawnAction
+  | GameDespawnAction
+  | GameRaiseAction
+  | GameGroupAction
+  | GameMediaAction
 >;
 
 /** Applies one action that happens at once, to the game or (for finishing a reset scene) to the session. */

@@ -5,6 +5,8 @@ export const VISION_MODELS = ["bodypix", "mediapipe", "movenet"] as const;
 export interface AppConfig {
   /** Whether the debugging aids start on; the HUD's menu switches them while a game runs. */
   debug: boolean;
+  /** Whether reset scenes are skipped, as if each were finished at once, for play-testing; the HUD's menu switches it. */
+  skipResets: boolean;
   /** Shows the vision stats readout alone, without the other debugging aids, while a camera is being tracked. */
   showFps: boolean;
   /** Plays without the camera, even where it is available, in each scene's fallback mode. */
@@ -94,6 +96,7 @@ export interface AppConfig {
 /** The settings used when the environment does not give one. */
 export const DEFAULT_APP_CONFIG: AppConfig = {
   debug: false,
+  skipResets: false,
   showFps: false,
   noCamera: false,
   visionModel: "bodypix",
@@ -189,6 +192,7 @@ const oneOf =
 /** How each setting is read. */
 const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   debug: bool,
+  skipResets: bool,
   showFps: bool,
   noCamera: bool,
   visionModel: oneOf(...VISION_MODELS),

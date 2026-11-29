@@ -9,6 +9,8 @@ import {
   delayAction,
   evaluate,
   isGroup,
+  isMediaAction,
+  queueOnScreen,
   queueEffect,
   queueSpawn,
   queueVisualEffect,
@@ -95,6 +97,7 @@ const play = (
     const queued = "effect" in action ? queueVisualEffect(run, state, action, at) : queueSpawn(run, state, action, at);
     return isDefined(queued) ? [queued, false] : [state, true];
   }
+  if (isMediaAction(action)) return [queueOnScreen(run, state, action, { where, actionId }), false];
   if ("raise" in action) return [fireEverywhere(run.env, state, raisedPick(action.raise, run.event), where), true];
   return [applyAction(run, state, action, where), true];
 };

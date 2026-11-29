@@ -7,6 +7,7 @@ import type { CameraInteraction } from "../src/components/camera/PlayerMonitor";
 import Game from "../src/components/core/Game";
 import { resetSceneOf, resolveNamedResets } from "../src/components/core/logic/NamedResets";
 import type GameLayersLayout from "../src/components/core/layout/GameLayersLayout";
+import type { AppConfig } from "../src/config/AppConfig";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase, GameResetScene } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
@@ -90,7 +91,7 @@ const touch = (selector: string, interaction: CameraInteraction) => {
   );
 };
 
-const $ = (selector: string) => document.querySelector(selector);
+const $ = <E extends Element = Element>(selector: string) => document.querySelector<E>(selector);
 
 beforeEach(() => {
   stubMediaPlayback();
@@ -100,9 +101,9 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("rules demo, played by camera", () => {
-  const start = async (change: (game: GameData) => void = () => {}) => {
+  const start = async (change: (game: GameData) => void = () => {}, config: Partial<AppConfig> = NO_CAMERA) => {
     render(
-      <GameProviders repository={{ games: { "rules-demo": demo(change) } }} gameId="rules-demo" config={NO_CAMERA}>
+      <GameProviders repository={{ games: { "rules-demo": demo(change) } }} gameId="rules-demo" config={config}>
         <Game />
       </GameProviders>,
     );
@@ -327,6 +328,93 @@ describe("rules demo, played by camera", () => {
     await waitFor(() => expect(animated).toContain("crate"));
     touch("#restore", "foot-enter");
     await waitFor(() => expect($("#effects-message")).toHaveTextContent("Restored"));
+  });
+
+  describe("videos", () => {
+    /** The videos `play` (or `pause`) was called on, by id. */
+    const calledOn = (spy: { mock: { contexts: unknown[] } }) =>
+      spy.mock.contexts.map((video) => (video instanceof HTMLVideoElement ? video.id : ""));
+    /** Reports where players stand, as the camera does. */
+    const standAt = (positions: Record<number, { x: number; y: number }>) =>
+      act(() => receivedLayout.at(-1)!.onPlayerPositions!(positions));
+
+    /** Opens the Videos stage and gets past its start. */
+    const openVideos = async () => {
+      await start();
+      touch("#stage-link-videos", "hand-enter");
+      await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+      touch("#reset-start", "foot-enter");
+      await wait(3000);
+      await waitFor(() => expect($("#viewscreen")).not.toBeNull());
+    };
+
+    /** Ends the view screen's video, as it reaches its end. */
+    const endScreen = () => act(() => void $("#viewscreen")!.dispatchEvent(new Event("ended")));
+
+    it("skips the start, as every reset scene, while play-testing with skipResets", async () => {
+      await start(() => {}, { ...NO_CAMERA, skipResets: true });
+      touch("#stage-link-videos", "hand-enter");
+      await waitFor(() => expect($("#viewscreen")).not.toBeNull());
+      expect($("#reset-start")).toBeNull();
+    });
+
+    it("plays the view screen once everyone is in the front third, after a moment, and keeps playing as they leave", async () => {
+      const { play, pause } = stubMediaPlayback();
+      await openVideos();
+      standAt({ 1: { x: 50, y: 50 } });
+      standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 50 } });
+      await wait(2000);
+      expect(calledOn(play)).not.toContain("viewscreen");
+      standAt({ 1: { x: 50, y: 80 }, 2: { x: 20, y: 70 } });
+      await wait(1000);
+      expect(calledOn(play)).not.toContain("viewscreen"); // the first showing waits a moment
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      standAt({ 1: { x: 50, y: 10 } });
+      standAt({ 1: { x: 50, y: 80 } });
+      await wait(100);
+      expect(calledOn(pause)).not.toContain("viewscreen");
+      expect(calledOn(play).filter((id) => id === "viewscreen")).toHaveLength(1); // no restart while it plays
+    });
+
+    it("moves on from a seat only once the transmission is over, and plays it again from the front", async () => {
+      const { play } = stubMediaPlayback();
+      await openVideos();
+      standAt({ 1: { x: 50, y: 80 } });
+      await wait(1600);
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      touch("#ship-seat-left", "foot-enter");
+      await wait(100);
+      expect($("#viewscreen")).not.toBeNull(); // still on the bridge
+
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      standAt({ 1: { x: 50, y: 40 } });
+      standAt({ 1: { x: 50, y: 80 } });
+      await waitFor(() => expect(calledOn(play).filter((id) => id === "viewscreen")).toHaveLength(2));
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      touch("#ship-seat-right", "foot-enter");
+      await wait(3000);
+      await waitFor(() => expect($("#npc-mat")).not.toBeNull());
+    });
+
+    it("plays the person from the start while someone stands on their mat, and pauses as they step off", async () => {
+      const { play, pause } = stubMediaPlayback();
+      await openVideos();
+      standAt({ 1: { x: 50, y: 80 } });
+      await wait(1600);
+      await waitFor(() => expect(calledOn(play)).toContain("viewscreen"));
+      endScreen();
+      await waitFor(() => expect($("#ship-seat-left")).toHaveClass("ready"));
+      touch("#ship-seat-left", "foot-enter");
+      await wait(3000);
+      await waitFor(() => expect($("#npc-mat")).not.toBeNull());
+      touch("#npc-mat", "foot-enter");
+      await waitFor(() => expect(calledOn(play)).toContain("npc"));
+      expect($<HTMLVideoElement>("#npc")!.currentTime).toBe(0);
+      touch("#npc-mat", "foot-exit");
+      await waitFor(() => expect(calledOn(pause)).toContain("npc"));
+    });
   });
 
   it("asks the camera not to count covered elements, as clicks don't", async () => {

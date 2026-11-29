@@ -30,3 +30,22 @@ test("renders the starter scene's floor item on the floor, and lists problems in
   await page.getByLabel("Scene HTML").fill('<div class="left-wall" data-fill-width></div>');
   await expect(page.locator("#scene-messages .warning")).toContainText("data-fill-width does nothing here");
 });
+
+test("restyles the playing scene from the Stylesheet tab, keeping both texts across tabs", async ({ page }) => {
+  await page.goto("/scene-renderer");
+  const tree = page.locator("#scene-pane #tree");
+  await expect(tree).toBeVisible();
+  const before = await tree.elementHandle();
+
+  await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
+  await expect(page).not.toHaveURL(/#/);
+  await page.getByLabel("Scene CSS").fill("#tree { background: rgb(1, 2, 3) !important; }");
+  await expect(tree).toHaveCSS("background-color", "rgb(1, 2, 3)");
+  // The same element, so the scene wasn't started again
+  expect(await before!.evaluate((element) => element.isConnected)).toBe(true);
+
+  await page.getByRole("tab", { name: "Template (HTML)" }).click();
+  await expect(page.getByLabel("Scene HTML")).toHaveValue(/id="tree"/);
+  await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
+  await expect(page.getByLabel("Scene CSS")).toHaveValue(/rgb\(1, 2, 3\)/);
+});

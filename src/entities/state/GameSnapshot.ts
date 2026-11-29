@@ -1,7 +1,7 @@
 import type { PlayerCounts } from "../../components/camera/PlayerRegistry";
 import type { PublishedPositions } from "../../components/camera/PositionPublisher";
 import type { GameId } from "../data/GameData";
-import type { GameState } from "./GameState";
+import type { GameState, VideoState } from "./GameState";
 import type { GameStageAvailabilityState, GameStageCompletionState } from "./GameStageState";
 
 /**
@@ -33,8 +33,39 @@ export interface GameSnapshot {
    * How many players there are, and where each one stands by number (`players.1.x`, `players.1.y`); see
    * `docs/player-tracking.md`.
    */
-  players: PlayerCounts & PublishedPositions;
+  players: PlayerCounts & PublishedPositions & PlayerExtremes;
+  /** Each video on screen with an id, by id: `videos.intro.time`, `videos.intro.ended`. */
+  videos: Record<string, VideoState>;
 }
+
+/**
+ * The extremes of where the players stand, eg. "everyone is in the front third" is `players.rearmostY > 66.7`.
+ * Each is undefined while no player has a position.
+ */
+export interface PlayerExtremes {
+  /** The smallest y: the player furthest back. */
+  rearmostY?: number;
+  /** The largest y: the player furthest forward. */
+  frontmostY?: number;
+  /** The smallest x. */
+  leftmostX?: number;
+  /** The largest x. */
+  rightmostX?: number;
+}
+
+/** The extremes of the players' positions; none without positions. */
+export const playerExtremes = (positions: PublishedPositions): PlayerExtremes => {
+  const points = Object.values(positions);
+  if (points.length === 0) return {};
+  const xs = points.map(({ x }) => x);
+  const ys = points.map(({ y }) => y);
+  return {
+    rearmostY: Math.min(...ys),
+    frontmostY: Math.max(...ys),
+    leftmostX: Math.min(...xs),
+    rightmostX: Math.max(...xs),
+  };
+};
 
 /** One stage's progress. */
 export interface GameStageSummary {
@@ -71,5 +102,10 @@ export const toGameSnapshot = (gameId: GameId, state: GameState): GameSnapshot =
     challenges: stage.challengeStates.map((c) => ({ id: c.challenge.id, succeeded: c.succeeded })),
   })),
   current: { ...state.current },
-  players: { ...state.session.playerPositions, ...state.session.players },
+  players: {
+    ...state.session.playerPositions,
+    ...state.session.players,
+    ...playerExtremes(state.session.playerPositions),
+  },
+  videos: state.session.videos,
 });

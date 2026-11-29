@@ -1,5 +1,7 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
+import type { GameTransitionData } from "./GameTransitionData";
+import type { GameMediaAction, GameVideoPassesTrigger } from "./GameVideoData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -85,18 +87,24 @@ export interface GameSceneBase {
   avatar?: GameSceneAvatarData;
   /** How spectators are shown in this scene, over broader scenes' settings. */
   spectators?: GameSpectatorsData;
+  /** How the game moves to this scene, over broader settings. */
+  transition?: GameTransitionData;
   /**
    * Shown in this scene's place first, to help the player get ready for it, until one of its rules finishes it: the
    * scene itself, or the name of one of the game's `resetScenes`.
    */
   resetScene?: GameResetScene | GameResetSceneName;
+  /** Resources (names in the game's `resources`) that must be downloaded before this scene shows. */
+  requiredResources?: string[];
+  /** Resources this scene uses, downloaded in the background from when the game is chosen. */
+  cachedResources?: string[];
 }
 
 /** The name of a reset scene in the game's `resetScenes`, which many scenes may share. */
 export type GameResetSceneName = string;
 
 /** A scene that helps the player get ready for its parent scene, eg. "Return to the start". */
-export interface GameResetScene {
+export interface GameResetScene extends Pick<GameSceneBase, "transition" | "requiredResources" | "cachedResources"> {
   /** How this scene is rendered, and the rules that finish it (`finishReset`). */
   component: GameSceneComponentData;
   /** How it is laid out, over its parent's setting. */
@@ -271,7 +279,8 @@ export type GameTrigger =
   | GameStartTrigger
   | GameActionStartTrigger
   | GameActionEndTrigger
-  | GameRaisedTrigger;
+  | GameRaisedTrigger
+  | GameVideoPassesTrigger;
 
 /** A time in milliseconds: a number, or an expression worked out when it is needed. */
 export type GameTime = number | GameExpressionSource;
@@ -407,6 +416,7 @@ export type GameAction =
   | GameFinishResetAction
   | GameSoundAction
   | GameRewardAction
+  | GameMediaAction
   | GameEffect;
 
 /** A scene shown when no stage is active. */

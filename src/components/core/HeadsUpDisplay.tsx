@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
+import { PlayTestContext, type PlayTest, type PlayTestSettings } from "./PlayTestContext";
 import { useNavigate } from "react-router";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
@@ -120,6 +122,91 @@ const menuStyle = {
   borderRadius: "0 0 0 10px",
 } as const;
 
+/** A play-test factor as the tester types it; it applies as soon as it is a number in its range. */
+function PlayTestFactor({
+  playTest,
+  label,
+  range,
+  setting,
+}: {
+  playTest: PlayTest;
+  label: string;
+  range: NumberRange;
+  setting: "playerScale" | "motionGain";
+}) {
+  const [text, setText] = useState(String(playTest.settings[setting]));
+  const apply = (typed: string) => {
+    setText(typed);
+    const value = Number(typed);
+    if (typed.trim() !== "" && value >= range.min && value <= range.max) playTest.change({ [setting]: value });
+  };
+  return (
+    <label style={{ ...buttonStyle, display: "flex", justifyContent: "space-between", gap: 6, color: "#fff" }}>
+      {label}
+      <input
+        type="number"
+        inputMode="decimal"
+        min={range.min}
+        max={range.max}
+        step="0.05"
+        value={text}
+        aria-invalid={Number(text) < range.min || Number(text) > range.max || text.trim() === ""}
+        style={{ ...buttonStyle, width: "5em" }}
+        onChange={(event) => apply(event.target.value)}
+      />
+    </label>
+  );
+}
+
+/**
+ * Skipping reset scenes, and player size and motion gain, to try a game quickly and at different scales during a
+ * play-test, and a reset of them and the debug aids to what the game started with. Fields start again from the
+ * settings after a reset.
+ */
+function PlayTestFields({ onDone }: { onDone: () => void }) {
+  const playTest = useContext(PlayTestContext);
+  if (!playTest) return null;
+  const factor = (
+    setting: keyof Pick<PlayTestSettings, "playerScale" | "motionGain">,
+    label: string,
+    range: NumberRange,
+  ) => (
+    <PlayTestFactor
+      key={`${setting}-${playTest.resets}`}
+      playTest={playTest}
+      label={label}
+      range={range}
+      setting={setting}
+    />
+  );
+  const { skipResets } = playTest.settings;
+  return (
+    <>
+      <button
+        style={buttonStyle}
+        aria-pressed={skipResets}
+        onClick={() => {
+          playTest.change({ skipResets: !skipResets });
+          onDone();
+        }}
+      >
+        {skipResets ? "Skip resets off" : "Skip resets on"}
+      </button>
+      {factor("playerScale", "Player size", PLAYER_SCALE_RANGE)}
+      {factor("motionGain", "Motion gain", MOTION_GAIN_RANGE)}
+      <button
+        style={buttonStyle}
+        onClick={() => {
+          playTest.reset();
+          onDone();
+        }}
+      >
+        Reset play-test settings
+      </button>
+    </>
+  );
+}
+
 /** Props for {@link HudMenu}. */
 interface HudMenuProps extends HeadsUpDisplayProps {
   /** Closes the menu, after any of its actions. */
@@ -128,7 +215,7 @@ interface HudMenuProps extends HeadsUpDisplayProps {
 
 /**
  * The menu's contents: Go to anywhere in the game (or out to the catalogue or its landing page), Reset a solved
- * challenge, and switch the debug aids.
+ * challenge, switch the debug aids, and change the player's size and motion gain for a play-test.
  */
 function HudMenu({ debug, onToggleDebug, onDone }: HudMenuProps) {
   const { gameState, setGameState } = useGameState();
@@ -160,6 +247,7 @@ function HudMenu({ debug, onToggleDebug, onDone }: HudMenuProps) {
           {debug ? "Debug off" : "Debug on"}
         </button>
       )}
+      <PlayTestFields onDone={onDone} />
     </div>
   );
 }

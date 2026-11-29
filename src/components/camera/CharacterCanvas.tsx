@@ -1,3 +1,4 @@
+import VisionReadouts from "./VisionReadouts";
 import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../../config/AppConfig";
 import useAppConfig from "../../providers/AppConfigHook";
@@ -488,22 +489,6 @@ const startTrackingLoop = (
   };
 };
 
-/** Each person found, as "P1 player (42, 87) off 0" or "spectator (50, 112) off 12 → player in 180 ms". */
-const PeopleReadout = ({ people }: { people: PersonReadout[] }) => (
-  <output
-    className="vision-people"
-    style={{ position: "absolute", top: "1.6em", left: 0, padding: "2px 6px", background: "#000a", color: "#fff" }}
-  >
-    {people.map(({ id, number, role, position, offBy, pendingMs }) => (
-      <div key={id} data-person-id={id} data-role={role} data-off-by={offBy.toFixed(1)}>
-        {number === undefined ? `#${id}` : `P${number}`} {role}
-        {position && ` (${position.x.toFixed(0)}, ${position.y.toFixed(0)})`} off {offBy.toFixed(1)}
-        {pendingMs !== undefined && ` → ${role === "spectator" ? "player" : "spectator"} in ${pendingMs.toFixed(0)} ms`}
-      </div>
-    ))}
-  </output>
-);
-
 /** The readouts shown over the canvas, and the loop's callbacks that fill them: none for a readout that's off. */
 const useReadouts = (showStats: boolean, showPeople: boolean) => {
   const [stats, setStats] = useState<FrameStats | null>(null);
@@ -515,37 +500,6 @@ const useReadouts = (showStats: boolean, showPeople: boolean) => {
     onPeople: showPeople ? setPeople : undefined,
   };
 };
-
-/** The loop's frame rate, the time each step takes, and what the frame found; benchmarks read the data attributes. */
-const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
-  <output
-    className="vision-stats"
-    data-fps={stats.fps.toFixed(1)}
-    data-inference-ms={stats.inferenceMs.toFixed(1)}
-    data-track-ms={stats.trackMs.toFixed(1)}
-    data-monitor-ms={stats.monitorMs.toFixed(1)}
-    data-draw-ms={stats.drawMs.toFixed(1)}
-    data-people={stats.people}
-    data-hands={stats.hands}
-    data-feet={stats.feet}
-    data-coverage={stats.coverage.toFixed(1)}
-    data-reach={stats.reach.toFixed(1)}
-    style={{ position: "absolute", top: 0, left: 0, padding: "2px 6px", background: "#000a", color: "#fff" }}
-  >
-    {stats.fps.toFixed(1)} fps · {stats.inferenceMs.toFixed(0)} ms · {stats.people} people · {stats.hands} hands ·{" "}
-    {stats.feet} feet
-  </output>
-);
-
-/**
- * Pins the readouts to the screen's top left, which is not the camera image's when a 2.5D scene enlarges the image
- * (camera session 2, G9). Percentages are of the image's box, so the screen's corner is minus its offset over its size.
- */
-const readoutsCorner = (crop: CropPlacement | undefined): React.CSSProperties => ({
-  position: "absolute",
-  left: `${(-(crop?.left ?? 0) / (crop?.width ?? 1)) * 100}%`,
-  top: `${(-(crop?.top ?? 0) / (crop?.height ?? 1)) * 100}%`,
-});
 
 /** What the tracking loop needs from the component: the camera, the players, and its handlers. */
 type TrackingLoopProps = LoopHandlers & {
@@ -648,12 +602,7 @@ export default function CharacterCanvas({
   return (
     <>
       <canvas ref={canvas} className={className} style={style} />
-      {(stats || people) && (
-        <div className="vision-readouts" style={readoutsCorner(crop)}>
-          {stats && <FrameStatsReadout stats={stats} />}
-          {people && <PeopleReadout people={people} />}
-        </div>
-      )}
+      {(stats || people) && <VisionReadouts stats={stats} people={people} crop={crop} />}
     </>
   );
 }

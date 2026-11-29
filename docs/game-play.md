@@ -64,6 +64,9 @@ The bar along the bottom has:
 - **New game**, which clears this game's saved progress and starts a fresh game, after asking first if there is
   saved progress to lose.
 
+Continue keeps the challenges already solved, and the HUD's Go to and Reset change them, so a play-test meant to
+start fresh wants New game.
+
 Both start buttons stay disabled until the initial checks have finished, until every permission the game requires
 has been granted, and, with the camera granted, until the chosen configuration's floor is calibrated for a game with
 2.5D scenes.
@@ -150,11 +153,14 @@ The HUD sits at the top right of every game, over the scenes, kept small so it c
 **Close challenge** (while a stage is open), **To title** (when the game has a title screen that isn't showing), and
 **Full screen**. Menu opens a panel below it, which closes again after any of its actions:
 
-| Control                  | What it does                                                                                                                                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Go to** and **Go**     | Goes to the catalogue of games, the game's landing page, its title screen and stages overview (if it has them), or any stage or challenge. Completed (✓) and locked (🔒) stages and challenges can't be picked. |
-| **Reset** and **Reset**  | Lists each solved challenge (✓), and makes the picked one playable again. Disabled while nothing is solved.                                                                                                     |
-| **Debug on / Debug off** | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                |
+| Control                          | What it does                                                                                                                                                                                                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Go to** and **Go**             | Goes to the catalogue of games, the game's landing page, its title screen and stages overview (if it has them), or any stage or challenge. Completed (✓) and locked (🔒) stages and challenges can't be picked.                                                 |
+| **Reset** and **Reset**          | Lists each solved challenge (✓), and makes the picked one playable again. Disabled while nothing is solved.                                                                                                                                                     |
+| **Debug on / Debug off**         | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                                                                |
+| **Player size**, **Motion gain** | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved. |
+| **Skip resets on / off**         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                       |
+| **Reset play-test settings**     | Returns the debug aids, skip resets, player size and motion gain to what the game started with.                                                                                                                                                                 |
 
 Stages and challenges have no names of their own in game data, so Go to numbers them: `Stage: 2`, and under it
 `Challenge: 2.1`. Going to a challenge opens its stage showing that challenge (with any shown alongside it, if the

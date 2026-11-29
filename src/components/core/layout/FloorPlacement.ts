@@ -6,12 +6,12 @@ import { matrix3dFor } from "../../camera/FloorSurfaces";
 import { uprightQuad } from "../../camera/UprightQuad";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
-import { sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
+import { floorHomography, sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
 import type { FloorArea } from "../../camera/FloorSurfaces";
 import { SPAWNED_ATTRIBUTE } from "../effects/Spawns";
 import { sceneRoots } from "../logic/TemplateUtils";
 import type { CameraRuleTarget } from "./PlayerInteractionHook";
-import { DEPTH_STACK_CLASS, depthZIndex } from "../../camera/PlayerPosition";
+import { DEPTH_STACK_CLASS, SCENE_25D_CLASS, depthZIndex } from "../../camera/PlayerPosition";
 import type { Point } from "../../../vision/VisionTypes";
 import { FLOOR_AREA_ATTRIBUTE } from "./FloorSurfaceClasses";
 import {
@@ -25,6 +25,19 @@ import {
 
 /** The selector for items placed on the floor. */
 export const FLOOR_ITEM_SELECTOR = "[data-floor-y]";
+
+/**
+ * How many frames something measuring a new floor item waits for it to be placed, before going ahead anyway (as an item
+ * may never be placed, without a floor to place it on).
+ */
+export const PLACEMENT_WAIT_FRAMES = 30;
+
+/** Whether a floor item in a 2.5D scene is still where the layout put it, as placement hasn't reached it yet. */
+export const awaitsPlacement = (element: Element): boolean =>
+  element instanceof HTMLElement &&
+  element.matches(FLOOR_ITEM_SELECTOR) &&
+  element.closest(`.${SCENE_25D_CLASS}`) !== null &&
+  !element.style.transform;
 
 /** Where an item stands on the floor, from its `data-floor-*` attributes. */
 export interface FloorItem {
@@ -114,8 +127,8 @@ export const PLAYER_SIZED_ATTRIBUTE = "data-floor-player-sized";
 
 /**
  * Places one item on the floor, standing in the floor's perspective: its box is drawn onto the quad
- * {@link uprightQuad} finds, from where the layout put it. Its anchor stays its `transform-origin`, so effects that
- * scale or turn it do so about the point it stands on. A challenge foreground item also sorts among the players by
+ * {@link uprightQuad} finds, from where the layout put it. Its `transform-origin` is where its anchor is drawn, so
+ * effects that scale or turn it do so about the point it stands on. A challenge foreground item also sorts among the players by
  * its depth.
  * @returns whether it was placed
  */
@@ -140,15 +153,19 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
     settings.floorSize,
   );
   const shift = ({ x, y }: Point): Point => ({ x: x - at.x, y: y - at.y });
-  const matrix = matrix3dFor(box, {
+  const drawnQuad = {
     backLeft: shift(quad.backLeft),
     backRight: shift(quad.backRight),
     frontRight: shift(quad.frontRight),
     frontLeft: shift(quad.frontLeft),
-  });
+  };
+  const matrix = matrix3dFor(box, drawnQuad);
   if (!matrix) return false;
-  // The matrix maps from the box's top left, so it is moved there and back about the anchor its origin stays at
-  const [x, y] = [originX.toFixed(2), originY.toFixed(2)];
+  // Effects turn and scale it about its origin, so that is where its anchor is drawn, not where the layout put it;
+  // the matrix maps from the box's top left, so it is moved there and back about that origin
+  const drawn = floorHomography(drawnQuad).toImage({ x: (100 * originX) / box.width, y: (100 * originY) / box.height });
+  const [x, y] = [drawn.x.toFixed(2), drawn.y.toFixed(2)];
+  setStyle(element, "transform-origin", `${x}px ${y}px`);
   setStyle(element, "transform", `translate(${-x}px, ${-y}px) ${matrix} translate(${x}px, ${y}px)`);
   if (element.closest(`.${DEPTH_STACK_CLASS}`)) setStyle(element, "z-index", String(depthZIndex(item.y)));
   return true;

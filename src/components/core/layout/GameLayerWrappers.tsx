@@ -177,7 +177,8 @@ export const CharacterCanvasLayerWrapper = ({
 
 /**
  * Top layer, holding the {@link HeadsUpDisplay}. It shares its height with the layers beside it as `--hud-height`, so
- * the camera preview sits below it, and below its menu while that's open.
+ * the camera preview sits below it, and below its menu while that's open, and its width as `--hud-width`, so the debug
+ * readouts run along the top beside it.
  */
 export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug }: LayerNodeProps) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -191,7 +192,9 @@ export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug }: LayerNo
       const menu = hud.querySelector("#hud-menu");
       if (menu) resizes.observe(menu);
       const bottom = Math.max(hud.getBoundingClientRect().bottom, menu?.getBoundingClientRect().bottom ?? 0);
-      parent.style.setProperty("--hud-height", `${bottom - parent.getBoundingClientRect().top}px`);
+      const box = parent.getBoundingClientRect();
+      parent.style.setProperty("--hud-height", `${bottom - box.top}px`);
+      parent.style.setProperty("--hud-width", `${box.right - hud.getBoundingClientRect().left}px`);
     };
     const resizes = new ResizeObserver(measure);
     const changes = new MutationObserver(measure);
@@ -201,6 +204,7 @@ export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug }: LayerNo
       resizes.disconnect();
       changes.disconnect();
       parent.style.removeProperty("--hud-height");
+      parent.style.removeProperty("--hud-width");
     };
   }, []);
   return (

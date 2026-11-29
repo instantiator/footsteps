@@ -10,6 +10,7 @@ import {
   type GameTrigger,
   type GameWhenTrigger,
 } from "../../../entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { type GameAvatarMode, type GameSceneAvatarData } from "../../../entities/data/scenes/GameAvatarData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { compileGameExpression, type GameExpression } from "./GameExpressionUtils";
@@ -26,7 +27,7 @@ import { avatarOver, declaredChoice } from "./AvatarModeUtils";
 import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } from "./GameRuleUtils";
 import { renamedKeyProblems } from "./RenamedKeys";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
-import { EVENT_TARGET } from "./RuleActions";
+import { EVENT_TARGET, isMediaAction } from "./RuleActions";
 
 /** Actions that act on the scene's own challenge, so only make sense on challenge scenes. */
 const CHALLENGE_ACTIONS = ["completeChallenge", "answer", "resetChallenge"] as const;
@@ -187,6 +188,10 @@ const checkTrigger = (trigger: GameTrigger, where: string): void => {
     checkInteractTrigger(trigger, where);
   }
   if ("effectEnd" in trigger) checkEffectEnd(trigger, where);
+  if ("video" in trigger) {
+    checkSelector(trigger.video, `${where}.video`);
+    if (trigger.passes < 0) throw new Error(`${where}.passes: a video's point can't be negative`);
+  }
 };
 
 /** The selector and expressions a trigger needs, checking any fixed duration. */
@@ -219,8 +224,33 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
   if ("enterStage" in action && !gameData.stages.some((stage) => stage.id === action.enterStage)) {
     return `there is no stage "${action.enterStage}"`;
   }
+  return contentProblem(action, gameData);
+};
+
+/** Why a sound, reward, effect, or video or resource action can't be carried out, or undefined if it can. */
+const contentProblem = (action: GameAction, gameData: GameData): string | undefined => {
   if ("sound" in action || "reward" in action) return feedbackProblem(action, gameData);
+  if (isMediaAction(action)) return mediaProblem(action, gameData);
   return "effect" in action ? effectProblem(action) : undefined;
+};
+
+/** Why a video or resource action can't be carried out, or undefined if it can. */
+const mediaProblem = (action: GameMediaAction, gameData: GameData): string | undefined => {
+  const resource = "load" in action ? action.load : "unload" in action ? action.unload : undefined;
+  if (isDefined(resource)) {
+    return Object.hasOwn(gameData.resources ?? {}, resource) ? undefined : `there is no resource "${resource}"`;
+  }
+  const point = "seek" in action ? action.to : "play" in action ? action.from : undefined;
+  return (point ?? 0) < 0 ? "a video's point can't be negative" : undefined;
+};
+
+/** The keys whose values are the selectors of the videos an action acts on. */
+const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek"];
+
+/** Checks the selector of the videos an action acts on, if it is a video action. */
+const checkVideoSelector = (action: GameAction, where: string): void => {
+  const [key, selector] = Object.entries(action).find(([name]) => VIDEO_KEYS.includes(name)) ?? [];
+  if (typeof selector === "string") checkSelector(selector, `${where}.${key}`);
 };
 
 /** An action's times that are expressions: its delay, and an effect's duration and loop length. */
@@ -250,6 +280,7 @@ const actionSources = (
     checkSelector(action.into, `${where}.into`);
   }
   if ("despawn" in action) checkSelector(action.despawn, `${where}.despawn`);
+  checkVideoSelector(action, where);
   const times = timeSources(action, where);
   if ("set" in action)
     return [

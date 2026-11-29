@@ -21,13 +21,17 @@ interface RewardBurstProps {
 export default function RewardBurst({ id, reward: { animation, particleCount }, at, onDone }: RewardBurstProps) {
   const elementId = `reward-burst-${id}`;
   const { reward } = useReward(elementId, animation, { particleCount: particleCount ?? 200 });
-  const started = useRef(false);
+  // The latest of each, as both change on every render, and the burst starts only once
+  const latest = useRef({ reward, onDone });
+  useEffect(() => {
+    latest.current = { reward, onDone };
+  });
 
   useEffect(() => {
-    if (started.current) return; // once, even when React runs effects twice
-    started.current = true;
-    void reward().then(onDone);
-  }, [reward, onDone]);
+    // A frame later: partycles renders into a React root of its own, which it can't start within this commit
+    const frame = requestAnimationFrame(() => void latest.current.reward().then(() => latest.current.onDone()));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <div

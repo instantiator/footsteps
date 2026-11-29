@@ -1,4 +1,3 @@
-import DOMPurify from "dompurify";
 import Handlebars from "handlebars";
 import { Idiomorph } from "idiomorph";
 import {
@@ -23,6 +22,8 @@ import { isDefined } from "../../../util/ObjectUtils";
 import { lastPointer, trackPointer } from "../../../util/PointerPosition";
 import { summariseTemplateSource, type SceneDomEvent } from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
+import { keepDebugControls } from "../video/VideoElements";
+import { sanitise } from "./TemplateSanitise";
 
 /** Props for {@link GameSceneTemplateComponent}. */
 interface GameSceneTemplateProps {
@@ -66,9 +67,6 @@ const renderStyle = (style: React.CSSProperties | undefined, data: object): Reac
       throw new Error(`Style value for "${key}" must be a string or a number, not ${typeof value}`);
     }),
   );
-
-/** Game content may come from a remote repository: strip script, event handlers and forms from the HTML. */
-const SANITIZE_OPTIONS = { FORBID_TAGS: ["form"] };
 
 /**
  * Renders a compiled template body over the data. The result is unsanitised: sanitise it where it's inserted.
@@ -233,9 +231,9 @@ export default function GameSceneTemplateComponent({
   // Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders
   useLayoutEffect(() => {
     if (!isDefined(html) || !bodyRef.current) return;
-    Idiomorph.morph(bodyRef.current, DOMPurify.sanitize(html, SANITIZE_OPTIONS), {
+    Idiomorph.morph(bodyRef.current, sanitise(html), {
       morphStyle: "innerHTML",
-      callbacks: keepPlacement(),
+      callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
     });
   }, [html, bodyKey]);
 

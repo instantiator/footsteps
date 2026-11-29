@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import type { GameData } from "../src/entities/data/GameData";
@@ -133,6 +134,10 @@ async function main(): Promise<number> {
     fileExists,
     request,
     readText: (path) => readFile(path, "utf8"),
+    hashFile: async (path) =>
+      createHash("sha256")
+        .update(await readFile(path))
+        .digest("hex"),
   };
 
   const data = await readJson(args.file);

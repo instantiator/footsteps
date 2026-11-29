@@ -112,5 +112,10 @@ export interface GameResourceDefinitions {
     type: "local" | "relative" | "url";
     /** The path or URL, interpreted according to `type`. */
     target: string;
+    /**
+     * The file's SHA-256, in hex, written by `npm run checksums`. A resource with one is kept on disk between visits,
+     * and fetched again when it changes; one without is kept only for the session.
+     */
+    sha256?: string;
   };
 }

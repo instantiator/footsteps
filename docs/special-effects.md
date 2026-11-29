@@ -225,10 +225,11 @@ A position is one of:
 ### Item spin away
 
 Knocks an element off the scene, turning as it goes, like [`player-spin-away`](#spin-away) for players. It stays
-off-screen until its scene resets.
+off-screen until its scene resets. A floor item turns and grows about the point it stands on, and an effect on one
+that has just appeared waits for it to be placed on the floor.
 
 ```json
-{ "effect": "item-spin-away", "target": ".ring-gone", "durationMs": 600, "opacity": 0, "zoom": 1.5 }
+{ "effect": "item-spin-away", "target": ".ring-gone", "durationMs": 1500, "opacity": 0, "zoom": 1.2, "rotations": 1 }
 ```
 
 | Property     | Type                               | Default                     | Meaning                                                                                   |
@@ -465,18 +466,18 @@ See [how players are restored](player-tracking.md#restoring) for when this happe
 
 ## Rewards
 
-A `reward` action shows a [partycles](https://www.npmjs.com/package/partycles) celebration. It isn't shown to players who prefer reduced motion.
+A `reward` action shows a [partycles](https://www.npmjs.com/package/partycles) celebration. It isn't shown to players who prefer reduced motion. A burst from a floor item that has just appeared waits for it to be placed on the floor.
 
 ```json
 { "reward": { "animation": "stars", "particleCount": 40 }, "target": "#prize" }
 ```
 
-| Property  | Type                            | Default           | Meaning                                                                    |
-| --------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------- |
-| `reward`  | `{ animation, particleCount? }` | required          | The celebration, as for a game's [`reward`](game-data.md#reward).          |
-| `target`  | CSS selector                    | the game's middle | Each burst starts from the centre of a matching element.                   |
-| `players` | `"triggering"`, `"all"`         | none              | Each burst starts from the centre of a player's body, instead of `target`. |
-| `delayMs` | number                          | `0`               | How long to wait first.                                                    |
+| Property  | Type                            | Default           | Meaning                                                                                                                |
+| --------- | ------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `reward`  | `{ animation, particleCount? }` | required          | The celebration, as for a game's [`reward`](game-data.md#reward).                                                      |
+| `target`  | CSS selector                    | the game's middle | Each burst starts from the centre of a matching element.                                                               |
+| `players` | `"triggering"`, `"all"`         | none              | Each burst starts from the centre of a player's body, instead of `target`; from the mouse's feet when the mouse plays. |
+| `delayMs` | number                          | `0`               | How long to wait first.                                                                                                |
 
 A burst on `.player-N` starts from the centre of the player's body too, as the centre of their canvas would be the middle of the scene. If the element has gone by the time a delayed reward plays, it starts from the middle of the game.
 
