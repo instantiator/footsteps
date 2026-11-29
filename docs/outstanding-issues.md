@@ -468,7 +468,7 @@ pictures.
 
 ## The scene renderer shows how a scene looks, not how it plays
 
-The [scene renderer](dev-overview.md#scene-renderer) takes a scene's HTML only, so rules, state and effects can't be
+The [scene renderer](dev-overview.md#scene-renderer) takes a scene's HTML and CSS only, so rules, state and effects can't be
 tried in it. It uses the floor saved for the chosen camera, or the default floor if there is none, so a calibrated
 browser shows a different floor from the docs' pictures.
 

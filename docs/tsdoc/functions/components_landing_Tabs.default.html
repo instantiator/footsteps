@@ -14,19 +14,21 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="default"><span class="tsd-kind-call-signature">default</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">__namedParameters</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">className</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">tabs</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_landing_Tabs.Tab.html" class="tsd-signature-type tsd-kind-interface">Tab</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Element</span><a href="#default" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="default"><span class="tsd-kind-call-signature">default</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">__namedParameters</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">TabsProps</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Element</span><a href="#default" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>An accessible tab set: a row of tabs over one panel. The chosen tab is kept in the URL hash, replaced rather than
-pushed, so a reload or a shared link opens it without filling the history. No hash, or an unknown one, chooses the
-first tab. The arrow keys, Home and End move between the tabs, and only the chosen one is in the Tab order.</p>
+<div class="tsd-comment tsd-typography"><p>An accessible tab set: a row of tabs over one panel. By default the chosen tab is kept in the URL hash, replaced
+rather than pushed, so a reload or a shared link opens it without filling the history; no hash, or an unknown one,
+chooses the first tab. Without <code>useHash</code> the choice is only remembered while the tabs are shown. With <code>keepMounted</code>
+every panel stays rendered, the others hidden, so what's typed in one survives a switch. The arrow keys, Home and End
+move between the tabs, and only the chosen one is in the Tab order.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">__namedParameters</span>: <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">className</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">tabs</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_landing_Tabs.Tab.html" class="tsd-signature-type tsd-kind-interface">Tab</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">}</span></span></li></ul></div>
+<li><span><span class="tsd-kind-parameter">__namedParameters</span>: <span class="tsd-signature-type">TabsProps</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Element</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/landing/Tabs.tsx#L27">components/landing/Tabs.tsx:27</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/landing/Tabs.tsx#L42">components/landing/Tabs.tsx:42</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

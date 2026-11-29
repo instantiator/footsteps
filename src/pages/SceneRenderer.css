@@ -1,0 +1,12 @@
+/* The editor's tabs take the height left in the column, and each editor fills its panel */
+.scene-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene-editor .tabs-panel:not([hidden]) {
+  display: flex;
+  padding: 0;
+}

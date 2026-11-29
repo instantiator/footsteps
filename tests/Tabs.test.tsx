@@ -8,10 +8,11 @@ function Hash() {
   return <output>{useLocation().hash}</output>;
 }
 
-const renderTabs = (url = "/") =>
+const renderTabs = (url = "/", options: { useHash?: boolean; keepMounted?: boolean } = {}) =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <Tabs
+        {...options}
         tabs={[
           { id: "one", label: "One", content: <p>First</p> },
           { id: "two", label: "Two", content: <p>Second</p> },
@@ -60,5 +61,22 @@ describe("Tabs", () => {
     expect(tab("Three")).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(tab("Three"), { key: "Home" });
     expect(tab("One")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("keeps the choice out of the hash without useHash, and ignores the hash it's opened with", () => {
+    renderTabs("/#three", { useHash: false });
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("First");
+    fireEvent.click(tab("Two"));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Second");
+    expect(screen.getByRole("status")).toHaveTextContent("#three");
+  });
+
+  it("keeps every panel rendered with keepMounted, showing only the chosen one", () => {
+    renderTabs("/", { keepMounted: true });
+    expect(screen.getByText("Third")).not.toBeVisible();
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("First");
+    fireEvent.click(tab("Three"));
+    expect(screen.getByText("First")).not.toBeVisible();
+    expect(screen.getByRole("tabpanel")).toHaveAccessibleName("Three");
   });
 });

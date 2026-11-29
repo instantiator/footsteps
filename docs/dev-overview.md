@@ -90,14 +90,15 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
 ## Scene renderer
 
 `/scene-renderer` (<http://localhost:5173/scene-renderer>), linked from the home page's "Setup and design" section as "Scene designer", is a page
-for game authors. Paste a scene's HTML on the
-left, and the right shows it as it would play: in 2.5D, with the mouse as the player's feet (`mouse-feet`), on the
+for game authors. Paste a scene's HTML in the **Template (HTML)** tab on the left, and its CSS in the **Stylesheet
+(CSS)** tab, and the right shows it as it would play: in 2.5D, with the mouse as the player's feet (`mouse-feet`), on the
 floor saved for the chosen camera or the default floor. It lists, under the HTML, the template problems and warnings
 that the validator would report for a 2.5D scene (`src/components/core/logic/TemplateChecks.ts`, shared with
-`scripts/resource-checks.ts`). **Wrap lines** wraps long lines in the HTML box, and **Show floor** outlines the floor (the game's debug aids, which
-restart the scene).
+`scripts/resource-checks.ts`). A change to the HTML starts the scene afresh; a change to the CSS restyles it as it plays (it's a `<style>` element
+beside the scene). Both texts are kept while switching tabs. **Wrap lines** wraps long lines in both boxes, and **Show
+floor** outlines the floor (the game's debug aids, which restart the scene).
 
-It takes HTML only, with no rules, so it shows how a scene looks rather than how it plays. Its game
+It takes HTML and CSS only, with no rules, so it shows how a scene looks rather than how it plays. Its game
 (`src/pages/SceneRendererGame.ts`) opens on its stages overview, which is the pasted HTML. The
 [sample elements](tutorials/sample-elements.md) are captured in it by `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh
 sample-screenshots`, which rewrites `docs/tutorials/images/`.

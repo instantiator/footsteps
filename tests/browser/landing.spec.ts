@@ -120,3 +120,12 @@ test("shows each game's badges on its tile and its landing page, and plays witho
   await expect(page.locator("#game-container")).toBeVisible();
   await expect(page.locator("#character-camera-layer")).toHaveCount(0);
 });
+
+test("keeps the home page's chosen tab in the hash, with the tabs styled", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Attributions" }).click();
+  await expect(page).toHaveURL(/#attributions$/);
+  await expect(page.getByRole("tab", { name: "Attributions" })).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Attributions" })).toHaveAttribute("aria-selected", "true");
+});
