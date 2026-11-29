@@ -20,33 +20,40 @@
 }
 
 /*
- * The rear wall: a bulkhead holding the view screen in a lit frame, with a status strip and a row of lights under it. A
- * wall runs the whole width of the scene, past the room's side walls, so the screen keeps to the middle third, where
- * the room meets it. Bulkheads have seams every few panels and a riveted trim band.
+ * The room's bulkheads: walls tall enough to reach the top of the view on any floor, with seams every few panels and
+ * a riveted trim band. Everything on them is placed in floor units (`--floor-unit`) up from the floor, so it stays put
+ * however tall the wall is drawn. A wall runs the whole width of the scene, past the room's side walls, so the rear
+ * wall's screen keeps to the middle third, where the room meets it.
  */
 .ship-wall,
 .ship-side {
-  aspect-ratio: 100 / 62;
+  aspect-ratio: 100 / 200;
   background:
-    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 86% / 3% 3% repeat-x,
-    linear-gradient(transparent 84%, #4a5560 84% 88%, transparent 88%),
     repeating-linear-gradient(90deg, transparent 0 11.5%, rgba(0, 0, 0, 0.25) 11.5% 12%),
     linear-gradient(#9aa3ad, #5f676f);
 }
-/* The rear wall stands further back than the side walls, so it is taller to reach the top of the view */
-.ship-wall {
-  aspect-ratio: 100 / 85;
+.ship-wall::after,
+.ship-side::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--floor-unit) * 12);
+  height: calc(var(--floor-unit) * 1.6);
+  background:
+    radial-gradient(circle, #c9d1d9 0 30%, transparent 35%) 0 50% / calc(var(--floor-unit) * 3) 100% repeat-x,
+    #4a5560;
 }
 .ship-screen-frame {
   position: absolute;
   left: 33%;
-  top: 22%;
+  bottom: calc(var(--floor-unit) * 24);
   width: 34%;
-  height: 46%;
+  height: calc(var(--floor-unit) * 24);
   padding: 0.6%;
   box-sizing: border-box;
   background: linear-gradient(#2b3440, #151a21);
-  border-radius: 1.2% / 2%;
+  border-radius: calc(var(--floor-unit) * 0.6);
   box-shadow:
     0 0 0 0.4cqh #59d8ff55,
     0 0 3cqh #59d8ff66;
@@ -74,7 +81,7 @@
   position: absolute;
   left: 38%;
   right: 38%;
-  top: 72%;
+  bottom: calc(var(--floor-unit) * 17);
   display: flex;
   justify-content: space-between;
 }
@@ -103,11 +110,13 @@
   }
 }
 
-/* The side walls: bulkheads with lit, framed panels, square on the wall */
+/* The side walls' lit, framed panels, square on the wall, at head height */
 .ship-side {
   display: flex;
   justify-content: space-around;
-  align-items: center;
+  align-items: flex-end;
+  padding-bottom: calc(var(--floor-unit) * 18);
+  box-sizing: border-box;
 }
 .ship-panel {
   width: 13%;
@@ -118,6 +127,21 @@
   border: 0.4cqh solid #4a5158;
   border-radius: 6%;
   box-shadow: inset 0 0 1.5cqh #59d8ff44;
+}
+
+/* A way out marked on the floor, lit once it leads on */
+.ship-exit {
+  display: grid;
+  place-items: center;
+  font-size: 5cqh;
+  color: #59d8ff66;
+  border: 0.3cqh dashed #59d8ff44;
+}
+.ship-exit.open {
+  color: #7dffb0;
+  background: #7dffb033;
+  border-color: #7dffb0;
+  box-shadow: 0 0 2cqh #7dffb088;
 }
 
 /*

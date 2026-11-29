@@ -2035,7 +2035,13 @@
                         ]
                       },
                       {
-                        "on": { "interact": ["foot-enter"], "target": ".ship-seat", "holdMs": 500 },
+                        "on": {
+                          "interact": ["foot-enter"],
+                          "target": ".ship-seat",
+                          "threshold": 0.3,
+                          "holdMs": 500,
+                          "includeCovered": true
+                        },
                         "if": "state.ended and not state.playing",
                         "do": [{ "completeChallenge": true }]
                       }
@@ -2067,11 +2073,11 @@
                     "resetStateOnShow": true,
                     "rules": [
                       {
-                        "on": { "interact": ["foot-enter"], "target": "#npc-mat" },
+                        "on": { "interact": ["foot-enter"], "target": "#npc-mat", "threshold": 0.3 },
                         "do": [{ "set": { "near": "true" } }, { "play": "#npc", "from": 0 }]
                       },
                       {
-                        "on": { "interact": ["foot-exit"], "target": "#npc-mat" },
+                        "on": { "interact": ["foot-exit"], "target": "#npc-mat", "threshold": 0.3 },
                         "do": [{ "set": { "near": "false" } }, { "pause": "#npc" }]
                       },
                       {
@@ -2080,7 +2086,11 @@
                         "do": [{ "play": "#npc", "from": 0 }]
                       },
                       { "on": { "video": "#npc", "passes": 2 }, "do": [{ "set": { "clue": "true" } }] },
-                      { "on": { "interact": ["click"], "target": "#npc-done" }, "do": [{ "completeChallenge": true }] }
+                      {
+                        "on": { "interact": ["foot-enter"], "target": "#npc-exit", "threshold": 0.3, "holdMs": 500 },
+                        "if": "state.clue",
+                        "do": [{ "completeChallenge": true }]
+                      }
                     ],
                     "foregroundTemplate": {
                       "sourceType": "relative",
