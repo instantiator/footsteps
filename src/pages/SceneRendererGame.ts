@@ -1,14 +1,12 @@
 import type { GameId } from "../entities/data/GameData";
 import type { GameRepository } from "../entities/GameRepository";
+import courtyard from "../../docs/tutorials/samples/courtyard.html?raw";
 
 /** The renderer's one game. */
 export const SCENE_RENDERER_GAME_ID: GameId = "scene-renderer";
 
-/** What the renderer shows before anything is pasted: the floor, and one item standing on it. */
-export const STARTER_SCENE = `<div class="floor-background" style="background: repeating-conic-gradient(#8a6 0 25%, #7a5 0 50%) 0 0 / calc(var(--floor-unit) * 20) calc(var(--floor-unit) * 20);"></div>
-
-<div id="tree" data-floor-x="50" data-floor-y="50" style="width: 10cqw; height: 25cqh; background: forestgreen; border-radius: 50% 50% 0 0;"></div>
-`;
+/** What the renderer shows before anything is pasted: the courtyard sample from the sample elements tutorial. */
+export const STARTER_SCENE = courtyard;
 
 /**
  * A repository of one 2.5D game whose opening scene is the given template, played with the mouse as feet. A game
