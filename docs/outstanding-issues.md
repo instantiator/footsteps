@@ -655,7 +655,7 @@ section 3 forward.
 Player size and motion gain are 1 by default, and set per camera on the calibration page; person-sized items marked
 `data-floor-player-sized` shrink with the player. Session 2 found `motionGain` jerky, and that it places players past
 the floor's edges. Smoothing between the depth follower's steps, and keeping the placed position on the floor, are in
-prompt 995 ("From camera session 2").
+[prompt 004.01.00](prompts/004.01.00.prompt%20-%20small%20tweaks.md) ("From camera session 2"), formerly 995.
 
 **Act when:** a game wants motion gain, or the next camera session: try player size alone first.
 
