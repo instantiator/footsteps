@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 62** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 61** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -397,15 +397,6 @@ Camera session 2 proved the bridge and the rings on a real camera. Still owed:
 - **Overview:** a hand over a candle's tip lights it.
 
 **Act when:** the next real-camera session. Follow the rules demo checklist in [manual testing](testing/manual-testing.md).
-
-## The test game's title background points at a missing path
-
-`public/test-repository.json` gives the test game's title `backgroundImage: url('/samples/test-game/lava-cave-01.jpeg')`.
-The image is at `public/games/test-game/lava-cave-01.jpeg`, and nothing serves `/samples/`. Its licence is unchecked,
-which is why the bridge stage draws its cavern with gradients instead.
-
-**Act when:** the test game's title is next looked at. Then point the path at `games/test-game/`, or drop the image
-if its licence can't be confirmed.
 
 ## Debug recordings are unproven in Safari
 

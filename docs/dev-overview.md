@@ -92,9 +92,6 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
   run), lamps, riddle, doors, rings and videos; the lamps, riddle and doors are 2D and played by mouse. Its stages
   overview has two candles whose state is saved (`saveState`).
 
-`public/test-repository.json` holds `test-game`, which isn't in the local repository, so
-`/game/test-game` shows "not found".
-
 ## Scene renderer
 
 `/scene-renderer` (<http://localhost:5173/scene-renderer>), linked from the home page's "Setup and design" section as "Scene designer", is a page
