@@ -670,7 +670,7 @@ npx playwright install chromium  # once
 scripts/run-browser-tests.sh
 ```
 
-It is local only, needs network access to download the model, and takes about 2–3 minutes on Apple
+It is local only, needs network access for any model but the bundled BodyPix default, and takes about 2–3 minutes on Apple
 Silicon. The opt-in vision benchmark shows the fake webcam 25 photos of people and reports, for each, the frame
 rate, inference time, and the people, hands and feet found:
 

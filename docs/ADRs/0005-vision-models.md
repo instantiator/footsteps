@@ -182,7 +182,8 @@ path is Windows-only, and Safari has given no signal. Revisit when it ships. See
 - Switching model needs no code change: `.env`, or `?visionModel=mediapipe` for one visit.
 - The bench's photos and per-scene report make a model change measurable, both in speed and in people found.
 - BodyPix and MoveNet load models from Google's storage, and MediaPipe's model files load from Google's storage
-  too. A venue without internet would need them self-hosted: see `docs/outstanding-issues.md`.
+  too. A venue without internet would need them self-hosted: see `docs/outstanding-issues.md`. (Since 004.01.01 the
+  default BodyPix model is bundled with the app, under `public/models`.)
 - The head box for MediaPipe and MoveNet comes from the ears and eyes, with typical proportions. It is not
   measured from the mask, so it is approximate.
 

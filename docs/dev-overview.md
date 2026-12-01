@@ -62,7 +62,7 @@ Use `npm run docs:dev` for the Markdown pages locally, and `npm run docs:api` to
 `tests/browser/` runs the real camera pipeline in Chromium against a fake webcam, covering the
 landing page and route split, the silhouette loop, debug changes, preview visibility, camera-off
 scenes, image switching, and the game view easing into the camera's shape before its scene fades
-in. It is local only: it downloads the vision model, and needs the GPU to track fast enough, so it is not
+in. It is local only: it needs the GPU to track fast enough (the default model is bundled, but other models download), so it is not
 part of the pre-push gate or CI. An opt-in benchmark compares models on photos of people; see
 [camera mode](camera-mode.md#testing).
 

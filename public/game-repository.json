@@ -19,6 +19,10 @@
       },
       "credits": [
         { "text": "Bubble text created with Font generator", "url": "https://www.textstudio.com/" },
+        {
+          "text": "DynaPuff by The DynaPuff Project Authors (SIL Open Font License 1.1)",
+          "url": "https://github.com/googlefonts/dynapuff"
+        },
         { "text": "Magical Christmas by Paul Yudin", "url": "https://uppbeat.io/track/paul-yudin/magical-christmas" },
         { "text": "Elves Workshop by Simon Folwar", "url": "https://uppbeat.io/track/simon-folwar/elves-workshop" },
         {
@@ -39,7 +43,7 @@
       },
       "reward": { "animation": "fireworks", "particleCount": 200 },
       "resources": {
-        "font-dynapuff": { "type": "url", "target": "https://fonts.googleapis.com/css2?family=DynaPuff&display=swap" },
+        "font-dynapuff": { "type": "local", "target": "games/magic-trifle/fonts/dynapuff.css" },
         "music-opening": { "type": "local", "target": "games/magic-trifle/music-1.mp3" },
         "music-closing": { "type": "local", "target": "games/magic-trifle/music-2.mp3" },
         "sfx-stage-completed": { "type": "local", "target": "games/magic-trifle/win-sound.mp3" },

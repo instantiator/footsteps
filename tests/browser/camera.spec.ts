@@ -25,6 +25,18 @@ test("shows the preview and runs the silhouette loop against the fake camera", a
   await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 });
 
+test("tracks with the bundled model and font, without reaching Google", async ({ page }) => {
+  const blocked: string[] = [];
+  await page.route(/googleapis\.com|gstatic\.com/, (route) => {
+    blocked.push(route.request().url());
+    return route.abort("internetdisconnected");
+  });
+  await openCameraGame(page);
+
+  await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
+  expect(blocked).toEqual([]);
+});
+
 /** The bottom of the HUD, or of its menu while open, and the top of the preview, in screen pixels. */
 const hudAndPreview = (page: Page) =>
   page.evaluate(() => {
