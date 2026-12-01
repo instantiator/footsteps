@@ -84,6 +84,14 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
 | `magic-trifle` | <http://localhost:5173/game/magic-trifle> | <http://localhost:5173/game/magic-trifle/play> | <http://localhost:5173/game/magic-trifle/json> |
 | `rules-demo`   | <http://localhost:5173/game/rules-demo>   | <http://localhost:5173/game/rules-demo/play>   | <http://localhost:5173/game/rules-demo/json>   |
 
+- **`magic-trifle`** (Nanny's Magic Trifle): a rhyming Christmas treasure hunt in seven stages, played by mouse in
+  2D, with dialogs, scrolls, typed answers and music. Its stages overview turns the camera on (falling back to the
+  mouse). Its stage 3 shows two challenges side by side.
+- **`rules-demo`** (Demo scenes): a demonstration of 2.5D scenes, rules and state, by camera or by mouse without one.
+  Its stages are balloons, pits, depth (walk around), effects, bridge across lava, jump and duck (warm-up and long
+  run), lamps, riddle, doors, rings and videos; the lamps, riddle and doors are 2D and played by mouse. Its stages
+  overview has two candles whose state is saved (`saveState`).
+
 `public/test-repository.json` holds `test-game`, which isn't in the local repository, so
 `/game/test-game` shows "not found".
 

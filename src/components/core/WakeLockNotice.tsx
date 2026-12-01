@@ -32,7 +32,7 @@ export default function WakeLockNotice({ active }: { active: boolean }) {
   const [dismissed, setDismissed] = useState(false);
   if (!mayLapse || dismissed) return null;
   return (
-    <div role="status" style={NOTICE_STYLE}>
+    <output style={NOTICE_STYLE}>
       This device may go to sleep during play: keep it awake, or plugged in.
       <button
         type="button"
@@ -42,6 +42,6 @@ export default function WakeLockNotice({ active }: { active: boolean }) {
       >
         ×
       </button>
-    </div>
+    </output>
   );
 }

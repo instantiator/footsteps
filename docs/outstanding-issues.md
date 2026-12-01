@@ -523,3 +523,38 @@ told when they arrive.
 
 **Act when:** the wait visibly lags a download's end. Have `useSceneResources` resolve a promise the transition
 awaits.
+
+## Two browser tests fail now and then under load
+
+`rules.spec.ts`'s "at 0 the ring goes and the score shows large, then the stage completes after 10 s" failed twice in
+the full browser run of 2026-11-30 (the final score showed 2, not 1), and passed three times out of three alone. Its
+timing depends on the ring's 30 s countdown, which a loaded machine stretches. `recordings.spec.ts`'s "records the game's screen beside the camera
+with recordingScreen on, and replays both" failed once in the comprehensive run of 2026-12-01 and passed on its retry.
+
+**Act when:** either fails again. Keep the run's `test-results/` and read its error context before changing the test.
+
+## The validator doesn't run the rule compile
+
+The load-time checks in `GameRuleCompile.ts` (rules, expressions, and since 004.01.01 at most one camera challenge per
+chunk) run when a game loads, and over the local repository in `GameEffectCompile.test.ts`, but not in
+`validate-game.sh`: the compile's imports have no `.ts` extensions, which the validator's plain-Node scripts need.
+A game outside this repository finds out only when it loads.
+
+**Act when:** [prompt 983](prompts/983.00.00.prompt%20-%20template%20validation%20and%20schema.md) is planned, or a
+game outside this repository is validated. Then make the compile importable by the validator, and run it there.
+
+## The game data's loading context is provided but never read
+
+`GameDataProvider` provides `GameDataLoadingContext`, but since its only reader, `useGameLoadingData`, was found unused
+by Knip and removed (004.01.01), nothing reads it.
+
+**Act when:** `GameDataProvider` is next changed. Then remove the context, or use it for a loading indicator.
+
+## Device notices and resuming after sleep are unproven on real devices
+
+004.01.01's wake-lock notice, the camera reopening after the device sleeps, the landing page's offline warning and the
+iPhone fullscreen fallback are tested in jsdom and headless Chromium only. The vision model reloads with the new
+stream, but a WebGPU device lost during sleep hasn't been seen.
+
+**Act when:** the next session on a phone or tablet, or a laptop that sleeps mid-game. Run the checks in
+[Landing, progress, and keep-awake](testing/manual-testing.md#landing-progress-and-keep-awake).
