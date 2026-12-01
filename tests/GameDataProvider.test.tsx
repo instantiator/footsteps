@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { GameData, GameResourceDefinitions } from "../src/entities/data/GameData";
 import type { GameRepository } from "../src/entities/GameRepository";
 import type { GameSource } from "../src/entities/GameSource";
-import { GameDataContext, GameDataLoadingContext } from "../src/providers/GameDataContext";
+import { GameDataContext } from "../src/providers/GameDataContext";
 import { GameDataProvider } from "../src/providers/GameDataProvider";
 import GameRepositoryProvider from "../src/providers/GameRepositoryProvider";
 import { getBaseURL } from "../src/util/ObjectUtils";
@@ -25,13 +25,13 @@ const rawSource = (games: GameRepository["games"]): GameSource => ({
   repository: { games },
 });
 
-/** Prints the loading state, and (once ready) the game's title and resolved resources. */
+/** Prints the game's title and resolved resources, once ready. */
 const Loaded = () => {
   const { gameData, gameId, resources } = useContext(GameDataContext);
   return <output aria-label="game">{JSON.stringify({ gameId, title: gameData.title, resources })}</output>;
 };
 
-const Loading = () => <p>{`loading: ${useContext(GameDataLoadingContext).loadingState}`}</p>;
+const Loading = () => <p>loading</p>;
 
 const renderProvider = (source: GameSource, id: string) =>
   render(
@@ -47,7 +47,7 @@ const loadedGame = async () => JSON.parse((await screen.findByRole("status", { n
 describe("GameDataProvider", () => {
   it("waits for the repository, then provides the requested game", async () => {
     renderProvider({ type: "LocalRepository", path: "game-repository.json" }, "magic-trifle");
-    expect(screen.getByText("loading: waiting-for-repository")).toBeInTheDocument();
+    expect(screen.getByText("loading")).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "game" })).toBeNull();
 
     const game = await loadedGame();
@@ -55,15 +55,15 @@ describe("GameDataProvider", () => {
     expect(game.title).toBe("Nanny's Magic Trifle");
   });
 
-  it("reports not-found for an id the repository does not have", () => {
+  it("shows the loading view for an id the repository does not have", () => {
     renderProvider(rawSource({ real: gameWith() }), "unknown");
-    expect(screen.getByText("loading: not-found")).toBeInTheDocument();
+    expect(screen.getByText("loading")).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "game" })).toBeNull();
   });
 
-  it.each(["constructor", "toString"])("reports not-found for the inherited key %s", (id) => {
+  it.each(["constructor", "toString"])("shows the loading view for the inherited key %s", (id) => {
     renderProvider(rawSource({ real: gameWith() }), id);
-    expect(screen.getByText("loading: not-found")).toBeInTheDocument();
+    expect(screen.getByText("loading")).toBeInTheDocument();
   });
 
   it("resolves local resources against the site, and url resources as they are", async () => {
@@ -95,13 +95,16 @@ describe("GameDataProvider", () => {
     expect(resources).toEqual({ pic: "https://example.com/repos/one/img/pic.png" });
   });
 
-  it("reports a resource-error for a relative resource in a raw repository, which has no location", () => {
+  it("shows the loading view for a relative resource in a raw repository, which has no location", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     renderProvider(rawSource({ g: gameWith({ pic: { type: "relative", target: "pic.png" } }) }), "g");
-    expect(screen.getByText("loading: resource-error")).toBeInTheDocument();
+    expect(screen.getByText("loading")).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "game" })).toBeNull();
+    expect(error).toHaveBeenCalledWith("Error loading game resources:", expect.anything());
+    error.mockRestore();
   });
 
-  it("reports a rules-error for a rule expression that doesn't compile", () => {
+  it("shows the loading view for a rule expression that doesn't compile", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const broken: GameData = {
       ...gameWith(),
@@ -113,7 +116,7 @@ describe("GameDataProvider", () => {
       ],
     };
     renderProvider(rawSource({ g: broken }), "g");
-    expect(screen.getByText("loading: rules-error")).toBeInTheDocument();
+    expect(screen.getByText("loading")).toBeInTheDocument();
     expect(error).toHaveBeenCalledWith(
       "Error in game rules:",
       expect.objectContaining({ message: expect.stringContaining("rules[0].on.when") }),

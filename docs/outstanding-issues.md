@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 63** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 62** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -544,13 +544,6 @@ A game outside this repository finds out only when it loads.
 
 **Act when:** [prompt 983](prompts/983.00.00.prompt%20-%20template%20validation%20and%20schema.md) is planned, or a
 game outside this repository is validated. Then make the compile importable by the validator, and run it there.
-
-## The game data's loading context is provided but never read
-
-`GameDataProvider` provides `GameDataLoadingContext`, but since its only reader, `useGameLoadingData`, was found unused
-by Knip and removed (004.01.01), nothing reads it.
-
-**Act when:** `GameDataProvider` is next changed. Then remove the context, or use it for a loading indicator.
 
 ## Device notices and resuming after sleep are unproven on real devices
 
