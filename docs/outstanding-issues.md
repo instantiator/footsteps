@@ -616,14 +616,16 @@ wasn't kept. It clicks the floating title and stage links with `force: true`, wh
 
 **Act when:** it fails again. Keep the run's `test-results/` and read its error context before changing the test.
 
-## Dev-only advisories fail the aislop gate
+## TypeDoc carries a dev-only minimatch advisory
 
-`npx aislop@latest ci` (in `check.sh --comprehensive`) fails on two moderate, dev-only advisories, `glob` (through
-`typescript-json-schema`) and `minimatch` (through `eslint`, `typescript-eslint` and `markdownlint-cli`). Neither is
-in the built app. They predate 003.03.07 (003.00.05 noted them), and aren't in `.aislop/ci-baseline.json`.
+`npm audit` reports one moderate advisory ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)):
+`typedoc` 0.28.20 (the latest) needs `minimatch` 10, and every 10.x release is affected. An override to 11 breaks
+TypeDoc (`mini.matchOne is not a function`). TypeDoc only builds the API docs, from our own globs, and isn't in the app.
+aislop reports it as a dev-only notice and passes. The other advisories (eslint, typescript-eslint, markdownlint-cli,
+and `glob` through `typescript-json-schema`) were cleared in 004.01.01.
 
-**Act when:** the next dependency audit (`deps-audit` skill): try the `minimatch` override and a newer
-`typescript-json-schema`, or baseline them as accepted dev-only risks with the user's agreement.
+**Act when:** a TypeDoc release accepts `minimatch` 11, or a patched 10.x is published. Then update it and check
+`npm audit` reports 0.
 
 ## Camera session 2's fixes aren't checked on a real camera
 

@@ -76,6 +76,7 @@ export default defineConfig({
           { text: "Game repository data", link: "/game-repository-data" },
           { text: "Camera mode", link: "/camera-mode" },
           { text: "Known webcams", link: "/webcams" },
+          { text: "Model benchmarks", link: "/model-benchmarks" },
           { text: "Manual testing", link: "/testing/manual-testing" },
           { text: "Code formatting", link: "/code-formatting" },
           { text: "Outstanding issues", link: "/outstanding-issues" },

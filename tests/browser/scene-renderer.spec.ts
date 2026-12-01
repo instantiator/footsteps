@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 /** The scene renderer: pasted HTML plays as a 2.5D scene, with the validator's messages beside it. */
 test("renders the starter scene's floor item on the floor, and lists problems in pasted HTML", async ({ page }) => {
   await page.goto("/scene-renderer");
-  const tree = page.locator("#scene-pane #tree");
+  const tree = page.locator("#scene-pane #far-tree");
   await expect(tree).toBeVisible();
   await expect(page.locator("#scene-pane .floorScene")).toBeVisible();
-  // Placed halfway back, the tree is drawn smaller than its layout size
+  // Placed far back, the tree is drawn smaller than its layout size
   await expect
     .poll(() => tree.evaluate((element: HTMLElement) => element.getBoundingClientRect().width / element.offsetWidth))
     .toBeLessThan(0.95);
@@ -33,19 +33,19 @@ test("renders the starter scene's floor item on the floor, and lists problems in
 
 test("restyles the playing scene from the Stylesheet tab, keeping both texts across tabs", async ({ page }) => {
   await page.goto("/scene-renderer");
-  const tree = page.locator("#scene-pane #tree");
+  const tree = page.locator("#scene-pane #far-tree");
   await expect(tree).toBeVisible();
   const before = await tree.elementHandle();
 
   await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
   await expect(page).not.toHaveURL(/#/);
-  await page.getByLabel("Scene CSS").fill("#tree { background: rgb(1, 2, 3) !important; }");
+  await page.getByLabel("Scene CSS").fill("#far-tree { background: rgb(1, 2, 3) !important; }");
   await expect(tree).toHaveCSS("background-color", "rgb(1, 2, 3)");
   // The same element, so the scene wasn't started again
   expect(await before!.evaluate((element) => element.isConnected)).toBe(true);
 
   await page.getByRole("tab", { name: "Template (HTML)" }).click();
-  await expect(page.getByLabel("Scene HTML")).toHaveValue(/id="tree"/);
+  await expect(page.getByLabel("Scene HTML")).toHaveValue(/id="far-tree"/);
   await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
   await expect(page.getByLabel("Scene CSS")).toHaveValue(/rgb\(1, 2, 3\)/);
 });
