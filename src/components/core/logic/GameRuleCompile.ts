@@ -421,7 +421,23 @@ export const compileGameRules = (authored: GameData): GameExpressions => {
     });
   }
   warnUnheardNames(scenes);
+  warnTypedAnswersByCamera(scenes);
   return expressions;
+};
+
+/**
+ * Warns about a dialog or scroll asking for a typed answer in a scene the camera can be on for: camera players turn
+ * its pages by hand, but can't type, so someone needs the keyboard.
+ */
+const warnTypedAnswersByCamera = (scenes: SceneToCompile[]): void => {
+  for (const { scene, path, modes } of scenes) {
+    const { component } = scene;
+    if (!modes.has("camera") || !("contents" in component)) continue;
+    component.contents.forEach(({ showInput }, p) => {
+      if (showInput)
+        console.warn(`${path} › contents[${p}]: a typed answer can't be given by camera, only by keyboard`);
+    });
+  }
 };
 
 /** The names a game's actions have, and the events they raise. */

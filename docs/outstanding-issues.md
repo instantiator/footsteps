@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 49** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 45** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -170,14 +170,6 @@ Floors are saved per camera configuration chosen on the landing page (`cameraKey
 **Act when:** a player reports a misaligned floor after switching cameras, or the landing page starts saving the
 camera a stream really uses. Key floors by the stream's resolved device id instead.
 
-## Camera scenes in dialogs aren't tested
-
-No game has a camera in a dialog scene. Camera interactions map elements through the camera canvas's rectangle on
-screen (`maskRectForElement`), which a 2.5D crop only moves and enlarges, so dialogs should work as templates do.
-
-**Act when:** a game puts a camera interaction in a dialog scene. Add a browser check that a hand on a dialog's
-element fires in a 2.5D scene.
-
 ## Floor placement's sorting isn't proven on a real camera
 
 Camera sessions 1 and 2 (`docs/testing/sessions/`) proved on a real camera that positions follow a player across the
@@ -244,22 +236,6 @@ most.
 **Act when:** the next manual session. Play a run with a still mouse and note whether the first obstacles still pass
 without a hit, and whether the camera was on, the game full screen, or the mouse untouched since the stage opened.
 
-## Overview and stage dialogs sit behind players
-
-A dialog or scroll draws its image and text together in its scene's foreground (prompt 002.03.10). For a challenge
-that puts it in front of every player, but an overview's or stage's foreground is still beneath the camera silhouette.
-No game has one.
-
-**Act when:** a game puts a dialog or scroll in an overview or stage scene with the camera on. Then raise that
-layer above the depth stack while it shows a dialog, or give dialogs a layer of their own above it.
-
-## Camera players can't use dialogs
-
-Dialogs and scrolls are for the mouse: their pages turn with buttons, and some ask for typed answers.
-
-**Act when:** prompt [994 (virtual pointer mode)](prompts/994.00.00.prompt%20-%20virtual%20pointer%20mode.md) is
-planned.
-
 ## Sample pictures aren't checked against the engine
 
 The [sample elements](tutorials/sample-elements.md) are pictures taken in the scene renderer
@@ -282,12 +258,6 @@ A named or grouped effect ends as it first finishes or is cut short on one of it
 partycles doesn't always resolve a burst's promise (it pauses while the page is hidden, and in headless Chromium it never resolved), so a named or grouped `reward` ends at `REWARD_END_MS` (2500 ms, `src/components/core/Game.tsx`) if its burst hasn't finished first.
 
 **Act when:** a game waits on a reward whose burst clearly lasts longer or shorter than 2.5 s. Then tune `REWARD_END_MS`, or end on partycles' own completion once it reports it reliably.
-
-## Dialogs and scrolls don't hit-test a still pointer
-
-Template scenes with `mouse-enter` or `mouse-exit` rules hit-test the resting pointer each frame, so elements moving under it enter and leave it. Dialog and scroll scenes don't, and rely on the browser's events.
-
-**Act when:** a dialog or scroll has moving targets with mouse rules. Then pass `watchPointer` through `GameSceneDialogComponent` and `GameSceneScrollComponent` as `GameSceneComponent` does for templates.
 
 ## Raised events carry no data
 

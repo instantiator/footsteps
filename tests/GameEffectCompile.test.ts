@@ -340,6 +340,23 @@ describe("the camera when the game loads", () => {
       expect(twoCameras(1)).not.toThrow();
     });
 
+    it("warns of a typed answer in a dialog the camera can be on for, and not in one played by mouse", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const withAnswer = (avatar: GameSceneAvatarData) => {
+        const data = gameWith([], avatar);
+        const [scene] = data.stages[0].challenges[0].scenes;
+        scene.component = { type: "scroll", data: {}, contents: [{ text: "Riddle", showInput: true }] };
+        compileGameRules(data);
+      };
+      withAnswer({ mode: "mouse" });
+      expect(warn).not.toHaveBeenCalled();
+      withAnswer(ON_CAMERA);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringMatching(/contents\[0\]: a typed answer can't be given by camera/),
+      );
+      warn.mockRestore();
+    });
+
     it("allows challenges side by side only when each is 2D, and a challenge alone in any mode", () => {
       const pair = (
         mine: GameSceneMode | undefined,

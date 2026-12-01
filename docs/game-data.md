@@ -593,9 +593,16 @@ would split one floor between them: give each challenge's scene `"scene": "2D"` 
 challenge in it, and follows the next chunk's setting when that one shows.
 
 A dialog or scroll draws its image and its text together in its scene's foreground, with nothing between them: its
-background templates and styles go on the image, and its background layer is empty. A challenge's dialog therefore
-sits in front of the camera silhouette, as dialogs are made for the mouse. An overview or stage dialog is still behind
-it.
+background templates and styles go on the image, and its background layer is empty. A dialog therefore sits in
+front of the camera silhouettes: a challenge's by its place among the layers, and an overview's or stage's because its
+layer comes forward while it shows a dialog or scroll.
+
+With the camera on, a player turns a dialog's pages by holding a hand over its arrow for a second: a ring round the
+arrow fills as they hold, and each tracked hand shows as a small circle while there is something to press. Any element
+with `data-camera-press` is pressed (clicked) the same way, after the milliseconds it gives (`data-camera-press="500"`),
+or a second. A typed answer still needs the keyboard, and the game warns as it loads of one in a scene the camera can
+be on for. Rules that follow the mouse entering or leaving elements see an element move under a still pointer in a
+dialog, as in a template scene.
 
 ### Components
 

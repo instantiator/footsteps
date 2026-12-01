@@ -294,3 +294,46 @@ img.mouse-feet-body {
     animation: none;
   }
 }
+
+/*
+ * An overview or stage scene showing a dialog or scroll comes in front of the players, as a challenge's does, so a
+ * camera player can't stand in front of it. Its layer's z-index is set inline, so only an important rule lifts it.
+ */
+:is(#overview-foreground-container, #stage-foreground-container):has(.dialogContainer) {
+  z-index: 8 !important;
+}
+
+/* A small circle on each tracked hand while there's a button a camera player can press, so they see where it is */
+.camera-hand-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.camera-hand-marker {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #ffd166;
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgb(0 0 0 / 60%);
+  box-sizing: border-box;
+}
+
+/* While a hand is held over a button, a ring round it fills over the hold, then the button is pressed */
+@keyframes camera-press-fill {
+  from {
+    box-shadow: 0 0 0 0 #ffd166;
+  }
+  to {
+    box-shadow: 0 0 0 8px #ffd166;
+  }
+}
+
+.camera-pressing {
+  border-radius: 50%;
+  animation: camera-press-fill var(--camera-press-ms, 1000ms) linear forwards;
+}
