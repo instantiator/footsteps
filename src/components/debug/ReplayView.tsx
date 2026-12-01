@@ -211,9 +211,10 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
   const seek = (ms: number) => {
     if (camera.current) camera.current.currentTime = ms / 1000 + 0.001;
   };
-  /** Shows the recorded frame before or after the one shown. */
+  /** Shows the recorded frame before or after the video's, which a step's seek sets at once, before it is drawn. */
   const step = (by: number) => {
-    const next = recording.frames[(frame ? frame.index : -1) + by];
+    const current = camera.current && frameAt(recording, camera.current.currentTime * 1000);
+    const next = recording.frames[(current ? current.index : -1) + by];
     if (next) seek(next.videoMs);
   };
   const shown = `${frame ? frame.index + 1 : 0} / ${recording.frames.length}`;

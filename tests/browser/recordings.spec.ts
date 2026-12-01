@@ -125,14 +125,20 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   await page.goto("/replay");
   await page.getByLabel("Recording:").setInputFiles(zip);
   await expect(page.locator("video")).toHaveCount(2);
+  // Once it has found its length and gone back to the start, a step goes to the first frame after 0 s
+  const camera = page.locator("video").first();
+  await expect
+    .poll(() => camera.evaluate((video: HTMLVideoElement) => [isFinite(video.duration), video.currentTime]))
+    .toEqual([true, 0]);
+  const first = recording.frames[0].videoMs > 0 ? 1 : 2;
   await page.getByRole("button", { name: "Next frame" }).click();
-  await expect(page.locator("#replay-frame")).toContainText(`Frame 1 of ${recording.frames.length}`);
   const total = recording.frames.length;
-  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 1 / ${total}`);
-  await expect(page.locator("figcaption").first()).toHaveText(`Camera view, frame 1 / ${total}`);
-  await expect(page.locator("figcaption").last()).toHaveText(`Scene view, frame 1 / ${total}`);
+  await expect(page.locator("#replay-frame")).toContainText(`Frame ${first} of ${total}`);
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${first} / ${total}`);
+  await expect(page.locator("figcaption").first()).toHaveText(`Camera view, frame ${first} / ${total}`);
+  await expect(page.locator("figcaption").last()).toHaveText(`Scene view, frame ${first} / ${total}`);
   await page.getByRole("button", { name: "Next frame" }).click();
-  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame 2 / ${total}`);
+  await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${first + 1} / ${total}`);
 
   // A bar for each player the recording saw, and the marker dragged to the end and dropped moves the video there
   const seen = new Set(recording.frames.flatMap(({ players }) => players.map(({ id }) => id)));

@@ -97,23 +97,23 @@ test("hides the preview but keeps the camera running when the preview is off", a
 test("stops the camera on a camera-off scene, and reacquires it on return", async ({ page }) => {
   await openCameraGame(page, { cameraOffStage: "stage-1" });
 
+  await page.emulateMedia({ reducedMotion: "reduce" }); // the title and stage links stop floating, so clicks wait for them
   await expect(characterLayer(page)).toBeAttached();
-  await expect.poll(() => streamCount(page)).toBe(1);
+  await expect.poll(() => streamCount(page), { timeout: MODEL_TIMEOUT }).toBe(1);
   expect(await trackState(page, 0)).toBe("live");
 
-  // The title and stage links float, so a plain click never sees them as stable
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await page.locator("#magic-trifle-title").click();
   const stageLink = page.locator("#stages-link-stage-1");
   await expect(stageLink).toBeVisible(); // waits for the stepping-stone image, and the link's size
-  await stageLink.click({ force: true });
+  await stageLink.click();
 
   await expect(page.locator("#character-canvas-container")).toHaveCount(0);
-  await expect.poll(() => trackState(page, 0)).toBe("ended");
+  await expect.poll(() => trackState(page, 0), { timeout: MODEL_TIMEOUT }).toBe("ended");
 
   await page.getByRole("button", { name: "Close challenge" }).click();
 
   await expect(characterLayer(page)).toBeAttached();
-  await expect.poll(() => streamCount(page)).toBe(2);
+  await expect.poll(() => streamCount(page), { timeout: MODEL_TIMEOUT }).toBe(2);
   expect(await trackState(page, 1)).toBe("live");
 });
 

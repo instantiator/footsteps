@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 61** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 59** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -421,14 +421,6 @@ also save each model input frame (eg. as a JPEG in the zip, or a second video of
 
 **Act when:** someone needs to record from the scene renderer. Wrap its `Game` in `RecorderProvider` too.
 
-## The camera-off scene test fails now and then
-
-`camera.spec.ts`'s "stops the camera on a camera-off scene, and reacquires it on return" failed once in five runs of
-the camera, floor and recordings specs together (2026-11-23), and passed alone three times out of three. Its error
-wasn't kept. It clicks the floating title and stage links with `force: true`, which may land before they're ready.
-
-**Act when:** it fails again. Keep the run's `test-results/` and read its error context before changing the test.
-
 ## TypeDoc carries a dev-only minimatch advisory
 
 `npm audit` reports one moderate advisory ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)):
@@ -516,15 +508,6 @@ told when they arrive.
 
 **Act when:** the wait visibly lags a download's end. Have `useSceneResources` resolve a promise the transition
 awaits.
-
-## Two browser tests fail now and then under load
-
-`rules.spec.ts`'s "at 0 the ring goes and the score shows large, then the stage completes after 10 s" failed twice in
-the full browser run of 2026-11-30 (the final score showed 2, not 1), and passed three times out of three alone. Its
-timing depends on the ring's 30 s countdown, which a loaded machine stretches. `recordings.spec.ts`'s "records the game's screen beside the camera
-with recordingScreen on, and replays both" failed once in the comprehensive run of 2026-12-01 and passed on its retry.
-
-**Act when:** either fails again. Keep the run's `test-results/` and read its error context before changing the test.
 
 ## The validator doesn't run the rule compile
 
