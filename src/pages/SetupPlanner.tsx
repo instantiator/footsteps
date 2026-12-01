@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Link, useSearchParams } from "react-router";
 import NumberField from "../components/setup/NumberField";
 import SetupIllustration from "../components/setup/SetupIllustration";
@@ -12,6 +12,7 @@ import {
   type SetupInputs,
   type SetupResult,
 } from "../components/setup/SetupCalculations";
+import { loadPlanner, numbersIn, savePlanner } from "../components/setup/SetupPlannerStore";
 import { SETUP_WEBCAMS, startingWebcam, type SetupWebcam } from "../components/setup/SetupWebcams";
 import "../components/landing/GamePanel.css";
 import "./SetupPlanner.css";
@@ -111,28 +112,53 @@ const inputsOf = ({ measuredDistance, measuredWidth, ...values }: FormValues): S
 const metres = (value: number) => `${value.toFixed(2)} m`;
 
 /**
- * Starts with the camera the game uses, once it's known, filling in its values.
+ * Starts with the values saved on the last visit, unless the landing page names the game's camera; otherwise with
+ * the camera the game uses, once it's known, filling in its values. Saves the values as they change, once loaded.
  * @returns the camera chosen in the dropdown, and a way to change it
  */
-const useStartingWebcam = (setValues: Dispatch<SetStateAction<FormValues>>) => {
+const useStartingValues = (
+  values: FormValues,
+  setValues: Dispatch<SetStateAction<FormValues>>,
+  constants: SetupConstants,
+  setConstants: Dispatch<SetStateAction<SetupConstants>>,
+) => {
   const [searchParams] = useSearchParams();
   const [index, setIndex] = useState(0);
+  // Nothing is saved until the saved values are read, so the defaults shown first don't overwrite them
+  const loaded = useRef(false);
   const query = searchParams.toString();
   useEffect(() => {
     let cancelled = false;
-    startingWebcam(new URLSearchParams(query))
-      .then((webcam) => {
-        if (cancelled) return;
-        setIndex(SETUP_WEBCAMS.indexOf(webcam));
-        setValues((old) => withWebcam(old, webcam));
-      })
-      .catch((error: unknown) => console.warn("Could not find the camera to plan for:", error));
+    const params = new URLSearchParams(query);
+    const saved = params.has("camera") ? undefined : loadPlanner();
+    const restore = async () => {
+      if (saved) {
+        setValues(saved.values);
+        setConstants((old) => ({ ...old, ...pick(saved.constants, Object.keys(old)) }));
+        setIndex(saved.webcam in SETUP_WEBCAMS ? saved.webcam : 0);
+        return;
+      }
+      const webcam = await startingWebcam(params);
+      if (cancelled) return;
+      setIndex(SETUP_WEBCAMS.indexOf(webcam));
+      setValues((old) => withWebcam(old, webcam));
+    };
+    restore()
+      .catch((error: unknown) => console.warn("Could not find the camera to plan for:", error))
+      .finally(() => (loaded.current = true));
     return () => {
       cancelled = true;
     };
-  }, [query, setValues]);
+  }, [query, setValues, setConstants]);
+  useEffect(() => {
+    if (loaded.current) savePlanner({ values: numbersIn(values), constants: numbersIn(constants), webcam: index });
+  }, [values, constants, index]);
   return { index, setIndex };
 };
+
+/** Only the given keys of a record. */
+const pick = (record: Record<string, number>, keys: string[]): Record<string, number> =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => keys.includes(key)));
 
 /**
  * Works out how big a floor a room allows and where to put the camera: the user's values and the assumptions on the
@@ -141,7 +167,7 @@ const useStartingWebcam = (setValues: Dispatch<SetStateAction<FormValues>>) => {
 export default function SetupPlanner() {
   const [values, setValues] = useState<FormValues>(DEFAULT_SETUP_INPUTS);
   const [constants, setConstants] = useState<SetupConstants>(DEFAULT_SETUP_CONSTANTS);
-  const webcam = useStartingWebcam(setValues);
+  const webcam = useStartingValues(values, setValues, constants, setConstants);
   const inputs = useMemo(() => inputsOf(values), [values]);
   const plan = useMemo(() => {
     try {

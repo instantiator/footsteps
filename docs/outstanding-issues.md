@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 53** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -319,12 +319,6 @@ assumptions (a 10% edge inset, 0.1 m headroom, the floor's size limits, a 35° t
 **Act when:** someone sets up from the planner. Then calibrate, walk the floor's corners, and compare the calibrated
 corners with where the planner said the floor's edges would fall in the picture. Tune the assumptions' defaults if
 feet or heads leave the picture, or if the floor could have been larger.
-
-## The setup planner forgets its values
-
-The planner's values reset whenever the page is reloaded.
-
-**Act when:** a user asks for their values to be kept. Then save them in `localStorage`, as the camera choice is.
 
 ## The setup planner's screen view shows the whole picture
 

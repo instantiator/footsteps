@@ -141,7 +141,9 @@ game uses: **Plan space** names it in the query string (`/setup?camera=<label>&s
 the page asks the browser for its default camera, which it names only once the camera has been granted. A camera that
 isn't known, at that size, starts on the generic webcam. The page shows the floor's size, the camera's distance from the floor, its height and tilt
 (and where the picture's centre meets the floor), the margins left over, and an isometric drawing of the result. Every
-value and assumption has − and + buttons, so the effect of a change can be watched.
+value and assumption has − and + buttons, so the effect of a change can be watched. The values, assumptions and
+webcam are kept in the browser as they change, and the page starts with them on the next visit, unless **Plan space**
+names the game's camera.
 
 The page is laid out like the landing page, in panels: a title, then inputs on the left in collapsible groups ("Your
 space", open, with the room, the webcam and the players; "Space around the floor", "Camera details and field-of-view

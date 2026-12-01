@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_SETUP_INPUTS, planSetup } from "../src/components/setup/SetupCalculations";
@@ -12,12 +12,42 @@ const floorText = (depth: number, width: number) => `${width.toFixed(2)} m wide 
 
 const field = (label: RegExp) => screen.getByLabelText<HTMLInputElement>(label);
 
-beforeEach(() => {
+/** Renders the planner, as a visit to the page does. */
+const visit = () =>
   render(
     <MemoryRouter>
       <SetupPlanner />
     </MemoryRouter>,
   );
+
+beforeEach(() => {
+  visit();
+});
+
+describe("SetupPlanner between visits", () => {
+  const KEY = "footsteps:setup-planner";
+
+  it("keeps the values, assumptions and webcam as they change, and starts with them on the next visit", async () => {
+    await waitFor(() => expect(localStorage.getItem(KEY)).not.toBeNull()); // the starting values are read
+    fireEvent.change(field(/Room length/), { target: { value: "3.5" } });
+    fireEvent.change(field(/Highest camera/), { target: { value: "1.9" } });
+    fireEvent.change(screen.getByLabelText("Known webcam"), { target: { value: "2" } });
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ webcam: 2 }));
+
+    cleanup();
+    visit();
+    await waitFor(() => expect(field(/Room length/).value).toBe("3.5"));
+    expect(field(/Highest camera/).value).toBe("1.9");
+    expect(screen.getByLabelText<HTMLSelectElement>("Known webcam").value).toBe("2");
+  });
+
+  it("starts with the defaults when what's saved can't be read", async () => {
+    localStorage.setItem(KEY, "{ not json");
+    cleanup();
+    visit();
+    await waitFor(() => expect(localStorage.getItem(KEY)).not.toBe("{ not json"));
+    expect(field(/Room length/).value).toBe(String(DEFAULT_SETUP_INPUTS.roomLength));
+  });
 });
 
 describe("SetupPlanner", () => {
