@@ -95,20 +95,36 @@ export const floorRegionOf = (element: Element): FloorArea | undefined => {
 export const isInRegion = ({ x, y }: Point, { left, back, right, front }: FloorArea): boolean =>
   x >= left && x <= right && y >= back && y <= front;
 
-/** Where the layout puts an element's top left, in page pixels, ignoring any transforms. */
-const layoutOffset = (element: HTMLElement): Point => {
-  let [x, y] = [0, 0];
-  for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) {
-    x += node.offsetLeft;
-    y += node.offsetTop;
+/**
+ * Where the layout draws an element's top left in the viewport, in the viewport's pixels, and how much larger it is
+ * drawn than laid out: its offset parent as drawn, which counts a wrapper that moves or scales it, plus its own offset,
+ * which leaves out the transform placement gives it.
+ *
+ * `ponytail:` a wrapper that turns or skews it is measured by its bounding box, so only moves and scales are right.
+ */
+const frameIn = (element: HTMLElement, viewport: HTMLElement): { at: Point; scale: number } => {
+  const view = viewport.getBoundingClientRect();
+  const viewScale = view.width / viewport.offsetWidth || 1;
+  const parent = element.offsetParent;
+  // With no offset parent, or the body, offsets are from the page's top left
+  const inParent = parent instanceof HTMLElement && parent !== document.body;
+  const rect = inParent ? parent.getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY, width: 0 };
+  const scale = inParent ? (rect.width / parent.offsetWidth || 1) / viewScale : 1;
+  const [borderX, borderY] = inParent ? [parent.clientLeft, parent.clientTop] : [0, 0];
+  // Scrolled back, as placement draws where the layout put it, and a scrolled scene (as a test's hover can scroll it)
+  // would move what it draws
+  let [scrollX, scrollY] = [0, 0];
+  for (let node = element.parentElement; node && node !== viewport.parentElement; node = node.parentElement) {
+    scrollX += node.scrollLeft;
+    scrollY += node.scrollTop;
   }
-  return { x, y };
-};
-
-/** Where the layout puts an element's top left in the viewport, in pixels, ignoring any transforms. */
-const offsetIn = (element: HTMLElement, viewport: HTMLElement): Point => {
-  const [at, base] = [layoutOffset(element), layoutOffset(viewport)];
-  return { x: at.x - base.x, y: at.y - base.y };
+  return {
+    at: {
+      x: (rect.left - view.left) / viewScale + (borderX + element.offsetLeft) * scale + scrollX,
+      y: (rect.top - view.top) / viewScale + (borderY + element.offsetTop) * scale + scrollY,
+    },
+    scale,
+  };
 };
 
 /** The properties placement sets, which it takes off again when it stops. */
@@ -140,9 +156,9 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
   const [originX, originY] = getComputedStyle(element).transformOrigin.split(" ").map(parseFloat);
   if (!Number.isFinite(originX) || !Number.isFinite(originY) || size.width === 0) return false;
 
-  const at = offsetIn(element, viewport);
+  const { at, scale: drawnScale } = frameIn(element, viewport);
   const scene = sceneBoxOf(view);
-  const across = ((at.x + originX) / size.width - scene.left) / (scene.right - scene.left);
+  const across = ((at.x + originX * drawnScale) / size.width - scene.left) / (scene.right - scene.left);
   const box = { width: element.offsetWidth, height: element.offsetHeight };
   const scale = element.hasAttribute(PLAYER_SIZED_ATTRIBUTE) ? settings.playerScale : 1;
   const upright = { box, anchor: { x: originX, y: originY }, height: item.height * scale, rotate: item.rotate, scale };
@@ -152,7 +168,8 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
     { ...upright, floor: { x: item.x ?? 100 * across, y: item.y } },
     settings.floorSize,
   );
-  const shift = ({ x, y }: Point): Point => ({ x: x - at.x, y: y - at.y });
+  // From the viewport's pixels to the item's own, before its wrapper moves and scales them
+  const shift = ({ x, y }: Point): Point => ({ x: (x - at.x) / drawnScale, y: (y - at.y) / drawnScale });
   const drawnQuad = {
     backLeft: shift(quad.backLeft),
     backRight: shift(quad.backRight),
@@ -225,7 +242,7 @@ const placeAll = (
   const size = { width: viewport.clientWidth, height: viewport.clientHeight };
   if (size.width === 0 || size.height === 0) return;
   for (const element of viewport.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
-    if (placeSurface(element, view, size, offsetIn(element, viewport))) placed.surfaces.add(element);
+    if (placeSurface(element, view, size, frameIn(element, viewport).at)) placed.surfaces.add(element);
   }
 };
 
@@ -245,9 +262,8 @@ const warnOfDepthItems = (viewport: HTMLElement, warned: WeakSet<Element>) => {
  * Places the scenes' floor items, and draws their floor surfaces, while a 2.5D scene shows, every frame, as reshapes and template re-renders move them
  * or rewrite their style. Elsewhere it only reports items still using `data-depth`.
  *
- * `ponytail:` the layout position is the sum of `offsetLeft`/`offsetTop`, so an item inside a wrapper with its own
- * transform is placed as if the wrapper had none; measure through the wrapper if a game needs that. Checking every
- * item every frame is O(items); observe resizes and mutations instead if that ever shows in profiles.
+ * `ponytail:` checking every item every frame is O(items); observe resizes and mutations instead if that ever shows
+ * in profiles.
  * @param view the floor shown, or undefined in a 2D scene; keep it the same object while it doesn't change
  */
 export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, view: FloorView | undefined): void {

@@ -137,8 +137,8 @@ can be a floor item too ([Videos](videos.md#in-a-25d-scene)). [Writing a 2.5D te
 - **Layering.** Floor items in a challenge's foreground sort among the players by depth. Elsewhere, they are placed and
   scaled, but stay behind the players (overview and stage foregrounds) or in front of them (anything in a challenge's
   foreground that isn't floor-placed, like a dialog or a HUD).
-- **Not inside a transformed wrapper.** An item is placed from where the layout puts it, which ignores transforms, so a
-  wrapper with its own `transform` throws it off.
+- **Wrappers may move or scale it, not turn it.** An item inside a wrapper that is moved or scaled (`transform`,
+  `translate`, `scale`) still stands on its spot. A turned or skewed wrapper throws it off.
 - **The back corners.** The floor narrows towards the back, so the back corners of a scene may be out of reach. Put
   anything a player must stand on onto the floor. In debug mode, what is off the floor is shaded.
 - **Thickness only counts for the camera's players.** The mouse, even as feet, points at an item rather than

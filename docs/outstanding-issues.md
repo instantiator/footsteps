@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 57** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 56** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -205,14 +205,6 @@ browser rasterises it at screen resolution, so it looked sharp in testing, but a
 
 **Act when:** a floor background's texture looks blurred near the front of the screen. Then draw the floor background
 in two parts, a near one at the floor's scale and a far one at a smaller scale.
-
-## Floor items inside a transformed wrapper are misplaced
-
-Placement reads an item's layout position from `offsetLeft`/`offsetTop`, which ignore transforms, so a wrapper with its
-own `transform` (or `translate`, `scale`) throws its floor items off. No game does this.
-
-**Act when:** a game puts floor items inside a transformed wrapper. Measure the item through its wrapper instead, for
-example by placing it relative to its offset parent's on-screen box.
 
 ## Floor placement checks every item every frame
 
