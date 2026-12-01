@@ -1,6 +1,6 @@
 # Game repository data
 
-A game repository is a JSON file holding one or more games. Its type is `GameRepository` (`src/entities/GameRepository.ts`) and its schema is `public/schemas/game-repository-schema.json`. Check a repository with `./validate-repository.sh path/to/repository.json`, which validates its schema, that every game's resource files, templates and resource names can load, and that its stage links name real stages.
+A game repository is a JSON file holding one or more games. Its type is `GameRepository` (`src/entities/GameRepository.ts`) and its schema is `public/schemas/game-repository-schema.json`. Check a repository with `./validate-repository.sh path/to/repository.json`, which validates its schema, that every game's resource files, templates and resource names can load, that its stage links name real stages, and that every game's rules compile.
 
 ```json
 {
@@ -16,7 +16,7 @@ A game repository is a JSON file holding one or more games. Its type is `GameRep
 | `games`                     | yes       | `GameId` → `GameData`. The key is the game's id in its URLs: `/game/<id>` for the landing page and `/game/<id>/play` to play. Each game is described in [Game data](game-data.md). |
 | `ready`, `loading`, `error` | no        | Set at runtime by `GameRepositoryProvider` while the file loads. A repository being loaded is `LOADING_REPOSITORY`, and a failed one is `FAILED_REPOSITORY` plus `error`.          |
 
-`public/game-repository.json` is the site's own repository. Every game in it is prerendered at `/game/<id>`, `/game/<id>/play`, and `/game/<id>/json`. `public/test-repository.json` holds test-only games.
+`public/game-repository.json` is the site's own repository. Every game in it is prerendered at `/game/<id>`, `/game/<id>/play`, and `/game/<id>/json`.
 
 ## Sources
 

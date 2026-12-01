@@ -122,6 +122,8 @@ test("a move in a second column still places its centre by the whole scene", asy
       scenes: [
         {
           ...scene,
+          // Only one challenge shown together may turn the camera on
+          avatar: { mode: "mouse" as const },
           component: {
             ...scene.component,
             foregroundTemplate: {
@@ -139,6 +141,8 @@ test("a move in a second column still places its centre by the whole scene", asy
         },
       ],
     };
+    // Challenges shown side by side must be 2D
+    for (const { scenes } of [first, second]) scenes[0].scene = "2D";
     stage.challenges = [first, second];
     stage.challengeChunking = 2;
   });

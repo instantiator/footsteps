@@ -1,7 +1,8 @@
 /**
  * Makes a vision test fixture from a debug recording, so fixes can be measured against real footage: BodyPix (on the
  * CPU, so slowly: a few seconds a frame) runs on the frames the game used in the given stretches, and each frame's
- * hand pixels and pose wrists are saved. Needs ffmpeg.
+ * hand pixels and pose wrists are saved. A recording made with `recordingModelFrames` gives the very pictures the
+ * model had; otherwise each frame is read from the video at its time, to within a frame. Needs ffmpeg.
  *
  *   node scripts/recording-fixture.ts <unzipped recording> <fixture.json> <from s>-<to s> [<from s>-<to s> ...]
  */
@@ -22,10 +23,10 @@ interface Recording {
     bodypixThreshold: number;
     bodypixRefineSteps: number;
   };
-  frames: { index: number; videoMs: number; width: number; height: number; detected: unknown[] }[];
+  frames: { index: number; videoMs: number; width: number; height: number; input?: string; detected: unknown[] }[];
 }
 
-/** One frame of the video at a time, as RGB bytes at the given size. */
+/** One frame of a video (or a picture, at 0 s), as RGB bytes at the given size. */
 const frameAt = (video: string, seconds: number, width: number, height: number): Buffer =>
   execFileSync(
     "ffmpeg",
@@ -66,12 +67,9 @@ await tf.setBackend("cpu");
 const { config } = recording;
 const net = await bodyPix.load({ architecture: "MobileNetV1", outputStride: 16, multiplier: 0.75, quantBytes: 2 });
 const frames: HandsFixtureFrame[] = [];
-for (const { index, videoMs, width, height } of chosen) {
-  const image = tf.tensor3d(
-    new Uint8Array(frameAt(join(folder, "video.webm"), videoMs / 1000, width, height)),
-    [height, width, 3],
-    "int32",
-  );
+for (const { index, videoMs, width, height, input } of chosen) {
+  const [source, seconds] = input ? [join(folder, input), 0] : [join(folder, "video.webm"), videoMs / 1000];
+  const image = tf.tensor3d(new Uint8Array(frameAt(source, seconds, width, height)), [height, width, 3], "int32");
   const people = await net.segmentMultiPersonParts(image, {
     internalResolution: config.bodypixInternalResolution,
     segmentationThreshold: config.bodypixThreshold,

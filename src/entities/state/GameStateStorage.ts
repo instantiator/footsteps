@@ -3,7 +3,7 @@ import type { GameId, GameData } from "../data/GameData";
 import type { GameOverviewScenePurpose } from "../data/scenes/GameSceneData";
 import type { GameStageId } from "../data/GameStageData";
 import { stageCompletion } from "../../components/core/logic/GameStateUtils";
-import { allSceneScopes } from "../../components/core/logic/RenderDataUtils";
+import { savedSceneScopes } from "../../components/core/logic/RenderDataUtils";
 import { isDefined } from "../../util/ObjectUtils";
 import { createBlankGameState, newGameSession, type GameState } from "./GameState";
 import type { GameStageAvailabilityState, GameStageState } from "./GameStageState";
@@ -102,10 +102,10 @@ const parseStages = (value: unknown, gameData: GameData): Record<GameStageId, Ga
   return stages;
 };
 
-/** Keeps the saved scene states of scenes the game still has; anything malformed is dropped. */
+/** Keeps the saved scene states of scenes the game still has, and still saves; anything malformed is dropped. */
 const parseSceneStates = (value: unknown, gameData: GameData): GameState["sceneStates"] => {
   if (!isRecord(value)) return {};
-  const scopes = allSceneScopes(gameData);
+  const scopes = savedSceneScopes(gameData);
   return Object.fromEntries(
     Object.entries(value).flatMap(([scope, state]) => (scopes.has(scope) && isRecord(state) ? [[scope, state]] : [])),
   );
@@ -175,6 +175,12 @@ const stateFromProgress = (progress: StoredGameProgress, gameData: GameData): Ga
   };
 };
 
+/** The states of the scenes that ask for theirs to be saved. */
+const savedStates = ({ gameData, sceneStates }: GameState): GameState["sceneStates"] => {
+  const scopes = savedSceneScopes(gameData);
+  return Object.fromEntries(Object.entries(sceneStates).filter(([scope]) => scopes.has(scope)));
+};
+
 /**
  * Saves a game's progress to local storage. Failures (for example, when storage is full or blocked)
  * are reported but do not interrupt play.
@@ -195,7 +201,7 @@ export const saveGameState = (gameId: GameId, gameState: GameState): void => {
     gameId,
     stages,
     current: { ...gameState.current },
-    sceneStates: gameState.sceneStates,
+    sceneStates: savedStates(gameState),
   };
   try {
     storage.setItem(storageKey(gameId), JSON.stringify(progress));

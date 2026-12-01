@@ -719,6 +719,8 @@ test.describe("rules demo", () => {
     test("at 0 the ring goes and the score shows large, then the stage completes after 10 s", async ({ page }) => {
       await startRings(page);
       await moveTo(page, "#ring-near-0");
+      // Off the next ring, which can land under the mouse, so it isn't collected too
+      await page.mouse.move(5, 5);
       await awaitRing(page, 1);
 
       await page.clock.runFor(31_000);

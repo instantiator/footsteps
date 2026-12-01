@@ -20,6 +20,7 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - [How filtrex works](filtrex.md): the expression language used by scene rules, and why it is safe.
 - [Configuration](configuration.md): app settings, the `.env` files, and URL query parameters.
 - [Camera mode](camera-mode.md): what camera mode is, planning the space and calibrating the floor, and how the camera view is layered into the game.
+- [Model benchmarks](model-benchmarks.md): how fast each vision model runs, and what it finds, run by run.
 - [Known webcams](webcams.md): the webcams and configurations the setup planner and landing page know, generated from `src/components/camera/Webcams.ts`.
 - [Manual testing](testing/manual-testing.md): camera checks with a real webcam, and how to run the browser suite.
 - Camera session 1 ([instructions](testing/sessions/2026-11-23-camera-session-1.instructions.md),

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import localRepository from "../public/game-repository.json";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import type { GameData } from "../src/entities/data/GameData";
-import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
+import type { GameRule, GameSceneMode } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameEffect } from "../src/entities/data/scenes/GameEffectData";
 import type { GameRepository } from "../src/entities/GameRepository";
@@ -313,6 +313,78 @@ describe("the camera when the game loads", () => {
       };
       expect(sideBySide(2)).not.toThrow();
       expect(sideBySide(1)).toThrow("needs a player");
+    });
+
+    it("doesn't count a challenge that turns the camera on in another chunk", () => {
+      const data = gameWith([{ on: { start: true }, do: [fall] }], { mode: "mouse" });
+      data.stages[0].challengeChunking = 2;
+      const other = (id: string, avatar?: GameSceneAvatarData) => ({
+        ...challenge(id),
+        scenes: [{ ...challenge(id).scenes[0], avatar }],
+      });
+      data.stages[0].challenges.push(other("beside"), other("next-chunk", ON_CAMERA));
+      expect(() => compileGameRules(data)).toThrow("needs a player");
+    });
+
+    it("rejects two challenges that can turn the camera on in one chunk, and allows them in different chunks", () => {
+      const twoCameras = (challengeChunking: number) => () => {
+        const data = gameWith([], ON_CAMERA);
+        data.stages[0].challengeChunking = challengeChunking;
+        data.stages[0].challenges.push({
+          ...challenge("other"),
+          scenes: [{ ...challenge("other").scenes[0], avatar: ON_CAMERA }],
+        });
+        return compileGameRules(data);
+      };
+      expect(twoCameras(2)).toThrow('challenges "floor" and "other" are shown together');
+      expect(twoCameras(1)).not.toThrow();
+    });
+
+    it('lets a video action target "event" only from a trigger with an element', () => {
+      const playEvent = (on: GameRule["on"]) => () => compileGameRules(gameWith([{ on, do: [{ play: "event" }] }]));
+      expect(playEvent({ interact: ["click"], target: "video" })).not.toThrow();
+      expect(playEvent({ start: true })).toThrow("rules[0]");
+    });
+
+    it("warns of a typed answer in a dialog the camera can be on for, and not in one played by mouse", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const withAnswer = (avatar: GameSceneAvatarData) => {
+        const data = gameWith([], avatar);
+        const [scene] = data.stages[0].challenges[0].scenes;
+        scene.component = { type: "scroll", data: {}, contents: [{ text: "Riddle", showInput: true }] };
+        compileGameRules(data);
+      };
+      withAnswer({ mode: "mouse" });
+      expect(warn).not.toHaveBeenCalled();
+      withAnswer(ON_CAMERA);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringMatching(/contents\[0\]: a typed answer can't be given by camera/),
+      );
+      warn.mockRestore();
+    });
+
+    it("allows challenges side by side only when each is 2D, and a challenge alone in any mode", () => {
+      const pair = (
+        mine: GameSceneMode | undefined,
+        theirs: GameSceneMode | undefined,
+        gameScene: GameSceneMode | undefined,
+        challengeChunking = 2,
+      ) => {
+        const data = gameWith([], { mode: "mouse" });
+        data.modules = { ...data.modules, scene: gameScene };
+        data.stages[0].challengeChunking = challengeChunking;
+        data.stages[0].challenges[0].scenes[0].scene = mine;
+        data.stages[0].challenges.push({
+          ...challenge("other"),
+          scenes: [{ ...challenge("other").scenes[0], scene: theirs }],
+        });
+        return () => compileGameRules(data);
+      };
+      expect(pair("2D", "2D", "2.5D")).not.toThrow();
+      expect(pair(undefined, undefined, undefined)).not.toThrow(); // 2D by default
+      expect(pair("2D", undefined, "2.5D")).toThrow('challenge "other" is shown beside others');
+      expect(pair("2.5D", "2D", undefined)).toThrow('challenge "floor" is shown beside others');
+      expect(pair("2.5D", undefined, "2.5D", 1)).not.toThrow();
     });
 
     it("counts a challenge turning the camera on for its stage's shared scene", () => {

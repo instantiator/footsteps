@@ -4,6 +4,7 @@ import { saveCameraChoice } from "../src/components/camera/CameraChoice";
 import CharacterCamera from "../src/components/camera/CharacterCamera";
 import { FakeMediaStream, FakeMediaStreamTrack, stubMediaPlayback } from "./helpers/media";
 import { stubGetUserMedia } from "./helpers/permissions";
+import { stubVisibility } from "./helpers/wakeLock";
 
 /** Renders the camera with spied callbacks, given its video back as the layout does. */
 const renderCamera = () => {
@@ -34,6 +35,45 @@ afterEach(() => {
 });
 
 describe("CharacterCamera", () => {
+  describe("a camera that stops", () => {
+    /** Renders with a shared stream, as the layout does once the camera has started. */
+    const renderWithStream = () => {
+      camera = stubGetUserMedia();
+      const track = new FakeMediaStreamTrack();
+      const setStream = vi.fn();
+      const props = { setVideo: vi.fn(), onAspectChange: vi.fn(), onError: vi.fn(), mirror: false };
+      render(<CharacterCamera stream={new FakeMediaStream([track])} video={null} setStream={setStream} {...props} />);
+      return { track, setStream };
+    };
+
+    it("is dropped, to be opened again, as the page shows after the device has slept", () => {
+      const visibility = stubVisibility();
+      try {
+        const { track, setStream } = renderWithStream();
+        visibility.set("hidden");
+        track.readyState = "ended";
+        document.dispatchEvent(new Event("visibilitychange"));
+        expect(setStream).not.toHaveBeenCalled();
+
+        visibility.set("visible");
+        document.dispatchEvent(new Event("visibilitychange"));
+        expect(setStream).toHaveBeenCalledWith(undefined);
+      } finally {
+        visibility.restore();
+      }
+    });
+
+    it("is dropped as the browser ends its track, and kept while it is live", () => {
+      const { track, setStream } = renderWithStream();
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(setStream).not.toHaveBeenCalled();
+
+      track.readyState = "ended";
+      track.dispatchEvent(new Event("ended"));
+      expect(setStream).toHaveBeenCalledWith(undefined);
+    });
+  });
+
   it("shares the stream once the video is playing", async () => {
     camera = stubGetUserMedia();
     const { setStream, onAspectChange, onError } = renderCamera();

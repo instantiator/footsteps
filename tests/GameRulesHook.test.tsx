@@ -552,11 +552,11 @@ describe("useGameRules", () => {
   });
 
   describe("selector check", () => {
-    it("warns about a selector that matches nothing in the scene, once its templates have had time to load", () => {
+    it("warns about a selector that matches nothing in the scene, once its templates have rendered", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       renderRules(rulesGame({ [TITLE]: { rules: [{ on: { interact: "click", target: "#nowhere" }, do: [] }] } }));
       expect(warn).not.toHaveBeenCalled();
-      advance(2000);
+      advance(0);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('"#nowhere" matches nothing'));
     });
   });

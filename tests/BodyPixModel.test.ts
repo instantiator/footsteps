@@ -1,7 +1,7 @@
 import type { PartSegmentation } from "@tensorflow-models/body-pix";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_APP_CONFIG } from "../src/config/AppConfig";
-import { BodyPixModel, personFromParts } from "../src/vision/models/BodyPixModel";
+import { BodyPixModel, personFromParts, bundledModelUrl } from "../src/vision/models/BodyPixModel";
 
 /** The mocked BodyPix library. */
 const bodyPix = vi.hoisted(() => {
@@ -89,6 +89,21 @@ describe("personFromParts", () => {
 describe("BodyPixModel", () => {
   const video = document.createElement("video");
   Object.defineProperties(video, { videoWidth: { value: 3 }, videoHeight: { value: 1 } });
+
+  it("loads the default model from the copy bundled with the app, under its base URL", async () => {
+    await new BodyPixModel(DEFAULT_APP_CONFIG).load();
+    expect(bodyPix.load).toHaveBeenCalledWith(
+      expect.objectContaining({
+        modelUrl: expect.stringMatching(/\/models\/bodypix\/mobilenet\/quant2\/075\/model-stride16\.json$/),
+      }),
+    );
+    const settings = { architecture: "MobileNetV1", outputStride: 16, multiplier: 0.75, quantBytes: 2 };
+    expect(bundledModelUrl(settings, "/footsteps/", "https://example.org/footsteps/game/x/play")).toBe(
+      "https://example.org/footsteps/models/bodypix/mobilenet/quant2/075/model-stride16.json",
+    );
+    expect(bundledModelUrl({ ...settings, quantBytes: 4 }, "/", "https://example.org/")).toBeUndefined();
+    expect(bundledModelUrl({ ...settings, outputStride: 8 }, "/", "https://example.org/")).toBeUndefined();
+  });
 
   it("loads ResNet50 with the configured stride and weights", async () => {
     const config = { ...DEFAULT_APP_CONFIG, bodypixArchitecture: "ResNet50" as const };

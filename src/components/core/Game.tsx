@@ -46,10 +46,10 @@ import {
 import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
-import { useWakeLock } from "./WakeLockHook";
-import { loadCameraChoice } from "../camera/CameraChoice";
-import { cameraKeyOf, loadFloorSize } from "../camera/FloorCalibration";
-import { DEFAULT_FLOOR_SIZE, floorScale } from "../camera/FloorSize";
+import WakeLockNotice from "./WakeLockNotice";
+import useAppConfig from "../../providers/AppConfigHook";
+import { chosenFloorSize } from "../camera/FloorCalibration";
+import { floorScale } from "../camera/FloorSize";
 
 /**
  * Submits an answer to a challenge.
@@ -141,7 +141,7 @@ const rewardsFor = (
 ): ShownReward[] | undefined => {
   const selector = "reward" in effect ? effect.target : undefined;
   const choice = "reward" in effect ? effect.players : undefined;
-  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event.player) : [];
+  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event) : [];
   const elements = isDefined(choice)
     ? players.length > 0
       ? players
@@ -363,7 +363,8 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
 const useRenderData = (gameState: GameState, gameId: GameId) => {
   const { resources, ready, progress } = useSceneResources(gameState);
   // The floor is measured on the calibration page, so it can't change while the game runs
-  const scale = useMemo(() => floorScale(loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE), []);
+  const { defaultFloor } = useAppConfig();
+  const scale = useMemo(() => floorScale(chosenFloorSize(defaultFloor)), [defaultFloor]);
   const renderData = useMemo(
     () => getLayeredRenderData(gameState, resources, gameId, scale),
     [gameState, resources, gameId, scale],
@@ -396,7 +397,6 @@ export default function Game() {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGameFeedback(reducedMotion);
   useTitleScreenKeys();
-  useWakeLock(!gameState.stages.every((stage) => stage.completion === "completed"));
 
   const onAnswer = useAnswerHandler();
   const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
@@ -423,6 +423,7 @@ export default function Game() {
       }}
     >
       <GameStylesheets />
+      <WakeLockNotice active={!gameState.stages.every((stage) => stage.completion === "completed")} />
       <div
         id="reward-element"
         style={{ position: "absolute", top: "50vh", left: "50vw", width: 0, height: 0, pointerEvents: "none" }}

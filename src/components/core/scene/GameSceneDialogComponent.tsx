@@ -55,6 +55,8 @@ export interface GameSceneDialogComponentProps {
   run?: number;
   /** Called with events inside the dialog's template, for the scene's rules. */
   onSceneEvent?: (event: SceneDomEvent) => void;
+  /** Whether the scene's rules follow the mouse entering and leaving elements, even while it is still. */
+  watchPointer?: boolean;
 }
 
 /** The default templates: nothing on the paper (just the image), and the text line by line. */
@@ -124,20 +126,23 @@ const NAVIGATION_STYLE: CSSProperties = {
   paddingRight: "2%",
 };
 
-/** Arrows to page back and forward through a dialog's contents, with spacers where there's no page. */
+/**
+ * Arrows to page back and forward through a dialog's contents, with spacers where there's no page. A camera player
+ * presses one by holding a hand over it (`data-camera-press`).
+ */
 export function PageNavigation({ onRetreat, onAdvance }: { onRetreat?: () => void; onAdvance?: () => void }) {
   if (!onRetreat && !onAdvance) return null;
   return (
     <div style={NAVIGATION_STYLE}>
       {onRetreat ? (
-        <button type="button" className="plain-button" onClick={onRetreat} aria-label="Previous page">
+        <button type="button" className="plain-button" onClick={onRetreat} aria-label="Previous page" data-camera-press>
           <ArrowCircleLeftTwoToneIcon style={{ fontSize: "3em" }} />
         </button>
       ) : (
         <div style={{ width: "3em" }}></div>
       )}
       {onAdvance ? (
-        <button type="button" className="plain-button" onClick={onAdvance} aria-label="Next page">
+        <button type="button" className="plain-button" onClick={onAdvance} aria-label="Next page" data-camera-press>
           <ArrowCircleRightTwoToneIcon style={{ fontSize: "3em" }} />
         </button>
       ) : (
@@ -190,6 +195,7 @@ export default function GameSceneDialogComponent({
   scope,
   run,
   onSceneEvent,
+  watchPointer,
 }: GameSceneDialogComponentProps) {
   const [solved, setSolved] = useState<boolean>(false);
   const [contentIndex, setContentIndex] = useState<number>(0);
@@ -200,6 +206,7 @@ export default function GameSceneDialogComponent({
     scope,
     run,
     onSceneEvent,
+    watchPointer,
   };
 
   return (

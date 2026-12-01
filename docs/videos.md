@@ -101,7 +101,7 @@ A `when` rule fires as its expression becomes true. As state updates only a few 
 
 ### Actions
 
-Each takes a CSS selector for the videos in the rule's scene, except `load` and `unload`, which name a resource.
+Each takes a CSS selector for the videos in the rule's scene, except `load` and `unload`, which name a resource. `"event"` instead of a selector means the video the rule fired for (it needs an `id`), so one rule can play whichever of several videos a player touched: `{ "on": { "interact": ["click"], "target": "video" }, "do": [{ "play": "event" }] }`.
 
 | Action                                           | Does                                                                                              | Ends                                           |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -119,11 +119,11 @@ They take `delayMs` and `name` like other actions, so `actionEnd` rules can foll
 Video files are large, so a game downloads them ahead of time. A scene lists what it uses:
 
 - **`requiredResources`:** the scene doesn't show until these are downloaded; a loading bar shows over the scene before it (after a moment, so a quick read from disk doesn't flash one). A reset scene waits for its parent's, so the parent can follow it at once.
-- **`cachedResources`:** downloaded in the background.
+- **`cachedResources`:** downloaded in the background, if it has a checksum (below).
 
-From the moment a game's landing page opens, every resource any scene lists downloads in the background, in scene order. Each scene's resources are given to its templates as blob URLs (`{{resources.name}}` still works), which stay the same while the scene shows, and are let go two scene changes later.
+From the moment a game's landing page opens, every resource any scene lists that has a checksum downloads in the background, in scene order. Each scene's resources are given to its templates as blob URLs (`{{resources.name}}` still works), which stay the same while the scene shows, and are let go two scene changes later. A scene change waits until its required resources are in, and goes ahead the moment they are.
 
-**Checksums.** A resource with a `sha256` is kept on disk (in the browser's Cache API) between visits, and downloaded again when its checksum changes. One without is kept only for the session. Run `npm run checksums` after adding or changing a listed file: it writes the checksum of every local or relative resource a scene lists. The validator fails a checksum that doesn't match its file.
+**Checksums.** A resource with a `sha256` is kept on disk (in the browser's Cache API) between visits, and downloaded again when its checksum changes. One without is held only in memory: it downloads when a scene that requires it shows, and is let go once no scene on screen lists it, so a later scene downloads it again (usually from the browser's HTTP cache). A cached resource without a checksum isn't downloaded ahead; its scene uses its URL. Run `npm run checksums` after adding or changing a listed file: it writes the checksum of every local or relative resource a scene lists. The validator fails a checksum that doesn't match its file.
 
 ```json
 "resources": {

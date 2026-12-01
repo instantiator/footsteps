@@ -28,7 +28,7 @@ import { resolveTargets, warnIfTrappingFloorItems } from "./EffectTargets";
 import { ItemEffects, type EffectRun } from "./ItemEffects";
 import { despawn, spawn } from "./Spawns";
 import { PLACEMENT_WAIT_FRAMES, awaitsPlacement } from "../layout/FloorPlacement";
-import { PlayerEffects } from "./PlayerEffects";
+import { PlayerEffects, type PlayerEffectRun } from "./PlayerEffects";
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
@@ -278,6 +278,28 @@ const settler = (actionId: number | undefined, onActionEnd: GameEffectsContext["
   };
 };
 
+/**
+ * Plays an effect on the chosen players. On several, its action ends once every one of theirs has ended or been cut
+ * short; with none, or for a `stop`, at once.
+ * @param playerEffects the players' effects, or undefined where they can't follow who is who
+ */
+export const startOnPlayers = (
+  effect: ResolvedEffect,
+  run: Omit<PlayerEffectRun, "onEnd" | "onCancel"> & { announce: (element: Element) => void },
+  settle: (element?: Element) => void,
+  playerEffects: Pick<PlayerEffects, "play"> | undefined,
+) => {
+  const ends = { total: Infinity, count: 0 };
+  const counted = (element?: Element) => ++ends.count >= ends.total && settle(element);
+  const onEnd = (element: Element) => {
+    run.announce(element);
+    counted(element);
+  };
+  const playerRun = { ...run, onEnd, onCancel: counted };
+  ends.total = playerEffects?.play(effect, playerRun) ?? 0;
+  if (ends.total === 0 || ends.count >= ends.total || effect.effect === "stop") settle();
+};
+
 /** Plays the effects rules have queued, on the elements or players each one targets. */
 export function useGameEffects(
   gameState: GameState,
@@ -300,21 +322,21 @@ export function useGameEffects(
       if ("spawn" in effect || "despawn" in effect) return startSpawn({ scope, run, effect, where }, settle, waiting);
       if (isMediaAction(effect)) return startMedia({ scope, run, action: effect, where }, settle, waiting, cache);
       // An effect ended by its scene closing or resetting doesn't count as finishing, nor does one on a removed copy
-      const onEnd = (element: Element) => {
+      const announce = (element: Element) => {
         if (sceneRun(stateRef.current, scope) === run && element.isConnected)
           fire(scope, endPick(effect.effect, element, event));
+      };
+      const onEnd = (element: Element) => {
+        announce(element);
         settle(element);
       };
       if (isOnPlayers(effect)) {
-        const find = () => undefined;
-        const playerRun = { scope, event, where, onEnd, onCancel: settle, reducedMotion: reducedMotion(), find };
-        const started = visionSmoothing ? playerEffects.play(effect, playerRun) : 0;
+        const playerRun = { scope, event, where, reducedMotion: reducedMotion(), find: () => undefined, announce };
         if (!visionSmoothing && !warnedRef.current) {
           warnedRef.current = true;
           console.warn(`${where}: player effects need visionSmoothing on, to follow who is who`);
         }
-        if (started === 0 || effect.effect === "stop") settle();
-        return;
+        return startOnPlayers(effect, playerRun, settle, visionSmoothing ? playerEffects : undefined);
       }
       const starting = { scope, run, effect, where, effects, players, onEnd, onCancel: settle, settle };
       startOnElements({ ...starting, reducedMotion: reducedMotion() }, waiting);

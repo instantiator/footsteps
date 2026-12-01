@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/pages/*.tsx", "scripts/*.ts"],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.{ts,tsx}"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["license-report", "markdownlint-cli", "typescript-json-schema", "@react-router/node"],
+  "ignoreBinaries": ["ffmpeg", "ffprobe"]
+}

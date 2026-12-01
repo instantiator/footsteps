@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import { installReactCommitCounter } from "./fixtures/reactCommits";
+import type { GameRepository } from "../../src/entities/GameRepository";
 
 const streamCount = (page: Page) => page.evaluate(() => window.__fakeCamera.streams.length);
 const trackState = (page: Page, index: number) =>
@@ -23,6 +24,18 @@ test("shows the preview and runs the silhouette loop against the fake camera", a
   await expect(characterLayer(page)).toHaveAttribute("width", "640", { timeout: MODEL_TIMEOUT });
   await expect(characterLayer(page)).toHaveAttribute("height", "480", { timeout: MODEL_TIMEOUT });
   await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
+});
+
+test("tracks with the bundled model and font, without reaching Google", async ({ page }) => {
+  const blocked: string[] = [];
+  await page.route(/googleapis\.com|gstatic\.com/, (route) => {
+    blocked.push(route.request().url());
+    return route.abort("internetdisconnected");
+  });
+  await openCameraGame(page);
+
+  await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
+  expect(blocked).toEqual([]);
 });
 
 /** The bottom of the HUD, or of its menu while open, and the top of the preview, in screen pixels. */
@@ -85,24 +98,44 @@ test("hides the preview but keeps the camera running when the preview is off", a
 test("stops the camera on a camera-off scene, and reacquires it on return", async ({ page }) => {
   await openCameraGame(page, { cameraOffStage: "stage-1" });
 
+  await page.emulateMedia({ reducedMotion: "reduce" }); // the title and stage links stop floating, so clicks wait for them
   await expect(characterLayer(page)).toBeAttached();
-  await expect.poll(() => streamCount(page)).toBe(1);
+  await expect.poll(() => streamCount(page), { timeout: MODEL_TIMEOUT }).toBe(1);
   expect(await trackState(page, 0)).toBe("live");
 
-  // The title and stage links float, so a plain click never sees them as stable
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await page.locator("#magic-trifle-title").click();
   const stageLink = page.locator("#stages-link-stage-1");
   await expect(stageLink).toBeVisible(); // waits for the stepping-stone image, and the link's size
-  await stageLink.click({ force: true });
+  await stageLink.click();
 
   await expect(page.locator("#character-canvas-container")).toHaveCount(0);
-  await expect.poll(() => trackState(page, 0)).toBe("ended");
+  await expect.poll(() => trackState(page, 0), { timeout: MODEL_TIMEOUT }).toBe("ended");
 
   await page.getByRole("button", { name: "Close challenge" }).click();
 
   await expect(characterLayer(page)).toBeAttached();
-  await expect.poll(() => streamCount(page)).toBe(2);
+  await expect.poll(() => streamCount(page), { timeout: MODEL_TIMEOUT }).toBe(2);
   expect(await trackState(page, 1)).toBe("live");
+});
+
+test("turns a dialog's page when a camera player holds a hand over its arrow, and marks their hands", async ({
+  page,
+}) => {
+  test.setTimeout(MODEL_TIMEOUT + 30_000);
+  await openCameraGame(page, { cameraOnChallenges: true, photos: peoplePhotoUrls() });
+  await page.locator("#magic-trifle-title").click();
+  await page.locator("#stages-link-stage-1").click();
+  await expect(characterLayer(page)).toBeAttached();
+  await expect(page.getByLabel("Next page")).toBeVisible();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:two-facing"));
+  // The arrow fills the screen, so whichever hand the camera sees is over it
+  await page.addStyleTag({
+    content:
+      '[aria-label="Next page"] { position: fixed !important; inset: 0 !important; z-index: 100000 !important; }',
+  });
+
+  await expect(page.locator(".camera-hand-marker:not([hidden])").first()).toBeAttached({ timeout: MODEL_TIMEOUT });
+  await expect(page.getByLabel("Previous page")).toBeVisible({ timeout: MODEL_TIMEOUT });
 });
 
 test("draws a challenge's scroll, paper and text, in front of the players", async ({ page }) => {
@@ -278,4 +311,18 @@ test("lays each player's canvas exactly over the others", async ({ page }) => {
 
   await page.evaluate(() => window.__fakeCamera.setImage("room"));
   await expect(silhouetteCanvas(page)).toHaveCount(0, { timeout: 10_000 });
+});
+
+test("brings an overview scene's dialog in front of the players while it shows", async ({ page }) => {
+  await page.route("**/game-repository.json", async (route) => {
+    const response = await route.fetch();
+    const repository = (await response.json()) as GameRepository;
+    const title = repository.games["magic-trifle"].scenes.find(({ purpose }) => purpose === "game-overview-title")!;
+    title.component = { type: "scroll", data: {}, contents: [{ text: "A welcome" }] };
+    await route.fulfill({ response, json: repository });
+  });
+  await page.goto("/game/magic-trifle/play?noCamera=true");
+  await expect(page.getByText("A welcome")).toBeVisible();
+  const zIndex = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).zIndex);
+  expect(Number(await zIndex("#overview-foreground-container"))).toBeGreaterThan(Number(await zIndex(".depthStack")));
 });

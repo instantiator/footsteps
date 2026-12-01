@@ -28,6 +28,17 @@
   margin-bottom: 0.75rem;
 }
 
+/* Notes before starting: smaller than the description, with the offline warning picked out */
+.game-landing-notices {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+.game-landing-notices [role="alert"] {
+  font-weight: bold;
+  color: #8a1c1c;
+}
+
 .game-landing-side {
   display: flex;
   flex-direction: column;

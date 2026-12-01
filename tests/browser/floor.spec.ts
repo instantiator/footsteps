@@ -116,6 +116,28 @@ test("stands each floor item on its floor spot, shrunk by how far back it is", a
   }
 });
 
+test("stands a floor item inside a moved and scaled wrapper where it stands without one", async ({ page }) => {
+  await openWalkAround(page, { camera: false });
+  const drawn = () =>
+    page.locator("#depth-far").evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left, top, width, height].map(Math.round);
+    });
+  await expect.poll(drawn).toEqual(await drawn()); // placed, and still
+  const unwrapped = await drawn();
+
+  await page.locator("#depth-far").evaluate((element) => {
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "position: absolute; inset: 0; translate: 40px 25px; scale: 0.7";
+    element.replaceWith(wrapper);
+    wrapper.append(element);
+  });
+
+  await expect
+    .poll(async () => (await drawn()).map((value, i) => Math.abs(value - unwrapped[i]) <= 2))
+    .toEqual([true, true, true, true]);
+});
+
 test("sorts a player among the floor items, in one stacking context", async ({ page }) => {
   await openWalkAround(page);
   const canvas = "#character-canvas-container .player";

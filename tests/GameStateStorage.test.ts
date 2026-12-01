@@ -5,7 +5,6 @@ import { createBlankGameState, type GameState } from "../src/entities/state/Game
 import { clearGameState, loadGameState, saveGameState } from "../src/entities/state/GameStateStorage";
 import { simpleGameData } from "./data/SampleGameState";
 import { SMALL_GAME_ID, smallGame } from "./data/SmallGame";
-import { allSceneScopes } from "../src/components/core/logic/RenderDataUtils";
 
 const GAME_ID = "simple-game";
 const STORAGE_KEY = `footsteps:game-state:${GAME_ID}`;
@@ -229,25 +228,51 @@ describe("GameStateStorage", () => {
 describe("GameStateStorage scene states", () => {
   const scope = "challenge:stage-1:stage-1-challenge-1:challenge-in-progress";
 
+  /** A copy of the game whose scenes all ask for their state to be saved, or none do. */
+  const savingState = (gameData: GameData, saveState = true): GameData => {
+    const copy = structuredClone(gameData);
+    const scenes = [
+      ...copy.scenes,
+      ...copy.stages.flatMap((s) => [...(s.scenes ?? []), ...s.challenges.flatMap((c) => c.scenes)]),
+    ];
+    for (const scene of scenes) scene.component.saveState = saveState;
+    return copy;
+  };
+
   it("round trips scene states, dropping scopes the game doesn't have", () => {
+    const gameData = savingState(simpleGameData);
     const state: GameState = {
-      ...createBlankGameState(simpleGameData),
+      ...createBlankGameState(gameData),
       sceneStates: { [scope]: { score: 2, open: true }, "challenge:stage-9:nope:challenge-title": { x: 1 } },
     };
     saveGameState(GAME_ID, state);
 
-    expect(loadGameState(GAME_ID, simpleGameData)?.sceneStates).toEqual({ [scope]: { score: 2, open: true } });
+    expect(loadGameState(GAME_ID, gameData)?.sceneStates).toEqual({ [scope]: { score: 2, open: true } });
+  });
+
+  it("saves and restores only the states of scenes that ask for it", () => {
+    const state = (gameData: GameData): GameState => ({
+      ...createBlankGameState(gameData),
+      sceneStates: { [scope]: { score: 2 } },
+    });
+    saveGameState(GAME_ID, state(simpleGameData));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null")).toMatchObject({ sceneStates: {} });
+
+    // Progress saved while a scene still saved its state isn't restored once it stops asking
+    saveGameState(GAME_ID, state(savingState(simpleGameData)));
+    expect(loadGameState(GAME_ID, savingState(simpleGameData, false))?.sceneStates).toEqual({});
   });
 
   it("saves version 2 with `sceneStates` and `overviewScene`, and loads both back", () => {
-    const blank = createBlankGameState(smallGame);
-    const scenesScope = allSceneScopes(smallGame).values().next().value ?? scope;
+    const gameData = savingState(smallGame);
+    const blank = createBlankGameState(gameData);
+    const scenesScope = "overview:game-overview-stages";
     const state: GameState = { ...blank, sceneStates: { [scenesScope]: { score: 2 } } };
     saveGameState(SMALL_GAME_ID, state);
 
     const saved: unknown = JSON.parse(localStorage.getItem(`footsteps:game-state:${SMALL_GAME_ID}`) ?? "null");
     expect(saved).toMatchObject({ version: 2, current: { overviewScene: "game-overview-stages" } });
-    const loaded = loadGameState(SMALL_GAME_ID, smallGame);
+    const loaded = loadGameState(SMALL_GAME_ID, gameData);
     expect(loaded?.current.overviewScene).toBe("game-overview-stages");
     expect(loaded?.sceneStates).toEqual({ [scenesScope]: { score: 2 } });
   });

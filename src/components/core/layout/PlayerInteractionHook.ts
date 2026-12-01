@@ -22,6 +22,7 @@ import { floorRegionOf, isInRegion } from "./FloorPlacement";
 import { SCENE_BOX_SELECTOR } from "../../camera/PlayerPosition";
 import type { FloorArea } from "../../camera/FloorSurfaces";
 import { sceneRoots } from "../logic/TemplateUtils";
+import { drawHandMarkers, pressButton, pressTargets } from "./CameraPress";
 
 /** A rule the camera can fire: which scene it belongs to, and the elements and interactions it watches. */
 export interface CameraRuleTarget {
@@ -83,11 +84,14 @@ interface FrameTargets {
   sources: Map<string, Omit<CameraRuleEvent, "interaction" | "player">>;
   /** The part of the floor a player must stand on for each floor area's or thick floor item's key; only in 2.5D. */
   regions: Map<string, FloorArea>;
+  /** The buttons a camera player presses by holding a hand over them, by key. */
+  presses: Map<string, Element>;
 }
 
 /** What a monitor reads as it reports: the latest sources, handler and settings. */
 interface MonitorRefs {
   sourcesRef: RefObject<FrameTargets["sources"]>;
+  pressesRef: RefObject<FrameTargets["presses"]>;
   callbackRef: RefObject<((event: CameraRuleEvent) => void) | undefined>;
   stableFramesRef: RefObject<number>;
   jumpRef: RefObject<ReturnType<typeof jumpSettingsOf>>;
@@ -95,19 +99,37 @@ interface MonitorRefs {
 
 /** Makes a player's monitor, which reports each interaction as the rule and element behind it, from that player. */
 const monitorMaker =
-  (registry: PlayerRegistry, { sourcesRef, callbackRef, stableFramesRef, jumpRef }: MonitorRefs) =>
+  (registry: PlayerRegistry, { sourcesRef, pressesRef, callbackRef, stableFramesRef, jumpRef }: MonitorRefs) =>
   (player: PlayerFrame): PlayerMonitor => {
     // Their number is read now, as it may be free again by the time they are released
     const number = registry.numberOf(player.id) ?? 0;
     const report = (event: PlayerMonitorEvent) => {
+      if (pressButton(event.key, event.interaction, pressesRef.current.get(event.key))) return;
       const source = sourcesRef.current.get(event.key);
       if (source) callbackRef.current?.({ ...source, interaction: event.interaction, player: number });
     };
     return new PlayerMonitor(report, stableFramesRef.current, jumpRef.current);
   };
 
-/** A frame with no targets, keeping the given sources, so players who have gone can report what they left. */
-const noTargets = (sources: FrameTargets["sources"]): FrameTargets => ({ targets: {}, sources, regions: new Map() });
+/**
+ * A frame with no targets, keeping the given sources and buttons, so players who have gone can report what they left.
+ */
+const noTargets = (sources: FrameTargets["sources"], presses: FrameTargets["presses"]): FrameTargets => ({
+  targets: {},
+  sources,
+  regions: new Map(),
+  presses,
+});
+
+/** Whether an element is the topmost thing at a mask point, so a part over something covering it doesn't count. */
+const topmostTest =
+  (canvasRect: DOMRect, mask: PlayerFrame, mirrored: boolean) =>
+  (element: Element) =>
+  (point: { x: number; y: number }) => {
+    const { x, y } = screenPointForMaskPoint(point, canvasRect, mask, mirrored);
+    const hit = document.elementFromPoint(x, y);
+    return hit !== null && element.contains(hit);
+  };
 
 /**
  * The targets as one player can reach them: a floor area, or a thick floor item, is out of reach unless they stand on
@@ -159,7 +181,14 @@ const frameTargets = (
 ): FrameTargets => {
   const canvasRect = canvas.getBoundingClientRect();
   const [mask] = players;
-  const result: FrameTargets = { targets: {}, sources: new Map(), regions: new Map() };
+  const topmost = topmostTest(canvasRect, mask, mirrored);
+  const buttons = pressTargets(canvas, mask, { mirrored, key: elementKey, isTopmostAt: topmost });
+  const result: FrameTargets = {
+    targets: { ...buttons.targets },
+    sources: new Map(),
+    regions: new Map(),
+    presses: buttons.elements,
+  };
   for (const rule of rules) {
     if (rule.selector === undefined) {
       const key = `${rule.scope}#${rule.ruleIndex}#anywhere`;
@@ -170,17 +199,12 @@ const frameTargets = (
     const selector = rule.selector;
     for (const element of sceneRoots(rule.scope).flatMap((root) => Array.from(root.querySelectorAll(selector)))) {
       const key = `${rule.scope}#${rule.ruleIndex}#${elementKey(element)}`;
-      const isTopmostAt = (point: { x: number; y: number }) => {
-        const { x, y } = screenPointForMaskPoint(point, canvasRect, mask, mirrored);
-        const hit = document.elementFromPoint(x, y);
-        return hit !== null && element.contains(hit);
-      };
       result.targets[key] = {
         rect: maskRectForElement(element.getBoundingClientRect(), canvasRect, mask, mirrored),
         interactions: rule.interactions,
         threshold: rule.threshold,
         holdMs: rule.holdMs,
-        isTopmostAt: rule.includeCovered ? undefined : isTopmostAt,
+        isTopmostAt: rule.includeCovered ? undefined : topmost(element),
         ...(rule.within !== undefined && { near: nearTarget(element, rule.within, canvas, { mask, mirrored }) }),
       };
       result.sources.set(key, { scope: rule.scope, ruleIndex: rule.ruleIndex, element });
@@ -231,6 +255,27 @@ function useRearmOnReset(
   }, [cameraRules, monitorsRef]);
 }
 
+/**
+ * A layer over the game viewport for the hand markers, made at the first frame and removed with the hook.
+ * ponytail: drawn straight into the DOM each frame, as React would re-render the layout at the camera's frame rate.
+ * @returns the layer for a canvas, made if need be
+ */
+function useHandMarkerLayer() {
+  const heldRef = useRef<{ layer?: HTMLElement }>({});
+  useEffect(() => {
+    const held = heldRef.current;
+    return () => held.layer?.remove();
+  }, []);
+  return useCallback((canvas: HTMLCanvasElement): HTMLElement => {
+    const held = heldRef.current;
+    if (held.layer?.isConnected) return held.layer;
+    const layer = Object.assign(document.createElement("div"), { className: "camera-hand-markers" });
+    canvas.closest(".gameViewport")?.append(layer);
+    held.layer = layer;
+    return layer;
+  }, []);
+}
+
 /** What {@link usePlayerInteractions} gives the layout. */
 interface PlayerInteractions {
   /** The character canvas's element, for converting screen bounds into mask pixels. */
@@ -269,6 +314,8 @@ export function usePlayerInteractions(
   const monitorsRef = useRef(new Map<number, PlayerMonitor>());
   const rulesRef = useRef(cameraRules);
   const sourcesRef = useRef<FrameTargets["sources"]>(new Map());
+  const pressesRef = useRef<FrameTargets["presses"]>(new Map());
+  const markerLayer = useHandMarkerLayer();
   const callbackRef = useRef(onPlayerInteraction);
   const enabledRef = useRef(enabled);
   const onFloorRef = useRef(onFloor);
@@ -299,6 +346,7 @@ export function usePlayerInteractions(
       // While interactions pause nothing has been left, so the monitors are dropped without releasing them
       if (!enabledRef.current || !canvas || !callbackRef.current) {
         monitors.clear();
+        if (canvas) drawHandMarkers(markerLayer(canvas), canvas, [], mirrored);
         return;
       }
 
@@ -306,14 +354,16 @@ export function usePlayerInteractions(
       const frame =
         players.length > 0
           ? frameTargets(canvas, players, rulesRef.current ?? [], scene)
-          : noTargets(sourcesRef.current);
+          : noTargets(sourcesRef.current, pressesRef.current);
       sourcesRef.current = frame.sources;
-      const createMonitor = monitorMaker(registry, { sourcesRef, callbackRef, stableFramesRef, jumpRef });
+      pressesRef.current = frame.presses;
+      drawHandMarkers(markerLayer(canvas), canvas, players, mirrored);
+      const createMonitor = monitorMaker(registry, { sourcesRef, pressesRef, callbackRef, stableFramesRef, jumpRef });
       const update = (monitor: PlayerMonitor, player: PlayerFrame) =>
         monitor.update(player, targetsInReach(frame, player.position), timestamp);
       updateMonitors(monitors, players, update, createMonitor);
     },
-    [canvasRef, mirrored, registry],
+    [canvasRef, mirrored, registry, markerLayer],
   );
 
   return { canvasRef, handlePlayers };

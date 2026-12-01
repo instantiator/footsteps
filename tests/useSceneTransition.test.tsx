@@ -64,8 +64,9 @@ describe("useSceneTransition", () => {
       await advance(LOADING_BAR_DELAY_MS + 200);
       expect(result.current).toMatchObject({ layers: "first", opacity: 1, loading: true, transitioning: true });
 
+      // Told at once, with no poll to wait for
       rerender(options("other", "scene-b", true));
-      await advance(200);
+      await advance(0);
       expect(result.current.loading).toBe(false);
       await advance(SCENE_FADE_MS * 2);
       expect(result.current).toMatchObject({ layers: "other", opacity: 1, transitioning: false });

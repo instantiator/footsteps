@@ -75,6 +75,8 @@ export interface PlayerEffectRun extends EffectRun {
 export class PlayerEffects {
   private readonly effects: ItemEffects;
   private readonly players: PlayerRegistry;
+  /** How to report each running static's end, for when it is stopped rather than running out. */
+  private readonly staticEnds = new WeakMap<PlayerStatic, () => void>();
 
   constructor(effects: ItemEffects, players: PlayerRegistry) {
     this.effects = effects;
@@ -108,10 +110,13 @@ export class PlayerEffects {
     this.restore(id, wrapper);
   }
 
-  /** The wrappers of the chosen players: everyone playing, or the one with this number. */
-  wrappersOf(choice: GamePlayerChoice, number: number): HTMLElement[] {
-    const numbers = choice === "all" ? this.players.playingIds().map((id) => this.players.numberOf(id)) : [number];
-    return numbers.map(wrapperOfNumber).filter(isDefined);
+  /**
+   * The wrappers of the chosen players: everyone playing, or the one who fired the rule. That one is found by their id
+   * where known, as for effects, so a late reward can't reach a newcomer given their number.
+   */
+  wrappersOf(choice: GamePlayerChoice, event: RuleEvent): HTMLElement[] {
+    const ids = choice === "all" ? this.players.playingIds() : [event.playerId ?? this.players.idOf(event.player)];
+    return ids.map((id) => wrapperOfNumber(id === undefined ? undefined : this.players.numberOf(id))).filter(isDefined);
   }
 
   /** Where on screen the centre of a player's body is, given the wrapper around their canvas. */
@@ -167,22 +172,27 @@ export class PlayerEffects {
     };
     const running = new PlayerStatic(settings, performance.now());
     this.players.setStatic(id, running);
+    this.staticEnds.set(running, () => wrapper !== null && run.onEnd(wrapper));
     if (durationMs === "indefinite") return;
     setTimeout(() => {
       if (this.players.staticOf(id) !== running) return; // restored, stopped or started again since
       this.players.setStatic(id, undefined);
+      this.staticEnds.delete(running);
       if (wrapper !== null) run.onEnd(wrapper);
     }, durationMs);
   }
 
-  /** Stops effects on a player: static fades away, and anything else ends at once. */
+  /** Stops effects on a player: static fades away, ending its action once gone, and anything else ends at once. */
   private stop(id: number, wrapper: HTMLElement | null, name: string | undefined): void {
     if (wrapper !== null) this.effects.stop([wrapper], name);
     const running = this.players.staticOf(id);
     if (running === undefined || (name !== undefined && name !== "player-static")) return;
     running.stop(performance.now());
+    const end = this.staticEnds.get(running);
+    this.staticEnds.delete(running);
     setTimeout(() => {
       if (this.players.staticOf(id) === running) this.players.setStatic(id, undefined);
+      end?.();
     }, running.easeMs);
   }
 

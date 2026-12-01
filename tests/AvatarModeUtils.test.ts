@@ -113,6 +113,20 @@ describe("resolveAvatarMode", () => {
     expect(both(CAMERA_OR_MOUSE, { mode: "mouse" })).toBe("camera");
   });
 
+  it("follows the chunk that shows: the camera for a chunk with a camera challenge, then the next chunk's mode", () => {
+    const gameData = gameWithAvatar({ challenges: [CAMERA_OR_MOUSE, { mode: "mouse" }] });
+    gameData.stages[0].challengeChunking = 1;
+    const state = { ...createBlankGameState(gameData), current: { stageId: "stage-1", overviewScene: null } };
+    const modeWith = (firstSolved: boolean) => {
+      const [stage] = state.stages;
+      const challengeStates = stage.challengeStates.map((c, i) => ({ ...c, succeeded: i === 0 && firstSolved }));
+      const solved = { ...state, stages: [{ ...stage, challengeStates }] };
+      return resolveAvatarMode(gameData, getLayeredRenderData(solved, {}, "game")).mode;
+    };
+    expect(modeWith(false)).toBe("camera");
+    expect(modeWith(true)).toBe("mouse");
+  });
+
   it("lets a challenge turn the preview on over a stage that turns it off, and off when none turns it on", () => {
     expect(
       inStage({ game: CAMERA_OR_MOUSE, stage: { preview: false }, challenges: [{ preview: true }] }),

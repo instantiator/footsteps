@@ -5,6 +5,10 @@ import { useNavigate } from "react-router";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
+
+/** Where the browser has no fullscreen, what the button does instead, and how to get the real thing. */
+const FILL_VIEWPORT_HINT =
+  "This browser can't go full screen, so the game fills the window instead. To play without the browser's bars, add this page to your Home Screen and open it from there.";
 import { withoutFocus } from "./logic/GameStateUtils";
 import {
   goTo,
@@ -320,7 +324,7 @@ function RecordButtons() {
  * screen when either applies, and the fullscreen toggle.
  */
 export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
-  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
+  const { isFullscreen, toggle: toggleFullscreen, isFallback } = useFullscreen();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div style={{ ...panelStyle, position: "relative" }}>
@@ -335,7 +339,12 @@ export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
       {menuOpen && <HudMenu {...props} onDone={() => setMenuOpen(false)} />}
       {props.debug && <RecordButtons />}
       <LeaveButtons />
-      <button style={buttonStyle} onClick={toggleFullscreen} aria-pressed={isFullscreen}>
+      <button
+        style={buttonStyle}
+        onClick={toggleFullscreen}
+        aria-pressed={isFullscreen}
+        title={isFallback ? FILL_VIEWPORT_HINT : undefined}
+      >
         {isFullscreen ? "Exit full screen" : "Full screen"}
       </button>
     </div>

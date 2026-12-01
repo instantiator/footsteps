@@ -1,13 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isDefined } from "../../util/ObjectUtils";
 
 /**
  * Keeps the screen awake while `active` is true, when the page is visible and the browser supports
  * the Screen Wake Lock API. The lock is released when the page is hidden or the hook is unmounted,
  * and requested again if the browser releases it while the page is still visible.
+ * @returns true once the browser has no wake lock, or refused one, so the device may sleep
  */
-export const useWakeLock = (active: boolean): void => {
+export const useWakeLock = (active: boolean): boolean => {
   const sentinelRef = useRef<WakeLockSentinel | null>(null);
+  const [mayLapse, setMayLapse] = useState(false);
 
   useEffect(() => {
     if (!active) return;
@@ -24,7 +26,10 @@ export const useWakeLock = (active: boolean): void => {
     const request = async () => {
       if (cancelled || requesting || document.visibilityState !== "visible") return;
       const wakeLock = navigator.wakeLock;
-      if (!isDefined(wakeLock)) return;
+      if (!isDefined(wakeLock)) {
+        setMayLapse(true);
+        return;
+      }
 
       requesting = true;
       try {
@@ -34,6 +39,7 @@ export const useWakeLock = (active: boolean): void => {
           return;
         }
         sentinelRef.current = sentinel;
+        setMayLapse(false);
         // Our own releases clear the ref first; a release the browser makes while still visible is re-requested.
         // ponytail: one request per release, add a backoff if a browser is seen releasing in a loop
         sentinel.addEventListener("release", () => {
@@ -43,6 +49,7 @@ export const useWakeLock = (active: boolean): void => {
         });
       } catch (error) {
         console.warn("Could not keep the screen awake:", error);
+        setMayLapse(true);
       } finally {
         requesting = false;
       }
@@ -64,4 +71,6 @@ export const useWakeLock = (active: boolean): void => {
       release();
     };
   }, [active]);
+
+  return active && mayLapse;
 };

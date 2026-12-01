@@ -91,6 +91,15 @@ on, so changing only the module is not enough.
 - [ ] In Chrome, override the battery to 15% and discharging (DevTools → Sensors, or a stubbed
       `navigator.getBattery`): the low-battery banner shows on `/`, `/game/magic-trifle` and the
       play page, and goes when charging.
+- [ ] In a browser without the Screen Wake Lock API (or with it refused), the play page shows "This device may go to
+      sleep" in the top-left corner, and × dismisses it.
+- [ ] With the camera on, let the device sleep mid-game and wake it: the silhouette comes back within a few seconds,
+      without reloading.
+- [ ] Every game's landing page reminds the player to plug in. With the network off (DevTools → Network → Offline),
+      it also warns that it's offline, and the warning goes when back online.
+- [ ] On an iPhone, Full screen makes the game fill Safari's visible window, and Exit full screen puts it back. Added
+      to the Home Screen and opened from there, the game shows without Safari's bars.
+- [ ] On a phone, the home page shows one or two game tiles per row; on a desktop monitor, no more than six.
 
 ## Bug #16: the segmentation loop keeps running
 
@@ -412,6 +421,9 @@ problem (it runs on the CPU, at about a second a frame, and needs ffmpeg):
 ```sh
 node scripts/recording-fixture.ts <unzipped recording> tests/data/recordings/<name>.json 20.9-23 43-46
 ```
+
+A recording made with `recordingModelFrames=true` gives BodyPix the very pictures the model had (its `inputs/`
+JPEGs), at about 60–180 MB a minute; otherwise each frame is read from the video at its time, to within a frame.
 
 Each frame keeps BodyPix's hand pixels, with their labels, and its pose wrists. `tests/RecordedHands.test.ts` scores
 hand-finding on them; its thresholds sit just below what the current code achieves, so a change that does worse

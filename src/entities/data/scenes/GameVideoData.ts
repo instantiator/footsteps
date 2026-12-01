@@ -20,7 +20,7 @@ export interface GameVideoPassesTrigger {
  * their end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.
  */
 export interface GamePlayAction extends GameActionBase {
-  /** CSS selector for the videos, eg. `#intro`. */
+  /** CSS selector for the videos, eg. `#intro`, or `"event"` for the one the rule fired for. */
   play: string;
   /**
    * Where to play from, in seconds; where they are if left out.
@@ -32,19 +32,19 @@ export interface GamePlayAction extends GameActionBase {
 
 /** Pauses the videos matching a selector. Ends at once. */
 export interface GamePauseAction extends GameActionBase {
-  /** CSS selector for the videos. */
+  /** CSS selector for the videos, or `"event"` for the one the rule fired for. */
   pause: string;
 }
 
 /** Plays paused videos on from where they are. Ends when they reach their end, as `play` does. */
 export interface GameResumeAction extends GameActionBase {
-  /** CSS selector for the videos. */
+  /** CSS selector for the videos, or `"event"` for the one the rule fired for. */
   resume: string;
 }
 
 /** Moves the videos matching a selector to a point, playing or not. Ends at once. */
 export interface GameSeekAction extends GameActionBase {
-  /** CSS selector for the videos. */
+  /** CSS selector for the videos, or `"event"` for the one the rule fired for. */
   seek: string;
   /**
    * The point, in seconds from the start.

@@ -64,6 +64,29 @@ function useCameraStart(
 
   // The shared stream's tracks stop when it is replaced or the camera unmounts
   useEffect(() => () => stream && stopTracks(stream), [stream]);
+
+  useReopenWhenEnded(stream, setStream);
+}
+
+/**
+ * Drops a stream whose camera has stopped, so it starts again: as the page shows after the device has slept, or as the
+ * browser ends the track (eg. the camera was unplugged, or the system took it back).
+ */
+function useReopenWhenEnded(stream: MediaStream | undefined, setStream: CharacterCameraProps["setStream"]): void {
+  useEffect(() => {
+    if (!stream) return;
+    const tracks = stream.getVideoTracks();
+    const reopenIfEnded = () => {
+      if (document.visibilityState !== "visible") return;
+      if (tracks.some((track) => track.readyState === "ended")) setStream(undefined);
+    };
+    document.addEventListener("visibilitychange", reopenIfEnded);
+    tracks.forEach((track) => track.addEventListener("ended", reopenIfEnded));
+    return () => {
+      document.removeEventListener("visibilitychange", reopenIfEnded);
+      tracks.forEach((track) => track.removeEventListener("ended", reopenIfEnded));
+    };
+  }, [stream, setStream]);
 }
 
 /** Captures the player's webcam into a small preview video, for the segmentation to read. */

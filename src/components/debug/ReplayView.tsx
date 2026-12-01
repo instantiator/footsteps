@@ -13,7 +13,7 @@ import { describeRule, rulesAt } from "../../debug/ReplayTimeline";
 import ReplayTimeline from "./ReplayTimeline";
 import type { RecordedFrameEntry } from "../../debug/RecordingFormat";
 
-/** A video file from the recording, as a URL to play, released when the view goes. */
+/** A video (or picture) file from the recording, as a URL to show, released when the view goes. */
 const useVideoUrl = (files: UnzippedRecording["files"], path: string | undefined, type: string) => {
   const url = useMemo(
     () => (path && files[path] ? URL.createObjectURL(new Blob([files[path].slice()], { type })) : undefined),
@@ -168,6 +168,18 @@ function RulesFired({ recording, frame }: { recording: UnzippedRecording["record
   );
 }
 
+/** The picture the model was given for the frame shown, if the recording kept it (`recordingModelFrames`). */
+function ModelInput({ files, path }: { files: UnzippedRecording["files"]; path: string | undefined }) {
+  const url = useVideoUrl(files, path, "image/jpeg");
+  if (!url) return null;
+  return (
+    <figure style={{ margin: 0 }}>
+      <img id="replay-input" src={url} alt="What the model was given" style={{ maxWidth: "100%" }} />
+      <figcaption>The picture the model was given</figcaption>
+    </figure>
+  );
+}
+
 /** The recorded frame shown: when it was, the scenes, and each person the game tracked. */
 function FrameDetails({ recording, frame }: { recording: UnzippedRecording["recording"]; frame?: RecordedFrameEntry }) {
   if (!frame) return <p id="replay-frame">Before the first frame the game processed.</p>;
@@ -211,9 +223,10 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
   const seek = (ms: number) => {
     if (camera.current) camera.current.currentTime = ms / 1000 + 0.001;
   };
-  /** Shows the recorded frame before or after the one shown. */
+  /** Shows the recorded frame before or after the video's, which a step's seek sets at once, before it is drawn. */
   const step = (by: number) => {
-    const next = recording.frames[(frame ? frame.index : -1) + by];
+    const current = camera.current && frameAt(recording, camera.current.currentTime * 1000);
+    const next = recording.frames[(current ? current.index : -1) + by];
     if (next) seek(next.videoMs);
   };
   const shown = `${frame ? frame.index + 1 : 0} / ${recording.frames.length}`;
@@ -251,6 +264,7 @@ export default function ReplayView({ unzipped }: { unzipped: UnzippedRecording }
       </div>
       <ReplayTimeline recording={recording} frame={frame} durationMs={durationMs} onSeek={seek} onStep={step} />
       <FrameDetails recording={recording} frame={frame} />
+      <ModelInput files={files} path={frame?.input} />
     </div>
   );
 }
