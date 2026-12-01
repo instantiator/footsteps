@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 43** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 42** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -358,14 +358,6 @@ With `playerScale` or `motionGain` other than 1, a player is drawn somewhere oth
 but a fall shrinks and clips them about the camera's feet and the drawn position's floor line.
 
 **Act when:** player size or motion gain is used in a game with falls, and the clip shows in the wrong place.
-
-## The bridge's landing is near bridge section 3
-
-Deepening the landing to 0.5 m mats (`60 0 100 32`) leaves its corner about 8 floor units (0.16 m on the default
-floor) from bridge section 3, down from 16. Only the lava's 2 s hold stands in the way of a step across.
-
-**Act when:** a tester skips bridge sections 4 and 5 by stepping across. Move the landing's left edge right, or
-section 3 forward.
 
 ## The scale spike is kept, but not finished
 
