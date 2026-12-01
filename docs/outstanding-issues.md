@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 42** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 30** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -10,45 +10,29 @@ TypeScript 7.0.2 is the latest release, but typescript-eslint 8.74.0 (latest, ch
 
 **Act when:** `npm view typescript-eslint peerDependencies.typescript` accepts 7.x. Then bump `typescript` and run `dev-qual/scripts/check.sh` with a clean cache (`rm -rf node_modules/.tmp`).
 
-## Camera mode is not proven on a physical camera
+## Camera session 3 is owed
 
-The Playwright suite runs the real vision pipeline, but against a fake canvas stream and photos. It does
-not prove that a real webcam works, that a real player is segmented accurately, or that the camera
-permission and preview behave the same in every browser. The manual script in
-[`docs/testing/manual-testing.md`](testing/manual-testing.md) covers those checks.
+Everything since camera session 2 that only real hardware can show is in one session's steps:
+[camera session 3's instructions](testing/sessions/2026-12-XX-camera-session-3.instructions.md). It starts with quick
+questions, as sessions 1 and 2 already showed much of it. It covers:
 
-**Act when:** a game ships with camera mode on, or a tester reports the silhouette or interactions
-behaving differently from the fake-camera suite. Run the manual script on at least two machines, with
-different lighting and a second player, and record the results. Include the vision defaults chosen in
-ADRs 0004 and 0005 (BodyPix MobileNetV1, frames 960 wide, 3 refinement steps, WebGPU, in a worker): check the debug readout shows 2 hands and 2 feet per
-full-length player at 10 fps or more, and compare `?visionModel=movenet` in the same room. Play the rules demo by
-camera too ([the rules demo](testing/manual-testing.md#the-rules-demo) checklist): its covering check and
-selector-based targets are only tested with synthetic frames, and camera play of the demo only through its rules. Check
-the camera feedback work too ([ADRs 0007](ADRs/0007-camera-flicker.md) and [0008](ADRs/0008-jump-detection.md)):
+- camera mode on a real webcam: the vision defaults (2 hands and 2 feet, 10 fps or more, against `movenet`), flicker,
+  trails, fading out, soft edges, and hops and jumps;
+- tracking from behind (record what's found in [ADR 0010](ADRs/0010-player-tracking-from-behind.md), and tune
+  `cameraDepthWindowMs` and `cameraDepthDeadband`);
+- player effects with two players crossing;
+- floor placement's sorting, and floor surfaces on a screen that isn't 16:9;
+- jump and duck's thresholds, and whether a still mouse misses its first obstacles;
+- the setup planner in a real room, with its 2.5D view;
+- the demo's balloons, effects and overview candles;
+- session 2's fixes (G3–G14), each a step, and the bridge's new landing;
+- dialogs by hand;
+- videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
+- debug recordings in Safari, with `recordingModelFrames`;
+- device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 
-- standing still doesn't flicker, walking leaves no trail, and a player who walks out of the picture fades within
-  about a second;
-- the edges look soft rather than jagged;
-- hops on the spot and between two elements fire `jump`, `jump-from` and `jump-onto` for a child and an adult;
-- stepping back and forth fires nothing.
-
-Tune the `VITE_JUMP_*` and `VITE_CAMERA_HOLD_MS` / `VITE_CAMERA_FADE_MS` defaults from what you see, as they are estimates.
-
-Run [the floor and 2.5D scenes](testing/manual-testing.md#the-floor-and-25d-scenes) checklist too: the default
-corners are calculated for an assumed camera, not measured, and whether a calibrated floor lines up, keeps feet green
-at every edge and fits a small floor without cutting anything off can only be seen in a real room.
-
-## Tracking from behind is not proven on a real camera
-
-The game is built for a camera behind the player, but this has only been tested with photos, and only one is from
-behind. It placed no feet, so head and foot interactions and jumps, which use the model's points, may fail from behind.
-The depth settings are estimates, and `cameraFillGaps`'s stray copies are only reproduced with synthetic frames. Their
-likely cause hasn't been confirmed on real footage.
-
-**Act when:** before a game ships with a camera behind the player. Run [From behind](testing/manual-testing.md#from-behind)
-and record the results in [ADR 0010](ADRs/0010-player-tracking-from-behind.md). If feet or heads are found in fewer than
-about 9 frames in 10, compare the other models, then consider the options that ADR lists. Tune `cameraDepthWindowMs` and
-`cameraDepthDeadband` from what you see.
+**Act when:** before a game ships with camera mode, or when a camera, Safari and a phone are next to hand. Remove what
+passes from this list, and give anything that fails its own issue.
 
 ## Only challenge foregrounds can be sorted by depth
 
@@ -80,12 +64,6 @@ proportions (`PoseGeometry.ts`), not the mask.
 
 **Act when:** a game uses `head` interactions with `mediapipe` or `movenet`, and they fire in the wrong place.
 Then measure the head's extent from the mask above the shoulders.
-
-## Player effects are unproven on a real camera
-
-The automated browser tests use one photo at a time, so can't show two people crossing, a person really walking out of shot, or how a filter on a player's canvas feels. See [Player effects](testing/manual-testing.md#player-effects).
-
-**Act when:** before a game ships that uses player effects. Run those checks; if crossing players swap often enough to spoil a game, or stuttering shows, revisit tracking by appearance, or the filter.
 
 ## A stranger can inherit a removed player's note
 
@@ -170,24 +148,6 @@ Floors are saved per camera configuration chosen on the landing page (`cameraKey
 **Act when:** a player reports a misaligned floor after switching cameras, or the landing page starts saving the
 camera a stream really uses. Key floors by the stream's resolved device id instead.
 
-## Floor placement's sorting isn't proven on a real camera
-
-Camera sessions 1 and 2 (`docs/testing/sessions/`) proved on a real camera that positions follow a player across the
-floor, tuned `cameraDepthDeadband` and the depth window, and that items with thickness (the demo's doors) count only a
-player standing near them. Not yet watched: whether players sort in front of and behind items without flicker. The
-checks are in [Floor-placed items, on a real camera](testing/manual-testing.md#floor-placed-items-on-a-real-camera).
-
-**Act when:** a game sorts players among several items at different depths. Walk between them and watch the sorting.
-
-## Floor surfaces aren't checked against a real floor
-
-Camera session 2 played the demo's floors, tiles, pits and bridge on a real, recalibrated floor seen at an angle, and
-standing on them worked. Not yet checked closely: that surfaces line up with the real floor's edges on screens of
-other shapes. The checks are in [Floor surfaces, on a real
-camera](testing/manual-testing.md#floor-surfaces-on-a-real-camera).
-
-**Act when:** a game is played on a screen that isn't 16:9. Run the checks there.
-
 ## Large surface boxes are drawn at a smaller scale
 
 The engine caps a box it sizes at 4096 pixels across or down (`MAX_BOX_PIXELS` in `FloorSurfacePlacement.ts`), and
@@ -214,27 +174,6 @@ spectators, and with them their numbers and `resetOnReturn`.
 
 **Act when:** inference on a real camera stays over about 50 ms a frame with spectators in shot, or a game wants a
 room full of watchers. Then crop to the floor plus a band around it, and keep notes for those who leave the crop.
-
-## Jump and duck's thresholds aren't proven on a real camera
-
-Jump and duck counts a hit as `body-enter` on a snowball (threshold 0.1) or `head-enter` on a bat (0.3), with the
-snowballs at 82% of the scene's height and the bats at 22%. These are first guesses from the photos the browser suite
-uses; it plays the game by mouse.
-
-**Act when:** the first real-camera session. Note whether jumps clear the snowballs and ducks clear the bats (see
-[Landing, progress, and keep-awake](testing/manual-testing.md#landing-progress-and-keep-awake)), and tune the
-thresholds, the lanes' heights and the obstacles' sizes.
-
-## Jump and duck's first obstacles missed by a still mouse: not reproduced
-
-Manual testing (003.00.00) found the first two snowballs and the first two bats passing under a still mouse without
-costing a life. The browser suite couldn't reproduce this, with the pointer parked in a lane before the run or moving
-in it (`tests/browser/jump-and-duck.spec.ts`). It did find that one obstacle could cost several lives, as a pointer
-crossed its edge or the bat's notched outline more than once. Obstacles now pop on a hit, so each costs one life at
-most.
-
-**Act when:** the next manual session. Play a run with a still mouse and note whether the first obstacles still pass
-without a hit, and whether the camera was on, the game full screen, or the mouse untouched since the stage opened.
 
 ## Sample pictures aren't checked against the engine
 
@@ -264,16 +203,6 @@ partycles doesn't always resolve a burst's promise (it pauses while the page is 
 A copy's classes can depend on Handlebars branches its template hasn't rendered yet (Jump and duck's `.jd-bat`), so a scene with a `spawn` skips the "matches nothing" check for its targets, checking only each `spawn` and `into`. A typo in such a scene's targets goes unwarned.
 
 **Act when:** a typo in a spawning scene's target goes unnoticed. Then check its targets against every branch of its templates' markup.
-
-## The setup planner is not checked against a real room
-
-The [setup planner](camera-mode.md#planning-the-space) is tested against its own geometry, and against the default
-floor's derivation, but nobody has yet set a camera up from its recommendation and calibrated the result. Its
-assumptions (a 10% edge inset, 0.1 m headroom, the floor's size limits, a 35° tilt limit) are reasoned, not measured.
-
-**Act when:** someone sets up from the planner. Then calibrate, walk the floor's corners, and compare the calibrated
-corners with where the planner said the floor's edges would fall in the picture. Tune the assumptions' defaults if
-feet or heads leave the picture, or if the floor could have been larger.
 
 ## The LifeCam HD-3000's SD field of view is an estimate
 
@@ -312,25 +241,6 @@ left, when its panel scrolls.
 **Act when:** the calibration panel scrolls on a common laptop screen. Then size it as the landing preview is, with a
 container query.
 
-## Three demo stages aren't proven on a real camera
-
-Camera session 2 proved the bridge and the rings on a real camera. Still owed:
-
-- **Balloons:** hands pop them.
-- **Effects:** the floating items, now at waist height, are within reach of a hand from anywhere on the floor.
-- **Overview:** a hand over a candle's tip lights it.
-
-**Act when:** the next real-camera session. Follow the rules demo checklist in [manual testing](testing/manual-testing.md).
-
-## Debug recordings are unproven in Safari
-
-Camera session 1 (2026-11-23) made seven recordings on a real webcam in Chrome: each video played, and its frames
-matched it well enough to build a test fixture from (`docs/testing/sessions/2026-11-23-camera-session-1.report.md`). Nothing
-yet shows that Safari's MP4 recording and download work.
-
-**Act when:** the game is next played in Safari. Record 10 s in `?debug=true`, download it, and check the video plays
-and `recording.json` lists frames with players.
-
 ## TypeDoc carries a dev-only minimatch advisory
 
 `npm audit` reports one moderate advisory ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)):
@@ -341,16 +251,6 @@ and `glob` through `typescript-json-schema`) were cleared in 004.01.01.
 
 **Act when:** a TypeDoc release accepts `minimatch` 11, or a patched 10.x is published. Then update it and check
 `npm audit` reports 0.
-
-## Camera session 2's fixes aren't checked on a real camera
-
-003.03.07 built session 2's fixes (G3–G14), tested with the fake camera, the mouse and unit tests, and one measured
-on a real recording (the hand at the top edge in R2b). None has been seen on a real camera: hands dropped at the
-edge of an enlarged floor, the stage links' hold, the Near post's mat, the deeper mats and landing, the readouts
-in the corner, the countdown from across the room, the rules on the replay timeline, falls into a pit and onto
-lava, the doors standing in the floor's perspective, and player size set on the calibration page.
-
-**Act when:** camera session 3 is planned; give each a step.
 
 ## A fall's clip follows the camera's feet, not the drawn player's
 
@@ -368,17 +268,6 @@ the floor's edges. Smoothing between the depth follower's steps, and keeping the
 
 **Act when:** a game wants motion gain, or the next camera session: try player size alone first.
 
-## Videos and transitions are unproven on real browsers and a real camera
-
-004.00.01's videos, caching and transitions pass jsdom and Playwright's Chromium, which can't decode H.264 (the
-browser test plays a WebM instead) and has no camera. Still to check by hand: Safari shows the NPC's HEVC
-transparency and draws a video in 3D perspective without flicker; a video with sound plays once the landing page
-was clicked; each transition looks right with real players, including `includePlayers: false`, which lifts the
-players over the cover and so loses their depth sorting against foreground items while it runs; and the rules
-demo's Videos stage plays as intended (the view screen with two players, the NPC's mat from in front and behind).
-
-**Act when:** camera session 3, or before a game ships video. Add the Videos stage to the session's instructions.
-
 ## No mask at playback for browsers without transparent video
 
 A transparent video needs WebM VP9 (Chrome, Edge, Firefox) or HEVC with alpha (Safari), and HEVC with alpha can only
@@ -387,12 +276,3 @@ be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari show
 
 **Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
 mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
-
-## Device notices and resuming after sleep are unproven on real devices
-
-004.01.01's wake-lock notice, the camera reopening after the device sleeps, the landing page's offline warning and the
-iPhone fullscreen fallback are tested in jsdom and headless Chromium only. The vision model reloads with the new
-stream, but a WebGPU device lost during sleep hasn't been seen.
-
-**Act when:** the next session on a phone or tablet, or a laptop that sleeps mid-game. Run the checks in
-[Landing, progress, and keep-awake](testing/manual-testing.md#landing-progress-and-keep-awake).
