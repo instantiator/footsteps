@@ -1,4 +1,6 @@
-/** What the setup planner keeps between visits: the form's numbers, the assumptions, and the webcam chosen. */
+import type { GameSceneMode } from "../../entities/data/scenes/GameSceneData";
+
+/** What the setup planner keeps between visits: the form's numbers, the assumptions, the webcam and the screen view. */
 export interface SavedPlanner {
   /** The form's values that were filled in, by field. */
   values: Record<string, number>;
@@ -6,6 +8,8 @@ export interface SavedPlanner {
   constants: Record<string, number>;
   /** The webcam chosen, as its index in the planner's list. */
   webcam: number;
+  /** Which kind of game the screen view shows. */
+  view: GameSceneMode;
 }
 
 /** The local storage key that holds the planner's {@link SavedPlanner}. */
@@ -22,11 +26,13 @@ export const loadPlanner = (): SavedPlanner | undefined => {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(PLANNER_KEY) ?? "null");
     if (typeof saved !== "object" || saved === null) return undefined;
-    const webcam = "webcam" in saved && Number.isInteger(saved.webcam) ? Number(saved.webcam) : 0;
+    const field = new Map<string, unknown>(Object.entries(saved));
+    const webcam = field.get("webcam");
     return {
-      values: numbersIn("values" in saved ? saved.values : undefined),
-      constants: numbersIn("constants" in saved ? saved.constants : undefined),
-      webcam,
+      values: numbersIn(field.get("values")),
+      constants: numbersIn(field.get("constants")),
+      webcam: Number.isInteger(webcam) ? Number(webcam) : 0,
+      view: field.get("view") === "2.5D" ? "2.5D" : "2D",
     };
   } catch {
     return undefined;

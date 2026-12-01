@@ -1,3 +1,4 @@
+import { sceneBox } from "../camera/FloorGeometry";
 import type { SetupConstants, SetupInputs, SetupResult } from "./SetupCalculations";
 
 /**
@@ -198,4 +199,44 @@ export const screenScene = (plan: SetupResult, inputs: SetupInputs, constants: S
     lines: [...room.flatMap(lineOf("room")), ...players.flatMap(lineOf("player"))],
     floor: floor.length === corners.length ? floor : undefined,
   };
+};
+
+/** How a 2.5D game shows the camera's picture: cropped to the floor's width and depth, filling the scene box. */
+export interface SceneCrop {
+  /** The part of the picture shown, in the picture's screen coordinates as {@link screenScene} lays it out. */
+  clip: ScreenRect;
+  /** Where that part shows on the screen. */
+  box: ScreenRect;
+  /** An SVG transform that moves the picture's crop onto the box, flipped like a mirror if asked. */
+  transform: string;
+}
+
+/**
+ * The 2.5D game's view of the picture: the floor's crop (as `floorCrop` takes it from the floor's corners, within the
+ * picture) in the
+ * scene box (`sceneBox`), mirrored when the camera choice is. Undefined when the floor isn't wholly in front of the
+ * camera.
+ */
+export const sceneCrop = (
+  { picture, floor }: ScreenScene,
+  { screenWidth, screenHeight }: SetupConstants,
+  mirrored: boolean,
+): SceneCrop | undefined => {
+  if (!floor) return undefined;
+  const [xs, ys] = [floor.map(([x]) => x), floor.map(([, y]) => y)];
+  const [left, right] = [Math.max(picture.x, Math.min(...xs)), Math.min(picture.x + picture.width, Math.max(...xs))];
+  const bottom = Math.min(picture.y + picture.height, Math.max(...ys));
+  const clip = { x: left, y: picture.y, width: right - left, height: bottom - picture.y };
+  const fraction = sceneBox(screenWidth / screenHeight, clip.width / clip.height);
+  const box = {
+    x: fraction.left * screenWidth,
+    y: fraction.top * screenHeight,
+    width: (fraction.right - fraction.left) * screenWidth,
+    height: (fraction.bottom - fraction.top) * screenHeight,
+  };
+  const scale = box.width / clip.width;
+  const transform = mirrored
+    ? `translate(${box.x + box.width} ${box.y}) scale(${-scale} ${scale}) translate(${-clip.x} ${-clip.y})`
+    : `translate(${box.x} ${box.y}) scale(${scale}) translate(${-clip.x} ${-clip.y})`;
+  return { clip, box, transform };
 };

@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 53** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 52** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -319,14 +319,6 @@ assumptions (a 10% edge inset, 0.1 m headroom, the floor's size limits, a 35° t
 **Act when:** someone sets up from the planner. Then calibrate, walk the floor's corners, and compare the calibrated
 corners with where the planner said the floor's edges would fall in the picture. Tune the assumptions' defaults if
 feet or heads leave the picture, or if the floor could have been larger.
-
-## The setup planner's screen view shows the whole picture
-
-The planner's screen view shows the camera's whole picture, unmirrored, as a 2D scene does. A 2.5D scene crops it to
-the floor's width and mirroring flips it, so the view is only a guide to what a 2.5D game shows.
-
-**Act when:** someone is misled by the difference. Then crop the view to the scene box (`FloorGeometry.ts`) for a
-2.5D game, and add a mirror setting.
 
 ## The LifeCam HD-3000's SD field of view is an estimate
 

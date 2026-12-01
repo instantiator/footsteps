@@ -32,13 +32,15 @@ describe("SetupPlanner between visits", () => {
     fireEvent.change(field(/Room length/), { target: { value: "3.5" } });
     fireEvent.change(field(/Highest camera/), { target: { value: "1.9" } });
     fireEvent.change(screen.getByLabelText("Known webcam"), { target: { value: "2" } });
-    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ webcam: 2 }));
+    fireEvent.click(screen.getByLabelText("a 2.5D game"));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ webcam: 2, view: "2.5D" }));
 
     cleanup();
     visit();
     await waitFor(() => expect(field(/Room length/).value).toBe("3.5"));
     expect(field(/Highest camera/).value).toBe("1.9");
     expect(screen.getByLabelText<HTMLSelectElement>("Known webcam").value).toBe("2");
+    expect(screen.getByLabelText<HTMLInputElement>("a 2.5D game").checked).toBe(true);
   });
 
   it("starts with the defaults when what's saved can't be read", async () => {

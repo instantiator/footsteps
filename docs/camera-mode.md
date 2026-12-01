@@ -154,8 +154,9 @@ height and distance, with a worked example from the planner's defaults); "How it
 Below the drawing, a wireframe shows what the screen will show: the camera's picture of the room's floor, walls and
 ceiling edges, with the game floor shaded, the tallest player at its front and back, and the picture's edge kept clear
 for tracking dashed. The picture is fitted to a screen whose size is one of the assumptions, by default a 55-inch
-16:9 television's picture (1.22 m × 0.68 m, as on the Samsung Frame 55"). It is the camera's whole picture,
-unmirrored, as a 2D scene shows it; a 2.5D scene crops it to the floor.
+16:9 television's picture (1.22 m × 0.68 m, as on the Samsung Frame 55"). A switch shows it as a 2D game does, the
+camera's whole picture, unmirrored; or as a 2.5D game does, cropped to the floor's width and depth and filling the
+scene box, mirrored when the game's camera choice is. The planner keeps the switch's setting with its values.
 
 The recommendation is the largest floor that:
 

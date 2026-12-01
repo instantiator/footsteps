@@ -14,6 +14,7 @@ import {
 } from "../components/setup/SetupCalculations";
 import { loadPlanner, numbersIn, savePlanner } from "../components/setup/SetupPlannerStore";
 import { SETUP_WEBCAMS, startingWebcam, type SetupWebcam } from "../components/setup/SetupWebcams";
+import type { GameSceneMode } from "../entities/data/scenes/GameSceneData";
 import "../components/landing/GamePanel.css";
 import "./SetupPlanner.css";
 
@@ -112,9 +113,9 @@ const inputsOf = ({ measuredDistance, measuredWidth, ...values }: FormValues): S
 const metres = (value: number) => `${value.toFixed(2)} m`;
 
 /**
- * Starts with the values saved on the last visit, unless the landing page names the game's camera; otherwise with
+ * Starts with the values (and screen view) saved on the last visit, unless the landing page names the game's camera; otherwise with
  * the camera the game uses, once it's known, filling in its values. Saves the values as they change, once loaded.
- * @returns the camera chosen in the dropdown, and a way to change it
+ * @returns the camera chosen in the dropdown, and the screen view, with ways to change them
  */
 const useStartingValues = (
   values: FormValues,
@@ -124,6 +125,7 @@ const useStartingValues = (
 ) => {
   const [searchParams] = useSearchParams();
   const [index, setIndex] = useState(0);
+  const [view, setView] = useState<GameSceneMode>("2D");
   // Nothing is saved until the saved values are read, so the defaults shown first don't overwrite them
   const loaded = useRef(false);
   const query = searchParams.toString();
@@ -136,6 +138,7 @@ const useStartingValues = (
         setValues(saved.values);
         setConstants((old) => ({ ...old, ...pick(saved.constants, Object.keys(old)) }));
         setIndex(saved.webcam in SETUP_WEBCAMS ? saved.webcam : 0);
+        setView(saved.view);
         return;
       }
       const webcam = await startingWebcam(params);
@@ -151,9 +154,11 @@ const useStartingValues = (
     };
   }, [query, setValues, setConstants]);
   useEffect(() => {
-    if (loaded.current) savePlanner({ values: numbersIn(values), constants: numbersIn(constants), webcam: index });
-  }, [values, constants, index]);
-  return { index, setIndex };
+    if (loaded.current) {
+      savePlanner({ values: numbersIn(values), constants: numbersIn(constants), webcam: index, view });
+    }
+  }, [values, constants, index, view]);
+  return { webcam: { index, setIndex }, view, setView };
 };
 
 /** Only the given keys of a record. */
@@ -167,7 +172,7 @@ const pick = (record: Record<string, number>, keys: string[]): Record<string, nu
 export default function SetupPlanner() {
   const [values, setValues] = useState<FormValues>(DEFAULT_SETUP_INPUTS);
   const [constants, setConstants] = useState<SetupConstants>(DEFAULT_SETUP_CONSTANTS);
-  const webcam = useStartingValues(values, setValues, constants, setConstants);
+  const { webcam, view, setView } = useStartingValues(values, setValues, constants, setConstants);
   const inputs = useMemo(() => inputsOf(values), [values]);
   const plan = useMemo(() => {
     try {
@@ -200,7 +205,7 @@ export default function SetupPlanner() {
               <Results plan={plan} />
               <div className="game-panel">
                 <SetupIllustration plan={plan} inputs={inputs} />
-                <SetupScreenView plan={plan} inputs={inputs} constants={constants} />
+                <SetupScreenView plan={plan} inputs={inputs} constants={constants} view={view} onView={setView} />
               </div>
             </>
           )}
