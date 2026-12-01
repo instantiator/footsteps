@@ -46,7 +46,7 @@ import {
 import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
-import { useWakeLock } from "./WakeLockHook";
+import WakeLockNotice from "./WakeLockNotice";
 import { loadCameraChoice } from "../camera/CameraChoice";
 import { cameraKeyOf, loadFloorSize } from "../camera/FloorCalibration";
 import { DEFAULT_FLOOR_SIZE, floorScale } from "../camera/FloorSize";
@@ -396,7 +396,6 @@ export default function Game() {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGameFeedback(reducedMotion);
   useTitleScreenKeys();
-  useWakeLock(!gameState.stages.every((stage) => stage.completion === "completed"));
 
   const onAnswer = useAnswerHandler();
   const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
@@ -423,6 +422,7 @@ export default function Game() {
       }}
     >
       <GameStylesheets />
+      <WakeLockNotice active={!gameState.stages.every((stage) => stage.completion === "completed")} />
       <div
         id="reward-element"
         style={{ position: "absolute", top: "50vh", left: "50vw", width: 0, height: 0, pointerEvents: "none" }}

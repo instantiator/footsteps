@@ -137,21 +137,29 @@ While a game is open, visible, and not complete, `useWakeLock` requests a screen
 Screen Wake Lock API. It releases the lock when the game completes, the tab is hidden, or the game
 unmounts, and reacquires it when the tab becomes visible again, or when the browser releases it
 while the tab is still visible (for example on entering a battery saver mode). The API is not
-available in every browser; when it is missing or refuses the request, the game logs a warning and
-carries on without a lock.
+available in every browser; when it is missing or refuses the request, the game logs a warning, shows a small notice
+in the top-left corner that the device may sleep (which the player can dismiss), and carries on without a lock.
+Keeping the device awake is then up to the player: there is no workaround such as a looping video.
+
+If the device sleeps anyway, the camera is opened again as the page shows: `CharacterCamera` drops a stream whose
+track has ended (on `visibilitychange`, or the track's own `ended`), and the vision model, which is held only while
+there is a stream, loads again with the new one.
 
 ## Low battery warning
 
 `BatteryWarning`, rendered by the root route, shows a banner on every page when the battery is at or
 below 20% and not charging, so a game isn't cut short by the device shutting down. It uses the
 Battery Status API, which only Chromium browsers (Chrome, Edge, Android) provide; elsewhere it shows
-nothing.
+nothing. So that every player is told, a game's landing page also reminds them to plug the device in, and warns while
+the browser is offline (`LandingNotices`).
 
 ## The HUD
 
 The HUD sits at the top right of every game, over the scenes, kept small so it covers little of them: **Menu**,
 **Close challenge** (while a stage is open), **To title** (when the game has a title screen that isn't showing), and
-**Full screen**. Menu opens a panel below it, which closes again after any of its actions:
+**Full screen**. Where the browser has no fullscreen (iPhone Safari), Full screen makes the game fill the visible
+window instead, and its tooltip suggests adding the page to the Home Screen, which opens it without the browser's
+bars. Menu opens a panel below it, which closes again after any of its actions:
 
 | Control                          | What it does                                                                                                                                                                                                                                                    |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -190,6 +198,8 @@ unlocked.
 | `src/entities/state/GameStateStorage.ts`           | Versioned local-storage projection, validation, and clearing                         |
 | `src/providers/GameStateProvider.tsx`              | Loads saved progress and saves each change                                           |
 | `src/components/core/WakeLockHook.ts`              | Screen wake lock lifecycle                                                           |
+| `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                          |
+| `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                              |
 | `src/components/core/HeadsUpDisplay.tsx`           | The HUD's controls                                                                   |
 | `src/components/core/logic/HudNavigation.ts`       | What Go to and Reset offer, and where each entry leads                               |
 | `src/components/core/BatteryWarning.tsx`           | Low-battery banner on every page                                                     |

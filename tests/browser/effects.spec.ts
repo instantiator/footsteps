@@ -122,6 +122,8 @@ test("a move in a second column still places its centre by the whole scene", asy
       scenes: [
         {
           ...scene,
+          // Only one challenge shown together may turn the camera on
+          avatar: { mode: "mouse" as const },
           component: {
             ...scene.component,
             foregroundTemplate: {
