@@ -174,7 +174,7 @@ function ModelInput({ files, path }: { files: UnzippedRecording["files"]; path: 
   if (!url) return null;
   return (
     <figure style={{ margin: 0 }}>
-      <img id="replay-input" src={url} alt="The picture the model was given" style={{ maxWidth: "100%" }} />
+      <img id="replay-input" src={url} alt="What the model was given" style={{ maxWidth: "100%" }} />
       <figcaption>The picture the model was given</figcaption>
     </figure>
   );

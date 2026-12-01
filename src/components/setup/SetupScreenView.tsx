@@ -92,14 +92,15 @@ function ScreenCaption({
 }) {
   return (
     <figcaption>
-      <span className="setup-screen-modes" role="group" aria-label="Show the screen of">
+      <fieldset className="setup-screen-modes">
+        <legend>Show the screen of</legend>
         {(["2D", "2.5D"] as const).map((mode) => (
           <label key={mode}>
             <input type="radio" name={`${id}-view`} checked={view === mode} onChange={() => onView(mode)} />
             {mode === "2D" ? "a 2D game" : "a 2.5D game"}
           </label>
         ))}
-      </span>{" "}
+      </fieldset>{" "}
       On a {metres(screenWidth)} × {metres(screenHeight)} screen,{" "}
       {cropped
         ? `as a 2.5D game shows it: cropped to the floor${mirrored ? ", and mirrored, as the game's camera is" : ""}`
