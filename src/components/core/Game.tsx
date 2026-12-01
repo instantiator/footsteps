@@ -141,7 +141,7 @@ const rewardsFor = (
 ): ShownReward[] | undefined => {
   const selector = "reward" in effect ? effect.target : undefined;
   const choice = "reward" in effect ? effect.players : undefined;
-  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event.player) : [];
+  const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event) : [];
   const elements = isDefined(choice)
     ? players.length > 0
       ? players

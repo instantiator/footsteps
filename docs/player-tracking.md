@@ -10,7 +10,9 @@ Each player has their own canvas in their own wrapper, kept by player id. Depth,
 
 ## Player numbers
 
-Tracker ids only ever grow, so each tracked person also takes the lowest free number from 1, keeps it while they are known, and frees it when they go. `N` in `.player-N`, and `event.player`, are this number. `event.player` is `0` when no player fired the rule.
+Tracker ids only ever grow, so each tracked person also takes the lowest free number from 1, keeps it while they are known, and frees it when they go. `N` in `.player-N`, and `event.player`, are this number. `event.player` is `0` when no player fired the rule. Effects and rewards on the `"triggering"` player find them by their player id, which is never reused, so one that
+starts after a delay can't reach someone who has since taken a departed player's number. A `.player-N` selector means
+whoever has that number when it is used.
 
 ## Choosing players
 

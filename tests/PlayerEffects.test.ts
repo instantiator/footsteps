@@ -176,9 +176,17 @@ describe("PlayerEffects", () => {
     it("leaves spectators out of all, for effects and their wrappers", () => {
       const { players, ids, effects } = withPlayers(2);
       players.setSpectators(new Set([ids[1]]));
-      expect(effects.wrappersOf("all", 0)).toEqual([wrapperOf(1)]);
+      expect(effects.wrappersOf("all", NO_EVENT)).toEqual([wrapperOf(1)]);
       effects.play({ ...fall, players: "all" }, run({ event: NO_EVENT }));
       expect(ids.map((id) => players.stateOf(id))).toEqual(["leaving", "active"]);
+    });
+
+    it("finds the triggering player's wrapper by their id, not a number since reused", () => {
+      const { ids, effects } = withPlayers(2);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 2, playerId: ids[0] })).toEqual([wrapperOf(1)]);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 1, playerId: 999 })).toEqual([]);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 2 })).toEqual([wrapperOf(2)]);
+      expect(effects.wrappersOf("triggering", NO_EVENT)).toEqual([]);
     });
 
     it("does nothing with nobody there", () => {
