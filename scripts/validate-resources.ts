@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { compileGameRules } from "../src/components/core/logic/GameRuleCompile.ts";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameRepository } from "../src/entities/GameRepository";
 import {
@@ -9,12 +10,14 @@ import {
   type CheckOptions,
   type CheckResult,
   type FileExists,
+  type ResourceProblem,
   type UrlRequest,
 } from "./resource-checks.ts";
 
+// The rule compile is the app's own code, so the script needs scripts/resolve-ts.ts to import it
 const USAGE = `Usage:
-  node scripts/validate-resources.ts game <game.json> [--site-root <dir>] [--repository-root <dir>] [--skip-urls]
-  node scripts/validate-resources.ts repository <repository.json> [--site-root <dir>] [--repository-root <dir>] [--skip-urls]`;
+  node --import ./scripts/resolve-ts.ts scripts/validate-resources.ts game <game.json> [--site-root <dir>] [--repository-root <dir>] [--skip-urls]
+  node --import ./scripts/resolve-ts.ts scripts/validate-resources.ts repository <repository.json> [--site-root <dir>] [--repository-root <dir>] [--skip-urls]`;
 
 type Mode = "game" | "repository";
 
@@ -110,6 +113,16 @@ const request: UrlRequest = async (url) => {
   return { ok: response.ok, status: response.status, statusText: response.statusText };
 };
 
+/** The rule compile's error for a game that wouldn't load, as the game finds it when it loads. */
+const ruleProblems = (game: GameData, path: string): ResourceProblem[] => {
+  try {
+    compileGameRules(game);
+    return [];
+  } catch (error) {
+    return [{ path, message: `won't load: ${error instanceof Error ? error.message : String(error)}` }];
+  }
+};
+
 /** "1 problem", "2 problems". */
 const count = (value: number, noun: string): string => `${value} ${noun}${value === 1 ? "" : "s"}`;
 
@@ -146,10 +159,15 @@ async function main(): Promise<number> {
   };
 
   const data = await readJson(args.file);
+  const games =
+    args.mode === "repository"
+      ? Object.entries(isData(data, isRepository, args.file).games).map(([id, game]) => ({ game, path: `games.${id}` }))
+      : [{ game: isData(data, isGame, args.file), path: "game" }];
   const checked =
     args.mode === "repository"
       ? await checkRepository(isData(data, isRepository, args.file), options)
       : await checkGame(isData(data, isGame, args.file), options);
+  checked.problems.push(...games.flatMap(({ game, path }) => ruleProblems(game, path)));
 
   report(checked, options);
   return checked.problems.length === 0 ? 0 : 1;

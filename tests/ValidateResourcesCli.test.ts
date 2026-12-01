@@ -7,6 +7,7 @@ import type { GameData, GameResourceDefinitions } from "../src/entities/data/Gam
 import type { GameRepository } from "../src/entities/GameRepository";
 
 const CLI = resolve("scripts/validate-resources.ts");
+const RESOLVE_TS = resolve("scripts/resolve-ts.ts");
 
 interface RunResult {
   status: number | null;
@@ -16,7 +17,7 @@ interface RunResult {
 
 /** Runs the CLI in a child process, as the shell scripts and users do. */
 const runCli = (args: string[], env: NodeJS.ProcessEnv = {}): RunResult => {
-  const result = spawnSync(process.execPath, [CLI, ...args], {
+  const result = spawnSync(process.execPath, ["--import", RESOLVE_TS, CLI, ...args], {
     encoding: "utf8",
     env: { ...process.env, GITHUB_ACTIONS: "", ...env },
   });
@@ -118,6 +119,35 @@ describe("validate-resources CLI", () => {
       const inActions = runCli(args, { GITHUB_ACTIONS: "true" });
       expect(inActions.stdout).toContain(
         "::warning title=Game data::resources.media.target: http://127.0.0.1:1/media.mp3",
+      );
+    });
+  });
+
+  it("fails a game that wouldn't load, as two challenges shown together can both turn the camera on", () => {
+    withTempDir((dir) => {
+      const camera = (id: string) => ({
+        id,
+        scenes: [
+          {
+            purpose: "challenge-in-progress" as const,
+            avatar: { mode: "camera" as const },
+            component: { type: "scroll" as const, data: {}, contents: [] },
+          },
+        ],
+        solution: { answers: [] },
+      });
+      const repository = join(dir, "repository.json");
+      writeFixture(repository, {
+        games: {
+          two: gameWith({ stages: [{ id: "s", challengeChunking: 2, challenges: [camera("a"), camera("b")] }] }),
+        },
+      });
+
+      const result = runCli(["repository", repository, "--site-root", dir, "--skip-urls"]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        'games.two: won\'t load: stages[0] (s): challenges "a" and "b" are shown together',
       );
     });
   });

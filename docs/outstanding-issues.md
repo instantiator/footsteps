@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 58** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 57** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -499,16 +499,6 @@ told when they arrive.
 
 **Act when:** the wait visibly lags a download's end. Have `useSceneResources` resolve a promise the transition
 awaits.
-
-## The validator doesn't run the rule compile
-
-The load-time checks in `GameRuleCompile.ts` (rules, expressions, and since 004.01.01 at most one camera challenge per
-chunk) run when a game loads, and over the local repository in `GameEffectCompile.test.ts`, but not in
-`validate-game.sh`: the compile's imports have no `.ts` extensions, which the validator's plain-Node scripts need.
-A game outside this repository finds out only when it loads.
-
-**Act when:** [prompt 983](prompts/983.00.00.prompt%20-%20template%20validation%20and%20schema.md) is planned, or a
-game outside this repository is validated. Then make the compile importable by the validator, and run it there.
 
 ## Device notices and resuming after sleep are unproven on real devices
 

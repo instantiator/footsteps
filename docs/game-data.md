@@ -1,6 +1,6 @@
 # Game data
 
-A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON inside a [game repository](game-repository-data.md). Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, and that its resource files, templates and resource names can load. Mistakes in a game's [rules](#rules-and-state) are reported when it loads, and `npm test` checks the rules of every game in the local repository.
+A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON inside a [game repository](game-repository-data.md). Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, that its resource files, templates and resource names can load, and that its [rules](#rules-and-state) compile, as the game checks them when it loads.
 
 ## Structure
 

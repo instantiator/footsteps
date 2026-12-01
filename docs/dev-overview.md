@@ -164,7 +164,8 @@ flowchart LR
 Both scripts check a data file against its JSON schema, then check that everything it names can load:
 
 - every `resources` target and scene template source: `local` paths under the site root (`public/`), `relative` paths beside the repository, and `url`s with an HTTP request (10 second timeout);
-- every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`.
+- every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`;
+- the game's rules compile, as the game checks them when it loads (`GameRuleCompile.ts`): expressions, effects, and how challenges shown together are set up. The script imports the app's code, whose imports leave off `.ts`, so the shell scripts load `scripts/resolve-ts.ts` with `node --import` to add it.
 
 Problems are printed with the field's JSON path and the resolved file or URL, and the script exits non-zero. A `url` resource whose host answers with an error status is a problem; one whose host can't be reached at all (offline, or an outage) is a warning, which doesn't fail validation. In GitHub Actions, warnings are also printed as annotations, so they show on the run's summary. Add `--skip-urls` to check local files only.
 
