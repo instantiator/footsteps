@@ -1,5 +1,6 @@
 import _ from "lodash";
 import type { GameAction, GameTrigger } from "../../../entities/data/scenes/GameSceneData";
+import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import type { DelayedAction, FiredRule, GameState, RunningAction, SceneScope } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
 import { sceneRun } from "./GameStateUtils";
@@ -15,6 +16,7 @@ import {
   queueSpawn,
   queueVisualEffect,
   timeOf,
+  withEventVideo,
   type GameGroupAction,
   type RuleEnvironment,
   type RuleEvent,
@@ -97,9 +99,24 @@ const play = (
     const queued = "effect" in action ? queueVisualEffect(run, state, action, at) : queueSpawn(run, state, action, at);
     return isDefined(queued) ? [queued, false] : [state, true];
   }
-  if (isMediaAction(action)) return [queueOnScreen(run, state, action, { where, actionId }), false];
+  if (isMediaAction(action)) return queueMedia(run, state, action, { where, actionId });
   if ("raise" in action) return [fireEverywhere(run.env, state, raisedPick(action.raise, run.event), where), true];
   return [applyAction(run, state, action, where), true];
+};
+
+/**
+ * Queues a video or resource action for the screen, with `"event"` worked out; one that can't be (after logging) ends
+ * at once.
+ * @returns the state, and whether the action has already ended
+ */
+const queueMedia = (
+  run: RuleRun,
+  state: GameState,
+  action: GameMediaAction,
+  at: { where: string; actionId?: number },
+): [GameState, boolean] => {
+  const media = withEventVideo(run, action, at.where);
+  return isDefined(media) ? [queueOnScreen(run, state, media, at), false] : [state, true];
 };
 
 /** Whether something waits on an action ending, so it needs a record while it runs. (A group waits on its own.) */

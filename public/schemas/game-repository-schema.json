@@ -1138,7 +1138,7 @@
                     "type": "string"
                 },
                 "pause": {
-                    "description": "CSS selector for the videos.",
+                    "description": "CSS selector for the videos, or `\"event\"` for the one the rule fired for.",
                     "type": "string"
                 }
             },
@@ -1167,7 +1167,7 @@
                     "type": "string"
                 },
                 "play": {
-                    "description": "CSS selector for the videos, eg. `#intro`.",
+                    "description": "CSS selector for the videos, eg. `#intro`, or `\"event\"` for the one the rule fired for.",
                     "type": "string"
                 }
             },
@@ -1798,7 +1798,7 @@
                     "type": "string"
                 },
                 "resume": {
-                    "description": "CSS selector for the videos.",
+                    "description": "CSS selector for the videos, or `\"event\"` for the one the rule fired for.",
                     "type": "string"
                 }
             },
@@ -2263,7 +2263,7 @@
                     "type": "string"
                 },
                 "seek": {
-                    "description": "CSS selector for the videos.",
+                    "description": "CSS selector for the videos, or `\"event\"` for the one the rule fired for.",
                     "type": "string"
                 },
                 "skipPasses": {

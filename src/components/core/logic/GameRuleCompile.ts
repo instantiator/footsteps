@@ -309,7 +309,7 @@ const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek"];
 /** Checks the selector of the videos an action acts on, if it is a video action. */
 const checkVideoSelector = (action: GameAction, where: string): void => {
   const [key, selector] = Object.entries(action).find(([name]) => VIDEO_KEYS.includes(name)) ?? [];
-  if (typeof selector === "string") checkSelector(selector, `${where}.${key}`);
+  if (typeof selector === "string" && selector !== EVENT_TARGET) checkSelector(selector, `${where}.${key}`);
 };
 
 /** An action's times that are expressions: its delay, and an effect's duration and loop length. */
@@ -350,9 +350,13 @@ const actionSources = (
   return times;
 };
 
-/** Whether an action targets the element its rule fired for, as a target, the copies to despawn, or where to spawn. */
+/**
+ * Whether an action targets the element its rule fired for, as a target, the copies to despawn, where to spawn, or the
+ * videos to play, pause, resume or seek.
+ */
 const targetsEvent = (action: GameAction): boolean =>
   ("target" in action && action.target === EVENT_TARGET) ||
+  Object.entries(action).some(([name, value]) => VIDEO_KEYS.includes(name) && value === EVENT_TARGET) ||
   ("despawn" in action && action.despawn === EVENT_TARGET) ||
   ("into" in action && action.into === EVENT_TARGET);
 

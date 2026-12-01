@@ -340,6 +340,12 @@ describe("the camera when the game loads", () => {
       expect(twoCameras(1)).not.toThrow();
     });
 
+    it('lets a video action target "event" only from a trigger with an element', () => {
+      const playEvent = (on: GameRule["on"]) => () => compileGameRules(gameWith([{ on, do: [{ play: "event" }] }]));
+      expect(playEvent({ interact: ["click"], target: "video" })).not.toThrow();
+      expect(playEvent({ start: true })).toThrow("rules[0]");
+    });
+
     it("warns of a typed answer in a dialog the camera can be on for, and not in one played by mouse", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       const withAnswer = (avatar: GameSceneAvatarData) => {

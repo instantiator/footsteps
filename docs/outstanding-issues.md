@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 45** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 43** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -247,12 +247,6 @@ validator finds nothing wrong with any of them, and the docs quote them exactly.
 a sample changes. Then run `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh sample-screenshots` and look at the
 pictures.
 
-## A stopped `player-static` doesn't end its action
-
-A named or grouped effect ends as it first finishes or is cut short on one of its elements or players. Stopping an indefinite `player-static` fades it out without telling the action, so a series waiting on it waits until its scene ends. The first player to finish also ends an effect on several players, as they start together and last as long.
-
-**Act when:** a game puts an indefinite `player-static` in a series and stops it, or plays a player effect whose players finish at different times. Then report the static's stop as an end, and count each chosen player's end.
-
 ## A reward's end is capped at 2.5 s
 
 partycles doesn't always resolve a burst's promise (it pauses while the page is hidden, and in headless Chromium it never resolved), so a named or grouped `reward` ends at `REWARD_END_MS` (2500 ms, `src/components/core/Game.tsx`) if its burst hasn't finished first.
@@ -401,13 +395,6 @@ be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari show
 
 **Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
 mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
-
-## Video actions can't target the element a rule fired for
-
-`play`, `pause`, `resume` and `seek` take a CSS selector; `"event"` isn't resolved for them, as it is for effects.
-
-**Act when:** a rule needs to play whichever of several videos a player touched. Resolve `"event"` as
-`resolveEventTarget` does for effects, and allow it in the compile check.
 
 ## Device notices and resuming after sleep are unproven on real devices
 

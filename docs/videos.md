@@ -101,7 +101,7 @@ A `when` rule fires as its expression becomes true. As state updates only a few 
 
 ### Actions
 
-Each takes a CSS selector for the videos in the rule's scene, except `load` and `unload`, which name a resource.
+Each takes a CSS selector for the videos in the rule's scene, except `load` and `unload`, which name a resource. `"event"` instead of a selector means the video the rule fired for (it needs an `id`), so one rule can play whichever of several videos a player touched: `{ "on": { "interact": ["click"], "target": "video" }, "do": [{ "play": "event" }] }`.
 
 | Action                                           | Does                                                                                              | Ends                                           |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------- |

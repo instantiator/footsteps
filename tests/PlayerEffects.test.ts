@@ -484,13 +484,26 @@ describe("PlayerEffects", () => {
       expect(onEnd).toHaveBeenCalledExactlyOnceWith(wrapperOf(1));
     });
 
-    it("doesn't say it ended when stopped early", () => {
+    it("says it ended once when stopped, after it has faded out, and not again when its time would have run out", () => {
       const { effects } = withPlayers(1);
       const onEnd = vi.fn();
       effects.play({ effect: "player-static", durationMs: 1000, easeMs: 100 }, run({ onEnd }));
       effects.play({ effect: "stop", players: "triggering" }, run());
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(50);
       expect(onEnd).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(5000);
+      expect(onEnd).toHaveBeenCalledOnce();
+    });
+
+    it("says an endless one ended when stopped", () => {
+      const { effects } = withPlayers(1);
+      const onEnd = vi.fn();
+      effects.play({ effect: "player-static", easeMs: 100 }, run({ onEnd }));
+      vi.advanceTimersByTime(60_000);
+      expect(onEnd).not.toHaveBeenCalled();
+      effects.play({ effect: "stop", players: "triggering", stop: "player-static" }, run());
+      vi.advanceTimersByTime(100);
+      expect(onEnd).toHaveBeenCalledOnce();
     });
 
     it("restarts when fired again, without the first one's end counting", () => {
