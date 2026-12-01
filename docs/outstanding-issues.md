@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 56** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -475,22 +475,6 @@ mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
 
 **Act when:** a rule needs to play whichever of several videos a player touched. Resolve `"event"` as
 `resolveEventTarget` does for effects, and allow it in the compile check.
-
-## Resources without a checksum stay in memory all session
-
-A listed resource without a `sha256` is held as a blob in memory until the game closes, as there is no disk copy to
-read back. `unload` lets it go.
-
-**Act when:** a game lists large files without checksums and memory use shows in a session. Give them checksums
-(`npm run checksums`), or release memory-only blobs as their scenes close.
-
-## A scene change polls for its resources
-
-A scene change waiting for its required resources checks every 100 ms (`useSceneTransition.ts`), rather than being
-told when they arrive.
-
-**Act when:** the wait visibly lags a download's end. Have `useSceneResources` resolve a promise the transition
-awaits.
 
 ## Device notices and resuming after sleep are unproven on real devices
 

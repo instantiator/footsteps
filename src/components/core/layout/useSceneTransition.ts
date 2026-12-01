@@ -10,9 +10,6 @@ export const SCENE_FADE_MS = 1000;
 /** How long the viewport takes to reshape for a change of shape. */
 export const CAMERA_RESHAPE_MS = 2000;
 
-/** How often a waiting scene change checks for its resources (`ponytail:` polling; an event if it ever lags). */
-const READY_POLL_MS = 100;
-
 /** How long a scene change waits for resources before showing the loading bar, so a quick read doesn't flash it. */
 export const LOADING_BAR_DELAY_MS = 300;
 
@@ -96,6 +93,8 @@ interface SceneTransitionOptions<T> {
 interface TransitionRun<T> {
   latestRef: { current: SceneTarget<T> };
   shownRef: { current: SceneTarget<T> };
+  /** Resolves when the latest target next updates, or the component unmounts. */
+  nextTarget: () => Promise<void>;
   reducedMotionRef: { current: boolean };
   mountedRef: { current: boolean };
   measureViewport: () => number | undefined;
@@ -169,11 +168,9 @@ const reshapeScene = async <T>(run: TransitionRun<T>) => {
 
 /** Waits, with the old scene still showing, until the latest scene's required resources are downloaded. */
 const untilReady = async <T>(run: TransitionRun<T>) => {
-  const started = Date.now();
-  while (run.mountedRef.current && !run.latestRef.current.ready) {
-    if (Date.now() - started >= LOADING_BAR_DELAY_MS) run.setLoading(true);
-    await wait(READY_POLL_MS);
-  }
+  const bar = setTimeout(() => run.setLoading(true), LOADING_BAR_DELAY_MS);
+  while (run.mountedRef.current && !run.latestRef.current.ready) await run.nextTarget();
+  clearTimeout(bar);
   run.setLoading(false);
 };
 
@@ -226,18 +223,24 @@ function useSceneTargets<T>(target: SceneTarget<T>, reducedMotion: boolean) {
   const mountedRef = useRef(true);
   const [transitioning, setTransitioningState] = useState(false);
   const transitioningRef = useRef(false);
+  const waiting = useRef<(() => void)[]>([]);
+  const nextTarget = useCallback(() => new Promise<void>((resolve) => waiting.current.push(resolve)), []);
 
-  // Let the asynchronous transition read current values without restarting on every game update
+  // Let the asynchronous transition read current values without restarting on every game update, and wake one
+  // waiting for them
   useEffect(() => {
     latestRef.current = target;
     reducedMotionRef.current = reducedMotion;
+    waiting.current.splice(0).forEach((wake) => wake());
   });
 
   // Only unmounting stops a transition; a newer target is picked up at the next step
   useEffect(() => {
     mountedRef.current = true;
+    const waiters = waiting.current;
     return () => {
       mountedRef.current = false;
+      waiters.splice(0).forEach((wake) => wake());
     };
   }, []);
 
@@ -253,8 +256,8 @@ function useSceneTargets<T>(target: SceneTarget<T>, reducedMotion: boolean) {
 
   // The refs never change and the callbacks are stable, so this is made once
   const run = useMemo(
-    () => ({ shownRef, latestRef, reducedMotionRef, mountedRef, show, setTransitioning }),
-    [show, setTransitioning],
+    () => ({ shownRef, latestRef, nextTarget, reducedMotionRef, mountedRef, show, setTransitioning }),
+    [show, setTransitioning, nextTarget],
   );
   return { shown, transitioning, transitioningRef, run };
 }

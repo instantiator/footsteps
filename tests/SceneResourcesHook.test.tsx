@@ -45,14 +45,21 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-/** Renders the hook over the given state, with a cache of the game's four resources. */
-const setup = () => {
+/** Renders the hook over the given state, with a cache of the game's four resources, `checksummed` ones with a sha256. */
+const setup = (checksummed: string[] = []) => {
+  const sha256 = (name: string) => (checksummed.includes(name) ? "0".repeat(64) : undefined);
   const cache = new ResourceCache(
-    Object.fromEntries(Object.entries(URLS).map(([name, url]) => [name, { url }])),
+    Object.fromEntries(Object.entries(URLS).map(([name, url]) => [name, { url, sha256: sha256(name) }])),
     undefined,
   );
+  const gameData = {
+    ...data,
+    resources: Object.fromEntries(
+      Object.entries(URLS).map(([name, target]) => [name, { type: "local" as const, target, sha256: sha256(name) }]),
+    ),
+  };
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <GameDataContext.Provider value={{ gameData: data, gameId: "g", resources: URLS, expressions: new Map() }}>
+    <GameDataContext.Provider value={{ gameData, gameId: "g", resources: URLS, expressions: new Map() }}>
       <ResourceCacheContext.Provider value={cache}>{children}</ResourceCacheContext.Provider>
     </GameDataContext.Provider>
   );
@@ -88,5 +95,19 @@ describe("useSceneResources", () => {
     rerender({ state: inStage("one") });
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(revoked).toEqual(["blob:1"]);
+  });
+
+  it("lets the cache forget a resource without a checksum once no scene on screen lists it", async () => {
+    release();
+    const { result, rerender, cache } = setup(["title"]);
+    rerender({ state: inStage("one") });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(cache.isDownloaded("one")).toBe(true);
+    expect(cache.isDownloaded("title")).toBe(true);
+
+    rerender({ state: inStage("two") });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(cache.isDownloaded("one")).toBe(false); // held only in memory, so let go
+    expect(cache.isDownloaded("title")).toBe(true); // checksummed, so kept
   });
 });

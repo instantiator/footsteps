@@ -18,7 +18,8 @@
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>The game's resource URLs for the scenes on screen. On each change of scenes it waits for their required
 resources, then gives them, and any of their cached resources already downloaded, blob URLs that stay the same
-while the scenes show (so a playing video isn't restarted). Blob URLs are released two scene changes later.</p>
+while the scenes show (so a playing video isn't restarted). Blob URLs are released two scene changes later, and
+the cache lets go of a resource without a checksum, held only in memory, once no scene on screen lists it.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -27,7 +28,7 @@ while the scenes show (so a playing video isn't restarted). Blob URLs are releas
 <h4 class="tsd-returns-title">Returns <a href="../interfaces/components_core_SceneResourcesHook.SceneResources.html" class="tsd-signature-type tsd-kind-interface">SceneResources</a></h4><p>the URLs; whether the scenes' required resources are ready; and the fraction downloaded, if known</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/SceneResourcesHook.ts#L57">components/core/SceneResourcesHook.ts:57</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/SceneResourcesHook.ts#L58">components/core/SceneResourcesHook.ts:58</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
