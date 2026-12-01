@@ -4,15 +4,9 @@ Deferred work, each with the condition that says when to act on it.
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
-TypeScript 7.0.2 is the latest release, but typescript-eslint 8.71.2 (latest) accepts `typescript >=4.8.4 <6.1.0`, so the project is on TypeScript 6.0.3.
+TypeScript 7.0.2 is the latest release, but typescript-eslint 8.74.0 (latest, checked 2026-11-30) still accepts `typescript >=4.8.4 <6.1.0`, so the project is on TypeScript 6.0.3.
 
 **Act when:** `npm view typescript-eslint peerDependencies.typescript` accepts 7.x. Then bump `typescript` and run `dev-qual/scripts/check.sh` with a clean cache (`rm -rf node_modules/.tmp`).
-
-## No captions for game audio
-
-`GameSceneMediaData` has no field for captions, so `GameAudioComponent` can't render a `<track>`. The jsx-a11y `media-has-caption` finding is disabled with that reason. The camera preview's `<video>` is exempt for good: it's a silent live feed of the player.
-
-**Act when:** a game ships audio containing speech. Add an optional `captionsResource` (WebVTT) to `GameSceneMediaData` and render it as a `<track kind="captions">`.
 
 ## Camera mode is not proven on a physical camera
 
@@ -61,36 +55,6 @@ Overview and stage foregrounds always stay behind the player, because they must 
 **Act when:** a game needs a player to pass behind something on an overview or a stage's shared scene. Sort those
 layers with the players while no challenge is showing.
 
-## The landing page may miss a new default camera
-
-Browsers don't name a default camera, so a new first camera in their list stands in for one. They may not report a
-change of default at all, and the list's order may not follow it, in which case the page keeps the old camera.
-
-**Act when:** a tester reports the landing page not following a new default camera. Then reopen the camera on each
-check and compare the device it gives.
-
-## A jump can land a frame early onto an element nearer the camera
-
-`jump-onto` fires on the first frame the feet have come back down far enough. When landing on an element lower on
-the screen (nearer the camera), the feet may not have reached it yet on that frame.
-
-**Act when:** players report `jump-onto` missing elements nearer the camera, or firing on the element just above
-them. Then wait for the feet to settle (still for a frame, or level with the ground they left) before picking the
-landing element, at the cost of a frame of delay.
-
-See also [prompt 993.00.00](prompts/993.00.00.prompt%20-%20jump%20detection%20review.md).
-
-## A quick step back and forth can look like a jump
-
-Jumps are told from walking by the feet's movement alone. A quick step back then forward rises and falls like a
-jump.
-
-**Act when:** players report jumps they didn't make. Then also require the head to rise with the feet, for models
-that place the head ([ADR 0008](ADRs/0008-jump-detection.md), option 3).
-
-See also [prompt 993.00.00](prompts/993.00.00.prompt%20-%20jump%20detection%20review.md), which plans a wider review of
-jump detection.
-
 ## Gap filling is off by default
 
 `VITE_CAMERA_FILL_GAPS` fills parts of a player the model missed for one frame. It is off because it can smear fast
@@ -99,41 +63,13 @@ limbs, and it hasn't been seen on a real camera.
 **Act when:** players report limbs (often legs) flickering while the rest of them is steady. Then try
 `?cameraFillGaps=true` in the same room, and make it the default if limbs stop flickering without visible smears.
 
-## Browser suite depends on downloading the vision models
+## Browser suite needs a GPU, and the network for other models
 
-The browser suite and the vision bench download their models from Google's storage (see "Camera model and
-fonts load from third parties at play time"), and headless Chromium needs the GPU to track fast enough; the
-config enables Metal and WebGPU on macOS. The suite is therefore local only, and a slow or offline network
-makes it fail before any assertion.
+The default BodyPix model is bundled with the app, so the browser suite's camera tests need no download, but the vision
+bench's other models (MoveNet, MediaPipe) load from Google's storage, and headless Chromium needs the GPU to track fast
+enough; the config enables Metal and WebGPU on macOS. The suite is therefore local only.
 
-**Act when:** the suite should run in CI, or a run fails only because a model download timed out. Then
-vendor the model files and add a CI job with a GPU or a longer timeout.
-
-## Groups of four or more slow BodyPix down
-
-Each extra person adds a full-size mask for BodyPix to read back and process, so its time grows with the number of
-people. With the 720p tuning (frames 960 wide, 3 refinement steps; ADR 0004), the vision bench runs one or two people
-at 10–13 fps but groups of four to ten at 4.6–7.3 fps.
-
-**Act when:** a game is meant for four or more players at once, or a real-camera session drops below 8 fps with
-a group. Then bench input widths between 640 and 960 with `VISION_BENCH_QUERY="&visionInputWidth=800"`, or cap
-`visionMaxPeople` at the game's player count, comparing the hands and feet found in the group photos.
-
-## MoveNet key points with BodyPix silhouettes
-
-MoveNet placed key points quickly and counted people well (28 fps in the bench), but its selfie-segmenter
-silhouettes often missed people further from the camera. A hybrid that takes MoveNet's key points and
-BodyPix's person-only masks might combine the two, at the cost of two models per frame.
-
-**Act when:** BodyPix's frame rate or hand and foot placement isn't good enough in real-camera sessions.
-Then add it as a fourth model behind `FootstepsVisionModelImplementation` and compare it in the bench.
-
-## Other vision models to revisit
-
-- **YOLO26** (pose and instance segmentation, with an official browser package) is AGPL-3.0. **Act when:**
-  an AGPL release of the game, or an Ultralytics licence, is acceptable, and BodyPix misses players.
-- **WebNN** (which could reach the Apple Neural Engine) is a Chrome origin trial only. **Act when:** WebNN
-  ships in stable Chrome or Safari with a Core ML backend.
+**Act when:** the suite should run in CI. Then add a CI job with a GPU, or a longer timeout and a smaller set of specs.
 
 ## Head box is approximate for MediaPipe and MoveNet
 
@@ -159,124 +95,44 @@ A new person appearing near where a removed player was lost inherits their remov
 
 Each near rule looks at the circle around its element, for each player, every frame. The bench shows no cost with one rule and one person.
 
-**Act when:** the bench's `monitor-ms` is over 2 ms with near rules in a game. Then share the scan between rules, or do it at a lower resolution.
-
-## Scenes can't share state
-
-Each scene has its own state. A stage's shared scene and its challenges can't share a value, such as a score
-that carries from one challenge to the next.
-
-**Act when:** a game needs one value across scenes. Then add a shared scope (eg. per stage) to `sceneStates`,
-and a way for expressions to read and `set` it.
+**Act when:** the bench's `monitor-ms` is over 2 ms with near rules in a game. Then share the scan between rules, or do it at a lower resolution. Sharing only pays off with many near rules and players; [prompt 988](prompts/988.00.00.prompt%20-%20body%20segmentation%20improvements.md) watches `monitor-ms` while it changes the vision pipeline.
 
 ## Covering is sampled at one point per body part
 
-A camera interaction only counts where the element is on top, checked with one `elementFromPoint` per body part, at
-the centre of where the part overlaps the element (`visibility` in `PlayerMonitor.ts`). A part that overlaps a mostly
-covered element can miss the uncovered sliver, or hit it.
+A hand (or foot, or head) only counts on an element where that element is on top. That is tested at one point: the
+middle of where the hand overlaps the element (one `elementFromPoint` per body part, `visibility` in
+`PlayerMonitor.ts`). If the element is mostly hidden behind another, that point can land on the hidden part, so a
+touch on its visible sliver is missed, or on the sliver, so a hand mostly over the hidden part fires it. No game
+layers interactive elements like this yet.
 
 **Act when:** players report partly covered elements firing when they shouldn't, or not firing when they should.
-Then sample a small grid across the overlap, and count the fraction on top against the threshold.
-
-## No strict script-src Content-Security-Policy
-
-Game repositories may be remote, and templates are compiled by Handlebars (which uses `new Function`) and inserted as HTML. `src/root.tsx` sets a CSP meta with `object-src 'none'; base-uri 'self'; form-action 'none'`, and DOMPurify strips script from template output. A `script-src` policy would also block injected script outright. But React Router's prerendered pages carry inline scripts that would need per-build hashes, and Handlebars and filtrex (rule expressions; see [how filtrex works](filtrex.md)) need `'unsafe-eval'`.
-
-**Act when:** the app loads game repositories from authors who aren't trusted, or gains logins or cookies. Then generate `script-src` hashes in `finish-static-build.sh` (or move to precompiled templates and an expression evaluator that walks the syntax tree, and drop `'unsafe-eval'`), or render games in a sandboxed iframe.
-
-## Validator does not read template contents
-
-`validate-game.sh` and `validate-repository.sh` check that a template file exists and can load, but not the `{{resources.name}}` references inside it, which Handlebars resolves at render time. Static scanning would miss dynamic lookups such as `lookup` and `{{resources.[name]}}`, so it could not be exhaustive.
-
-**Act when:** a template's resource reference is found missing only at runtime, or templates gain a stricter, scan-friendly format.
-
-## `local` resources in a third-party repository cannot be verified
-
-A repository checked out from someone else may use `local` paths, which mean "on the viewer's site". The validator resolves them against `--site-root` and cannot know whether that repository's host serves them.
-
-**Act when:** remote repositories become first-class content. Then validate `local` targets against the site that will host the repository, rather than against this checkout.
-
-## No fullscreen on iPhone Safari
-
-The HUD's fullscreen toggle (`src/components/core/FullscreenHook.ts`) uses the Fullscreen API's `requestFullscreen` on the document element. iPhone Safari has no element fullscreen (`document.fullscreenEnabled` is false), so the button only logs a console warning there.
-
-**Act when:** a game is expected to run fullscreen on an iPhone. Then hide the button when `document.fullscreenEnabled` is false, and consider a CSS-only "fill the viewport" layout as the fallback.
-
-## Landing tile grid sizes chosen without a device check
-
-The grid uses `repeat(auto-fill, minmax(min(14rem, 100%), 1fr))` with square tiles, in the home page's Local repository tab. That gives three or four per row on a laptop, and one on a phone, where a tile shrinks to the panel's width. That has been verified in the browser at desktop and narrow widths, not on physical phones.
-
-**Act when:** the landing page is reviewed on a phone and shows more than two tiles per row, or on a desktop monitor and shows more than six. Then adjust the `minmax` size in `src/components/landing/LocalListing.tsx`.
-
-## No fallback when the Screen Wake Lock API is unavailable
-
-`useWakeLock` uses the Screen Wake Lock API only. Safari on iOS, and some older browsers, do not
-support it, so the device may sleep during a game there. The hook logs a warning and play continues.
-
-**Act when:** a game is expected to run on a device that sleeps mid-game. Add a fallback such as a
-looping muted video or an audio track, and cover it in `tests/WakeLock.test.ts`.
-
-## Low-battery warning only in Chromium browsers
-
-`BatteryWarning` uses the Battery Status API (`navigator.getBattery`), which Firefox and Safari do
-not provide, so players there get no warning before the battery runs out.
-
-**Act when:** a game is expected to run on Firefox or Safari unattended for long sessions. Then
-consider a reminder to plug in on the landing page for every browser.
-
-## Saved progress is discarded when a game's stage or challenge ids change
-
-The stored projection is validated against the current game. If an author renames or removes a stage
-or challenge, the saved value no longer matches and Continue disappears. This avoids applying
-progress to a different structure, but authors cannot keep progress across content edits.
-
-**Act when:** a game is updated while players have progress that should survive. Add a migration step
-that maps old stage and challenge ids to new ones, or store stable ids separately from display names.
+Then sample a small grid (eg. 3×3) across the overlap, and compare the fraction on top with the threshold; it costs up
+to nine `elementFromPoint` calls per body part.
 
 ## Documentation site runs on a VitePress pre-release
 
-`docs/` is rendered by `vitepress@2.0.0-alpha.20`. VitePress 1.6.4 is the latest stable release, but it pins Vite 5, whose bundled esbuild carries two dev-server advisories ([GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99)), which failed the dependency audit. The 2.0 line uses the project's Vite 8, so `npm audit` reports nothing. Its config and default theme match 1.x, but it may change between pre-releases.
+`docs/` is rendered by `vitepress@2.0.0-alpha.21` (the latest pre-release, 2026-11-30; no beta yet). VitePress 1.6.4 is the latest stable release, but it pins Vite 5, whose bundled esbuild carries two dev-server advisories ([GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99)), which failed the dependency audit. The 2.0 line uses the project's Vite 8, so `npm audit` reports nothing. Its config and default theme match 1.x, but it may change between pre-releases.
 
 **Act when:** VitePress 2.0 is released stable. Then bump `vitepress`, run `dev-qual/scripts/check.sh --comprehensive` and `npm run build:gh-pages`, and remove this entry.
 
-## No error boundary for game data that fails to render
+## The camera's other models load from Google at play time
 
-`src/root.tsx` has no `ErrorBoundary`, so game data that throws while rendering (for example a
-challenge with no scene) shows React Router's default error page. The validator catches most such
-data before it ships.
+The default model (BodyPix MobileNetV1 0.75, stride 16, 2-byte weights) and Magic Trifle's DynaPuff font are served
+with the app (004.01.01). The other models still load from Google's storage when chosen (other BodyPix settings,
+MoveNet from Kaggle, MediaPipe's `.task` and `.tflite` files). Offline, choosing one shows no silhouette, and play
+continues by clicks. The landing page warns when offline, and the README says what needs the internet.
 
-**Act when:** the app is released to players, or game repositories come from authors whose data
-isn't validated by this project. Then export an `ErrorBoundary` from `src/root.tsx` with a friendly
-message and a link back to the landing page.
-
-## Camera model and fonts load from third parties at play time
-
-The vision models load from Google's storage when camera mode starts (BodyPix and MoveNet weights, MediaPipe's
-`.task` and `.tflite` files; MoveNet from Kaggle), and the game's font from Google Fonts. MediaPipe's
-wasm runtime is already bundled with the app. Offline, or during an outage, the camera shows no silhouette (the
-model fails to load and play continues by clicks) and text falls back to another font. Camera
-frames never leave the device.
-
-**Act when:** a game must work offline or at a venue with poor connectivity, or a player reports a
-missing silhouette with a working camera. Then vendor the model files and the font into `public/` and
-load them from there.
+**Act when:** a game uses a model other than the default, or [prompt 988](prompts/988.00.00.prompt%20-%20body%20segmentation%20improvements.md)
+makes another the default. Then bundle it as `scripts/fetch-models.sh` does BodyPix's.
 
 ## shellcheck version comes from the CI runner
 
-CI uses the shellcheck that ships with `ubuntu-latest`, so its version changes when GitHub updates
-the runner image, and may disagree with a local install. Every other tool is pinned in
-`package-lock.json`, `.nvmrc` or `check.yaml`.
+CI uses the shellcheck that ships with `ubuntu-latest`, so its version changes when GitHub updates the runner image,
+and may disagree with a local install. Every other tool is pinned in `package-lock.json`, `.nvmrc` or `check.yaml`.
+This isn't serious.
 
-**Act when:** a shellcheck finding appears in CI but not locally (or the reverse). Then install a
-pinned shellcheck release in `check.yaml`, as actionlint is.
-
-## No volume setting for sounds
-
-Rule sounds (`sound` actions) and the game's sound effects play at full volume; only the music fades. There is no
-volume setting for a game, a sound, or the player.
-
-**Act when:** players or testers ask to turn sounds down, or a game mixes loud and quiet sounds. Then add a
-`volume` to `sound` actions and a player-facing volume control, applied in `playAudio`.
+**Act when:** a runner update changes shellcheck significantly (a finding appears in CI but not locally, or the
+reverse). Then update the local version to match, or install a pinned release in `check.yaml`, as actionlint is.
 
 ## Mouse-feet has no body for player effects
 
@@ -621,7 +477,7 @@ section 3 forward.
 Player size and motion gain are 1 by default, and set per camera on the calibration page; person-sized items marked
 `data-floor-player-sized` shrink with the player. Session 2 found `motionGain` jerky, and that it places players past
 the floor's edges. Smoothing between the depth follower's steps, and keeping the placed position on the floor, are in
-[prompt 004.01.00](prompts/004.01.00.prompt%20-%20small%20tweaks.md) ("From camera session 2"), formerly 995.
+[prompt 979](prompts/979.00.00.prompt%20-%20scale%20spike%20smoothing%20and%20edges.md).
 
 **Act when:** a game wants motion gain, or the next camera session: try player size alone first.
 
@@ -644,14 +500,6 @@ be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari show
 
 **Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
 mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
-
-## No captions for videos with speech
-
-A template can give a video a `<track kind="captions">` itself, but nothing checks for one, and the rules demo's NPC
-talks without captions.
-
-**Act when:** a game ships a video with speech. Caption it, and have the validator warn of a video with sound and no
-track.
 
 ## Video actions can't target the element a rule fired for
 
