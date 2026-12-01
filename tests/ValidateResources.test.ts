@@ -177,7 +177,7 @@ describe("URL targets", () => {
     expect(options.requested).toEqual(["https://example.com/font.css"]);
   });
 
-  it("reports a status and a network failure differently", async () => {
+  it("fails on an error status, and only warns on a host it can't reach, which may just be offline", async () => {
     const notFound = await checkGame(
       urlGame,
       optionsWith([], async () => ({ ok: false, status: 404, statusText: "Not Found" })),
@@ -192,8 +192,12 @@ describe("URL targets", () => {
         throw new Error("ECONNREFUSED");
       }),
     );
-    expect(unreachable.problems).toEqual([
-      { path: "resources.font.target", message: "https://example.com/font.css could not be reached: ECONNREFUSED" },
+    expect(unreachable.problems).toEqual([]);
+    expect(unreachable.warnings).toEqual([
+      {
+        path: "resources.font.target",
+        message: "https://example.com/font.css could not be reached (ECONNREFUSED); the game loads it at play time",
+      },
     ]);
   });
 

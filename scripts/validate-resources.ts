@@ -116,7 +116,12 @@ const count = (value: number, noun: string): string => `${value} ${noun}${value 
 /** Prints every problem, then a summary of what was examined. */
 function report(result: CheckResult, options: CheckOptions): void {
   result.problems.forEach((problem) => console.error(`${problem.path}: ${problem.message}`));
-  result.warnings.forEach((warning) => console.warn(`${warning.path}: warning: ${warning.message}`));
+  // In GitHub Actions, warnings are also annotations, so they show on the run's summary rather than only in its log
+  const annotate = process.env.GITHUB_ACTIONS === "true";
+  result.warnings.forEach((warning) => {
+    console.warn(`${warning.path}: warning: ${warning.message}`);
+    if (annotate) console.log(`::warning title=Game data::${warning.path}: ${warning.message}`);
+  });
 
   const { files, urls, names } = result.checked;
   const examined = [count(files, "file target"), count(urls, "URL"), count(names, "resource name")].join(", ");

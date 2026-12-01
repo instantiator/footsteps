@@ -15,8 +15,11 @@ interface RunResult {
 }
 
 /** Runs the CLI in a child process, as the shell scripts and users do. */
-const runCli = (args: string[]): RunResult => {
-  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
+const runCli = (args: string[], env: NodeJS.ProcessEnv = {}): RunResult => {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: "utf8",
+    env: { ...process.env, GITHUB_ACTIONS: "", ...env },
+  });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 };
 
@@ -106,9 +109,16 @@ describe("validate-resources CLI", () => {
       expect(skipped.status).toBe(0);
       expect(skipped.stdout).toContain("URL checks skipped");
 
+      // Nothing listens on port 1, as when offline: a warning, which doesn't fail validation
       const checked = runCli(args);
-      expect(checked.status).toBe(1);
-      expect(checked.stderr).toContain("could not be reached");
+      expect(checked.status).toBe(0);
+      expect(checked.stderr).toContain("warning: http://127.0.0.1:1/media.mp3 could not be reached");
+      expect(checked.stdout).not.toContain("::warning");
+
+      const inActions = runCli(args, { GITHUB_ACTIONS: "true" });
+      expect(inActions.stdout).toContain(
+        "::warning title=Game data::resources.media.target: http://127.0.0.1:1/media.mp3",
+      );
     });
   });
 

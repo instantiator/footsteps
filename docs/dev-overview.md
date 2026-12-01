@@ -161,7 +161,7 @@ Both scripts check a data file against its JSON schema, then check that everythi
 - every `resources` target and scene template source: `local` paths under the site root (`public/`), `relative` paths beside the repository, and `url`s with an HTTP request (10 second timeout);
 - every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`.
 
-Problems are printed with the field's JSON path and the resolved file or URL, and the script exits non-zero. Add `--skip-urls` to check local files only, for offline use.
+Problems are printed with the field's JSON path and the resolved file or URL, and the script exits non-zero. A `url` resource whose host answers with an error status is a problem; one whose host can't be reached at all (offline, or an outage) is a warning, which doesn't fail validation. In GitHub Actions, warnings are also printed as annotations, so they show on the run's summary. Add `--skip-urls` to check local files only.
 
 ```bash
 ./validate-repository.sh public/game-repository.json

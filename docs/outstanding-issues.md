@@ -190,12 +190,6 @@ Game repositories may be remote, and templates are compiled by Handlebars (which
 
 **Act when:** a template's resource reference is found missing only at runtime, or templates gain a stricter, scan-friendly format.
 
-## Data validation needs the network for `url` resources
-
-The validation scripts request each `url` resource (currently the game's Google Fonts stylesheet). `--skip-urls` avoids that, but pre-push and CI run without it, so an offline push or a third-party outage fails the gate.
-
-**Act when:** the gate blocks a push or CI run only because a third-party host is unreachable. Then report network failures as warnings, or check URLs in a dedicated CI step instead of inside `npm test`.
-
 ## `local` resources in a third-party repository cannot be verified
 
 A repository checked out from someone else may use `local` paths, which mean "on the viewer's site". The validator resolves them against `--site-root` and cannot know whether that repository's host serves them.
