@@ -35,7 +35,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 | `scripts/run-browser-tests.sh` | Playwright browser tests against a fake webcam, locally only (see [browser tests](#browser-tests))                      |
 | `npm run test:run`             | The same: validate `public/game-repository.json`, then run the tests                                                    |
 | `npm run validate`             | Validate `public/game-repository.json`: schema, resource files and URLs, resource names, and stage links                |
-| `npm run lint:check`           | ESLint, failing on any warning                                                                                          |
+| `npm run lint:check`           | ESLint, failing on any warning, then Knip (unused files, exports and dependencies; `knip.json`)                         |
 | `npm run typecheck`            | TypeScript, no output                                                                                                   |
 | `npm run docs:api`             | Regenerate the API reference in `docs/tsdoc/` as HTML from the TSDoc comments, failing on any undocumented export       |
 | `npm run docs:dev`             | Documentation site at <http://localhost:5173/docs/>, with live reload (VitePress)                                       |

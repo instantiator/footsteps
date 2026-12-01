@@ -21,14 +21,15 @@
     "test": "vitest run",
     "test:run": "bash run-tests.sh",
     "validate": "bash validate-repository.sh public/game-repository.json",
-    "lint:check": "eslint . --max-warnings 0",
+    "lint:check": "eslint . --max-warnings 0 && knip",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "docs:api": "typedoc",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "checksums": "node scripts/resource-checksums.ts"
+    "checksums": "node scripts/resource-checksums.ts",
+    "knip": "knip"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -71,6 +72,7 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
     "jsdom": "^31.0.1",
+    "knip": "^6.49.0",
     "license-report": "6.8.6",
     "markdownlint-cli": "^0.50.1",
     "msw": "^3.0.3",
