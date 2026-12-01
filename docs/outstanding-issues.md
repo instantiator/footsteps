@@ -178,16 +178,6 @@ covered element can miss the uncovered sliver, or hit it.
 **Act when:** players report partly covered elements firing when they shouldn't, or not firing when they should.
 Then sample a small grid across the overlap, and count the fraction on top against the threshold.
 
-## Every rule's state change saves the progress
-
-Scene state lives in `GameState`, so each `set` re-renders the game and writes saved progress to local storage.
-That is fine at the rate rules fire (clicks, animation ends, timers of a second or so), but not for state that
-changes many times a second.
-
-**Act when:** a game uses `every` faster than about 200 ms, or a profile shows rule updates causing dropped frames.
-Then debounce `saveGameState` in `GameStateProvider`, or move scene state into its own store with per-scene
-subscriptions (the option set aside in [ADR 0006](ADRs/0006-display-rules-and-state.md)).
-
 ## No strict script-src Content-Security-Policy
 
 Game repositories may be remote, and templates are compiled by Handlebars (which uses `new Function`) and inserted as HTML. `src/root.tsx` sets a CSP meta with `object-src 'none'; base-uri 'self'; form-action 'none'`, and DOMPurify strips script from template output. A `script-src` policy would also block injected script outright. But React Router's prerendered pages carry inline scripts that would need per-build hashes, and Handlebars and filtrex (rule expressions; see [how filtrex works](filtrex.md)) need `'unsafe-eval'`.

@@ -586,6 +586,7 @@
               }
             },
             "initialState": { "leftLit": false, "rightLit": false },
+            "saveState": true,
             "rules": [
               {
                 "on": { "interact": ["hand-enter", "mouse-enter"], "target": "#candle-left-tip", "threshold": 0.05 },

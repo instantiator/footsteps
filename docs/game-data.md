@@ -301,8 +301,10 @@ templates only render the state, and no game script ever runs. The `rules-demo` 
 #### State
 
 - A scene starts from its `initialState` (or `{}`), and templates, styles and rules see it as `state`.
-- State is kept for the life of the game, and saved with its progress, so it survives the scene being hidden
-  and shown again, and a reload.
+- State is kept for the life of the game, so it survives the scene being hidden and shown again.
+- With `saveState: true` on the component, it is also saved with the player's progress, so it survives a reload
+  (the rules demo's overview keeps its lit candles this way). Without it, a reload starts the scene from
+  `initialState` again. Progress is written when the browser is idle, so state can change many times a second.
 - With `resetStateOnShow: true`, it returns to `initialState` each time the scene is shown.
 - Resetting a challenge (the `resetChallenge` action) resets the state of that challenge's scenes. A New game
   from the landing page clears everything.

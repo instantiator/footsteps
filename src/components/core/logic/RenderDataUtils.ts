@@ -111,15 +111,17 @@ export const challengeScope = (
   purpose: GameChallengeScenePurpose,
 ) => `challenge:${stageId}:${challengeId}:${purpose}`;
 
-/** Every scope the game's scenes have. */
-export const allSceneScopes = (gameData: GameData): Set<SceneScope> =>
-  new Set([
-    ...gameData.scenes.map((d) => overviewScope(d.purpose)),
+/** The scopes of the scenes whose state is kept in saved progress (`saveState`). */
+export const savedSceneScopes = (gameData: GameData): Set<SceneScope> => {
+  const saved = ({ component }: { component: GameSceneComponentData }) => component.saveState === true;
+  return new Set([
+    ...gameData.scenes.filter(saved).map((d) => overviewScope(d.purpose)),
     ...gameData.stages.flatMap((stage) => [
-      ...(stage.scenes ?? []).map(() => stageScope(stage.id)),
-      ...stage.challenges.flatMap((c) => c.scenes.map((d) => challengeScope(stage.id, c.id, d.purpose))),
+      ...(stage.scenes ?? []).filter(saved).map(() => stageScope(stage.id)),
+      ...stage.challenges.flatMap((c) => c.scenes.filter(saved).map((d) => challengeScope(stage.id, c.id, d.purpose))),
     ]),
   ]);
+};
 
 /** A scene's state: what it has stored, or its component's `initialState`. */
 export const getSceneState = (

@@ -1995,6 +1995,10 @@
                     },
                     "type": "array"
                 },
+                "saveState": {
+                    "description": "Whether the scene's state is kept in the player's saved progress, so it is restored when they come back. Most\nscenes' state only matters while they play, so it isn't saved unless this is true. Defaults to false.",
+                    "type": "boolean"
+                },
                 "type": {
                     "const": "dialog",
                     "description": "Which kind of component this is.",
@@ -2140,6 +2144,10 @@
                     },
                     "type": "array"
                 },
+                "saveState": {
+                    "description": "Whether the scene's state is kept in the player's saved progress, so it is restored when they come back. Most\nscenes' state only matters while they play, so it isn't saved unless this is true. Defaults to false.",
+                    "type": "boolean"
+                },
                 "type": {
                     "const": "scroll",
                     "description": "Which kind of component this is.",
@@ -2202,6 +2210,10 @@
                         "$ref": "#/definitions/GameRule"
                     },
                     "type": "array"
+                },
+                "saveState": {
+                    "description": "Whether the scene's state is kept in the player's saved progress, so it is restored when they come back. Most\nscenes' state only matters while they play, so it isn't saved unless this is true. Defaults to false.",
+                    "type": "boolean"
                 },
                 "type": {
                     "const": "template",

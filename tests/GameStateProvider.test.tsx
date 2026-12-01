@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { completeChallenge } from "../src/components/core/logic/GameStateUtils";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import { loadGameState, saveGameState } from "../src/entities/state/GameStateStorage";
@@ -11,6 +11,8 @@ import { challenge, game, stage } from "./data/GameBuilders";
 import { simpleGameData } from "./data/SampleGameState";
 
 const GAME_ID = "simple-game";
+
+afterEach(() => vi.restoreAllMocks());
 
 /** Shows the solved challenge count, and offers a way to solve the first challenge. */
 function GameStateProbe() {
@@ -25,6 +27,14 @@ function GameStateProbe() {
         onClick={() => setGameState(completeChallenge(gameState, "stage-1", "stage-1-challenge-1"))}
       >
         Solve stage one
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          setGameState((state) => ({ ...state, sceneStates: { ...state.sceneStates, counter: { n: Math.random() } } }))
+        }
+      >
+        Change state
       </button>
     </div>
   );
@@ -54,15 +64,36 @@ describe("GameStateProvider", () => {
     expect(localStorage.length).toBe(0);
   });
 
-  it("saves progress after a change", async () => {
+  it("saves progress after a change, once the browser is idle", async () => {
     renderProvider();
 
     fireEvent.click(screen.getByRole("button", { name: "Solve stage one" }));
 
-    await waitFor(() => expect(screen.getByText("Solved: 1")).toBeInTheDocument());
+    await waitFor(() => expect(loadGameState(GAME_ID, simpleGameData)).toBeDefined(), { timeout: 2000 });
     const saved = loadGameState(GAME_ID, simpleGameData);
     expect(saved?.stages[0].completion).toBe("completed");
     expect(saved?.stages[0].challengeStates[0].succeeded).toBe(true);
+  });
+
+  it("saves a burst of changes once", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    renderProvider();
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Change state" }));
+    fireEvent.click(screen.getByRole("button", { name: "Solve stage one" }));
+
+    await waitFor(() => expect(setItem).toHaveBeenCalled(), { timeout: 2000 });
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(loadGameState(GAME_ID, simpleGameData)?.stages[0].completion).toBe("completed");
+  });
+
+  it("saves a waiting change at once as the game closes", () => {
+    const { unmount } = renderProvider();
+    fireEvent.click(screen.getByRole("button", { name: "Solve stage one" }));
+    expect(loadGameState(GAME_ID, simpleGameData)).toBeUndefined();
+
+    unmount();
+
+    expect(loadGameState(GAME_ID, simpleGameData)?.stages[0].completion).toBe("completed");
   });
 
   it("resumes saved progress", () => {
