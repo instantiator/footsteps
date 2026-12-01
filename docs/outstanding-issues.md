@@ -2,6 +2,8 @@
 
 Deferred work, each with the condition that says when to act on it.
 
+**Open issues: 63** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
 TypeScript 7.0.2 is the latest release, but typescript-eslint 8.74.0 (latest, checked 2026-11-30) still accepts `typescript >=4.8.4 <6.1.0`, so the project is on TypeScript 6.0.3.
