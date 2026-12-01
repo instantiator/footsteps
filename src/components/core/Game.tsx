@@ -47,9 +47,9 @@ import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import WakeLockNotice from "./WakeLockNotice";
-import { loadCameraChoice } from "../camera/CameraChoice";
-import { cameraKeyOf, loadFloorSize } from "../camera/FloorCalibration";
-import { DEFAULT_FLOOR_SIZE, floorScale } from "../camera/FloorSize";
+import useAppConfig from "../../providers/AppConfigHook";
+import { chosenFloorSize } from "../camera/FloorCalibration";
+import { floorScale } from "../camera/FloorSize";
 
 /**
  * Submits an answer to a challenge.
@@ -363,7 +363,8 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
 const useRenderData = (gameState: GameState, gameId: GameId) => {
   const { resources, ready, progress } = useSceneResources(gameState);
   // The floor is measured on the calibration page, so it can't change while the game runs
-  const scale = useMemo(() => floorScale(loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE), []);
+  const { defaultFloor } = useAppConfig();
+  const scale = useMemo(() => floorScale(chosenFloorSize(defaultFloor)), [defaultFloor]);
   const renderData = useMemo(
     () => getLayeredRenderData(gameState, resources, gameId, scale),
     [gameState, resources, gameId, scale],

@@ -49,3 +49,26 @@ test("restyles the playing scene from the Stylesheet tab, keeping both texts acr
   await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
   await expect(page.getByLabel("Scene CSS")).toHaveValue(/rgb\(1, 2, 3\)/);
 });
+
+test("plays rules and starting state from the rules tab, and keeps the last that worked while they're broken", async ({
+  page,
+}) => {
+  await page.goto("/scene-renderer");
+  await page
+    .getByLabel("Scene HTML")
+    .fill('<button id="add" style="position: absolute; left: 10%; top: 10%">Add</button><p id="count">{{state.n}}</p>');
+  await page.getByRole("tab", { name: "Rules (JSON)" }).click();
+  const rules = {
+    initialState: { n: 5 },
+    rules: [{ on: { interact: ["click"], target: "#add" }, do: [{ set: { n: "state.n + 1" } }] }],
+  };
+  await page.getByLabel("Scene rules").fill(JSON.stringify(rules));
+  const count = page.locator("#scene-pane #count");
+  await expect(count).toHaveText("5");
+  await page.locator("#scene-pane #add").click();
+  await expect(count).toHaveText("6");
+
+  await page.getByLabel("Scene rules").fill("{ broken");
+  await expect(page.locator("#scene-messages")).toContainText("Problem in the rules");
+  await expect(count).toHaveText("6"); // still playing, not started again
+});

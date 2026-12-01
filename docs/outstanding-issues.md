@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 52** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -271,15 +271,6 @@ validator finds nothing wrong with any of them, and the docs quote them exactly.
 a sample changes. Then run `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh sample-screenshots` and look at the
 pictures.
 
-## The scene renderer shows how a scene looks, not how it plays
-
-The [scene renderer](dev-overview.md#scene-renderer) takes a scene's HTML and CSS only, so rules, state and effects can't be
-tried in it. It uses the floor saved for the chosen camera, or the default floor if there is none, so a calibrated
-browser shows a different floor from the docs' pictures.
-
-**Act when:** game authors ask to try rules in it, or are confused by a floor that differs from the pictures. Then
-add a box for the component's JSON (its `rules` and `initialState`), or a "default floor" switch.
-
 ## A stopped `player-static` doesn't end its action
 
 A named or grouped effect ends as it first finishes or is cut short on one of its elements or players. Stopping an indefinite `player-static` fades it out without telling the action, so a series waiting on it waits until its scene ends. The first player to finish also ends an effect on several players, as they start together and last as long.
@@ -383,12 +374,6 @@ replay may see a neighbouring frame and decide differently.
 
 **Act when:** a replay test (eg. 993's bench) needs to reproduce a decision exactly, or misses one because of it. Then
 also save each model input frame (eg. as a JPEG in the zip, or a second video of only those frames, one per frame).
-
-## The scene renderer has no recorder
-
-`RecorderProvider` wraps only the game page, so the scene renderer's HUD shows no Record button.
-
-**Act when:** someone needs to record from the scene renderer. Wrap its `Game` in `RecorderProvider` too.
 
 ## TypeDoc carries a dev-only minimatch advisory
 

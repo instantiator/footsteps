@@ -11,6 +11,8 @@ export interface AppConfig {
   showFps: boolean;
   /** Plays without the camera, even where it is available, in each scene's fallback mode. */
   noCamera: boolean;
+  /** Uses the default floor, not the one calibrated for the chosen camera, as the docs' pictures do. */
+  defaultFloor: boolean;
   /** Which vision model tracks the players. */
   visionModel: (typeof VISION_MODELS)[number];
   /** The tfjs backend for tfjs models (BodyPix, MoveNet); WebGPU falls back to WebGL where unsupported. */
@@ -99,6 +101,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   skipResets: false,
   showFps: false,
   noCamera: false,
+  defaultFloor: false,
   visionModel: "bodypix",
   visionBackend: "webgpu",
   visionWorker: true,
@@ -195,6 +198,7 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   skipResets: bool,
   showFps: bool,
   noCamera: bool,
+  defaultFloor: bool,
   visionModel: oneOf(...VISION_MODELS),
   visionBackend: oneOf("webgl", "webgpu"),
   visionWorker: bool,

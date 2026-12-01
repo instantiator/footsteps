@@ -100,10 +100,16 @@ for game authors. Paste a scene's HTML in the **Template (HTML)** tab on the lef
 floor saved for the chosen camera or the default floor. It lists, under the HTML, the template problems and warnings
 that the validator would report for a 2.5D scene (`src/components/core/logic/TemplateChecks.ts`, shared with
 `scripts/resource-checks.ts`). A change to the HTML starts the scene afresh; a change to the CSS restyles it as it plays (it's a `<style>` element
-beside the scene). Both texts are kept while switching tabs. **Wrap lines** wraps long lines in both boxes, and **Show
-floor** outlines the floor (the game's debug aids, which restart the scene).
+beside the scene). The **Rules (JSON)** tab takes the scene component's `rules` and `initialState`, as one object
+(`{ "initialState": { "n": 0 }, "rules": [ … ] }`), compiled as a game's would be: a change starts the scene afresh,
+and rules that don't parse or compile are listed as a problem while the last ones that worked keep playing. All three
+texts are kept while switching tabs. **Wrap lines** wraps long lines in the boxes; **Show floor** outlines the floor
+(the game's debug aids); **Default floor** uses the default floor and floor size, as the docs' pictures do, rather
+than this browser's calibration (the `defaultFloor` [setting](configuration.md)); and **Camera** plays by camera where
+there is one, falling back to the mouse, so the HUD's **Record** can make a [debug recording](camera-mode.md#recording).
+Each switch restarts the scene.
 
-It takes HTML and CSS only, with no rules, so it shows how a scene looks rather than how it plays. Its game
+Its game
 (`src/pages/SceneRendererGame.ts`) opens on its stages overview, which is the pasted HTML. The
 [sample elements](tutorials/sample-elements.md) are captured in it by `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh
 sample-screenshots`, which rewrites `docs/tutorials/images/`.

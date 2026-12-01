@@ -1,7 +1,6 @@
 import { useEffect, useMemo, type RefObject } from "react";
-import { loadCameraChoice } from "../../camera/CameraChoice";
-import { cameraKeyOf, loadFloorSize } from "../../camera/FloorCalibration";
-import { DEFAULT_FLOOR_SIZE, type FloorSize } from "../../camera/FloorSize";
+import { chosenFloorSize } from "../../camera/FloorCalibration";
+import type { FloorSize } from "../../camera/FloorSize";
 import { matrix3dFor } from "../../camera/FloorSurfaces";
 import { uprightQuad } from "../../camera/UprightQuad";
 import useAppConfig from "../../../providers/AppConfigHook";
@@ -267,10 +266,10 @@ const warnOfDepthItems = (viewport: HTMLElement, warned: WeakSet<Element>) => {
  * @param view the floor shown, or undefined in a 2D scene; keep it the same object while it doesn't change
  */
 export function useFloorPlacement(viewportRef: RefObject<HTMLElement | null>, view: FloorView | undefined): void {
-  const { playerScale } = useAppConfig();
+  const { playerScale, defaultFloor } = useAppConfig();
   const settings = useMemo(
-    () => ({ floorSize: loadFloorSize(cameraKeyOf(loadCameraChoice())) ?? DEFAULT_FLOOR_SIZE, playerScale }),
-    [playerScale],
+    () => ({ floorSize: chosenFloorSize(defaultFloor), playerScale }),
+    [playerScale, defaultFloor],
   );
   useEffect(() => {
     const viewport = viewportRef.current;
