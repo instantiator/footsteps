@@ -264,6 +264,7 @@
                 {
                   "purpose": "challenge-in-progress",
                   "avatar": { "mode": "mouse" },
+                  "scene": "2D",
                   "component": {
                     "type": "scroll",
                     "data": {},
@@ -290,6 +291,7 @@
                 {
                   "purpose": "challenge-in-progress",
                   "avatar": { "mode": "mouse" },
+                  "scene": "2D",
                   "component": {
                     "type": "scroll",
                     "data": {},

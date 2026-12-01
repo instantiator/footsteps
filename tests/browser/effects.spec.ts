@@ -141,6 +141,8 @@ test("a move in a second column still places its centre by the whole scene", asy
         },
       ],
     };
+    // Challenges shown side by side must be 2D
+    for (const { scenes } of [first, second]) scenes[0].scene = "2D";
     stage.challenges = [first, second];
     stage.challengeChunking = 2;
   });

@@ -7,6 +7,7 @@ import {
   type GameFeedbackAction,
   type GameInteractTrigger,
   type GameRule,
+  type GameSceneMode,
   type GameTrigger,
   type GameWhenTrigger,
 } from "../../../entities/data/scenes/GameSceneData";
@@ -124,12 +125,43 @@ const checkOneCameraPerChunk = (
   }
 };
 
+/** The scene mode a set of scenes declares, as `resolveSceneMode` reads it: `2.5D` if any says so, else `2D` if any. */
+const declaredSceneMode = (scenes: readonly GameSceneBase[]): GameSceneMode | undefined =>
+  (["2.5D", "2D"] as const).find((mode) => scenes.some(({ scene }) => scene === mode));
+
+/**
+ * Checks that challenges shown side by side are all 2D: in 2.5D they would split one floor box between them.
+ * @throws naming the stage and the first challenge in a shared chunk that would be 2.5D
+ */
+const checkChunksAre2D = (
+  stage: GameStageData,
+  stagePath: string,
+  inherited: GameSceneMode | undefined,
+  chunkOf: (c: number) => number,
+): void => {
+  const fromStage = declaredSceneMode(stage.scenes ?? []) ?? inherited ?? "2D";
+  for (const [c, { id, scenes }] of stage.challenges.entries()) {
+    const shared = stage.challenges.some((_, other) => other !== c && chunkOf(other) === chunkOf(c));
+    if (!shared || (declaredSceneMode(scenes) ?? fromStage) === "2D") continue;
+    throw new Error(
+      `${stagePath}: challenge "${id}" is shown beside others (challengeChunking ${stage.challengeChunking}) ` +
+        `but is 2.5D; challenges shown together must be 2D, so give each "scene": "2D"`,
+    );
+  }
+};
+
 /** A stage's scenes to check, with what they inherit. */
-const stageScenes = (stage: GameStageData, s: number, fromOverview: GameAvatarMode[] | undefined): SceneToCompile[] => {
+const stageScenes = (
+  stage: GameStageData,
+  s: number,
+  fromOverview: GameAvatarMode[] | undefined,
+  sceneFromOverview: GameSceneMode | undefined,
+): SceneToCompile[] => {
   const stagePath = `stages[${s}] (${stage.id})`;
   const challengeModes = stage.challenges.map((challenge) => declaredModes(challenge.scenes) ?? []);
   const chunkOf = (c: number) => Math.floor(c / (stage.challengeChunking ?? 1));
   checkOneCameraPerChunk(stage, stagePath, challengeModes, chunkOf);
+  checkChunksAre2D(stage, stagePath, sceneFromOverview, chunkOf);
   const inherited = declaredModes(stage.scenes ?? []) ?? fromOverview;
   return [
     ...(stage.scenes ?? []).flatMap((scene, d) =>
@@ -167,7 +199,9 @@ const allScenes = (gameData: GameData): SceneToCompile[] => {
       }),
     ),
     ...gameData.stages.flatMap((stage, s) =>
-      stageScenes(stage, s, stage.showOverview === true ? fromOverview : fromGame),
+      stage.showOverview === true
+        ? stageScenes(stage, s, fromOverview, declaredSceneMode(gameData.scenes) ?? gameData.modules?.scene)
+        : stageScenes(stage, s, fromGame, gameData.modules?.scene),
     ),
   ];
 };

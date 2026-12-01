@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import localRepository from "../public/game-repository.json";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import type { GameData } from "../src/entities/data/GameData";
-import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
+import type { GameRule, GameSceneMode } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameEffect } from "../src/entities/data/scenes/GameEffectData";
 import type { GameRepository } from "../src/entities/GameRepository";
@@ -338,6 +338,30 @@ describe("the camera when the game loads", () => {
       };
       expect(twoCameras(2)).toThrow('challenges "floor" and "other" are shown together');
       expect(twoCameras(1)).not.toThrow();
+    });
+
+    it("allows challenges side by side only when each is 2D, and a challenge alone in any mode", () => {
+      const pair = (
+        mine: GameSceneMode | undefined,
+        theirs: GameSceneMode | undefined,
+        gameScene: GameSceneMode | undefined,
+        challengeChunking = 2,
+      ) => {
+        const data = gameWith([], { mode: "mouse" });
+        data.modules = { ...data.modules, scene: gameScene };
+        data.stages[0].challengeChunking = challengeChunking;
+        data.stages[0].challenges[0].scenes[0].scene = mine;
+        data.stages[0].challenges.push({
+          ...challenge("other"),
+          scenes: [{ ...challenge("other").scenes[0], scene: theirs }],
+        });
+        return () => compileGameRules(data);
+      };
+      expect(pair("2D", "2D", "2.5D")).not.toThrow();
+      expect(pair(undefined, undefined, undefined)).not.toThrow(); // 2D by default
+      expect(pair("2D", undefined, "2.5D")).toThrow('challenge "other" is shown beside others');
+      expect(pair("2.5D", "2D", undefined)).toThrow('challenge "floor" is shown beside others');
+      expect(pair("2.5D", undefined, "2.5D", 1)).not.toThrow();
     });
 
     it("counts a challenge turning the camera on for its stage's shared scene", () => {

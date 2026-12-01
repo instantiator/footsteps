@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 59** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 58** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -205,15 +205,6 @@ browser rasterises it at screen resolution, so it looked sharp in testing, but a
 
 **Act when:** a floor background's texture looks blurred near the front of the screen. Then draw the floor background
 in two parts, a near one at the floor's scale and a far one at a smaller scale.
-
-## 2.5D challenges side by side share one scene box
-
-In a 2.5D scene, each layer's grid of challenges is the scene box, so two challenges shown side by side each get half
-of it, and their `backgroundStyle` only fills their half. Their surfaces still reach the screen's edges. Nanny's Magic
-Trifle's stage 3 shows two dialogs this way, which is fine as they have no floor.
-
-**Act when:** a game shows two 2.5D challenges side by side that each want their own floor or background across the
-screen.
 
 ## Floor items inside a transformed wrapper are misplaced
 
