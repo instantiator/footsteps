@@ -22,6 +22,11 @@ The game routes are prerendered for every game in `public/game-repository.json`.
 to `/game/:id/play` checks the game's required permissions first, and for a game with 2.5D scenes played by camera,
 that the floor is calibrated. It sends the player back to the landing page if either is missing.
 
+An address with nothing at it, or a page that throws while rendering (for example game data that fails), shows a
+friendly error page (`ErrorBoundary` in `src/root.tsx`, `ErrorPage.tsx`): what happened in plain words, a link back to
+the games, and, folded away, the details to report it with (the address, game, time, browser, and the error's message,
+stack and cause, or the response's status), with a Copy details button.
+
 ## Home page
 
 The home page fits the window. Under the 👣 Footsteps title are three tabs, and only the chosen tab's panel scrolls
@@ -198,6 +203,7 @@ unlocked.
 | `src/entities/state/GameStateStorage.ts`           | Versioned local-storage projection, validation, and clearing                         |
 | `src/providers/GameStateProvider.tsx`              | Loads saved progress and saves each change                                           |
 | `src/components/core/WakeLockHook.ts`              | Screen wake lock lifecycle                                                           |
+| `src/components/core/ErrorPage.tsx`                | The friendly error page, and `ErrorDetails.ts` the details it shows                  |
 | `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                          |
 | `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                              |
 | `src/components/core/HeadsUpDisplay.tsx`           | The HUD's controls                                                                   |

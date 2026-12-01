@@ -129,3 +129,11 @@ test("keeps the home page's chosen tab in the hash, with the tabs styled", async
   await page.reload();
   await expect(page.getByRole("tab", { name: "Attributions" })).toHaveAttribute("aria-selected", "true");
 });
+
+test("shows a friendly page, with its details folded away, for an address with nothing at it", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading")).toHaveText("There's nothing at this address.");
+  await expect(page.getByRole("link", { name: "Back to the games" })).toBeVisible();
+  await page.getByText("Details, for reporting the problem").click();
+  await expect(page.locator("pre")).toContainText("Response: 404");
+});

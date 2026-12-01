@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts } from "react-router";
+import { Links, Meta, Outlet, Scripts, useRouteError } from "react-router";
 import BatteryWarning from "./components/core/BatteryWarning";
+import ErrorPage from "./components/core/ErrorPage";
 import "./index.css";
 
 /** The HTML document every page renders into. */
@@ -9,7 +10,10 @@ export function Layout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <meta charSet="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        {/* Opened from the Home Screen, the game shows without the browser's bars: iPhones have no fullscreen */}
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* Game content may be remote: no plugins, no <base> hijacking, no form submissions */}
         <meta httpEquiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'" />
         <title>footsteps</title>
@@ -33,4 +37,9 @@ export default function Root() {
       <Outlet />
     </>
   );
+}
+
+/** What shows when a page throws while rendering (eg. game data that fails), or a route isn't found. */
+export function ErrorBoundary() {
+  return <ErrorPage error={useRouteError()} />;
 }
