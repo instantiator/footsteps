@@ -79,8 +79,34 @@ export const matchTarget = ({ target, root }: Pick<SceneDomEvent, "target" | "ro
   return element !== null && element !== root && root.contains(element) ? element : undefined;
 };
 
+/** Sent from a template container each time its template has rendered, with its run in `data-rendered-run`. */
+export const TEMPLATE_RENDERED_EVENT = "footsteps-template-rendered";
+
 /** The template containers of a scene (its background and foreground), by its scope. */
 export const sceneRoots = (scope: string): Element[] =>
   Array.from(document.querySelectorAll("[data-scene-scope]")).filter(
     (element) => element instanceof HTMLElement && element.dataset.sceneScope === scope,
   );
+
+/**
+ * Calls `then` once every template of a scene has rendered for this run of it: at once if they already have, or the
+ * scene has none, else when the last one does.
+ * @returns how to stop waiting
+ */
+export const whenTemplatesRendered = (scope: string, run: number, then: () => void): (() => void) => {
+  const rendered = () =>
+    sceneRoots(scope).every((root) => root instanceof HTMLElement && root.dataset.renderedRun === String(run));
+  const onRendered = () => {
+    if (!rendered()) return;
+    stop();
+    then();
+  };
+  const stop = () => document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  document.addEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  // The scene's containers mount with it, so a template that hasn't loaded yet is one still to wait for
+  const timer = setTimeout(onRendered, 0);
+  return () => {
+    clearTimeout(timer);
+    stop();
+  };
+};

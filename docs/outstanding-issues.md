@@ -188,14 +188,6 @@ changes many times a second.
 Then debounce `saveGameState` in `GameStateProvider`, or move scene state into its own store with per-scene
 subscriptions (the option set aside in [ADR 0006](ADRs/0006-display-rules-and-state.md)).
 
-## The unmatched-selector check waits a fixed time
-
-`useGameRules` warns about a rule selector that matches nothing in its scene 2 seconds after the scene is shown,
-because templates load asynchronously.
-
-**Act when:** the warning appears for a selector that does match (a slow template load), or a game needs the
-warning sooner. Then have `GameSceneTemplateComponent` report when it has rendered, and check then.
-
 ## No strict script-src Content-Security-Policy
 
 Game repositories may be remote, and templates are compiled by Handlebars (which uses `new Function`) and inserted as HTML. `src/root.tsx` sets a CSP meta with `object-src 'none'; base-uri 'self'; form-action 'none'`, and DOMPurify strips script from template output. A `script-src` policy would also block injected script outright. But React Router's prerendered pages carry inline scripts that would need per-build hashes, and Handlebars and filtrex (rule expressions; see [how filtrex works](filtrex.md)) need `'unsafe-eval'`.

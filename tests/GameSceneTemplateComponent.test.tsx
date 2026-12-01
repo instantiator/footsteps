@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import GameSceneTemplateComponent from "../src/components/core/scene/GameSceneTemplateComponent";
-import type { SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
+import { TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameSource } from "../src/entities/GameSource";
 import GameContentCacheProvider from "../src/providers/GameContentCacheProvider";
@@ -34,6 +34,19 @@ describe("GameSceneTemplateComponent", () => {
       { wrapper: Wrapper },
     );
     expect(await screen.findByText("Hello Nanny")).toBeInTheDocument();
+  });
+
+  it("marks its container with the run it rendered, and says so, once the template is in place", async () => {
+    const rendered = vi.fn();
+    document.addEventListener(TEMPLATE_RENDERED_EVENT, rendered);
+    const { container } = render(
+      <GameSceneTemplateComponent templateSource={embedded('<p id="x">Hi</p>')} scope="s" run={3} templateData={{}} />,
+      { wrapper: Wrapper },
+    );
+    await screen.findByText("Hi");
+    document.removeEventListener(TEMPLATE_RENDERED_EVENT, rendered);
+    expect(container.querySelector<HTMLElement>("[data-scene-scope]")?.dataset.renderedRun).toBe("3");
+    expect(rendered).toHaveBeenCalled();
   });
 
   it("escapes {{value}} in the template body, but not {{{value}}}, so markup needs triple braces", async () => {
