@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 49** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -366,14 +366,6 @@ yet shows that Safari's MP4 recording and download work.
 
 **Act when:** the game is next played in Safari. Record 10 s in `?debug=true`, download it, and check the video plays
 and `recording.json` lists frames with players.
-
-## Recordings can't replay the game's decisions exactly
-
-A recorded frame's `videoMs` finds the picture the model was given to within about a frame, not always exactly, so a
-replay may see a neighbouring frame and decide differently.
-
-**Act when:** a replay test (eg. 993's bench) needs to reproduce a decision exactly, or misses one because of it. Then
-also save each model input frame (eg. as a JPEG in the zip, or a second video of only those frames, one per frame).
 
 ## TypeDoc carries a dev-only minimatch advisory
 

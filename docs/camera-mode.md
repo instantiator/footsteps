@@ -561,6 +561,11 @@ or replayed in tests.
 - **The screen too:** with [`recordingScreen`](configuration.md) on (`?recordingScreen=true`), **Record** first asks
   to share the tab, and records the game's screen beside the camera, from the same moment, to show what the players
   saw. Declining records the camera alone. Sharing ends with the recording, or from the browser's own sharing bar.
+- **What the model saw:** with [`recordingModelFrames`](configuration.md) on (`?recordingModelFrames=true`), each
+  frame keeps the very picture the model was given, as a JPEG, so a replay or fixture sees exactly it rather than the
+  video's frame nearest its time. It is costly: about 60–180 MB a minute, as the pictures are stored, not compressed
+  again. The replay page shows each frame's picture below its details. Frames already with the model when **Record**
+  was pressed have none.
 - **Consent:** recordings never leave the browser unless downloaded. Ask anyone in view before recording them.
 
 The zip holds:
@@ -572,9 +577,10 @@ The zip holds:
 | `recording.json`                    | the camera, the floor's corners, the app's settings, and each processed frame (below)                 |
 | `masks/<frame>-<person>.bin`        | each person's mask in a frame, one byte per pixel (1 for the person), row by row, at the frame's size |
 | `masks/<frame>-<person>-strays.bin` | the stray patches removed from that person's mask, when there were any                                |
+| `inputs/<frame>.jpg`                | the picture the model was given for a frame, with `recordingModelFrames` on                           |
 
 Each frame in `recording.json` has its `timestamp`, its `videoMs` (where it is in the video), the model's time, its
-mask size, `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
+mask size, its `input` (the model's picture's file, if kept), `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
 person tracked: number, role, floor position, distance off the floor, and smoothed key points), and `states` (what is
 happening to each player the game knows: `active`, `leaving`, `frozen` or `removed`, so a player who falls into a pit
 isn't mistaken for one the tracker lost). `scenes` lists the scenes played, each from its `fromMs`. `rules` lists each

@@ -154,3 +154,38 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   await page.mouse.up();
   await expect(page.locator("#replay-frame-count")).toHaveText(`Frame ${total} / ${total}`);
 });
+
+test("keeps each picture the model was given with recordingModelFrames on, and the replay shows it", async ({
+  page,
+}) => {
+  test.setTimeout(MODEL_TIMEOUT + 30_000);
+  await openCameraGame(page, {
+    query: "?debug=true&recordingModelFrames=true&recordingCountdownSeconds=0",
+    photos: peoplePhotoUrls(),
+  });
+  await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
+
+  await page.getByRole("button", { name: "Record" }).click();
+  await expect(page.getByText(/● Recording \d/)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Stop" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const zip = await (await download).path();
+  const { recording, files } = readRecording(new Uint8Array(await readFile(zip)));
+
+  // All but the frames already with the model when Record was pressed, which the pipelined loop can still finish
+  const kept = recording.frames.flatMap(({ input }) => (input ? [input] : []));
+  expect(kept.length).toBeGreaterThan(0);
+  expect(kept.length).toBeGreaterThanOrEqual(recording.frames.length - 2);
+  for (const input of kept) {
+    expect(input).toMatch(/^inputs\/\d{6}\.jpg$/);
+    expect([...files[input].slice(0, 2)]).toEqual([0xff, 0xd8]); // a JPEG
+  }
+
+  await page.goto("/replay");
+  await page.getByLabel("Recording:").setInputFiles(zip);
+  // Past the frames without one
+  for (let step = 0; step < 3; step++) await page.getByRole("button", { name: "Next frame" }).click();
+  await expect(page.locator("#replay-input")).toBeVisible();
+});

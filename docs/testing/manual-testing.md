@@ -422,6 +422,9 @@ problem (it runs on the CPU, at about a second a frame, and needs ffmpeg):
 node scripts/recording-fixture.ts <unzipped recording> tests/data/recordings/<name>.json 20.9-23 43-46
 ```
 
+A recording made with `recordingModelFrames=true` gives BodyPix the very pictures the model had (its `inputs/`
+JPEGs), at about 60–180 MB a minute; otherwise each frame is read from the video at its time, to within a frame.
+
 Each frame keeps BodyPix's hand pixels, with their labels, and its pose wrists. `tests/RecordedHands.test.ts` scores
 hand-finding on them; its thresholds sit just below what the current code achieves, so a change that does worse
 fails.

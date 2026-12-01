@@ -63,6 +63,8 @@ export interface AppConfig {
   recordingCountdownSeconds: number;
   /** Whether a debug recording asks to record the game's screen too, beside the camera. */
   recordingScreen: boolean;
+  /** Whether a debug recording keeps each picture the model was given, as a JPEG, so a replay sees exactly it. */
+  recordingModelFrames: boolean;
   /** The grid players' positions are rounded to for rules and templates: the size of a cell, in position units. */
   positionCellSize: number;
   /** The most times a second players' positions reach rules and templates. */
@@ -127,6 +129,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   recordingMaxSeconds: 60,
   recordingCountdownSeconds: 5,
   recordingScreen: false,
+  recordingModelFrames: false,
   positionCellSize: 5,
   positionUpdatesPerSecond: 10,
   jumpMinRise: 0.04,
@@ -224,6 +227,7 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   recordingMaxSeconds: int(1),
   recordingCountdownSeconds: int(0),
   recordingScreen: bool,
+  recordingModelFrames: bool,
   positionCellSize: int(1),
   positionUpdatesPerSecond: int(1),
   jumpMinRise: fraction,
