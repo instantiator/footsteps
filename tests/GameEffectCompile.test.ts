@@ -315,6 +315,31 @@ describe("the camera when the game loads", () => {
       expect(sideBySide(1)).toThrow("needs a player");
     });
 
+    it("doesn't count a challenge that turns the camera on in another chunk", () => {
+      const data = gameWith([{ on: { start: true }, do: [fall] }], { mode: "mouse" });
+      data.stages[0].challengeChunking = 2;
+      const other = (id: string, avatar?: GameSceneAvatarData) => ({
+        ...challenge(id),
+        scenes: [{ ...challenge(id).scenes[0], avatar }],
+      });
+      data.stages[0].challenges.push(other("beside"), other("next-chunk", ON_CAMERA));
+      expect(() => compileGameRules(data)).toThrow("needs a player");
+    });
+
+    it("rejects two challenges that can turn the camera on in one chunk, and allows them in different chunks", () => {
+      const twoCameras = (challengeChunking: number) => () => {
+        const data = gameWith([], ON_CAMERA);
+        data.stages[0].challengeChunking = challengeChunking;
+        data.stages[0].challenges.push({
+          ...challenge("other"),
+          scenes: [{ ...challenge("other").scenes[0], avatar: ON_CAMERA }],
+        });
+        return compileGameRules(data);
+      };
+      expect(twoCameras(2)).toThrow('challenges "floor" and "other" are shown together');
+      expect(twoCameras(1)).not.toThrow();
+    });
+
     it("counts a challenge turning the camera on for its stage's shared scene", () => {
       expect(
         compiled((data) => {

@@ -161,12 +161,6 @@ Each near rule looks at the circle around its element, for each player, every fr
 
 **Act when:** the bench's `monitor-ms` is over 2 ms with near rules in a game. Then share the scan between rules, or do it at a lower resolution.
 
-## A challenge's sibling counts for the camera check, across chunks
-
-The load check that a scene's camera can be on counts another challenge in the same stage as turning it on if the stage shows several at once, even if they fall in different chunks, so aren't shown together. It can miss a mistake, but never rejects a working game.
-
-**Act when:** a game hits this and is confused by a player effect silently doing nothing. Then work out which challenges share a chunk.
-
 ## Scenes can't share state
 
 Each scene has its own state. A stage's shared scene and its challenges can't share a value, such as a score

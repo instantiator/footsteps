@@ -584,6 +584,9 @@ The screen is a stack of layers, and each scene renders into two of them: backgr
 6. the HUD
 
 The active challenges are the first chunk of `challengeChunking` challenges that still has one unsolved. They sit side by side.
+At most one challenge in a chunk may turn the camera on (its scenes' `avatar` mode or fallback is `camera`); the game
+refuses to load otherwise, naming the two. The camera is on while a chunk with such a challenge shows, for every
+challenge in it, and follows the next chunk's setting when that one shows.
 
 A dialog or scroll draws its image and its text together in its scene's foreground, with nothing between them: its
 background templates and styles go on the image, and its background layer is empty. A challenge's dialog therefore

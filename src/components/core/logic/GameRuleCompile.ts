@@ -100,10 +100,36 @@ const compilable = (scene: SceneToCompile["scene"], { path, isChallenge, ...inhe
     inheritance,
   );
 
+/**
+ * Checks that each chunk of a stage's challenges, the ones shown together, has at most one that can turn the camera
+ * on, so which challenge the camera is for is never in doubt.
+ * @throws naming the stage and the challenges that share a chunk
+ */
+const checkOneCameraPerChunk = (
+  stage: GameStageData,
+  stagePath: string,
+  challengeModes: GameAvatarMode[][],
+  chunkOf: (c: number) => number,
+): void => {
+  const withCamera = stage.challenges.flatMap(({ id }, c) =>
+    challengeModes[c].includes("camera") ? [{ id, chunk: chunkOf(c) }] : [],
+  );
+  for (const [i, second] of withCamera.entries()) {
+    const first = withCamera.slice(0, i).find(({ chunk }) => chunk === second.chunk);
+    if (!isDefined(first)) continue;
+    throw new Error(
+      `${stagePath}: challenges "${first.id}" and "${second.id}" are shown together (challengeChunking ` +
+        `${stage.challengeChunking}) and both can turn the camera on; only one challenge in each chunk can`,
+    );
+  }
+};
+
 /** A stage's scenes to check, with what they inherit. */
 const stageScenes = (stage: GameStageData, s: number, fromOverview: GameAvatarMode[] | undefined): SceneToCompile[] => {
   const stagePath = `stages[${s}] (${stage.id})`;
   const challengeModes = stage.challenges.map((challenge) => declaredModes(challenge.scenes) ?? []);
+  const chunkOf = (c: number) => Math.floor(c / (stage.challengeChunking ?? 1));
+  checkOneCameraPerChunk(stage, stagePath, challengeModes, chunkOf);
   const inherited = declaredModes(stage.scenes ?? []) ?? fromOverview;
   return [
     ...(stage.scenes ?? []).flatMap((scene, d) =>
@@ -120,8 +146,7 @@ const stageScenes = (stage: GameStageData, s: number, fromOverview: GameAvatarMo
           path: `${stagePath} › challenges[${c}] (${challenge.id}) › scenes[${d}] (${scene.purpose})`,
           isChallenge: true,
           inherited,
-          // ponytail: any other challenge counts if the stage shows several at once, even in another chunk
-          alongside: (stage.challengeChunking ?? 1) > 1 ? challengeModes.filter((_, other) => other !== c).flat() : [],
+          alongside: challengeModes.filter((_, other) => other !== c && chunkOf(other) === chunkOf(c)).flat(),
         }),
       ),
     ),
