@@ -663,6 +663,8 @@ test.describe("rules demo", () => {
       await moveTo(page, "#ring-near-0");
 
       await expect(page.locator(".rings-scroll")).toHaveText("Collected 1 ring");
+      // Off the next ring, which can land under the mouse, so it isn't collected too
+      await page.mouse.move(5, 5);
       // The next ring comes a moment later
       await expect(page.locator("#ring-1")).toHaveCount(0);
       await awaitRing(page, 1);
