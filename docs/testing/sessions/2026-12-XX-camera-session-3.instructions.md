@@ -252,6 +252,20 @@ The issue: _videos and transitions are unproven on real browsers and a real came
 **Passes when:** videos with sound play once the landing page's Play was clicked; each transition looks right with
 players in it; and in Safari the NPC's background is transparent, and a video in 3D perspective doesn't flicker.
 
+## 19a. QR codes
+
+The issue: _QR codes are unproven on a real camera_. Print `public/games/rules-demo/qr/codes.svg` at 100% on A4.
+
+1. Play the demo's **QR codes** stage. Hold up the "hello" code at 1 m, 2 m and 3 m from the camera, flat on and turned
+   about 45° away, in the room's usual light. Note the furthest distance it is still outlined, and whether the card
+   stays on it as it moves.
+2. Cover the lamp with a code and hold it still; bring a code near the door; then show "sesame".
+3. Show a code on a phone at full brightness.
+4. Note the HUD's fps with codes in view, against the Videos stage's fps.
+
+**Passes when:** codes read from at least 2 m flat on; the lamp lights, the door opens and "sesame" completes the
+challenge; the phone's code reads; and the fps stays within about 10% of the Videos stage's.
+
 ## 20. Recording in Safari
 
 The issue: _debug recordings are unproven in Safari_.

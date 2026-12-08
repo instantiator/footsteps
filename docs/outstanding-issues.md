@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 30** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 35** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -28,6 +28,7 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - session 2's fixes (G3–G14), each a step, and the bridge's new landing;
 - dialogs by hand;
 - videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
+- QR codes: reading distance, angles, a phone's screen, the demo's QR triggers, and the fps cost;
 - debug recordings in Safari, with `recordingModelFrames`;
 - device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 
@@ -277,3 +278,43 @@ be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari show
 
 **Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
 mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
+
+## QR codes are unproven on a real camera
+
+QR reading is only tested with the fake camera, so how far away, how turned, and in what light codes read is unknown,
+as is the cost to the fps with a real camera (the bench only timed the reader). Step 19a of camera session 3 checks it.
+
+**Act when:** camera session 3 runs. If codes don't read at 2 m, raise the default size of the sheet's codes, or scan
+a crop around the last place a code was seen.
+
+## No native BarcodeDetector fast path
+
+Chrome on macOS, Android and ChromeOS has a native `BarcodeDetector`, faster than zxing-wasm, which is used everywhere
+for simplicity ([ADR 0013](ADRs/0013-qr-code-detection.md)).
+
+**Act when:** a scan takes more than 40 ms on a machine a game is played on (time it with the QR bench in
+`docs/model-benchmarks.md`), or the fps drops more than 10% with codes in view.
+
+## No fiducial markers
+
+Only QR codes (and Micro QR and rMQR) are read. Fiducials such as ArUco or AprilTag track further and through motion
+blur, but carry only an ID ([ADR 0013](ADRs/0013-qr-code-detection.md)). `game.qr`'s shape would take them, with an
+ID as the text.
+
+**Act when:** a game needs codes tracked beyond the distance QR codes read at (see the camera session's result), or
+while they move fast.
+
+## QR obscure and near rules have no exit trigger
+
+`obscure` and `near` fire as a code starts to cover, or come near, an element; nothing fires as it stops. A game can
+use `when` with `game.qr` for some of it, but not per element.
+
+**Act when:** a game needs to react to a code leaving an element.
+
+## QR codes are only read with the camera avatar
+
+A scene reads codes only while its avatar uses the camera. A mouse or mouse-feet scene with `qr.enabled` reads
+nothing, and the camera isn't opened for it.
+
+**Act when:** a game wants codes as input in a scene played by mouse. Then open the camera for reading alone, without
+drawing players.

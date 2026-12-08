@@ -5,6 +5,7 @@ import { publishedQr, useQrCodes } from "../src/components/core/QrRulesHook";
 import type { SceneQr } from "../src/components/core/layout/QrScanning";
 import { fireRules, NO_EVENT, type RuleEnvironment } from "../src/components/core/logic/GameRuleUtils";
 import { getLayeredRenderData } from "../src/components/core/logic/RenderDataUtils";
+import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import { resolveQr } from "../src/components/core/logic/QrSettings";
 import { createBlankGameState, NO_QR, type GameState } from "../src/entities/state/GameState";
 import type { GameQrData } from "../src/entities/data/scenes/GameQrData";
@@ -61,12 +62,12 @@ const env: RuleEnvironment = { gameId: "g", expressions: new Map() };
 
 describe("useQrCodes", () => {
   /** The hook, over a game state it updates. */
-  const render = (state: GameState) =>
+  const render = (state: GameState, rulesEnv = env) =>
     renderHook(() => {
       const [gameState, setGameState] = useState(state);
       const stateRef = { current: gameState };
       const fire: Parameters<typeof useQrCodes>[1]["fire"] = (scope, pick) =>
-        setGameState((previous) => fireRules(env, previous, scope, pick));
+        setGameState((previous) => fireRules(rulesEnv, previous, scope, pick));
       return { gameState, onCodes: useQrCodes(setGameState, { stateRef, fire }) };
     });
 
@@ -109,6 +110,14 @@ describe("useQrCodes", () => {
     act(() => result.current.onCodes([code(1, "window")], 0, []));
     expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(false);
     act(() => result.current.onCodes([code(1, "window"), code(2, "door")], 10, []));
+    expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(true);
+  });
+
+  it("fires QR rules once the codes are published, so their conditions see them", () => {
+    const rules: GameRule[] = [{ on: { qr: "appear" }, if: "game.qr.count == 1", do: [{ completeChallenge: true }] }];
+    const state = playing(undefined, undefined, rules);
+    const { result } = render(state, { gameId: "g", expressions: compileGameRules(state.gameData) });
+    act(() => result.current.onCodes([code(1, "a")], 0, []));
     expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(true);
   });
 

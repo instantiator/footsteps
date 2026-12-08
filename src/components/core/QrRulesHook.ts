@@ -124,7 +124,6 @@ export function useQrCodes(setGameState: Dispatch<SetStateAction<GameState>>, ru
   const triggers = useQrTriggers(rules);
   return useCallback<OnQrCodes>(
     (codes, now, autoSubmit) => {
-      triggers(codes, now);
       const appeared = codes.filter(({ id }) => !seen.current.has(id));
       seen.current = new Set(codes.map(({ id }) => id));
       const ids = codes.map(({ id }) => id).join();
@@ -133,14 +132,17 @@ export function useQrCodes(setGameState: Dispatch<SetStateAction<GameState>>, ru
       const changed = published !== last.current.published && !_.isEqual(published, last.current.published);
       if (changed) last.current = { ids, at: now, published };
       const answers = autoSubmit.length > 0 ? appeared.map(({ text }) => text) : [];
-      if (!changed && answers.length === 0) return;
-      setGameState((state) => {
-        const next = changed ? { ...state, session: { ...state.session, qr: published } } : state;
-        return answers.reduce(
-          (answered, text) => autoSubmit.reduce((s, at) => applyAnswer(s, at, text), answered),
-          next,
-        );
-      });
+      if (changed || answers.length > 0) {
+        setGameState((state) => {
+          const next = changed ? { ...state, session: { ...state.session, qr: published } } : state;
+          return answers.reduce(
+            (answered, text) => autoSubmit.reduce((s, at) => applyAnswer(s, at, text), answered),
+            next,
+          );
+        });
+      }
+      // After publishing, so the rules' conditions see these codes
+      triggers(codes, now);
     },
     [setGameState, qrUpdatesPerSecond, triggers],
   );

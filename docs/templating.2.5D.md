@@ -170,4 +170,4 @@ itself. Its own attributes are `data-video-delay` (play after that many millisec
 
 ### Set by the engine
 
-You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), and `data-airborne` and `data-cursor` on the mouse-feet avatar.
+You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), `data-airborne` and `data-cursor` on the mouse-feet avatar, and `data-qr-visible` on an element on a [QR code](camera-mode.md#qr-codes).

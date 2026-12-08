@@ -38,6 +38,7 @@ more. [Game data](game-data.md#rules) explains how they behave.
 | `actionEnd`          | When a named action ends, in any shown scene; `target` limits it to the element it ended with.                                           | [Named actions](game-data.md#named-actions-and-raised-events)                    |
 | `raised`             | When a `raise` action raises the event, in any shown scene.                                                                              | [Named actions](game-data.md#named-actions-and-raised-events)                    |
 | `video` and `passes` | Each time the video's position goes from before `passes` seconds to at or after it.                                                      | [Video triggers](videos.md#triggers)                                             |
+| `qr`                 | As QR codes appear, disappear, cover an element or come near one.                                                                        | [QR triggers](#qr-triggers)                                                      |
 
 ### Interactions
 
@@ -56,6 +57,23 @@ more. [Game data](game-data.md#rules) explains how they behave.
 A `when` rule fires on the change from false to true, not while the expression stays true, and works again after it
 has gone false. It sees state and game changes, so it follows `state`, `game.players` and
 [video state](videos.md#video-state-for-rules-and-templates). What already holds when a scene is shown counts.
+
+### QR triggers
+
+A `qr` trigger fires once for each code (and each element `target` matches) as its condition starts to hold, and again
+only after it has stopped. `event.qr.text` is the code's text and `event.qr.index` its place in `game.qr.texts` (-1
+once it has gone); for `obscure` and `near`, `event.id` is the element's. See [QR codes](camera-mode.md#qr-codes).
+
+| `qr`        | Fires as                                                                                | Also takes                                |
+| ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `appear`    | A code is read.                                                                         | `code`, `forMs`                           |
+| `disappear` | A code has gone: unseen for the scene's `holdMs`.                                       | `code`, `forMs`                           |
+| `obscure`   | A code covers part of an element: any of it, or at least `threshold` (0–1) of its area. | `target` (needed), `threshold`, `still`   |
+| `near`      | A code comes `within` that % of the scene's width of an element's centre.               | `target`, `within` (both needed), `still` |
+
+`code` limits it to codes with that text, or matching `/pattern/flags`. `forMs` waits until the condition has held that
+long without a break (for `disappear`, after the code has gone, for up to 60 s, as gone codes are forgotten then). With `still`, the code must also keep still while it
+waits: moving more than `qrStillWithin` ([configuration](configuration.md)) starts the wait again.
 
 ## Actions
 
@@ -81,6 +99,7 @@ has gone false. It sees state and game changes, so it follows `state`, `game.pla
 | `seek`              | Moves videos to `to` seconds; `skipPasses` stops the points jumped over firing `passes` rules.     | [Video actions](videos.md#actions)                            |
 | `load`              | Downloads a resource into the cache, so a later scene has it at once.                              | [Resources and caching](videos.md#resources-and-caching)      |
 | `unload`            | Lets go of a resource the cache holds in memory.                                                   | [Resources and caching](videos.md#resources-and-caching)      |
+| `qrScanning`        | Turns reading QR codes on (`true`) or off (`false`) for this showing of the scene.                 | [QR codes](camera-mode.md#qr-codes)                           |
 | `effect`            | Runs a special effect, named below.                                                                | [Special effects](special-effects.md)                         |
 
 ### Effects

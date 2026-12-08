@@ -425,6 +425,69 @@ is where it touches. Who is a spectator, and the debug list's positions, still u
 Hands move with the body: a hand reaching out reaches as far as it really does, scaled down, rather than by the gain.
 `VirtualPlayers.ts` holds the maths.
 
+## QR codes
+
+Players can hold up QR codes, printed or on a phone, as game input. The camera reads them alongside the players, in
+its own worker, at most `qrScansPerSecond` frames a second ([configuration](configuration.md)), with the reader
+(zxing-wasm) served by the game. [ADR 0013](ADRs/0013-qr-code-detection.md) explains the choice. The rules demo's
+**QR codes** stage shows everything here, and `public/games/rules-demo/qr/codes.svg` is a sheet of codes to print.
+
+A scene reads codes while its `qr.enabled` is true, or a [`qrScanning`](rules.md#actions) action has turned it on for
+this showing. It needs the camera (`avatar.mode: "camera"`): without one, nothing is read.
+
+```json
+"qr": { "enabled": true, "autoSubmit": true, "outlineStyle": { "stroke": "gold", "strokeWidth": 4 }, "holdMs": 1000 }
+```
+
+| Key            | What it does                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `enabled`      | Reads codes from when the scene shows. Defaults to false.                                                    |
+| `outlineStyle` | SVG styles for the `polygon.qr-outline` drawn round each code. No outlines without it, except in debug mode. |
+| `autoSubmit`   | In a challenge scene, submits each code's text as an answer as it appears, as the `answer` action does.      |
+| `holdMs`       | How long a code may go unseen, keeping its last place, before it has gone. Defaults to 1000.                 |
+
+The narrowest scene shown sets each key, as with [avatar modes](game-data.md#scene-and-avatar-modes), and codes are
+read while any shown scene reads them.
+
+### What rules and templates see
+
+`game.qr` holds the codes seen now, in the order they appeared (two copies of one text are two codes). Positions are
+in % of the scene box, as 2D player positions are, and are updated at most `qrUpdatesPerSecond` a second while codes
+move, so templates don't re-render every frame.
+
+| Name                    | What it is                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `game.qr.count`         | How many codes are seen.                                                                                      |
+| `game.qr.texts`         | Their texts.                                                                                                  |
+| `game.qr.csv`           | Their texts joined with commas; a text with a comma or a quote is quoted, with its quotes doubled.            |
+| `game.qr.corners`       | Each code's corners in its own orientation: its top left, top right, bottom right and bottom left as printed. |
+| `game.qr.screenCorners` | Each code's corners by where they are on screen: `topLeft`, `topRight`, `bottomRight` and `bottomLeft`.       |
+
+QR [triggers](rules.md#qr-triggers) fire rules as codes appear, disappear, cover elements or come near them.
+
+### Elements on codes
+
+An element with one of these attributes is drawn onto a code's four corners, in its perspective, and hidden while it
+has no code. The engine sets `data-qr-visible` on it while it shows, for the game's own styles.
+
+| Attribute                        | Puts the element on                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `data-qr-position="any"`         | A code no other such element has, keeping the same one while it is seen.                    |
+| `data-qr-position-match="text"`  | The first code with that text, or matching `/pattern/flags`.                                |
+| `data-qr-position-index="0"`     | The code at that place in `game.qr.texts`; a negative index counts back from the last (-1). |
+| `data-qr-orientation-fix="true"` | Added to any of them: keeps the element upright by the screen, however the code is turned.  |
+
+Give it a fixed size, and lay it out at its container's top left: the engine draws it from there.
+
+### Printing and performance
+
+Bigger codes read from further away: the sheet's are 9 cm across, untested so far at a distance with a real
+camera. Print in black on white, with a white margin of four squares round each, on matt paper so lights don't glare.
+Short texts make bigger squares, so read further. A phone works too, with its brightness up.
+
+Reading a 720p frame takes about 4 ms on an M1 ([benchmarks](model-benchmarks.md)), off the main thread, so it doesn't
+slow the players' tracking.
+
 ## Configuration
 
 The vision model, camera and jump settings are app config, set in the `.env` files or for one visit in the URL
@@ -607,56 +670,59 @@ made before scenes, states and rules were recorded open too, without them.
 
 ## Where the code lives
 
-| Path                                                  | What it does                                                                                                                                              |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/config/AppConfig.ts`                             | the settings, their defaults, and reading them from `.env` and the URL                                                                                    |
-| `src/components/camera/CharacterCamera.tsx`           | webcam stream and the preview video                                                                                                                       |
-| `src/components/camera/CameraChoice.ts`               | the saved camera choice, its size and mirror setting                                                                                                      |
-| `src/components/camera/Webcams.ts`                    | the [known webcams](webcams.md), and the sizes offered for a camera                                                                                       |
-| `src/components/landing/CameraPicker.tsx`             | the landing page's camera and configuration dropdowns, checkbox, preview, warnings and floor buttons (`useCameraPicker.ts`)                               |
-| `src/components/setup/`                               | the [setup planner](#planning-the-space)'s calculations, number fields, starting camera, isometric drawing and screen view (`src/pages/SetupPlanner.tsx`) |
-| `src/components/camera/PlayerCanvases.ts`             | one canvas and wrapper per player, and the hidden reference canvas                                                                                        |
-| `src/components/camera/PlayerRegistry.ts`             | stable player ids and numbers, player states, and notes of lost players; see [player tracking](player-tracking.md)                                        |
-| `src/components/camera/PlayerStatic.ts`               | how a player's static changes over time                                                                                                                   |
-| `src/components/camera/PlayerPosition.ts`             | each player's ground point, held through jumps, and their position on the floor or in the scene                                                           |
-| `src/components/camera/Spectators.ts`                 | who is a [spectator](player-tracking.md#spectators), off the floor, and who has returned elsewhere                                                        |
-| `src/components/camera/PositionPublisher.ts`          | players' positions for rules and templates: quantised, with hysteresis, rate-limited                                                                      |
-| `src/components/core/layout/FloorPlacement.ts`        | placing, scaling and sorting floor items, kept through re-renders; the debug warning for targets off the floor                                            |
-| `src/components/camera/UprightQuad.ts`                | where a standing floor item's corners go, upright in the floor's perspective and turned by `data-floor-rotate`                                            |
-| `src/components/core/effects/FallClip.ts`             | where a falling player is hidden: load-bearing floor, and the line along the floor they drop behind                                                       |
-| `src/components/camera/PlayerScaling.ts`              | player size and motion gain as the calibration page edits and saves them                                                                                  |
-| `src/components/core/layout/FloorSurfacePlacement.ts` | drawing floor surfaces onto the screen with a `matrix3d`, sizing their boxes, and their painting order                                                    |
-| `src/components/camera/CharacterCanvas.tsx`           | tracking loop; draws the silhouettes; reports players and feet; the stats readout                                                                         |
-| `src/debug/Recorder.ts`                               | debug recordings: the video, each frame's masks and players, zipped                                                                                       |
-| `src/debug/RecordingFormat.ts`                        | the shape of a recording's `recording.json`                                                                                                               |
-| `src/debug/RuleLog.ts`                                | logging the rules that fire while recording, and handing them to the recorder                                                                             |
-| `src/debug/ReplayTimeline.ts`                         | the replay page's timeline: each player's bar, and the rules fired at a frame (drawn by `src/components/debug/ReplayTimeline.tsx`)                        |
-| `src/components/camera/DrawPeople.ts`                 | cuts the people out of the video, and tints them for debugging                                                                                            |
-| `src/components/camera/DrawPlayers.ts`                | draws each player on their canvas, frozen or with static, sorted to their floor depth; hides or styles spectators                                         |
-| `src/components/camera/PlayerMonitor.ts`              | turns body-part coverage and feet into edge-triggered interactions                                                                                        |
-| `src/components/camera/JumpDetector.ts`               | follows a player's feet for jumps                                                                                                                         |
-| `src/components/camera/CameraSupport.ts`              | camera request and feet position                                                                                                                          |
-| `src/components/camera/FloorGeometry.ts`              | every conversion between the camera picture, the screen and the floor; the crop and the scene box                                                         |
-| `src/components/camera/FloorSurfaces.ts`              | where floor tiles, walls, backgrounds, the floor background and the horizon appear on screen                                                              |
-| `src/components/camera/FloorCalibration.ts`           | each camera configuration's saved floor                                                                                                                   |
-| `src/components/camera/FloorOverlay.tsx`              | the floor outline and body-part markers, for calibration and debugging                                                                                    |
-| `src/components/landing/CalibrationView.tsx`          | the calibration page                                                                                                                                      |
-| `src/components/camera/FrameStats.ts`                 | frame rate, inference time, and what each frame found                                                                                                     |
-| `src/vision/FootstepsVisionModelImplementation.ts`    | the base class every vision model implements, with the body-part queries                                                                                  |
-| `src/vision/BodyPart.ts`, `VisionTypes.ts`            | our body parts, and the frames models return                                                                                                              |
-| `src/vision/VisionQueries.ts`                         | body parts at a point or in an area; splitting one silhouette between people                                                                              |
-| `src/vision/Tracking.ts`                              | stable player ids, key-point smoothing, holding lost players, and filling gaps                                                                            |
-| `src/vision/models/`                                  | BodyPix, MediaPipe Pose and MoveNet, and the tfjs backend choice                                                                                          |
-| `src/vision/VisionWorkerProxy.ts`, `vision.worker.ts` | runs a model in a web worker                                                                                                                              |
-| `src/components/core/logic/AvatarModeUtils.ts`        | per-scene avatar mode, mouse-feet look and spectator settings resolution, and what each mode can fire                                                     |
-| `src/components/core/layout/MouseFeetHook.ts`         | [mouse-feet](#mouse-feet): the pointer as player 1's feet, their footprint, and drags as jumps                                                            |
-| `src/components/core/layout/MouseFeetAvatar.tsx`      | [mouse-feet](#mouse-feet): the feet drawn at the pointer, and lifted mid-jump                                                                             |
-| `src/components/core/logic/GameClickUtils.ts`         | targets, and the state changes for clicks and interactions                                                                                                |
-| `src/components/core/layout/GameLayersLayout.tsx`     | the layer stack, scene transitions, shared camera state, and the interaction hook                                                                         |
-| `src/components/core/layout/useSceneTransition.ts`    | runs scene changes: waits for resources, plays transitions (`SceneTransitions.ts`), times the camera reshape and reduced motion                           |
-| `src/components/core/layout/PlayerInteractionHook.ts` | one monitor per player, and mask-space target rectangles                                                                                                  |
-| `src/components/core/layout/GameLayerWrappers.tsx`    | one wrapper component per layer                                                                                                                           |
-| `src/components/core/effects/`                        | [special effects](special-effects.md): their targets, and playing them on items and players                                                               |
+| Path                                                                              | What it does                                                                                                                                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/config/AppConfig.ts`                                                         | the settings, their defaults, and reading them from `.env` and the URL                                                                                    |
+| `src/components/camera/CharacterCamera.tsx`                                       | webcam stream and the preview video                                                                                                                       |
+| `src/components/camera/CameraChoice.ts`                                           | the saved camera choice, its size and mirror setting                                                                                                      |
+| `src/components/camera/Webcams.ts`                                                | the [known webcams](webcams.md), and the sizes offered for a camera                                                                                       |
+| `src/components/landing/CameraPicker.tsx`                                         | the landing page's camera and configuration dropdowns, checkbox, preview, warnings and floor buttons (`useCameraPicker.ts`)                               |
+| `src/components/setup/`                                                           | the [setup planner](#planning-the-space)'s calculations, number fields, starting camera, isometric drawing and screen view (`src/pages/SetupPlanner.tsx`) |
+| `src/components/camera/PlayerCanvases.ts`                                         | one canvas and wrapper per player, and the hidden reference canvas                                                                                        |
+| `src/components/camera/PlayerRegistry.ts`                                         | stable player ids and numbers, player states, and notes of lost players; see [player tracking](player-tracking.md)                                        |
+| `src/components/camera/PlayerStatic.ts`                                           | how a player's static changes over time                                                                                                                   |
+| `src/components/camera/PlayerPosition.ts`                                         | each player's ground point, held through jumps, and their position on the floor or in the scene                                                           |
+| `src/components/camera/Spectators.ts`                                             | who is a [spectator](player-tracking.md#spectators), off the floor, and who has returned elsewhere                                                        |
+| `src/components/camera/PositionPublisher.ts`                                      | players' positions for rules and templates: quantised, with hysteresis, rate-limited                                                                      |
+| `src/components/core/layout/FloorPlacement.ts`                                    | placing, scaling and sorting floor items, kept through re-renders; the debug warning for targets off the floor                                            |
+| `src/components/camera/UprightQuad.ts`                                            | where a standing floor item's corners go, upright in the floor's perspective and turned by `data-floor-rotate`                                            |
+| `src/components/core/effects/FallClip.ts`                                         | where a falling player is hidden: load-bearing floor, and the line along the floor they drop behind                                                       |
+| `src/components/camera/PlayerScaling.ts`                                          | player size and motion gain as the calibration page edits and saves them                                                                                  |
+| `src/components/core/layout/FloorSurfacePlacement.ts`                             | drawing floor surfaces onto the screen with a `matrix3d`, sizing their boxes, and their painting order                                                    |
+| `src/components/camera/CharacterCanvas.tsx`                                       | tracking loop; draws the silhouettes; reports players and feet; the stats readout                                                                         |
+| `src/debug/Recorder.ts`                                                           | debug recordings: the video, each frame's masks and players, zipped                                                                                       |
+| `src/debug/RecordingFormat.ts`                                                    | the shape of a recording's `recording.json`                                                                                                               |
+| `src/debug/RuleLog.ts`                                                            | logging the rules that fire while recording, and handing them to the recorder                                                                             |
+| `src/debug/ReplayTimeline.ts`                                                     | the replay page's timeline: each player's bar, and the rules fired at a frame (drawn by `src/components/debug/ReplayTimeline.tsx`)                        |
+| `src/components/camera/DrawPeople.ts`                                             | cuts the people out of the video, and tints them for debugging                                                                                            |
+| `src/components/camera/DrawPlayers.ts`                                            | draws each player on their canvas, frozen or with static, sorted to their floor depth; hides or styles spectators                                         |
+| `src/components/camera/PlayerMonitor.ts`                                          | turns body-part coverage and feet into edge-triggered interactions                                                                                        |
+| `src/components/camera/JumpDetector.ts`                                           | follows a player's feet for jumps                                                                                                                         |
+| `src/components/camera/CameraSupport.ts`                                          | camera request and feet position                                                                                                                          |
+| `src/components/camera/FloorGeometry.ts`                                          | every conversion between the camera picture, the screen and the floor; the crop and the scene box                                                         |
+| `src/components/camera/FloorSurfaces.ts`                                          | where floor tiles, walls, backgrounds, the floor background and the horizon appear on screen                                                              |
+| `src/components/camera/FloorCalibration.ts`                                       | each camera configuration's saved floor                                                                                                                   |
+| `src/components/camera/FloorOverlay.tsx`                                          | the floor outline and body-part markers, for calibration and debugging                                                                                    |
+| `src/components/landing/CalibrationView.tsx`                                      | the calibration page                                                                                                                                      |
+| `src/components/camera/FrameStats.ts`                                             | frame rate, inference time, and what each frame found                                                                                                     |
+| `src/vision/FootstepsVisionModelImplementation.ts`                                | the base class every vision model implements, with the body-part queries                                                                                  |
+| `src/vision/BodyPart.ts`, `VisionTypes.ts`                                        | our body parts, and the frames models return                                                                                                              |
+| `src/vision/VisionQueries.ts`                                                     | body parts at a point or in an area; splitting one silhouette between people                                                                              |
+| `src/vision/Tracking.ts`                                                          | stable player ids, key-point smoothing, holding lost players, and filling gaps                                                                            |
+| `src/vision/models/`                                                              | BodyPix, MediaPipe Pose and MoveNet, and the tfjs backend choice                                                                                          |
+| `src/vision/VisionWorkerProxy.ts`, `vision.worker.ts`                             | runs a model in a web worker                                                                                                                              |
+| `src/components/core/logic/AvatarModeUtils.ts`                                    | per-scene avatar mode, mouse-feet look and spectator settings resolution, and what each mode can fire                                                     |
+| `src/components/core/layout/MouseFeetHook.ts`                                     | [mouse-feet](#mouse-feet): the pointer as player 1's feet, their footprint, and drags as jumps                                                            |
+| `src/components/core/layout/MouseFeetAvatar.tsx`                                  | [mouse-feet](#mouse-feet): the feet drawn at the pointer, and lifted mid-jump                                                                             |
+| `src/components/core/logic/GameClickUtils.ts`                                     | targets, and the state changes for clicks and interactions                                                                                                |
+| `src/components/core/layout/GameLayersLayout.tsx`                                 | the layer stack, scene transitions, shared camera state, and the interaction hook                                                                         |
+| `src/components/core/layout/useSceneTransition.ts`                                | runs scene changes: waits for resources, plays transitions (`SceneTransitions.ts`), times the camera reshape and reduced motion                           |
+| `src/components/core/layout/PlayerInteractionHook.ts`                             | one monitor per player, and mask-space target rectangles                                                                                                  |
+| `src/vision/qr/`                                                                  | [QR codes](#qr-codes): the reader's worker and its proxy, following codes between scans, and their geometry                                               |
+| `src/components/core/layout/QrScanning.ts`, `QrLayer.tsx`, `QrProjection.ts`      | reading codes while a scene asks, their outlines, and elements drawn onto them                                                                            |
+| `src/components/core/QrRulesHook.ts`, `logic/QrMonitor.ts`, `logic/QrSettings.ts` | `game.qr`, auto-submitted answers, QR triggers, and each scene's QR settings                                                                              |
+| `src/components/core/layout/GameLayerWrappers.tsx`                                | one wrapper component per layer                                                                                                                           |
+| `src/components/core/effects/`                                                    | [special effects](special-effects.md): their targets, and playing them on items and players                                                               |
 
 ## Testing
 

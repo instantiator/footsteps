@@ -241,6 +241,10 @@ Play it once with the camera (`?debug=true` shows where your hands and feet are 
       and six tiles lie on a bordered floor. Clicking an item, or waving a hand into it from anywhere on the floor,
       fires its effect; walking onto a tile (or putting the mouse on it) fires that tile's effect and shows what it did.
       There is room to walk around and between the tiles. "Done" completes the stage.
+- [ ] **QR codes:** print `public/games/rules-demo/qr/codes.svg`. In the QR codes stage, hold up "hello": a gold
+      outline follows it, the card with "hello" sits upright on it, and the readout lists it. Cover the lamp with a code
+      and keep still for a second: it lights with a chime. Bring a code near the door: it opens with a pop. Show
+      "sesame": the stage completes. See [QR codes](../camera-mode.md#qr-codes).
 - [ ] **Reduced motion:** with the system's reduce-motion setting on, the sounds still play but there are no
       sparkles or fireworks.
 - [ ] **Covering:** with the HUD over part of the game, a hand under the HUD's buttons does not count.
