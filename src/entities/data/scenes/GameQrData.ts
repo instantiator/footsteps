@@ -19,6 +19,12 @@ export interface GameQrData {
    * @minimum 0
    */
   holdMs?: number;
+  /**
+   * The codes the scene expects, printed for the game from its landing page. Answers to `autoSubmit` challenges, and
+   * trigger `code`s that aren't patterns, are printed without being listed here; codes only a template names (eg.
+   * `data-qr-position-match`) must be.
+   */
+  codes?: string[];
 }
 
 /** Turns reading QR codes on or off in this scene, until it next starts. */

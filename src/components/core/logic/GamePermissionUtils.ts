@@ -20,10 +20,10 @@ const PERMISSION_LABELS: Record<GamePermissionId, string> = {
 export const gamePermissionLabel = (id: GamePermissionId): string => PERMISSION_LABELS[id];
 
 /** A scene's own settings, which its reset scenes share, and its component. */
-type SceneSettings = Pick<GameSceneBase, "avatar" | "scene" | "resetScene" | "component">;
+type SceneSettings = Pick<GameSceneBase, "avatar" | "scene" | "resetScene" | "component" | "qr">;
 
 /** A scene, then each reset scene nested in it. */
-const withResets = (scene: SceneSettings): SceneSettings[] => {
+export const withResets = (scene: SceneSettings): SceneSettings[] => {
   const reset = resetSceneOf(scene);
   return [scene, ...(reset ? withResets(reset) : [])];
 };

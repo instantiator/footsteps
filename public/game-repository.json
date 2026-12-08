@@ -2214,7 +2214,12 @@
                   "purpose": "challenge-in-progress",
                   "scene": "2D",
                   "avatar": { "mode": "camera", "fallback": "mouse" },
-                  "qr": { "enabled": true, "autoSubmit": true, "outlineStyle": { "stroke": "gold", "strokeWidth": 4 } },
+                  "qr": {
+                    "enabled": true,
+                    "autoSubmit": true,
+                    "outlineStyle": { "stroke": "gold", "strokeWidth": 4 },
+                    "codes": ["hello", "lamp", "door"]
+                  },
                   "component": {
                     "type": "template",
                     "data": {},

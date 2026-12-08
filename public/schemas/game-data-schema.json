@@ -1436,6 +1436,13 @@
                     "description": "Challenge scenes only: submits each code's text as an answer as it appears, as the `answer` action does. Wrong\nanswers are ignored. Defaults to false.",
                     "type": "boolean"
                 },
+                "codes": {
+                    "description": "The codes the scene expects, printed for the game from its landing page. Answers to `autoSubmit` challenges, and\ntrigger `code`s that aren't patterns, are printed without being listed here; codes only a template names (eg.\n`data-qr-position-match`) must be.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "enabled": {
                     "description": "Whether codes are read when the scene starts; the `qrScanning` action changes it while it shows. Defaults to false.",
                     "type": "boolean"
