@@ -1,14 +1,19 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { unzipSync } from "fflate";
+import { prepareZXingModule as prepareReader, readBarcodes } from "zxing-wasm/reader";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
 import type { GameQrData } from "../../src/entities/data/scenes/GameQrData";
 import { openCameraGame, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 
-const wasm = readFileSync("node_modules/zxing-wasm/dist/writer/zxing_writer.wasm");
-prepareZXingModule({
-  overrides: { wasmBinary: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) },
-});
+/** A wasm file's bytes, to give zxing in place of fetching it. */
+const wasmBinary = (path: string) => {
+  const bytes = readFileSync(path);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+};
+prepareZXingModule({ overrides: { wasmBinary: wasmBinary("node_modules/zxing-wasm/dist/writer/zxing_writer.wasm") } });
+prepareReader({ overrides: { wasmBinary: wasmBinary("node_modules/zxing-wasm/dist/reader/zxing_reader.wasm") } });
 
 /** A QR (or Aztec) code for the text, as a PNG data URL, each module `scale` pixels with a quiet zone round it. */
 const qrPng = async (text: string, scale = 8, format: "QRCode" | "Aztec" = "QRCode"): Promise<string> => {
@@ -195,4 +200,28 @@ test("plays the rules demo's QR stage: codes are listed, fire rules, and the rig
   await expect(page.locator('polygon.qr-outline[data-qr-text="hello"]')).toBeAttached();
   await page.evaluate(() => window.__fakeCamera.setImage("photo:sheet"));
   await expect(page.locator("#stage-link-qr")).toHaveClass(/completed/, { timeout: 30_000 });
+});
+
+test("downloads a game's codes to print, as QR and Aztec pairs that read back, with the writer served by the game", async ({
+  page,
+}) => {
+  const fetched: string[] = [];
+  await page.route(/jsdelivr|unpkg/, (route) => (fetched.push(route.request().url()), route.abort()));
+  await page.goto("/game/rules-demo");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download QR codes" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("rules-demo.printables.zip");
+  const files = unzipSync(readFileSync(await file.path()));
+  expect(Object.keys(files).sort()).toEqual(
+    ["hello", "lamp", "door", "sesame"].flatMap((code) => [`${code}.aztec.png`, `${code}.qrcode.png`]).sort(),
+  );
+  for (const [name, format] of [
+    ["sesame.qrcode.png", "QRCode"],
+    ["sesame.aztec.png", "Aztec"],
+  ] as const) {
+    const [read] = await readBarcodes(new Blob([files[name]]), { formats: [format] });
+    expect(read?.text).toBe("sesame");
+  }
+  expect(fetched).toEqual([]);
 });

@@ -1,12 +1,14 @@
-import { useMemo, useReducer, useState, type ComponentProps } from "react";
+import { useMemo, useReducer, useState, type ComponentProps, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import type { GameData } from "../../entities/data/GameData";
+import type { GameData, GameId } from "../../entities/data/GameData";
 import { clearGameState, loadGameState } from "../../entities/state/GameStateStorage";
 import { useGameData } from "../../providers/GameDataHook";
+import { downloadBlob } from "../../util/Download";
 import { isDefined } from "../../util/ObjectUtils";
 import { loadCameraChoice, sizeOf } from "../camera/CameraChoice";
 import { cameraKeyOf } from "../camera/FloorCalibration";
 import GameStylesheets from "../core/GameStylesheets";
+import { gameQrCodes } from "../core/logic/GameQrCodes";
 import { calibrationNeeded, gameCameraRequirement, gameUsesFloor } from "../core/logic/GamePermissionUtils";
 import "./GamePanel.css";
 import "./GameLanding.css";
@@ -18,14 +20,16 @@ import { useGamePageStyle } from "./GamePageStyle";
 import GamePermissionPanel from "./GamePermissionPanel";
 import LandingNotices from "./LandingNotices";
 import PlanSpaceLink from "./PlanSpaceLink";
+import { printablesZip } from "./QrPrintables";
 import { useGamePermissions } from "./useGamePermissions";
 
 /**
- * The bar along the bottom: back to the games, planning the space in a new tab, clearing the floors where the game
+ * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, clearing the floors where the game
  * uses one, and starting.
  */
 function ActionBar({
   planCamera,
+  printables,
   onClearAll,
   saved,
   ready,
@@ -33,6 +37,7 @@ function ActionBar({
   onNewGame,
 }: {
   planCamera: CameraInUse | undefined;
+  printables: ReactNode;
   onClearAll: (() => void) | undefined;
   saved: boolean;
   ready: boolean;
@@ -47,6 +52,7 @@ function ActionBar({
             Back to games
           </Link>
           <PlanSpaceLink camera={planCamera} />
+          {printables}
           {onClearAll && <ClearAllCalibrations onCleared={onClearAll} />}
         </>
       }
@@ -63,6 +69,24 @@ function ActionBar({
         </>
       }
     />
+  );
+}
+
+/** Downloads the codes a game expects, to print, as `<game>.printables.zip`; nothing for a game without codes. */
+function QrPrintablesButton({ gameId, codes }: { gameId: GameId; codes: string[] }) {
+  const [busy, setBusy] = useState(false);
+  if (codes.length === 0) return null;
+  const download = () => {
+    setBusy(true);
+    printablesZip(codes)
+      .then((zip) => downloadBlob(zip, `${gameId}.printables.zip`))
+      .catch((error: unknown) => window.alert(`Could not make the QR codes: ${String(error)}`))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <button type="button" className="game-button" disabled={busy} onClick={download}>
+      Download QR codes
+    </button>
   );
 }
 
@@ -149,6 +173,7 @@ export default function GameLanding() {
       </div>
       <ActionBar
         planCamera={readiness.planCamera}
+        printables={<QrPrintablesButton gameId={gameId} codes={gameQrCodes(gameData)} />}
         onClearAll={cameraRequirement && gameUsesFloor(gameData) ? readiness.calibrationChanged : undefined}
         saved={isDefined(savedState)}
         ready={ready}
