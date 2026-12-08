@@ -2,13 +2,22 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 30** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 31** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
 TypeScript 7.0.2 is the latest release, but typescript-eslint 8.74.0 (latest, checked 2026-11-30) still accepts `typescript >=4.8.4 <6.1.0`, so the project is on TypeScript 6.0.3.
 
 **Act when:** `npm view typescript-eslint peerDependencies.typescript` accepts 7.x. Then bump `typescript` and run `dev-qual/scripts/check.sh` with a clean cache (`rm -rf node_modules/.tmp`).
+
+## Floor browser tests fail now and then when the whole file runs
+
+Running all of `tests/browser/floor.spec.ts` in parallel, one test fails on a `toBeVisible` wait, even after a retry: a
+different one each run ("stands each floor item…", "fits the scene box… 600×900", "…moved and scaled wrapper"). Each
+passes run alone (seen 2026-12-08).
+
+**Act when:** a floor test fails in CI, or fails in two full local runs in a row. Then look at what the failing step
+waits for to load under parallel load.
 
 ## Camera session 3 is owed
 

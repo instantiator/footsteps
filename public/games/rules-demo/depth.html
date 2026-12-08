@@ -27,7 +27,7 @@
   <div id="depth-far" class="demo-depth-item" data-floor-x="20" data-floor-y="30">Far</div>
   <div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80">Near</div>
   {{#if game.players.[1]}}
-  <div id="depth-ring" class="demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
+  <div id="depth-ring" class="noClicks demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
   {{/if}}
   <p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
   <p id="depth-position" class="noClicks demo-depth-position">

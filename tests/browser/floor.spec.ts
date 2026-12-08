@@ -571,3 +571,15 @@ test("a floor area catches the pointer only where it is drawn, not as its plain 
   await page.locator("#reset-start").hover();
   await expect(message).toHaveText("Get ready!");
 });
+
+test("the mouse's feet light the near post from its mat, through the ring that follows them", async ({ page }) => {
+  await openWalkAround(page, { camera: false });
+  const near = page.locator("#depth-near");
+  await mouseToFloor(page, { x: 65, y: 65 }, 5);
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  // The ring catches up with the feet a moment later; covering the mat, it would put the post out again
+  await page.waitForTimeout(500);
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  await mouseToFloor(page, { x: 20, y: 30 }, 5);
+  await expect(near).not.toHaveClass(/demo-depth-lit/);
+});
