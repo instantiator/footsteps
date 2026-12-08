@@ -57,6 +57,7 @@ import LoadingBar from "./LoadingBar";
 import { DEFAULT_TRANSITION } from "./SceneTransitions";
 import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
+import QrLayer from "./QrLayer";
 import { useQrScanning, type SceneQr } from "./QrScanning";
 import type { ResolvedQr } from "../logic/QrSettings";
 
@@ -306,7 +307,12 @@ function DepthStack({
 function Scene(props: SceneProps) {
   const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, ...depth } = props;
   const { mirror, debug } = depth;
-  useQrScanning(media.video, { ...qr, camera: scene.camera.enabled, floor: depth.floor, mirrored: mirror });
+  const codes = useQrScanning(media.video, {
+    ...qr,
+    camera: scene.camera.enabled,
+    floor: depth.floor,
+    mirrored: mirror,
+  });
   const aids = { mirror, debug };
   return (
     <div
@@ -317,6 +323,7 @@ function Scene(props: SceneProps) {
     >
       {show && <LowerSceneLayers layers={scene.layers} />}
       {show && <DepthStack scene={scene} media={media} {...depth} />}
+      <QrLayer shown={show} camera={scene.camera.enabled} codesRef={codes} {...depth} {...qr} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
           zIndex={7}

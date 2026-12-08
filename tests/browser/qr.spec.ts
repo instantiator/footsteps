@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
+import type { GameQrData } from "../../src/entities/data/scenes/GameQrData";
 import { openCameraGame } from "./fixtures/cameraGame";
 
 const wasm = readFileSync("node_modules/zxing-wasm/dist/writer/zxing_writer.wasm");
@@ -18,20 +19,23 @@ const qrPng = async (text: string, scale = 8): Promise<string> => {
 /** Where the codes the camera reads are shown on the title screen. */
 const CSV = "#qr-csv";
 
-/** Opens the game with its title screen reading QR codes, and listing them. */
-const openReadingGame = (page: Page, photos: Record<string, string> = {}) =>
+/** The title screen's template: the codes read, listed. */
+const LISTING = `<p id="qr-count">{{game.qr.count}}</p><p id="qr-csv">{{game.qr.csv}}</p>`;
+
+/** Opens the game with its title screen reading QR codes with these settings, and showing this template. */
+const openReadingGame = (page: Page, photos: Record<string, string> = {}, qr: GameQrData = {}, content = LISTING) =>
   openCameraGame(page, {
     photos,
     change: (game) => {
       const title = game.scenes.find(({ purpose }) => purpose === "game-overview-title");
       if (!title) throw new Error("the game has no title screen");
-      title.qr = { enabled: true };
+      title.qr = { enabled: true, ...qr };
       title.component = {
         type: "template",
         data: {},
         foregroundTemplate: {
           sourceType: "embedded",
-          content: `<p id="qr-count">{{game.qr.count}}</p><p id="qr-csv">{{game.qr.csv}}</p>`,
+          content,
         },
       };
     },
@@ -93,4 +97,22 @@ test("forgets a code once it has been gone longer than the hold", async ({ page 
   await expect(page.locator(CSV)).toHaveText("door", { timeout: 30_000 });
   await page.evaluate(() => window.__fakeCamera.setImage("room"));
   await expect(page.locator("#qr-count")).toHaveText("0");
+});
+
+test("outlines codes, and puts an element on one, hidden while there is none", async ({ page }) => {
+  const card = `<div id="card" data-qr-position="any" data-qr-orientation-fix="true" style="width:50px;height:50px">hi</div>`;
+  await openReadingGame(page, { door: await qrPng("door") }, { outlineStyle: { stroke: "red" } }, LISTING + card);
+  await expect(page.locator("#card")).toBeHidden();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:door"));
+  await expect(page.locator('polygon.qr-outline[data-qr-text="door"]')).toHaveCSS("stroke", "rgb(255, 0, 0)", {
+    timeout: 30_000,
+  });
+  await expect(page.locator("#card")).toHaveAttribute("data-qr-visible", "");
+  await expect(page.locator("#card")).toBeVisible();
+  expect(await page.locator("#card").evaluate((element) => element.style.transform)).toMatch(/^matrix3d\(/);
+  const [placed, outline] = [await page.locator("#card").boundingBox(), await page.locator("polygon").boundingBox()];
+  expect(placed && outline && Math.abs(placed.x - outline.x) + Math.abs(placed.width - outline.width)).toBeLessThan(8);
+  await page.evaluate(() => window.__fakeCamera.setImage("room"));
+  await expect(page.locator("#card")).toBeHidden();
+  await expect(page.locator("polygon.qr-outline")).toHaveCount(0);
 });

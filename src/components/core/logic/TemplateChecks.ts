@@ -3,6 +3,7 @@
  * page. This module imports nothing from the browser or Node, so both can use it.
  */
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
+import { codePattern } from "../../../vision/qr/QrGeometry.ts";
 
 /** What a template's text gets wrong. */
 export interface TemplateMessages {
@@ -68,17 +69,38 @@ const misplacedSurfaceAttributes = (text: string) =>
     ),
   );
 
+/** Each value a template gives an attribute. */
+const attributeValues = (text: string, attribute: string): string[] =>
+  [...text.matchAll(new RegExp(`\\s${attribute}\\s*=\\s*["']([^"']*)["']`, "g"))].map(([, value]) => value);
+
 /** An extent that is neither a number nor one of its attribute's keywords, which is ignored. */
 const unknownExtents = (text: string) =>
   Object.values(EXTENT_ATTRIBUTES).flatMap(({ attribute, keywords }) =>
-    [...text.matchAll(new RegExp(`\\s${attribute}\\s*=\\s*["']([^"']*)["']`, "g"))]
-      .map(([, value]) => value.trim())
+    attributeValues(text, attribute)
+      .map((value) => value.trim())
       .filter((value) => {
         const known = keywords.some((keyword) => keyword === value);
         return !known && (value === "" || !Number.isFinite(Number(value)));
       })
       .map((value) => `${attribute}="${value}" is ignored: give a number of floor units, or ${keywords.join(" or ")}`),
   );
+
+/** A QR position index that isn't a whole number, or a match pattern that doesn't compile. */
+const qrPositionProblems = (text: string) => [
+  ...attributeValues(text, "data-qr-position-index")
+    .filter((value) => !/^\s*-?\d+\s*$/.test(value))
+    .map(
+      (value) => `data-qr-position-index="${value}" must be a whole number, counting back from the last if negative`,
+    ),
+  ...attributeValues(text, "data-qr-position-match").flatMap((value) => {
+    try {
+      codePattern(value);
+      return [];
+    } catch (error) {
+      return [`data-qr-position-match="${value}" doesn't compile: ${error instanceof Error ? error.message : error}`];
+    }
+  }),
+];
 
 /** A video showing its own controls, which players can't use; the game shows them in debug mode. */
 const videoControlsWarnings = (text: string) =>
@@ -87,13 +109,17 @@ const videoControlsWarnings = (text: string) =>
     : [];
 
 /**
- * What a template's text gets wrong: `data-depth`, which has gone, and floor items and surfaces where they do nothing.
+ * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, and floor
+ * items and surfaces where they do nothing.
  * `can25D` says whether its scene can ever show in 2.5D.
  */
 export const templateMessages = (text: string, can25D: boolean): TemplateMessages => ({
-  problems: /\bdata-depth\b/.test(text)
-    ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
-    : [],
+  problems: [
+    ...(/\bdata-depth\b/.test(text)
+      ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
+      : []),
+    ...qrPositionProblems(text),
+  ],
   warnings: [
     ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
     ...videoControlsWarnings(text),

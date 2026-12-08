@@ -49,3 +49,17 @@ describe("wall extents", () => {
     expect(templateMessages(html, true).warnings).toEqual([]);
   });
 });
+
+describe("QR position attributes", () => {
+  it("accepts whole-number indexes and patterns that compile", () => {
+    const text = '<p data-qr-position-index="-1"></p><p data-qr-position-match="/^door/i"></p>';
+    expect(templateMessages(text, false).problems).toEqual([]);
+  });
+
+  it("rejects an index that isn't a whole number, and a pattern that doesn't compile", () => {
+    const text = '<p data-qr-position-index="first"></p><p data-qr-position-match="/(/"></p>';
+    const problems = templateMessages(text, false).problems;
+    expect(problems[0]).toMatch(/data-qr-position-index="first" must be a whole number/);
+    expect(problems[1]).toMatch(/data-qr-position-match="\/\(\/" doesn't compile/);
+  });
+});

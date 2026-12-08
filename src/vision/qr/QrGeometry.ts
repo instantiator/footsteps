@@ -46,6 +46,13 @@ export const centreOf = (corners: QrCorners): Point => ({
 export const toCsv = (texts: string[]): string =>
   texts.map((text) => (/[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)).join(",");
 
+/** The corners in the code's own order, top left first: as received, or by screen position. */
+export const cornersOf = (corners: QrCorners, fixOrientation: boolean): QrCorners => {
+  if (!fixOrientation) return corners;
+  const { topLeft, topRight, bottomRight, bottomLeft } = screenCorners(corners);
+  return [topLeft, topRight, bottomRight, bottomLeft];
+};
+
 /** Keeps the part of a polygon on the inner side of one edge of a rectangle (Sutherland–Hodgman). */
 const clipTo = (points: Point[], inside: (p: Point) => boolean, cross: (a: Point, b: Point) => Point): Point[] =>
   points.flatMap((current, i) => {

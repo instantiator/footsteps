@@ -112,17 +112,19 @@ describe("isUnreachable", () => {
 });
 
 describe("keepPlacement", () => {
-  it("keeps floor items and surfaces where placement put them through a re-render, and nothing else", () => {
+  it("keeps floor items, surfaces and elements on QR codes where placement put them through a re-render, and nothing else", () => {
     const body = document.createElement("div");
     body.innerHTML = `<div id="post" data-floor-y="50" style="color: red; transform: matrix(2, 0, 0, 2, 1, 1)"></div>
       <div id="tile" data-floor-area="0 0 50 50" style="transform: matrix(1, 0, 0, 1, 5, 5)"></div>
       <div id="wall" class="rear-wall" style="z-index: -3"></div>
+      <div id="card" data-qr-position="any" style="transform: matrix(1, 0, 0, 1, 7, 7); visibility: visible"></div>
       <div id="plain" style="translate: 1px 1px"></div>`;
     Idiomorph.morph(
       body,
       `<div id="post" data-floor-y="50" style="color: blue"></div>
       <div id="tile" data-floor-area="0 0 50 50"></div>
       <div id="wall" class="rear-wall" style="z-index: 4"></div>
+      <div id="card" data-qr-position="any"></div>
       <div id="plain"></div>`,
       { morphStyle: "innerHTML", callbacks: keepPlacement() },
     );
@@ -131,6 +133,8 @@ describe("keepPlacement", () => {
     expect(style("post").transform).toBe("matrix(2, 0, 0, 2, 1, 1)");
     expect(style("tile").transform).toBe("matrix(1, 0, 0, 1, 5, 5)");
     expect(style("wall").zIndex).toBe("4");
+    expect(style("card").transform).toBe("matrix(1, 0, 0, 1, 7, 7)");
+    expect(style("card").visibility).toBe("visible");
     expect(style("plain").translate).toBe("");
   });
 

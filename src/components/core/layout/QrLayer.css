@@ -1,0 +1,22 @@
+/* Codes are outlined over the scene box, in its %, letting the pointer through */
+.qrLayer {
+  position: absolute;
+  left: var(--scene-left, 0);
+  top: var(--scene-top, 0);
+  width: var(--scene-width, 100%);
+  height: var(--scene-height, 100%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* An outline's stroke width is in screen pixels, however the scene box is stretched */
+.qr-outline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Elements placed on a code are hidden until they have one */
+:where([data-qr-position], [data-qr-position-match], [data-qr-position-index]) {
+  visibility: hidden;
+}
