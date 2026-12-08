@@ -9,9 +9,6 @@ import PictureWarnings from "./PictureWarnings";
 import type { PlannedCamera } from "./PlanSpaceLink";
 import { useCameraPicker } from "./useCameraPicker";
 
-/** Marks the current choice in the dropdown. */
-const MARK = "✓ ";
-
 /** The camera dropdown's value for playing without the camera. */
 const NO_CAMERA = "none";
 
@@ -142,7 +139,7 @@ export default function CameraPicker({
     cameras.find(({ deviceId }) => deviceId === activeDeviceId),
     onCameraChange,
   );
-  const calibration = calibrateTo ? loadCalibration(cameraKey) : undefined;
+  const calibration = calibrateTo && !withoutCamera ? loadCalibration(cameraKey) : undefined;
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.srcObject = stream ?? null;
@@ -231,7 +228,6 @@ function CameraSelect({
   const defaultCamera = cameras.find(({ deviceId }) => deviceId === activeDeviceId) ?? cameras[0];
   const defaultName = defaultCamera ? ` (${labelOf(defaultCamera, cameras.indexOf(defaultCamera))})` : "";
   const value = noCamera?.checked ? NO_CAMERA : (choice.deviceId ?? "");
-  const mark = (option: string) => (value === option ? MARK : "");
 
   return (
     <label>
@@ -243,16 +239,13 @@ function CameraSelect({
           if (target.value !== NO_CAMERA) onChoose(target.value === "" ? undefined : target.value);
         }}
       >
-        <option value="">
-          {mark("")}System default{value === "" ? defaultName : ""}
-        </option>
+        <option value="">System default{value === "" ? defaultName : ""}</option>
         {cameras.map((camera, index) => (
           <option key={camera.deviceId} value={camera.deviceId}>
-            {mark(camera.deviceId)}
             {labelOf(camera, index)}
           </option>
         ))}
-        {noCamera && <option value={NO_CAMERA}>{mark(NO_CAMERA)}Play without the camera</option>}
+        {noCamera && <option value={NO_CAMERA}>Play without the camera</option>}
       </select>
     </label>
   );

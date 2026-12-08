@@ -45,7 +45,7 @@ test("plays with the camera chosen on the landing page, and opens no camera with
   await expect(page.getByRole("option", { name: "Fake rear camera" })).toBeAttached();
   await expect(page.getByLabel("Camera preview")).toBeVisible();
   await dropdown.selectOption("fake-rear");
-  await expect(page.getByRole("option", { name: "✓ Fake rear camera" })).toBeAttached();
+  await expect(page.getByRole("option", { name: "Fake rear camera", selected: true })).toBeAttached();
 
   await page.getByRole("button", { name: "New game" }).click();
   await expect(page).toHaveURL(/\/play$/);
