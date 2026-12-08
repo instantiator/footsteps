@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { GameRepository } from "../../src/entities/GameRepository";
+import { standOnStart } from "./fixtures/resetStart";
 
 /** The 2D runner, one of the demo game's stages, played by mouse (its fallback) with the camera left off. */
 const GAME_ID = "rules-demo";
@@ -33,7 +34,7 @@ const openWarmUp = async (page: Page, target?: number, { feet = false } = {}) =>
 /** Stands on the shared reset's Start, and waits out its countdown until the run is under way. */
 const startRun = async (page: Page) => {
   await expect(page.locator("#reset-message")).toBeVisible();
-  await page.locator("#reset-start").hover({ force: true });
+  await standOnStart(page);
   await expect(page.locator("#reset-count")).toBeVisible();
   await expect(page.locator("#jd-status")).toBeVisible({ timeout: 10_000 });
 };

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import type { GameRepository } from "../../src/entities/GameRepository";
+import { standOnStart } from "./fixtures/resetStart";
 
 /** The example game for scene rules. */
 const GAME_ID = "rules-demo";
@@ -96,7 +97,7 @@ const clickNow = async (page: Page, selector: string) => {
 /** Stands the mouse on the pits' reset scene's start, and waits for the floor to be revealed. */
 const returnToStart = async (page: Page) => {
   await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#reset-message")).toHaveText("Get ready!");
   await expect(page.locator("#door")).toBeVisible({ timeout: 6000 });
 };
@@ -105,7 +106,7 @@ const returnToStart = async (page: Page) => {
 const crossingStart = async (page: Page) => {
   await page.locator("#stage-link-bridge-across-lava").click();
   await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#bridge-1")).toBeVisible({ timeout: 6000 });
 };
 
@@ -128,7 +129,7 @@ const walkOnto = async (page: Page, n: number) => {
 const startBalloons = async (page: Page) => {
   await page.locator("#stage-link-balloons").click();
   await expect(page.locator("#reset-message")).toBeVisible();
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#reset-count")).toBeVisible();
   await expect(page.locator("#balloon-0")).toBeVisible({ timeout: 6000 });
 };
@@ -153,7 +154,7 @@ test.describe("rules demo", () => {
     await page.locator("#stage-link-balloons").click();
     await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
 
-    await page.locator("#reset-start").hover();
+    await standOnStart(page);
 
     await expect(page.locator("#reset-message")).toHaveText("Get ready!");
     await expect(page.locator("#reset-count")).toHaveText("3");
@@ -196,7 +197,7 @@ test.describe("rules demo", () => {
     await openDemo(page);
     await page.locator("#stage-link-effects").click();
     await expect(page.locator("#reset-message")).toBeVisible();
-    await page.locator("#reset-start").hover();
+    await standOnStart(page);
     await expect(page.locator("#rock")).toBeVisible({ timeout: 6000 });
   };
 
@@ -649,7 +650,7 @@ test.describe("rules demo", () => {
       await page.clock.install();
       await openDemo(page);
       await page.locator("#stage-link-rings").click();
-      await page.locator("#reset-start").hover();
+      await standOnStart(page);
       await expect(page.locator("#reset-count")).toBeVisible();
       await page.clock.runFor(4000);
       await expect(page.locator("#ring-0")).toBeVisible();

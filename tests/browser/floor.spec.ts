@@ -13,6 +13,7 @@ import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import type { GameRepository } from "../../src/entities/GameRepository";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
+import { standOnStart } from "./fixtures/resetStart";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -70,12 +71,7 @@ const openWalkAround = async (
   await page.locator("#stage-link-depth").click();
   await page.getByLabel("Next page").click();
   await page.locator('input[name="answer"]').fill("walk");
-  if (!camera) {
-    // Start is a floor area: hovering it before it is placed would aim at its plain box, off where it is drawn
-    const start = page.locator("#reset-start");
-    await expect(start).toHaveAttribute("style", /transform/);
-    await start.hover({ force: true });
-  }
+  if (!camera) await standOnStart(page);
   await expect(page.locator("#depth-far")).toBeVisible();
   if (camera) await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
 };
@@ -573,7 +569,7 @@ test("a floor area catches the pointer only where it is drawn, not as its plain 
   await expect(message).toHaveText("Stand on Start, or put your mouse on it");
   await page.waitForTimeout(500);
   await expect(message).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(message).toHaveText("Get ready!");
 });
 
