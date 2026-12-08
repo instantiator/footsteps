@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import { installReactCommitCounter } from "./fixtures/reactCommits";
-import type { GameRepository } from "../../src/entities/GameRepository";
+import { patchRepository } from "./fixtures/patchRepository";
 
 const streamCount = (page: Page) => page.evaluate(() => window.__fakeCamera.streams.length);
 const trackState = (page: Page, index: number) =>
@@ -314,12 +314,9 @@ test("lays each player's canvas exactly over the others", async ({ page }) => {
 });
 
 test("brings an overview scene's dialog in front of the players while it shows", async ({ page }) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const title = repository.games["magic-trifle"].scenes.find(({ purpose }) => purpose === "game-overview-title")!;
     title.component = { type: "scroll", data: {}, contents: [{ text: "A welcome" }] };
-    await route.fulfill({ response, json: repository });
   });
   await page.goto("/game/magic-trifle/play?noCamera=true");
   await expect(page.getByText("A welcome")).toBeVisible();

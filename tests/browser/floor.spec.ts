@@ -11,9 +11,9 @@ import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installCameraDrawCounter } from "./fixtures/cameraDraws";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
-import type { GameRepository } from "../../src/entities/GameRepository";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
 import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -27,9 +27,7 @@ const VIEW: FloorView = {
  * hold the room back, or reset it again and again.
  */
 const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const game = repository.games["rules-demo"];
     if (spectators) game.modules = { ...game.modules, spectators };
     const scene = repository.games["rules-demo"].stages
@@ -39,7 +37,6 @@ const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData)
     scene.component.rules = scene.component.rules!.filter(
       ({ on }) => !("target" in on) || on.target !== "#depth-spring",
     );
-    await route.fulfill({ response, json: repository });
   });
 };
 
@@ -552,13 +549,10 @@ test("lifts the mouse's feet over a shadow through a drag, and lands them where 
 test("a floor area catches the pointer only where it is drawn, not as its plain box before it is placed", async ({
   page,
 }) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     repository.games["rules-demo"].resetScenes!.start.component.rules = [
       { on: { interact: ["mouse-enter"], target: "#reset-start" }, do: [{ set: { ready: "true" } }] },
     ];
-    await route.fulfill({ response, json: repository });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/game/rules-demo/play?noCamera=true");

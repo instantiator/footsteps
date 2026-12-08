@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { GameData } from "../../src/entities/data/GameData";
-import type { GameRepository } from "../../src/entities/GameRepository";
 import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** The example game for scene rules. */
 const GAME_ID = "rules-demo";
@@ -12,11 +12,8 @@ const GAME_ID = "rules-demo";
  * during a fade the scene ignores clicks, and raw mouse clicks (unlike locator clicks) don't wait for it.
  */
 const openDemo = async (page: Page, change: (game: GameData) => void = () => {}): Promise<void> => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     change(repository.games[GAME_ID]);
-    await route.fulfill({ response, json: repository });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/game/${GAME_ID}/play?noCamera=true`);
