@@ -1,6 +1,12 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import useAppConfig from "../../../providers/AppConfigHook";
-import { sceneBoxOf, viewportPointForImage, WHOLE_SCREEN, type FloorView } from "../../camera/FloorGeometry";
+import {
+  floorToViewport,
+  sceneBoxOf,
+  viewportPointForImage,
+  WHOLE_SCREEN,
+  type FloorView,
+} from "../../camera/FloorGeometry";
 import { QrScanner } from "../../../vision/qr/QrScanner";
 import { QrTracker, type TrackedQr } from "../../../vision/qr/QrTracker";
 import type { QrCorners } from "../../../vision/qr/QrWorkerProtocol";
@@ -33,6 +39,20 @@ export const scenePointForImage = (point: Point, { floor, mirrored }: Placing): 
   };
 };
 
+/**
+ * Where a player's published position shows in the scene, in % of the scene box: a 2D scene's positions already are,
+ * and a 2.5D scene's are on the floor.
+ */
+export const scenePointForPosition = (position: Point, floor: FloorView | undefined): Point => {
+  if (!floor) return position;
+  const at = floorToViewport(floor, position);
+  const box = sceneBoxOf(floor);
+  return {
+    x: (100 * (at.x - box.left)) / (box.right - box.left),
+    y: (100 * (at.y - box.top)) / (box.bottom - box.top),
+  };
+};
+
 /** A tracked code placed in the scene. */
 const inScene = ({ id, text, corners }: TrackedQr, size: { width: number; height: number }, placing: Placing) => {
   const [a, b, c, d] = corners.map(({ x, y }) =>
@@ -45,8 +65,10 @@ const inScene = ({ id, text, corners }: TrackedQr, size: { width: number; height
 interface QrScanningOptions extends Placing {
   /** Whether to read codes. */
   scanning: boolean;
-  /** Whether the camera is in use: codes are only read while it is. */
+  /** Whether the camera is in use: codes are only read from it while it is. */
   camera: boolean;
+  /** Codes typed in rather than held up, already in % of the scene box; given with the camera's, or alone without it. */
+  simulated: SceneQr[];
   /** How long a code may go unseen before it is gone, in milliseconds. */
   holdMs: number;
   /** Given the codes after each scan, oldest first; given none as scanning stops. */
@@ -54,7 +76,8 @@ interface QrScanningOptions extends Placing {
 }
 
 /**
- * Reads QR codes in the camera's video while `scanning`, at most `qrScansPerSecond` a second, off the main thread.
+ * Reads QR codes in the camera's video while `scanning`, at most `qrScansPerSecond` a second, off the main thread,
+ * adding the `simulated` codes; without the camera, only the simulated codes are given, as they change.
  * @returns the codes read last, for drawing every animation frame between scans
  */
 export function useQrScanning(video: HTMLVideoElement | null, options: QrScanningOptions): RefObject<SceneQr[]> {
@@ -64,8 +87,22 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
   useEffect(() => {
     optionsRef.current = options;
   });
-  const { holdMs } = options;
+  const { holdMs, simulated } = options;
   const scanning = options.scanning && options.camera;
+  const simulating = options.scanning && !options.camera;
+
+  useEffect(() => {
+    if (!simulating) return;
+    codesRef.current = simulated;
+    optionsRef.current.onCodes(simulated, performance.now());
+  }, [simulating, simulated]);
+  useEffect(() => {
+    if (!simulating) return;
+    return () => {
+      codesRef.current = [];
+      optionsRef.current.onCodes([], performance.now());
+    };
+  }, [simulating]);
 
   useEffect(() => {
     if (!scanning || !video) return;
@@ -84,7 +121,8 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
             console.info(`QR codes are read with ${scan.reader === "native" ? "the browser's reader" : "zxing"}`);
           told = true;
           const placing = optionsRef.current;
-          codesRef.current = tracker.update(scan.codes, now).map((code) => inScene(code, scan, placing));
+          const read = tracker.update(scan.codes, now).map((code) => inScene(code, scan, placing));
+          codesRef.current = [...read, ...placing.simulated];
           placing.onCodes(codesRef.current, now);
         })
         .catch((error: unknown) => {
@@ -103,4 +141,35 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
   }, [scanning, video, holdMs, qrScansPerSecond, qrReader]);
 
   return codesRef;
+}
+
+/** The codes typed in, and where a typed code goes. */
+interface TypedCodes {
+  /** The codes typed in, in % of the scene box. */
+  simulated: SceneQr[];
+  /** Replaces the codes typed in. */
+  onSimulated: (codes: SceneQr[]) => void;
+  /** Player 1's place in % of the scene box, in a camera scene; undefined where the pointer is the player. */
+  playerAt: (() => Point | undefined) | undefined;
+}
+
+/**
+ * The codes typed in (Q) while a scene reads codes, cleared as it stops; and where player 1 is in the scene box, in
+ * a camera scene, for a typed code to go to (elsewhere the pointer is the player).
+ */
+export function useTypedCodes(
+  { scanning, playerAt }: { scanning: boolean; playerAt?: () => Point | undefined },
+  camera: boolean,
+  floor: FloorView | undefined,
+): TypedCodes {
+  const [simulated, onSimulated] = useState<SceneQr[]>([]);
+  if (!scanning && simulated.length > 0) onSimulated([]);
+  const playerInScene =
+    camera && playerAt
+      ? () => {
+          const position = playerAt();
+          return position && scenePointForPosition(position, floor);
+        }
+      : undefined;
+  return { simulated, onSimulated, playerAt: playerInScene };
 }

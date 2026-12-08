@@ -20,3 +20,31 @@
 :where([data-qr-position], [data-qr-position-match], [data-qr-position-index]) {
   visibility: hidden;
 }
+
+/* The panel to type codes in (Q): small, in a corner, over the scene */
+.qr-sim-panel {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 22rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: #ffffffe6;
+  box-shadow: 0 2px 6px #0004;
+  font-size: 0.9rem;
+}
+
+.qr-sim-panel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

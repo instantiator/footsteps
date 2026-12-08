@@ -58,7 +58,7 @@ import { DEFAULT_TRANSITION } from "./SceneTransitions";
 import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
 import QrLayer from "./QrLayer";
-import { useQrScanning, type SceneQr } from "./QrScanning";
+import { useQrScanning, useTypedCodes, type SceneQr } from "./QrScanning";
 import type { ResolvedQr } from "../logic/QrSettings";
 
 /** Props for {@link GameLayersLayout}. */
@@ -93,6 +93,8 @@ interface GameLayersLayoutProps {
 export interface QrLayoutSettings extends ResolvedQr {
   /** Given the codes after each scan, oldest first, and none as reading stops. */
   onCodes: (codes: SceneQr[], now: number) => void;
+  /** Player 1's published position, where a typed code goes in a camera scene. */
+  playerAt?: () => Point | undefined;
 }
 
 /** Reads nothing. */
@@ -307,9 +309,11 @@ function DepthStack({
 function Scene(props: SceneProps) {
   const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, ...depth } = props;
   const { mirror, debug } = depth;
+  const typed = useTypedCodes(qr, scene.camera.enabled, depth.floor);
   const codes = useQrScanning(media.video, {
     ...qr,
     camera: scene.camera.enabled,
+    simulated: typed.simulated,
     floor: depth.floor,
     mirrored: mirror,
   });
@@ -323,7 +327,7 @@ function Scene(props: SceneProps) {
     >
       {show && <LowerSceneLayers layers={scene.layers} />}
       {show && <DepthStack scene={scene} media={media} {...depth} />}
-      <QrLayer shown={show} camera={scene.camera.enabled} codesRef={codes} {...depth} {...qr} />
+      <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
           zIndex={7}

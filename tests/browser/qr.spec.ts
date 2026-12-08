@@ -225,3 +225,28 @@ test("downloads a game's codes to print, as QR and Aztec pairs that read back, w
   }
   expect(fetched).toEqual([]);
 });
+
+test("takes codes typed in with Q, by mouse without a camera: they place elements and answer the riddle", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/game/rules-demo/play?noCamera=true");
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-qr").click();
+  await expect(page.locator("#qr-card")).toBeHidden();
+  const type = async (text: string) => {
+    await page.mouse.move(400, 300);
+    await page.keyboard.press("q");
+    const panel = page.getByRole("form", { name: "Type a QR code" });
+    await panel.getByRole("textbox").fill(text);
+    await panel.getByRole("textbox").press("Enter");
+    await panel.getByRole("textbox").press("Escape");
+    await expect(panel).toBeHidden();
+  };
+  await type("hello");
+  await expect(page.locator("#qr-last")).toHaveText("hello");
+  await expect(page.locator("#qr-card")).toBeVisible();
+  expect(await page.locator("#qr-card").evaluate((element) => element.style.transform)).toMatch(/^matrix3d\(/);
+  await type("sesame");
+  await expect(page.locator("#stage-link-qr")).toHaveClass(/completed/, { timeout: 30_000 });
+});

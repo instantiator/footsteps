@@ -338,7 +338,7 @@ function useAnswerHandler(): GameAnswerFunction {
 /** The avatar, layout, transition, spectator and QR settings for the scenes shown, the same objects while they are. */
 function useSceneSettings({ gameData, session }: GameState, renderData: LayeredGameSceneRenderData, onQr: OnQrCodes) {
   const { setGameState } = useGameState();
-  const qr = useQrSettings(renderData, session.qrScanning, onQr);
+  const qr = useQrSettings(renderData, session, onQr);
   const settings = useMemo(() => {
     const resets = challengesResetOnReturn(gameData, renderData) ?? [];
     const onReturnElsewhere = () =>
@@ -363,15 +363,21 @@ function useSceneSettings({ gameData, session }: GameState, renderData: LayeredG
 /** How the scenes shown read QR codes, and where the codes the camera reads go, with the challenges they answer. */
 function useQrSettings(
   renderData: LayeredGameSceneRenderData,
-  overrides: GameSession["qrScanning"],
+  { qrScanning: overrides, playerPositions }: GameSession,
   onQrCodes: OnQrCodes,
 ): QrLayoutSettings {
   const settings = useMemo(() => resolveQr(renderData, overrides), [renderData, overrides]);
+  // Read when a code is typed in, so moving players don't change the settings
+  const positionsRef = useRef(playerPositions);
+  useEffect(() => {
+    positionsRef.current = playerPositions;
+  }, [playerPositions]);
+  const playerAt = useCallback(() => positionsRef.current[1], []);
   const onCodes = useCallback<QrLayoutSettings["onCodes"]>(
     (codes, now) => onQrCodes(codes, now, settings.autoSubmit),
     [onQrCodes, settings.autoSubmit],
   );
-  return useMemo(() => ({ ...settings, onCodes }), [settings, onCodes]);
+  return useMemo(() => ({ ...settings, onCodes, playerAt }), [settings, onCodes, playerAt]);
 }
 
 /**
