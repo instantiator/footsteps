@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { GameActionBase } from "./GameSceneData";
 
-/** How a scene reads QR codes held up to the camera. Needs the camera: without one, nothing is read. */
+/** How a scene reads QR codes held up to the camera, or typed in with Q (which needs no camera). */
 export interface GameQrData {
   /** Whether codes are read when the scene starts; the `qrScanning` action changes it while it shows. Defaults to false. */
   enabled?: boolean;
@@ -44,8 +44,8 @@ export type GameQrCode = string;
 export interface GameQrTrigger {
   /**
    * `appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code
-   * covers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code that covered an
-   * element no longer does (or has gone). `leave`: a code that was near an element no longer is (or has gone).
+   * covers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code stops covering an
+   * element, or goes. `leave`: a code stops being near an element, or goes.
    */
   qr: "appear" | "disappear" | "obscure" | "near" | "reveal" | "leave";
   /** Only codes with this text, or matching `/pattern/flags`. Defaults to any code. */

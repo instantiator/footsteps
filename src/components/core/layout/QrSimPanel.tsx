@@ -59,13 +59,10 @@ const opens = (event: KeyboardEvent): boolean =>
   !event.metaKey &&
   !event.altKey;
 
-/**
- * Q opens a panel to type a code's text, as if holding it up: it appears at the player (or the pointer), or moves
- * there if it is already shown, until removed. For testing, and for playing without a camera.
- */
-export default function QrSimPanel({ layerRef, codes, onChange, playerAt }: QrSimPanelProps) {
+/** Whether the panel is open: Q opens it, focusing its field to type into. */
+function useOpensOnQ() {
   const [open, setOpen] = useState(false);
-  const nextId = useRef(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!opens(event)) return;
@@ -75,6 +72,19 @@ export default function QrSimPanel({ layerRef, codes, onChange, playerAt }: QrSi
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+  return { open, setOpen, inputRef };
+}
+
+/**
+ * Q opens a panel to type a code's text, as if holding it up: it appears at the player (or the pointer), or moves
+ * there if it is already shown, until removed. For testing, and for playing without a camera.
+ */
+export default function QrSimPanel({ layerRef, codes, onChange, playerAt }: QrSimPanelProps) {
+  const { open, setOpen, inputRef } = useOpensOnQ();
+  const nextId = useRef(-1);
   if (!open) return null;
 
   const place = (event: FormEvent<HTMLFormElement>) => {
@@ -89,14 +99,15 @@ export default function QrSimPanel({ layerRef, codes, onChange, playerAt }: QrSi
   };
 
   return (
-    <form
-      className="qr-sim-panel"
-      aria-label="Type a QR code"
-      onSubmit={place}
-      onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
-    >
+    <form className="qr-sim-panel" aria-label="Type a QR code" onSubmit={place}>
       <label>
-        Code <input name="qr-sim-text" autoComplete="off" autoFocus />
+        Code{" "}
+        <input
+          ref={inputRef}
+          name="qr-sim-text"
+          autoComplete="off"
+          onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
+        />
       </label>
       <button type="submit">Show</button>
       <button type="button" onClick={() => setOpen(false)}>

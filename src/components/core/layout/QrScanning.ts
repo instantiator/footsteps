@@ -108,7 +108,7 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
     if (!scanning || !video) return;
     const scanner = new QrScanner(qrScansPerSecond, qrReader);
     const tracker = new QrTracker(holdMs);
-    let [frame, warned, told] = [0, false, false];
+    let [frame, warned] = [0, false];
     const tick = () => {
       frame = requestAnimationFrame(tick);
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
@@ -117,9 +117,7 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
         .scan(video, now)
         .then((scan) => {
           if (!scan || frame === 0) return;
-          if (!told)
-            console.info(`QR codes are read with ${scan.reader === "native" ? "the browser's reader" : "zxing"}`);
-          told = true;
+          video.dataset.qrReader = scan.reader; // which reader is in use, for testing and devtools
           const placing = optionsRef.current;
           const read = tracker.update(scan.codes, now).map((code) => inScene(code, scan, placing));
           codesRef.current = [...read, ...placing.simulated];
@@ -147,9 +145,9 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
 interface TypedCodes {
   /** The codes typed in, in % of the scene box. */
   simulated: SceneQr[];
-  /** Replaces the codes typed in. */
+  /** Sets the typed codes. */
   onSimulated: (codes: SceneQr[]) => void;
-  /** Player 1's place in % of the scene box, in a camera scene; undefined where the pointer is the player. */
+  /** Where player 1 is, in % of the scene box; only in a camera scene. */
   playerAt: (() => Point | undefined) | undefined;
 }
 

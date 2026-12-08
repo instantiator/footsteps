@@ -20,8 +20,8 @@ These go on the stage's challenge scene. The Demo scenes game is 2.5D and mouse-
 own modes; a whole game can set them in `modules` instead.
 
 - `"mode": "camera"` plays with the player's silhouette, cut out of the webcam picture and drawn into the game.
-- `"fallback": "mouse"` lets the game start without a camera, played with the mouse instead. Its landing page says
-  "Camera optional", and offers "Play without the camera", which opens the game with `?noCamera=true`. Leave out the
+- `"fallback": "mouse"` lets the game start without a camera, played with the mouse instead. Its landing page shows no
+  camera icon, and offers "Play without the camera", which opens the game with `?noCamera=true`. Leave out the
   fallback to require the camera ([scene and avatar modes](../game-data.md#scene-and-avatar-modes)).
 - `"preview": false` hides the small webcam preview in the corner; the runner shows the player full size anyway.
 

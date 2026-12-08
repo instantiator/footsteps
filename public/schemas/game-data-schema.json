@@ -1430,7 +1430,7 @@
             "type": "object"
         },
         "GameQrData": {
-            "description": "How a scene reads QR codes held up to the camera. Needs the camera: without one, nothing is read.",
+            "description": "How a scene reads QR codes held up to the camera, or typed in with Q (which needs no camera).",
             "properties": {
                 "autoSubmit": {
                     "description": "Challenge scenes only: submits each code's text as an answer as it appears, as the `answer` action does. Wrong\nanswers are ignored. Defaults to false.",
@@ -1496,7 +1496,7 @@
                     "type": "number"
                 },
                 "qr": {
-                    "description": "`appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code\ncovers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code that covered an\nelement no longer does (or has gone). `leave`: a code that was near an element no longer is (or has gone).",
+                    "description": "`appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code\ncovers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code stops covering an\nelement, or goes. `leave`: a code stops being near an element, or goes.",
                     "enum": [
                         "appear",
                         "disappear",

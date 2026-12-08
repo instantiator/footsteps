@@ -53,7 +53,7 @@ Coordinates are in % of the scene box. The same shape could later carry fiducial
 - A code that goes unseen briefly (1 s by default) keeps its last place, so a hand passing in front doesn't fire
   `disappear` rules.
 - Saving and `resetState` never touch QR data, as it isn't scene state.
-- A scene that scans needs the camera.
+- A scene that scans needs the camera to read held-up codes; codes typed in with Q (004.02.03) need none.
 - Telling two copies of the same code apart rests on where they are, so two copies that cross may swap identities.
 
 ## Detail

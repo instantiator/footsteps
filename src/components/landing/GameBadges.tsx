@@ -14,6 +14,30 @@ const ICONS = [
   { key: "qr", Icon: QrCode2Icon, label: "Uses printed QR codes" },
 ] as const;
 
+/** The length round the pie's middle ring, which a stroke as wide as the pie draws as a slice. */
+const RING = 2 * Math.PI * 8;
+
+/** How much of a saved game is done, as a pie filling clockwise from the top. */
+function ProgressPie({ progress }: { progress: number }) {
+  const label = `${progress}% complete`;
+  return (
+    <svg className="game-progress" viewBox="0 0 32 32" role="img" aria-label={label}>
+      <title>{label}</title>
+      <circle cx="16" cy="16" r="16" fill="#d6e8d2" />
+      <circle
+        cx="16"
+        cy="16"
+        r="8"
+        fill="none"
+        stroke="#3f8f3f"
+        strokeWidth="16"
+        strokeDasharray={`${(progress / 100) * RING} ${RING}`}
+        transform="rotate(-90 16 16)"
+      />
+    </svg>
+  );
+}
+
 /** A game's indicators in a row: its scene modes, icons for what it uses, and a pie of a saved game's progress. */
 export default function GameBadges({ gameData, saved }: { gameData: GameData; saved?: GameState }) {
   const indicators = gameIndicators(gameData, saved);
@@ -32,15 +56,7 @@ export default function GameBadges({ gameData, saved }: { gameData: GameData; sa
           </li>
         ))}
       </ul>
-      {progress !== undefined && (
-        <span
-          className="game-progress"
-          role="img"
-          aria-label={`${progress}% complete`}
-          title={`${progress}% complete`}
-          style={{ background: `conic-gradient(#3f8f3f ${progress}%, #d6e8d2 0)` }}
-        />
-      )}
+      {progress !== undefined && <ProgressPie progress={progress} />}
     </div>
   );
 }

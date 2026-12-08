@@ -121,11 +121,12 @@ for (const reader of READERS) {
   });
 
   test(`${reader}: uses the reader asked for`, async ({ page }) => {
-    const told = page.waitForEvent("console", (message) => message.text().startsWith("QR codes are read with"));
     await openReadingGame(page, { photos: { door: await qrPng("door") }, reader });
     await page.evaluate(() => window.__fakeCamera.setImage("photo:door"));
     const native = reader === "native" && (await page.evaluate(() => "BarcodeDetector" in window));
-    expect((await told).text()).toContain(native ? "the browser's reader" : "zxing");
+    await expect(page.locator("video[data-qr-reader]")).toHaveAttribute("data-qr-reader", native ? "native" : "zxing", {
+      timeout: 30_000,
+    });
   });
 }
 
