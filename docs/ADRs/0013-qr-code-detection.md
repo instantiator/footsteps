@@ -19,14 +19,14 @@ That needs a reader that:
 
 ### Which reader
 
-| Option                                              | Codes per frame | Four corners                       | Speed                                                                        | Small or far codes           | Browsers                                   | Verdict                    |
-| --------------------------------------------------- | --------------- | ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------ | -------------------------- |
-| zxing-wasm (ZXing-C++ compiled to WebAssembly, MIT) | many            | yes, in the code's own orientation | fast; a cheap scan for finder patterns comes first, plus its own downscaling | good; Micro QR and rMQR help | all, in a worker                           | **chosen**                 |
-| The browser's own `BarcodeDetector`                 | many            | yes                                | fastest                                                                      | good                         | Chrome on macOS, Android and ChromeOS only | a possible later fast path |
-| jsQR / qr-scanner                                   | 1               | yes                                | slow (plain JavaScript)                                                      | weak                         | all                                        | rejected                   |
-| @zxing/library (JavaScript port)                    | 1               | partly                             | slow                                                                         | weak                         | all                                        | rejected                   |
-| quirc (WebAssembly ports)                           | many            | yes                                | fast                                                                         | fair                         | all                                        | its packages are stale     |
-| OpenCV.js WeChat QR (a neural network detector)     | many            | yes                                | moderate                                                                     | best                         | all                                        | an 8–10 MB download        |
+| Option                                              | Codes per frame | Four corners                       | Speed                                                                        | Small or far codes           | Browsers                                   | Verdict                   |
+| --------------------------------------------------- | --------------- | ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------ | ------------------------- |
+| zxing-wasm (ZXing-C++ compiled to WebAssembly, MIT) | many            | yes, in the code's own orientation | fast; a cheap scan for finder patterns comes first, plus its own downscaling | good; Micro QR and rMQR help | all, in a worker                           | **chosen**                |
+| The browser's own `BarcodeDetector`                 | many            | yes                                | fastest                                                                      | good                         | Chrome on macOS, Android and ChromeOS only | **fast path** (004.02.03) |
+| jsQR / qr-scanner                                   | 1               | yes                                | slow (plain JavaScript)                                                      | weak                         | all                                        | rejected                  |
+| @zxing/library (JavaScript port)                    | 1               | partly                             | slow                                                                         | weak                         | all                                        | rejected                  |
+| quirc (WebAssembly ports)                           | many            | yes                                | fast                                                                         | fair                         | all                                        | its packages are stale    |
+| OpenCV.js WeChat QR (a neural network detector)     | many            | yes                                | moderate                                                                     | best                         | all                                        | an 8–10 MB download       |
 
 ### QR codes, or tracking markers
 
@@ -75,6 +75,18 @@ Coordinates are in % of the scene box. The same shape could later carry fiducial
 8. **Turning scanning on and off:** the scene's `qr.enabled` is the starting value, and the `qrScanning` action
    changes it while the scene shows.
 9. **Pinned elements are hidden** while they have no code. The engine marks a placed element `data-qr-visible`.
+
+### Amendment (004.02.03): native fast path and Aztec
+
+- **Native first.** Where `BarcodeDetector` reads `qr_code` (Chrome on macOS, Android and ChromeOS), the worker uses
+  it, and falls back to zxing-wasm everywhere else. `qrReader` (`auto`, `native` or `zxing`) forces one for tests and
+  the bench. The native reader doesn't read Micro QR or rMQR; printed codes are plain QR, so that costs nothing.
+- **Aztec as the second marker.** `BarcodeDetector` doesn't read fiducials: its formats are QR, Aztec, Data Matrix,
+  PDF417 and linear barcodes. Nor does zxing-wasm. ArUco or AprilTag would need a second detector with no native path,
+  and a table from keywords to tag IDs that shifts whenever a game's codes change. Aztec codes have a bullseye finder
+  that tolerates angles and needs no quiet zone. Both readers read them, they carry the same text as a QR code, and
+  nothing after the reader changes. So a game's printables come in pairs: `keyword.qrcode.png` and
+  `keyword.aztec.png`. True fiducials stay possible later, with `game.qr`'s shape unchanged.
 
 ### Performance
 
