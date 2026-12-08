@@ -97,7 +97,7 @@ test("holds a 2.5D game back until the floor is calibrated, and calibrates it", 
   await expect(page.locator("#game-container")).toBeVisible();
 });
 
-test("shows each game's badges on its tile and its landing page, and plays without the camera when asked", async ({
+test("shows each game's indicators on its tile and its landing page, and plays without the camera when asked", async ({
   page,
 }) => {
   await page.goto("/");
@@ -105,13 +105,13 @@ test("shows each game's badges on its tile and its landing page, and plays witho
   const tileBadges = tile.getByRole("list", { name: "About this game" });
   await expect(tileBadges).toContainText("2.5D");
   await expect(tileBadges).toContainText("2D"); // the moved 2D stages
-  await expect(tileBadges).toContainText("Camera optional");
-  await expect(tileBadges).toContainText(/\d+ stages · \d+ challenges/);
-  await expect(tileBadges).not.toContainText("% complete");
+  await expect(tileBadges.getByLabel("Uses printed QR codes")).toBeVisible();
+  await expect(tileBadges.getByLabel("Needs a camera")).toHaveCount(0); // it can be played by mouse
+  await expect(tile.getByRole("img", { name: /% complete/ })).toHaveCount(0);
 
   await tile.click();
   await expect(page).toHaveURL(/\/game\/rules-demo$/);
-  await expect(page.getByRole("list", { name: "About this game" })).toContainText("Camera optional");
+  await expect(page.getByRole("list", { name: "About this game" }).getByLabel("Sound effects")).toBeVisible();
   // No floor is calibrated, which only the camera needs
   await expect(page.getByText("Not yet calibrated")).toBeVisible();
   await page.getByRole("combobox", { name: "Camera" }).selectOption({ label: "Play without the camera" });
