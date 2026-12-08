@@ -75,18 +75,25 @@ interface FeetTarget {
 }
 
 /**
- * Whether a point is on an element, and (unless covered elements count) the element is on top there. A floor area's
- * box is wider than the area drawn in perspective, so it is hit-tested, which follows its transform.
+ * Whether a point is on an element, whatever is drawn over it. A floor area's box is wider than the area drawn in
+ * perspective, so it is hit-tested, which follows its transform.
  */
-const isUnder = (element: Element, { x, y }: ClientPoint, includeCovered: boolean): boolean => {
+const isOn = (element: Element, { x, y }: ClientPoint): boolean => {
   const { left, right, top, bottom } = element.getBoundingClientRect();
   if (x < left || x >= right || y < top || y >= bottom) return false;
-  if (includeCovered) {
-    return (
-      !element.closest(`[${FLOOR_AREA_ATTRIBUTE}]`) ||
-      document.elementsFromPoint(x, y).some((hit) => element.contains(hit))
-    );
-  }
+  return (
+    !element.closest(`[${FLOOR_AREA_ATTRIBUTE}]`) ||
+    document.elementsFromPoint(x, y).some((hit) => element.contains(hit))
+  );
+};
+
+/**
+ * Whether an element is on top at the middle of the points over it. Sampled once, as the camera samples the middle of
+ * a body part, so something drawn over the footprint's edge (a post the feet stand behind) doesn't take it off.
+ */
+const isOnTopAmong = (element: Element, points: ClientPoint[]): boolean => {
+  const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+  const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
   const hit = document.elementFromPoint(x, y);
   return hit !== null && element.contains(hit);
 };
@@ -108,8 +115,9 @@ const targetsAt = (rules: CameraRuleTarget[], points: ClientPoint[]): Map<string
     const selector = rule.selector;
     if (interactions.length === 0 || !isDefined(selector)) continue;
     for (const element of sceneRoots(rule.scope).flatMap((root) => Array.from(root.querySelectorAll(selector)))) {
-      const under = points.filter((point) => isUnder(element, point, rule.includeCovered)).length;
-      if (under === 0 || under < Math.min(rule.threshold, 1) * points.length) continue;
+      const on = points.filter((point) => isOn(element, point));
+      if (on.length === 0 || on.length < Math.min(rule.threshold, 1) * points.length) continue;
+      if (!rule.includeCovered && !isOnTopAmong(element, on)) continue;
       found.set(`${rule.scope}#${rule.ruleIndex}#${elementKey(element)}`, {
         source: { scope: rule.scope, ruleIndex: rule.ruleIndex, element },
         interactions,

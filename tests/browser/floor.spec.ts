@@ -578,3 +578,14 @@ test("the mouse's feet light the near post from its mat, through the ring that f
   await mouseToFloor(page, { x: 20, y: 30 }, 5);
   await expect(near).not.toHaveClass(/demo-depth-lit/);
 });
+
+test("the mouse's feet stay on the mat behind the post's edge, and leave it once the post hides them", async ({
+  page,
+}) => {
+  await openWalkAround(page, { camera: false });
+  const near = page.locator("#depth-near");
+  await mouseToFloor(page, { x: 87, y: 67.5 }, 5); // the post is drawn over the footprint's left edge
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  await mouseToFloor(page, { x: 82, y: 67.5 }, 5); // all behind the post
+  await expect(near).not.toHaveClass(/demo-depth-lit/);
+});

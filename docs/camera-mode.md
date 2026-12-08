@@ -57,8 +57,9 @@ without a camera, as a stand-in while designing, or as a camera mode's `fallback
   ([game data](game-data.md#scene-and-avatar-modes)).
 - **Moving** onto an element fires `foot-enter` and `any-enter` (after the rule's `holdMs`), and moving off it fires
   `foot-exit` and `any-exit`. The feet are on an element when at least the rule's `threshold` of the footprint is
-  over it, measured at 21 points across it, as a camera foot is: by default, all of it. An element drawn over another
-  covers it, unless the rule sets `includeCovered`.
+  over it, measured at 21 points across it: by default, all of it. An element drawn over another covers it, unless
+  the rule sets `includeCovered`; as for a camera foot, that is checked once, at the middle of the points over it, so
+  a post drawn over the footprint's edge doesn't take the feet off the mat behind it.
 - **A drag** from A to B is a jump that takes off from whatever is under A and lands on whatever is under B. Taking
   off leaves everything, and landing fires `jump-from` for A, `jump-onto` for B, and `jump` for an element under both
   (and for a `jump` rule with no target), then enters B. The browser's click at the end of a drag is dropped. Mid-jump

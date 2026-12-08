@@ -81,7 +81,8 @@ Each near rule looks at the circle around its element, for each player, every fr
 
 A hand (or foot, or head) only counts on an element where that element is on top. That is tested at one point: the
 middle of where the hand overlaps the element (one `elementFromPoint` per body part, `visibility` in
-`PlayerMonitor.ts`). If the element is mostly hidden behind another, that point can land on the hidden part, so a
+`PlayerMonitor.ts`; the mouse's feet likewise, at the middle of their footprint's points over it, in
+`MouseFeetHook.ts`). If the element is mostly hidden behind another, that point can land on the hidden part, so a
 touch on its visible sliver is missed, or on the sliver, so a hand mostly over the hidden part fires it. No game
 layers interactive elements like this yet.
 
