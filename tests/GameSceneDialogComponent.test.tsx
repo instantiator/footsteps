@@ -1,6 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import GameSceneDialogComponent from "../src/components/core/scene/GameSceneDialogComponent";
+import type { SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
+import { trackPointer } from "../src/util/PointerPosition";
 import type { GameSceneDialogMargins } from "../src/entities/data/scenes/GameSceneDialogComponentData";
 import { SMALL_GAME_ID, smallRepository } from "./data/SmallGame";
 import GameProviders from "./helpers/GameProviders";
@@ -83,5 +85,38 @@ describe("GameSceneDialogComponent", () => {
       "0px",
       "10%",
     ]);
+  });
+});
+
+describe("GameSceneDialogComponent with a resting pointer", () => {
+  let under: Element | null = null;
+  afterEach(() => {
+    vi.useRealTimers();
+    Reflect.deleteProperty(document, "elementFromPoint");
+    fireEvent.pointerOut(window, { relatedTarget: null });
+    under = null;
+  });
+
+  it("enters what moves under a pointer that isn't moving, when its rules follow the mouse", async () => {
+    trackPointer();
+    fireEvent.pointerMove(window, { clientX: 5, clientY: 5 });
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => under });
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+    const onSceneEvent = vi.fn<(event: SceneDomEvent) => void>();
+    const { container } = render(
+      <GameProviders repository={smallRepository} gameId={SMALL_GAME_ID}>
+        <GameSceneDialogComponent
+          contents={[{ text: "Hello" }]}
+          text={{ templateSource: { sourceType: "embedded", content: '<p id="line">{{text}}</p>' } }}
+          scope="overview:game-overview-title"
+          onSceneEvent={onSceneEvent}
+          watchPointer
+        />
+      </GameProviders>,
+    );
+    await waitFor(() => expect(container.querySelector("#line")).not.toBeNull());
+    under = container.querySelector("#line");
+    vi.advanceTimersToNextFrame();
+    expect(onSceneEvent).toHaveBeenCalledWith(expect.objectContaining({ kind: "mouseOver", target: under }));
   });
 });

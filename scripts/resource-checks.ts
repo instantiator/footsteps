@@ -329,10 +329,16 @@ async function checksumProblem(
   return actual === sha256 ? undefined : `sha256 doesn't match ${resolved.path}: run npm run checksums`;
 }
 
+/** What checking a URL found: a problem that fails validation, or a warning that doesn't. */
+interface UrlResult {
+  problem?: string;
+  warning?: string;
+}
+
 /** Builds a check function that shares file and URL results, so each is only examined once. */
 function createChecker(options: CheckOptions) {
   const fileProblems = new Map<string, string | undefined>();
-  const urlProblems = new Map<string, string | undefined>();
+  const urlResults = new Map<string, UrlResult>();
 
   const checkFile = async (kind: "local" | "relative", target: string): Promise<string | undefined> => {
     const resolved = resolveTargetOnDisk(kind, target, options);
@@ -344,25 +350,24 @@ function createChecker(options: CheckOptions) {
     return fileProblems.get(resolved.path);
   };
 
-  const requestProblem = async (target: string): Promise<string | undefined> => {
+  // A host that answers with an error is a problem; one that can't be reached may only be offline, so it warns
+  const requestUrl = async (target: string): Promise<UrlResult> => {
     try {
       const response = await options.request(target);
-      if (response.ok) return undefined;
+      if (response.ok) return {};
       const statusText = hasContent(response.statusText) ? ` ${response.statusText}` : "";
-      return `${target} returned ${response.status}${statusText}`;
+      return { problem: `${target} returned ${response.status}${statusText}` };
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      return `${target} could not be reached: ${reason}`;
+      return { warning: `${target} could not be reached (${reason}); the game loads it at play time` };
     }
   };
 
-  const checkUrl = async (target: string): Promise<string | undefined> => {
+  const checkUrl = async (target: string): Promise<UrlResult> => {
     const invalid = urlProblem(target);
-    if (isDefined(invalid) || options.skipUrls) return invalid;
-    if (!urlProblems.has(target)) {
-      urlProblems.set(target, await requestProblem(target));
-    }
-    return urlProblems.get(target);
+    if (isDefined(invalid) || options.skipUrls) return { problem: invalid };
+    if (!urlResults.has(target)) urlResults.set(target, await requestUrl(target));
+    return urlResults.get(target)!;
   };
 
   const checkOne = async (authored: GameData, prefix: string): Promise<CheckResult> => {
@@ -372,15 +377,17 @@ function createChecker(options: CheckOptions) {
     const checked: CheckCounts = { files: 0, urls: 0, names: 0 };
     const definitions = game.resources ?? {};
     const found = problems.map((problem) => ({ ...problem, path: at(prefix, problem.path) }));
+    const urlWarnings: ResourceProblem[] = [];
 
     for (const reference of targets) {
       const { kind } = reference;
       checked[kind === "url" ? "urls" : "files"] += 1;
-      const problem =
+      const { problem, warning } =
         kind === "url"
           ? await checkUrl(reference.target)
-          : ((await checkFile(kind, reference.target)) ?? (await checksumProblem(reference, options)));
+          : { problem: (await checkFile(kind, reference.target)) ?? (await checksumProblem(reference, options)) };
       if (isDefined(problem)) found.push({ path: at(prefix, reference.path), message: problem });
+      if (isDefined(warning)) urlWarnings.push({ path: at(prefix, reference.path), message: warning });
     }
 
     for (const reference of names) {
@@ -391,7 +398,7 @@ function createChecker(options: CheckOptions) {
     }
 
     const { problems: textProblems, warnings } = await checkTemplates(templates, prefix, { options, checkFile });
-    return { problems: [...found, ...textProblems], warnings, checked };
+    return { problems: [...found, ...textProblems], warnings: [...urlWarnings, ...warnings], checked };
   };
 
   return checkOne;

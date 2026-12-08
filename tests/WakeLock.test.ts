@@ -110,22 +110,37 @@ describe("useWakeLock", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it("does nothing when the browser has no Screen Wake Lock API", async () => {
+  it("says the device may sleep when the browser has no Screen Wake Lock API", async () => {
     const restore = stubNoWakeLock();
     restores.push(restore);
 
-    renderWakeLock();
+    const { result } = renderWakeLock();
 
-    await Promise.resolve();
+    await waitFor(() => expect(result.current).toBe(true));
   });
 
-  it("warns rather than failing when the browser refuses the wake lock", async () => {
+  it("warns rather than failing when the browser refuses the wake lock, and says the device may sleep", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     wakeLock(async () => {
       throw new Error("NotAllowedError");
     });
-    renderWakeLock();
+    const { result } = renderWakeLock();
 
     await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(result.current).toBe(true);
+  });
+
+  it("says nothing while it holds the lock", async () => {
+    const stub = wakeLock();
+    const { result } = renderWakeLock();
+    await waitFor(() => expect(stub.request).toHaveBeenCalled());
+    expect(result.current).toBe(false);
+  });
+
+  it("says nothing while inactive, even without the API", async () => {
+    restores.push(stubNoWakeLock());
+    const { result } = renderWakeLock(false);
+    await Promise.resolve();
+    expect(result.current).toBe(false);
   });
 });

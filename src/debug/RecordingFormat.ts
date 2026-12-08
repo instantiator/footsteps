@@ -69,6 +69,8 @@ export interface RecordedFrameEntry {
   width: number;
   /** The masks' height, in pixels. */
   height: number;
+  /** The zip path of the picture the model was given, as a JPEG, if recorded with `recordingModelFrames`. */
+  input?: string;
   /** Everyone the model found. */
   detected: RecordedDetection[];
   /** Everyone the game tracked, players and spectators. */

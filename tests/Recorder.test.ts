@@ -69,6 +69,28 @@ describe("Recorder", () => {
     expect(recording.config.recordingMaxSeconds).toBe(DEFAULT_APP_CONFIG.recordingMaxSeconds);
   });
 
+  it("keeps the model's picture for a frame given one, stored as a JPEG, and none for a frame without", async () => {
+    recorder.start(video, CONTEXT);
+    recorder.addInput(1040, Promise.resolve(new Blob([new Uint8Array([0xff, 0xd8, 9])], { type: "image/jpeg" })));
+    recorder.addFrame(frameAt(1040));
+    recorder.addFrame(frameAt(1080));
+    await recorder.stop();
+
+    const files = await unzipped();
+    const [first, second] = recordingIn(files).frames;
+    expect(first.input).toBe("inputs/000000.jpg");
+    expect([...files["inputs/000000.jpg"]]).toEqual([0xff, 0xd8, 9]);
+    expect(second.input).toBeUndefined();
+  });
+
+  it("ignores a picture given while it isn't recording", async () => {
+    recorder.addInput(1040, Promise.resolve(new Blob([new Uint8Array([1])])));
+    recorder.start(video, CONTEXT);
+    recorder.addFrame(frameAt(1040));
+    await recorder.stop();
+    expect(recordingIn(await unzipped()).frames[0].input).toBeUndefined();
+  });
+
   it("notes the scenes showing as it starts, and each change while it runs, timed from the video's start", async () => {
     const [title, pits] = [
       { game: "demo", scenes: '{"overview":"title"}' },

@@ -1,6 +1,6 @@
 # Game data
 
-A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON inside a [game repository](game-repository-data.md). Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, and that its resource files, templates and resource names can load. Mistakes in a game's [rules](#rules-and-state) are reported when it loads, and `npm test` checks the rules of every game in the local repository.
+A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON inside a [game repository](game-repository-data.md). Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, that its resource files, templates and resource names can load, and that its [rules](#rules-and-state) compile, as the game checks them when it loads.
 
 ## Structure
 
@@ -23,7 +23,7 @@ GameData
     ├── id
     ├── scenes?: GameStageScene[]  a "shared" scene behind the stage's challenges
     ├── showOverview?                  show the overview behind this stage (default false)
-    ├── challengeChunking?             how many challenges show at once (default 1)
+    ├── challengeChunking?             how many challenges show at once (default 1; more than 1 must be 2D)
     └── challenges: GameChallengeData[]
         ├── id
         ├── scenes: GameChallengeScene[]
@@ -137,8 +137,8 @@ can be a floor item too ([Videos](videos.md#in-a-25d-scene)). [Writing a 2.5D te
 - **Layering.** Floor items in a challenge's foreground sort among the players by depth. Elsewhere, they are placed and
   scaled, but stay behind the players (overview and stage foregrounds) or in front of them (anything in a challenge's
   foreground that isn't floor-placed, like a dialog or a HUD).
-- **Not inside a transformed wrapper.** An item is placed from where the layout puts it, which ignores transforms, so a
-  wrapper with its own `transform` throws it off.
+- **Wrappers may move or scale it, not turn it.** An item inside a wrapper that is moved or scaled (`transform`,
+  `translate`, `scale`) still stands on its spot. A turned or skewed wrapper throws it off.
 - **The back corners.** The floor narrows towards the back, so the back corners of a scene may be out of reach. Put
   anything a player must stand on onto the floor. In debug mode, what is off the floor is shaded.
 - **Thickness only counts for the camera's players.** The mouse, even as feet, points at an item rather than
@@ -301,8 +301,10 @@ templates only render the state, and no game script ever runs. The `rules-demo` 
 #### State
 
 - A scene starts from its `initialState` (or `{}`), and templates, styles and rules see it as `state`.
-- State is kept for the life of the game, and saved with its progress, so it survives the scene being hidden
-  and shown again, and a reload.
+- State is kept for the life of the game, so it survives the scene being hidden and shown again.
+- With `saveState: true` on the component, it is also saved with the player's progress, so it survives a reload
+  (the rules demo's overview keeps its lit candles this way). Without it, a reload starts the scene from
+  `initialState` again. Progress is written when the browser is idle, so state can change many times a second.
 - With `resetStateOnShow: true`, it returns to `initialState` each time the scene is shown.
 - Resetting a challenge (the `resetChallenge` action) resets the state of that challenge's scenes. A New game
   from the landing page clears everything.
@@ -584,11 +586,23 @@ The screen is a stack of layers, and each scene renders into two of them: backgr
 6. the HUD
 
 The active challenges are the first chunk of `challengeChunking` challenges that still has one unsolved. They sit side by side.
+At most one challenge in a chunk may turn the camera on (its scenes' `avatar` mode or fallback is `camera`); the game
+refuses to load otherwise, naming the two. Challenges in a chunk of more than one must also be 2D, as in 2.5D they
+would split one floor between them: give each challenge's scene `"scene": "2D"` when the stage, overview or game is
+2.5D. The game refuses to load otherwise, naming the challenge. The camera is on while a chunk with such a challenge shows, for every
+challenge in it, and follows the next chunk's setting when that one shows.
 
 A dialog or scroll draws its image and its text together in its scene's foreground, with nothing between them: its
-background templates and styles go on the image, and its background layer is empty. A challenge's dialog therefore
-sits in front of the camera silhouette, as dialogs are made for the mouse. An overview or stage dialog is still behind
-it.
+background templates and styles go on the image, and its background layer is empty. A dialog therefore sits in
+front of the camera silhouettes: a challenge's by its place among the layers, and an overview's or stage's because its
+layer comes forward while it shows a dialog or scroll.
+
+With the camera on, a player turns a dialog's pages by holding a hand over its arrow for a second: a ring round the
+arrow fills as they hold, and each tracked hand shows as a small circle while there is something to press. Any element
+with `data-camera-press` is pressed (clicked) the same way, after the milliseconds it gives (`data-camera-press="500"`),
+or a second. A typed answer still needs the keyboard, and the game warns as it loads of one in a scene the camera can
+be on for. Rules that follow the mouse entering or leaving elements see an element move under a still pointer in a
+dialog, as in a template scene.
 
 ### Components
 

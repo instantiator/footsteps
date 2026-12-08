@@ -158,7 +158,7 @@ describe("placeSurface", () => {
     const tile = element(`<div data-floor-area="0 0 50 50"></div>`);
     expect(placeSurface(tile, VIEW, size, { x: 0, y: 0 })).toBe(true);
     expect(tile.style.transform).toMatch(/^matrix3d\(/);
-    expect(tile.style.transformOrigin).toBe("0 0");
+    expect(tile.style.transformOrigin).toBe("0px 0px");
     expect(tile.style.zIndex).toBe(String(surfaceZIndex("floor-area", false)));
 
     const other = element(`<div class="scenery"></div>`);

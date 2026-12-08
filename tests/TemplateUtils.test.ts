@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   decorateGameState,
   matchTarget,
   parseLines,
   summariseTemplateSource,
+  TEMPLATE_RENDERED_EVENT,
+  whenTemplatesRendered,
 } from "../src/components/core/logic/TemplateUtils";
 import type { GameState } from "../src/entities/state/GameState";
 import { simpleGameState } from "./data/SampleGameState";
@@ -103,5 +105,58 @@ describe("matchTarget", () => {
     const { root, knob } = dom();
     expect(matchTarget({ target: knob, root }, ".lava")).toBeUndefined();
     expect(matchTarget({ target: knob, root }, "body")).toBeUndefined();
+  });
+});
+
+describe("whenTemplatesRendered", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = "";
+  });
+
+  /** A scene's template container, rendered for the given run or not yet. */
+  const container = (scope: string, renderedRun?: number) => {
+    const root = document.createElement("div");
+    root.dataset.sceneScope = scope;
+    if (renderedRun !== undefined) root.dataset.renderedRun = String(renderedRun);
+    document.body.append(root);
+    return root;
+  };
+  const render = (root: HTMLElement, run: number) => {
+    root.dataset.renderedRun = String(run);
+    root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
+  };
+
+  it("runs at once for a scene whose templates have rendered, or that has none", () => {
+    vi.useFakeTimers();
+    container("a", 1);
+    const then = vi.fn();
+    whenTemplatesRendered("a", 1, then);
+    whenTemplatesRendered("none", 0, then);
+    vi.advanceTimersByTime(0);
+    expect(then).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits for the last template of this run, however long it takes, and runs once", () => {
+    vi.useFakeTimers();
+    const [background, foreground] = [container("a", 1), container("a")];
+    const then = vi.fn();
+    whenTemplatesRendered("a", 2, then);
+    vi.advanceTimersByTime(10_000);
+    render(background, 2);
+    expect(then).not.toHaveBeenCalled();
+    render(foreground, 2);
+    render(foreground, 2);
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't run once stopped", () => {
+    vi.useFakeTimers();
+    const root = container("a");
+    const then = vi.fn();
+    whenTemplatesRendered("a", 0, then)();
+    render(root, 0);
+    vi.advanceTimersByTime(0);
+    expect(then).not.toHaveBeenCalled();
   });
 });

@@ -176,9 +176,17 @@ describe("PlayerEffects", () => {
     it("leaves spectators out of all, for effects and their wrappers", () => {
       const { players, ids, effects } = withPlayers(2);
       players.setSpectators(new Set([ids[1]]));
-      expect(effects.wrappersOf("all", 0)).toEqual([wrapperOf(1)]);
+      expect(effects.wrappersOf("all", NO_EVENT)).toEqual([wrapperOf(1)]);
       effects.play({ ...fall, players: "all" }, run({ event: NO_EVENT }));
       expect(ids.map((id) => players.stateOf(id))).toEqual(["leaving", "active"]);
+    });
+
+    it("finds the triggering player's wrapper by their id, not a number since reused", () => {
+      const { ids, effects } = withPlayers(2);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 2, playerId: ids[0] })).toEqual([wrapperOf(1)]);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 1, playerId: 999 })).toEqual([]);
+      expect(effects.wrappersOf("triggering", { ...NO_EVENT, player: 2 })).toEqual([wrapperOf(2)]);
+      expect(effects.wrappersOf("triggering", NO_EVENT)).toEqual([]);
     });
 
     it("does nothing with nobody there", () => {
@@ -476,13 +484,26 @@ describe("PlayerEffects", () => {
       expect(onEnd).toHaveBeenCalledExactlyOnceWith(wrapperOf(1));
     });
 
-    it("doesn't say it ended when stopped early", () => {
+    it("says it ended once when stopped, after it has faded out, and not again when its time would have run out", () => {
       const { effects } = withPlayers(1);
       const onEnd = vi.fn();
       effects.play({ effect: "player-static", durationMs: 1000, easeMs: 100 }, run({ onEnd }));
       effects.play({ effect: "stop", players: "triggering" }, run());
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(50);
       expect(onEnd).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(5000);
+      expect(onEnd).toHaveBeenCalledOnce();
+    });
+
+    it("says an endless one ended when stopped", () => {
+      const { effects } = withPlayers(1);
+      const onEnd = vi.fn();
+      effects.play({ effect: "player-static", easeMs: 100 }, run({ onEnd }));
+      vi.advanceTimersByTime(60_000);
+      expect(onEnd).not.toHaveBeenCalled();
+      effects.play({ effect: "stop", players: "triggering", stop: "player-static" }, run());
+      vi.advanceTimersByTime(100);
+      expect(onEnd).toHaveBeenCalledOnce();
     });
 
     it("restarts when fired again, without the first one's end counting", () => {

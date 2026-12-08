@@ -51,20 +51,27 @@ const fractionOf = (progress: Map<string, [number, number | undefined]>): number
 /**
  * The game's resource URLs for the scenes on screen. On each change of scenes it waits for their required
  * resources, then gives them, and any of their cached resources already downloaded, blob URLs that stay the same
- * while the scenes show (so a playing video isn't restarted). Blob URLs are released two scene changes later.
+ * while the scenes show (so a playing video isn't restarted). Blob URLs are released two scene changes later, and
+ * the cache lets go of a resource without a checksum, held only in memory, once no scene on screen lists it.
  * @returns the URLs; whether the scenes' required resources are ready; and the fraction downloaded, if known
  */
 export function useSceneResources(state: GameState): SceneResources {
-  const { resources } = useGameData();
+  const { resources, gameData } = useGameData();
   const cache = useContext(ResourceCacheContext);
   const key = useMemo(() => JSON.stringify(sceneResourceLists(state)), [state]);
   const held = useRef<HeldUrls>({ current: {}, previous: {} });
+  const listed = useRef(new Set<string>());
   const [shown, setShown] = useState({ key: "", urls: {} as Record<string, string> });
   const [progress, setProgress] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     if (!cache) return;
     const { required, cached } = JSON.parse(key) as SceneResourceLists;
+    const nowListed = new Set([...required, ...cached]);
+    for (const name of listed.current) {
+      if (!nowListed.has(name) && !gameData.resources?.[name]?.sha256) cache.forget(name);
+    }
+    listed.current = nowListed;
     let cancelled = false;
     const downloads = new Map<string, [number, number | undefined]>(required.map((name) => [name, [0, undefined]]));
     const onProgress = (name: string) => (loaded: number, total: number | undefined) => {
@@ -93,7 +100,7 @@ export function useSceneResources(state: GameState): SceneResources {
     return () => {
       cancelled = true;
     };
-  }, [cache, key]);
+  }, [cache, key, gameData]);
 
   useEffect(
     () => () => Object.values({ ...held.current.previous, ...held.current.current }).forEach(URL.revokeObjectURL),

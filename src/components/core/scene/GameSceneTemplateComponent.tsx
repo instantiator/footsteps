@@ -20,7 +20,7 @@ import type { GameSceneTemplateSourceData as GameSceneTemplateData } from "../..
 import useContentCache from "../../../providers/GameContentCacheHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import { lastPointer, trackPointer } from "../../../util/PointerPosition";
-import { summariseTemplateSource, type SceneDomEvent } from "../logic/TemplateUtils";
+import { summariseTemplateSource, TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
 import { keepDebugControls } from "../video/VideoElements";
 import { sanitise } from "./TemplateSanitise";
@@ -189,6 +189,20 @@ function useHover(
 }
 
 /**
+ * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders. Then tells the
+ * rules this run's template is in place, so they can check their selectors against it.
+ */
+const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, run: number): void => {
+  Idiomorph.morph(body, sanitise(html), {
+    morphStyle: "innerHTML",
+    callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
+  });
+  if (root === null) return;
+  root.dataset.renderedRun = String(run);
+  root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
+};
+
+/**
  * Fetches a Handlebars template (via the content cache) and renders it with the template data,
  * inside a container. Both styles' string values are rendered too. Children follow the rendered template.
  *
@@ -228,14 +242,9 @@ export default function GameSceneTemplateComponent({
   const bodyKey = `${scope}#${run}`;
   const hover = useHover(rootRef, bodyKey, watchPointer, onSceneEvent);
 
-  // Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders
   useLayoutEffect(() => {
-    if (!isDefined(html) || !bodyRef.current) return;
-    Idiomorph.morph(bodyRef.current, sanitise(html), {
-      morphStyle: "innerHTML",
-      callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
-    });
-  }, [html, bodyKey]);
+    if (isDefined(html) && bodyRef.current) patchTemplate(bodyRef.current, rootRef.current, html, run);
+  }, [html, bodyKey, run]);
 
   useEffect(() => {
     getTemplate(templateSource)

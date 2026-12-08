@@ -34,7 +34,7 @@ import {
   type RuleEvent,
 } from "./logic/GameRuleUtils";
 import { getShownScenes, overviewScope, type ShownScene } from "./logic/RenderDataUtils";
-import { sceneRoots, matchTarget, type SceneDomEvent } from "./logic/TemplateUtils";
+import { sceneRoots, matchTarget, whenTemplatesRendered, type SceneDomEvent } from "./logic/TemplateUtils";
 import type { CameraRuleEvent, CameraRuleTarget } from "./layout/PlayerInteractionHook";
 import type { CameraInteraction } from "../camera/PlayerMonitor";
 import { PlayerRegistry } from "../camera/PlayerRegistry";
@@ -51,13 +51,6 @@ import {
 /** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
 const isPointerInteraction = (interaction: string): boolean =>
   POINTER_INTERACTIONS.some((pointer) => pointer === interaction);
-
-/**
- * How long after a scene is shown to check that its rules' selectors match something. Templates load
- * asynchronously, so the check waits for them.
- * ponytail: a fixed wait; if it misleads, have the template component report when it has rendered.
- */
-const SELECTOR_CHECK_DELAY_MS = 2000;
 
 /** Warns about a spawn whose template isn't a `<template>` in the scene, or whose `into` matches nothing there. */
 const warnUnmatchedSpawn = (roots: Element[], { spawn, into }: GameSpawnAction, at: string): void => {
@@ -137,7 +130,7 @@ type FireRules = (scope: SceneScope, pick: Parameters<typeof fireRules>[3]) => v
 
 /**
  * Starts a newly shown scene: fires its `start` rules, schedules its `every` and `after` rules, and checks its
- * selectors once its templates have had time to load.
+ * selectors once its templates have rendered.
  * @param getState the latest state, for working out durations
  * @returns how to stop its timers
  */
@@ -166,8 +159,13 @@ const startScene = (
   (scene.component.rules ?? []).forEach(({ on }, ruleIndex) => {
     if ("every" in on || "after" in on) schedule(ruleIndex, "every" in on, getState());
   });
-  timers.add(setTimeout(() => warnUnmatchedSelectors(scene), SELECTOR_CHECK_DELAY_MS));
-  return () => timers.forEach(clearTimeout);
+  const stopWaiting = whenTemplatesRendered(scene.scope, sceneRun(getState(), scene.scope), () =>
+    warnUnmatchedSelectors(scene),
+  );
+  return () => {
+    timers.forEach(clearTimeout);
+    stopWaiting();
+  };
 };
 
 /** A scene started by {@link useSceneLifecycles}. */

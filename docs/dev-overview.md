@@ -35,7 +35,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 | `scripts/run-browser-tests.sh` | Playwright browser tests against a fake webcam, locally only (see [browser tests](#browser-tests))                      |
 | `npm run test:run`             | The same: validate `public/game-repository.json`, then run the tests                                                    |
 | `npm run validate`             | Validate `public/game-repository.json`: schema, resource files and URLs, resource names, and stage links                |
-| `npm run lint:check`           | ESLint, failing on any warning                                                                                          |
+| `npm run lint:check`           | ESLint, failing on any warning, then Knip (unused files, exports and dependencies; `knip.json`)                         |
 | `npm run typecheck`            | TypeScript, no output                                                                                                   |
 | `npm run docs:api`             | Regenerate the API reference in `docs/tsdoc/` as HTML from the TSDoc comments, failing on any undocumented export       |
 | `npm run docs:dev`             | Documentation site at <http://localhost:5173/docs/>, with live reload (VitePress)                                       |
@@ -62,7 +62,7 @@ Use `npm run docs:dev` for the Markdown pages locally, and `npm run docs:api` to
 `tests/browser/` runs the real camera pipeline in Chromium against a fake webcam, covering the
 landing page and route split, the silhouette loop, debug changes, preview visibility, camera-off
 scenes, image switching, and the game view easing into the camera's shape before its scene fades
-in. It is local only: it downloads the vision model, and needs the GPU to track fast enough, so it is not
+in. It is local only: it needs the GPU to track fast enough (the default model is bundled, but other models download), so it is not
 part of the pre-push gate or CI. An opt-in benchmark compares models on photos of people; see
 [camera mode](camera-mode.md#testing).
 
@@ -84,8 +84,13 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
 | `magic-trifle` | <http://localhost:5173/game/magic-trifle> | <http://localhost:5173/game/magic-trifle/play> | <http://localhost:5173/game/magic-trifle/json> |
 | `rules-demo`   | <http://localhost:5173/game/rules-demo>   | <http://localhost:5173/game/rules-demo/play>   | <http://localhost:5173/game/rules-demo/json>   |
 
-`public/test-repository.json` holds `test-game`, which isn't in the local repository, so
-`/game/test-game` shows "not found".
+- **`magic-trifle`** (Nanny's Magic Trifle): a rhyming Christmas treasure hunt in seven stages, played by mouse in
+  2D, with dialogs, scrolls, typed answers and music. Its stages overview turns the camera on (falling back to the
+  mouse). Its stage 3 shows two challenges side by side.
+- **`rules-demo`** (Demo scenes): a demonstration of 2.5D scenes, rules and state, by camera or by mouse without one.
+  Its stages are balloons, pits, depth (walk around), effects, bridge across lava, jump and duck (warm-up and long
+  run), lamps, riddle, doors, rings and videos; the lamps, riddle and doors are 2D and played by mouse. Its stages
+  overview has two candles whose state is saved (`saveState`).
 
 ## Scene renderer
 
@@ -95,10 +100,16 @@ for game authors. Paste a scene's HTML in the **Template (HTML)** tab on the lef
 floor saved for the chosen camera or the default floor. It lists, under the HTML, the template problems and warnings
 that the validator would report for a 2.5D scene (`src/components/core/logic/TemplateChecks.ts`, shared with
 `scripts/resource-checks.ts`). A change to the HTML starts the scene afresh; a change to the CSS restyles it as it plays (it's a `<style>` element
-beside the scene). Both texts are kept while switching tabs. **Wrap lines** wraps long lines in both boxes, and **Show
-floor** outlines the floor (the game's debug aids, which restart the scene).
+beside the scene). The **Rules (JSON)** tab takes the scene component's `rules` and `initialState`, as one object
+(`{ "initialState": { "n": 0 }, "rules": [ … ] }`), compiled as a game's would be: a change starts the scene afresh,
+and rules that don't parse or compile are listed as a problem while the last ones that worked keep playing. All three
+texts are kept while switching tabs. **Wrap lines** wraps long lines in the boxes; **Show floor** outlines the floor
+(the game's debug aids); **Default floor** uses the default floor and floor size, as the docs' pictures do, rather
+than this browser's calibration (the `defaultFloor` [setting](configuration.md)); and **Camera** plays by camera where
+there is one, falling back to the mouse, so the HUD's **Record** can make a [debug recording](camera-mode.md#recording).
+Each switch restarts the scene.
 
-It takes HTML and CSS only, with no rules, so it shows how a scene looks rather than how it plays. Its game
+Its game
 (`src/pages/SceneRendererGame.ts`) opens on its stages overview, which is the pasted HTML. The
 [sample elements](tutorials/sample-elements.md) are captured in it by `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh
 sample-screenshots`, which rewrites `docs/tutorials/images/`.
@@ -159,9 +170,10 @@ flowchart LR
 Both scripts check a data file against its JSON schema, then check that everything it names can load:
 
 - every `resources` target and scene template source: `local` paths under the site root (`public/`), `relative` paths beside the repository, and `url`s with an HTTP request (10 second timeout);
-- every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`.
+- every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`;
+- the game's rules compile, as the game checks them when it loads (`GameRuleCompile.ts`): expressions, effects, and how challenges shown together are set up. The script imports the app's code, whose imports leave off `.ts`, so the shell scripts load `scripts/resolve-ts.ts` with `node --import` to add it.
 
-Problems are printed with the field's JSON path and the resolved file or URL, and the script exits non-zero. Add `--skip-urls` to check local files only, for offline use.
+Problems are printed with the field's JSON path and the resolved file or URL, and the script exits non-zero. A `url` resource whose host answers with an error status is a problem; one whose host can't be reached at all (offline, or an outage) is a warning, which doesn't fail validation. In GitHub Actions, warnings are also printed as annotations, so they show on the run's summary. Add `--skip-urls` to check local files only.
 
 ```bash
 ./validate-repository.sh public/game-repository.json

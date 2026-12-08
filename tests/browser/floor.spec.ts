@@ -11,8 +11,9 @@ import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installCameraDrawCounter } from "./fixtures/cameraDraws";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
-import type { GameRepository } from "../../src/entities/GameRepository";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
+import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -26,9 +27,7 @@ const VIEW: FloorView = {
  * hold the room back, or reset it again and again.
  */
 const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const game = repository.games["rules-demo"];
     if (spectators) game.modules = { ...game.modules, spectators };
     const scene = repository.games["rules-demo"].stages
@@ -38,7 +37,6 @@ const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData)
     scene.component.rules = scene.component.rules!.filter(
       ({ on }) => !("target" in on) || on.target !== "#depth-spring",
     );
-    await route.fulfill({ response, json: repository });
   });
 };
 
@@ -70,7 +68,7 @@ const openWalkAround = async (
   await page.locator("#stage-link-depth").click();
   await page.getByLabel("Next page").click();
   await page.locator('input[name="answer"]').fill("walk");
-  if (!camera) await page.locator("#reset-start").hover({ force: true });
+  if (!camera) await standOnStart(page);
   await expect(page.locator("#depth-far")).toBeVisible();
   if (camera) await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
 };
@@ -114,6 +112,28 @@ test("stands each floor item on its floor spot, shrunk by how far back it is", a
       })
       .toEqual([true, true, true]);
   }
+});
+
+test("stands a floor item inside a moved and scaled wrapper where it stands without one", async ({ page }) => {
+  await openWalkAround(page, { camera: false });
+  const drawn = () =>
+    page.locator("#depth-far").evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left, top, width, height].map(Math.round);
+    });
+  await expect.poll(drawn).toEqual(await drawn()); // placed, and still
+  const unwrapped = await drawn();
+
+  await page.locator("#depth-far").evaluate((element) => {
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "position: absolute; inset: 0; translate: 40px 25px; scale: 0.7";
+    element.replaceWith(wrapper);
+    wrapper.append(element);
+  });
+
+  await expect
+    .poll(async () => (await drawn()).map((value, i) => Math.abs(value - unwrapped[i]) <= 2))
+    .toEqual([true, true, true, true]);
 });
 
 test("sorts a player among the floor items, in one stacking context", async ({ page }) => {
@@ -529,13 +549,10 @@ test("lifts the mouse's feet over a shadow through a drag, and lands them where 
 test("a floor area catches the pointer only where it is drawn, not as its plain box before it is placed", async ({
   page,
 }) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     repository.games["rules-demo"].resetScenes!.start.component.rules = [
       { on: { interact: ["mouse-enter"], target: "#reset-start" }, do: [{ set: { ready: "true" } }] },
     ];
-    await route.fulfill({ response, json: repository });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/game/rules-demo/play?noCamera=true");
@@ -546,6 +563,29 @@ test("a floor area catches the pointer only where it is drawn, not as its plain 
   await expect(message).toHaveText("Stand on Start, or put your mouse on it");
   await page.waitForTimeout(500);
   await expect(message).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(message).toHaveText("Get ready!");
+});
+
+test("the mouse's feet light the near post from its mat, through the ring that follows them", async ({ page }) => {
+  await openWalkAround(page, { camera: false });
+  const near = page.locator("#depth-near");
+  await mouseToFloor(page, { x: 65, y: 65 }, 5);
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  // The ring catches up with the feet a moment later; covering the mat, it would put the post out again
+  await page.waitForTimeout(500);
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  await mouseToFloor(page, { x: 20, y: 30 }, 5);
+  await expect(near).not.toHaveClass(/demo-depth-lit/);
+});
+
+test("the mouse's feet stay on the mat behind the post's edge, and leave it once the post hides them", async ({
+  page,
+}) => {
+  await openWalkAround(page, { camera: false });
+  const near = page.locator("#depth-near");
+  await mouseToFloor(page, { x: 87, y: 67.5 }, 5); // the post is drawn over the footprint's left edge
+  await expect(near).toHaveClass(/demo-depth-lit/);
+  await mouseToFloor(page, { x: 82, y: 67.5 }, 5); // all behind the post
+  await expect(near).not.toHaveClass(/demo-depth-lit/);
 });

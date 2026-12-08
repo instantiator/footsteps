@@ -1,10 +1,5 @@
 import { useContext } from "react";
-import { GameDataContext, GameDataLoadingContext } from "./GameDataContext";
-
-/** How loading the requested game is going. */
-export function useGameLoadingData() {
-  return useContext(GameDataLoadingContext);
-}
+import { GameDataContext } from "./GameDataContext";
 
 /** The loaded game; only usable beneath a `GameDataProvider` that has finished loading. */
 export function useGameData() {

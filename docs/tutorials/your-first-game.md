@@ -225,9 +225,9 @@ The game's other two stages, the lamps and the doors, use rules and state to dec
   it matters for the camera and the floor, in the later tutorials.
 - **Start again.** Progress is saved in the browser. **New game** on the landing page starts afresh.
 - **Validate.** Run `./validate-repository.sh public/game-repository.json --skip-urls`. It checks the file against
-  the schema, that every resource file and template exists, and that resource names and stage links are real. A
-  repository of your own works the same way; `./validate-game.sh` checks one game in a file of its own. `npm test`
-  checks every game's rules.
+  the schema, that every resource file and template exists, that resource names and stage links are real, and that
+  every game's rules compile. A repository of your own works the same way; `./validate-game.sh` checks one game in a
+  file of its own.
 
 ```text
 public/game-repository.json valid

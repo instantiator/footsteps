@@ -62,7 +62,7 @@ describe("CameraPicker", () => {
     render(<CameraPicker />);
 
     expect(await screen.findByRole("option", { name: "Rear camera" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "✓ System default (Laptop camera)" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "System default (Laptop camera)", selected: true })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Laptop camera" })).toBeInTheDocument();
     expect(dropdown().value).toBe("");
   });
@@ -73,7 +73,7 @@ describe("CameraPicker", () => {
 
     fireEvent.change(dropdown(), { target: { value: "rear" } });
 
-    expect(await screen.findByRole("option", { name: "✓ Rear camera" })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: "Rear camera", selected: true })).toBeInTheDocument();
     expect(loadCameraChoice().deviceId).toBe("rear");
     expect(camera.getUserMedia).toHaveBeenLastCalledWith({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, deviceId: { exact: "rear" } },
@@ -85,20 +85,22 @@ describe("CameraPicker", () => {
     saveCameraChoice({ deviceId: "rear", mirror: false });
     render(<CameraPicker />);
 
-    expect(await screen.findByRole("option", { name: "✓ Rear camera" })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: "Rear camera", selected: true })).toBeInTheDocument();
   });
 
   it("reopens when the system default changes, while following it", async () => {
     let defaultCamera = "laptop";
     opensDevices(() => defaultCamera);
     render(<CameraPicker />);
-    await screen.findByRole("option", { name: "✓ System default (Laptop camera)" });
+    await screen.findByRole("option", { name: "System default (Laptop camera)", selected: true });
 
     defaultCamera = "rear";
     camera.enumerateDevices.mockResolvedValue([REAR, LAPTOP]);
     act(() => void camera.changeDevices());
 
-    expect(await screen.findByRole("option", { name: "✓ System default (Rear camera)" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("option", { name: "System default (Rear camera)", selected: true }),
+    ).toBeInTheDocument();
     expect(camera.getUserMedia).toHaveBeenCalledTimes(2);
   });
 
@@ -127,7 +129,7 @@ describe("CameraPicker", () => {
   it("stays on a chosen camera when the default changes", async () => {
     saveCameraChoice({ deviceId: "rear", mirror: false });
     render(<CameraPicker />);
-    await screen.findByRole("option", { name: "✓ Rear camera" });
+    await screen.findByRole("option", { name: "Rear camera", selected: true });
 
     camera.enumerateDevices.mockResolvedValue([REAR, LAPTOP]);
     await act(async () => {
@@ -142,12 +144,14 @@ describe("CameraPicker", () => {
   it("falls back to the default when the chosen camera is unplugged", async () => {
     saveCameraChoice({ deviceId: "rear", mirror: false });
     render(<CameraPicker />);
-    await screen.findByRole("option", { name: "✓ Rear camera" });
+    await screen.findByRole("option", { name: "Rear camera", selected: true });
 
     camera.enumerateDevices.mockResolvedValue([LAPTOP]);
     act(() => void camera.changeDevices());
 
-    expect(await screen.findByRole("option", { name: "✓ System default (Laptop camera)" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("option", { name: "System default (Laptop camera)", selected: true }),
+    ).toBeInTheDocument();
     expect(loadCameraChoice().deviceId).toBeUndefined();
   });
 
@@ -251,6 +255,20 @@ describe("the floor buttons and warnings", () => {
     renderPicker({ granted: false, warnings: ["Camera required"] });
     expect(screen.getByText("Camera required").closest(".game-camera-preview")).not.toBeNull();
     expect(camera.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("shows no floor when playing without the camera", () => {
+    saveCalibration(cameraKeyOf({}), NARROW);
+    const { rerender } = renderPicker({ noCamera: { checked: false, onChange: vi.fn() } });
+    expect(screen.getByTestId("floor-overlay")).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <CameraPicker calibrateTo="/calibrate" noCamera={{ checked: true, onChange: vi.fn() }} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByTestId("floor-overlay")).toBeNull();
   });
 
   it("clears only the chosen configuration's floor", async () => {

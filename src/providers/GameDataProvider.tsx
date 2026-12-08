@@ -4,12 +4,7 @@ import type { GameId } from "../entities/data/GameData";
 import { isDefined } from "../util/ObjectUtils";
 import { resolveResources } from "../util/ResourceUtils";
 import GameContentCacheProvider from "./GameContentCacheProvider";
-import {
-  GameDataContext,
-  GameDataLoadingContext,
-  type GameDataContextType,
-  type GameDataLoadingState,
-} from "./GameDataContext";
+import { GameDataContext, type GameDataContextType } from "./GameDataContext";
 import { GameRepositoryContext } from "./GameRepositoryContext";
 import ResourceCacheProvider from "./ResourceCacheProvider";
 
@@ -25,43 +20,34 @@ export function GameDataProvider({ id, children, loadingView }: React.PropsWithC
   const { repository, source: repositorySource } = useContext(GameRepositoryContext);
   const game = repository.ready && Object.hasOwn(repository.games, id) ? repository.games[id] : undefined;
 
-  const { data, loadingState } = useMemo((): { data?: GameDataContextType; loadingState: GameDataLoadingState } => {
-    if (!repository.ready) return { loadingState: "waiting-for-repository" };
-    if (!isDefined(game)) return { loadingState: "not-found" };
+  /** The game, or undefined while the repository loads, when it has no such game, or when the game is broken. */
+  const data = useMemo((): GameDataContextType | undefined => {
+    if (!repository.ready || !isDefined(game)) return undefined;
     let resources: Record<string, string>;
     try {
       resources = resolveResources(game.resources, repositorySource);
     } catch (err) {
       console.error("Error loading game resources:", err);
-      return { loadingState: "resource-error" };
+      return undefined;
     }
     try {
-      return {
-        data: { gameId: id, gameData: game, resources, expressions: compileGameRules(game) },
-        loadingState: "ready",
-      };
+      return { gameId: id, gameData: game, resources, expressions: compileGameRules(game) };
     } catch (err) {
       console.error("Error in game rules:", err);
-      return { loadingState: "rules-error" };
+      return undefined;
     }
   }, [repository.ready, game, id, repositorySource]);
 
-  const loading = useMemo(() => ({ loadingState }), [loadingState]);
-
-  return (
-    <GameDataLoadingContext.Provider value={loading}>
-      {isDefined(data) ? (
-        <GameDataContext.Provider value={data}>
-          {/* Keyed by game, so per-game state beneath (content cache, game state) starts afresh for each game */}
-          <GameContentCacheProvider key={id}>
-            <ResourceCacheProvider key={id} gameData={data.gameData} resources={data.resources}>
-              {children}
-            </ResourceCacheProvider>
-          </GameContentCacheProvider>
-        </GameDataContext.Provider>
-      ) : (
-        loadingView
-      )}
-    </GameDataLoadingContext.Provider>
+  return isDefined(data) ? (
+    <GameDataContext.Provider value={data}>
+      {/* Keyed by game, so per-game state beneath (content cache, game state) starts afresh for each game */}
+      <GameContentCacheProvider key={id}>
+        <ResourceCacheProvider key={id} gameData={data.gameData} resources={data.resources}>
+          {children}
+        </ResourceCacheProvider>
+      </GameContentCacheProvider>
+    </GameDataContext.Provider>
+  ) : (
+    loadingView
   );
 }

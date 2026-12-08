@@ -153,20 +153,24 @@ describe("HeadsUpDisplay", () => {
     expect(screen.getByRole("button", { name: "Full screen" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("fills the viewport instead where the browser has no fullscreen, saying how to get the real thing", () => {
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => false });
+    render(<Harness initial={titleState} />);
+
+    const button = screen.getByRole("button", { name: "Full screen" });
+    expect(button).toHaveAttribute("title", expect.stringContaining("Home Screen"));
+    fireEvent.click(button);
+    expect(document.documentElement).toHaveClass("fills-viewport");
+    fireEvent.click(screen.getByRole("button", { name: "Exit full screen" }));
+    expect(document.documentElement).not.toHaveClass("fills-viewport");
+  });
+
   it("follows a fullscreen change the browser makes itself", () => {
     mockFullscreen();
     render(<Harness initial={titleState} />);
 
     act(() => setFullscreenElement(document.documentElement));
     expect(screen.getByRole("button", { name: "Exit full screen" })).toBeInTheDocument();
-  });
-
-  it("warns instead of failing when the browser has no fullscreen", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<Harness initial={titleState} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
-    expect(warn).toHaveBeenCalledOnce();
   });
 });
 

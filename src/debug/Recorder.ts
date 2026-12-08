@@ -120,6 +120,10 @@ interface Take {
   rules: RecordedRule[];
   zip: Zip;
   chunks: Uint8Array<ArrayBuffer>[];
+  /** The model's pictures not yet matched to their frame, by the frame's timestamp. */
+  inputs: Map<number, Promise<Blob>>;
+  /** The model's pictures on their way into the zip. */
+  writing: Promise<void>[];
   blob?: Blob;
   screenBlob?: Blob;
   stopTimer: ReturnType<typeof setTimeout>;
@@ -128,6 +132,18 @@ interface Take {
 /** A mask's name in the zip: by frame, then person. */
 const maskPath = (index: number, id: number, suffix = ""): string =>
   `masks/${String(index).padStart(6, "0")}-${id}${suffix}.bin`;
+
+/** The model's picture's name in the zip, by frame. */
+const inputPath = (index: number): string => `inputs/${String(index).padStart(6, "0")}.jpg`;
+
+/** A picture as a JPEG, at the given size: copied at once, so the source can be handed on or closed. */
+export const jpegOf = (source: CanvasImageSource, width: number, height: number): Promise<Blob> => {
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+  if (!context) return Promise.reject(new Error("no 2D canvas to encode the model's picture"));
+  context.drawImage(source, 0, 0, width, height);
+  return canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
+};
 
 /** A video's name in the zip, by its type. */
 const videoPath = (mimeType: string, name = "video"): string => `${name}.${mimeType.includes("mp4") ? "mp4" : "webm"}`;
@@ -264,13 +280,21 @@ export class Recorder {
       rules: [],
       zip,
       chunks,
+      inputs: new Map(),
+      writing: [],
       stopTimer: setTimeout(() => void this.stop(), this.options.maxMs),
     };
     this.take = take;
     this.changed();
   }
 
-  /** Adds a processed frame while recording; ignored otherwise. */
+  /** Keeps the picture the model is given for the frame at a timestamp, while recording; ignored otherwise. */
+  addInput(timestamp: number, picture: Promise<Blob>) {
+    const take = this.take;
+    if (take && !take.blob) take.inputs.set(timestamp, picture);
+  }
+
+  /** Adds a processed frame while recording, with the model's picture if it was kept; ignored otherwise. */
   addFrame({ timestamp, inferenceMs, detected, players, states }: FrameToRecord) {
     const take = this.take;
     if (!take || take.blob) return;
@@ -281,6 +305,16 @@ export class Recorder {
       if (strays && masks.strays) addFile(take.zip, masks.strays, strays);
       return { id, keyPoints, scale, ...masks };
     });
+    const picture = take.inputs.get(timestamp);
+    take.inputs.delete(timestamp);
+    const input = picture && inputPath(index);
+    if (picture && input) {
+      // Stored, not deflated: a JPEG doesn't compress
+      const written = picture.then(async (blob) =>
+        addFile(take.zip, input, new Uint8Array(await blob.arrayBuffer()), false),
+      );
+      take.writing.push(written.catch((error: unknown) => console.warn("Could not keep the model's picture:", error)));
+    }
     take.frames.push({
       index,
       timestamp,
@@ -288,6 +322,7 @@ export class Recorder {
       inferenceMs,
       width: detected.width,
       height: detected.height,
+      input,
       detected: people,
       players,
       states,
@@ -310,6 +345,7 @@ export class Recorder {
   async zip(): Promise<Blob | undefined> {
     const take = this.take;
     if (!take?.blob) return undefined;
+    await Promise.all(take.writing);
     const video = videoPath(take.video.mimeType);
     const recording: Recording = {
       version: RECORDING_VERSION,

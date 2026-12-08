@@ -218,3 +218,17 @@
 .setup-screen-view figcaption {
   font-size: 0.85em;
 }
+
+/* The switch between a 2D and a 2.5D game's screen, on its own line above the caption */
+.setup-screen-modes {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border: none;
+}
+
+.setup-screen-modes legend {
+  float: left;
+  padding: 0;
+}

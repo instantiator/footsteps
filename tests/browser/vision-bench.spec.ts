@@ -1,9 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { GameRepository } from "../../src/entities/GameRepository";
 import { MODEL_TIMEOUT, openCameraGame, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera, type FakeCameraImage } from "./fixtures/fakeCamera";
 import { PEOPLE_PHOTOS, peoplePhotoUrls } from "./fixtures/people/people";
 import { installReactCommitCounter } from "./fixtures/reactCommits";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** How long a scene is shown before sampling, so the model and smoothing settle. */
 const SETTLE_MS = 2000;
@@ -104,9 +104,7 @@ const PLAY_MS = 10_000;
 
 /** Serves the rules demo with the camera on and no preview, as it would be played in front of a camera. */
 const openRulesDemoWithCamera = async (page: Page, query: string): Promise<void> => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const game = repository.games["rules-demo"];
     game.modules = { avatar: { mode: "camera", fallback: "mouse", preview: false } };
     // Measure the balloons playing, not the shared reset waiting for someone to stand on Start
@@ -132,7 +130,6 @@ const openRulesDemoWithCamera = async (page: Page, query: string): Promise<void>
       const near = { interact: ["near-enter" as const], target: "#score", within: 10 };
       component.rules = [...(component.rules ?? []), { on: near, do: [] }];
     }
-    await route.fulfill({ response, json: repository });
   });
   await seedCalibration(page); // the demo has a 2.5D stage
   await page.goto(`/game/rules-demo/play${query}`);

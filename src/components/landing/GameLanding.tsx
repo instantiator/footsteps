@@ -16,6 +16,7 @@ import ClearAllCalibrations from "./ClearAllCalibrations";
 import GameBadges from "./GameBadges";
 import { useGamePageStyle } from "./GamePageStyle";
 import GamePermissionPanel from "./GamePermissionPanel";
+import LandingNotices from "./LandingNotices";
 import PlanSpaceLink from "./PlanSpaceLink";
 import { useGamePermissions } from "./useGamePermissions";
 
@@ -126,6 +127,7 @@ export default function GameLanding() {
           <h1>{gameData.title}</h1>
           <GameBadges gameData={gameData} saved={savedState} />
           <p>{gameData.description}</p>
+          <LandingNotices />
         </div>
         {permissions.length > 0 && (
           <div className="game-landing-side">

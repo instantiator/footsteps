@@ -253,6 +253,29 @@ describe("video and resource actions", () => {
     expect(logOf(endAction(env, fired, queued.actionId!))).toBe("after");
   });
 
+  it('play, pause, resume or seek the video the rule fired for, given "event"', () => {
+    const video: RuleEvent = { id: "film-2", interaction: "click", player: 0 };
+    const fired = start(
+      playing([{ on: { start: true }, do: [{ play: "event" }, { pause: "event" }, { resume: "event" }] }]),
+      video,
+    );
+    expect(fired.session.visualEffects.map(({ effect }) => effect)).toEqual([
+      { play: '[id="film-2"]' },
+      { pause: '[id="film-2"]' },
+      { resume: '[id="film-2"]' },
+    ]);
+  });
+
+  it('ends a video action at once, saying why, when "event" has no element', () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fired = start(
+      playing([{ on: { start: true }, do: [{ series: [{ seek: "event", to: 1 }, { set: { log: '"after"' } }] }] }]),
+    );
+    expect(fired.session.visualEffects).toEqual([]);
+    expect(logOf(fired)).toBe("after");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('.seek: "event" needs an element'));
+  });
+
   it("queue a resource load the same way, and an unwatched pause without an action to end", () => {
     const fired = start(
       playing([{ on: { start: true }, do: [{ load: "film", name: "loading" }, { pause: "#film" }] }]),

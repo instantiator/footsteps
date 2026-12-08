@@ -111,7 +111,7 @@ else
 fi
 
 # Poster: not every ffmpeg build has the webp encoder, so fall back to cwebp.
-if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libwebp; then
+if grep -q libwebp <<<"$(ffmpeg -hide_banner -encoders 2>/dev/null)"; then
   ffmpeg -y -v error -i "$tmp/alpha/00001.png" -frames:v 1 "$stem.webp"
 elif command -v cwebp >/dev/null; then
   cwebp -quiet "$tmp/alpha/00001.png" -o "$stem.webp"
