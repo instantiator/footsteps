@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
 import type { GameQrData } from "../../src/entities/data/scenes/GameQrData";
-import { openCameraGame } from "./fixtures/cameraGame";
+import { openCameraGame, seedCalibration } from "./fixtures/cameraGame";
+import { installFakeCamera } from "./fixtures/fakeCamera";
 
 const wasm = readFileSync("node_modules/zxing-wasm/dist/writer/zxing_writer.wasm");
 prepareZXingModule({
@@ -115,4 +116,23 @@ test("outlines codes, and puts an element on one, hidden while there is none", a
   await page.evaluate(() => window.__fakeCamera.setImage("room"));
   await expect(page.locator("#card")).toBeHidden();
   await expect(page.locator("polygon.qr-outline")).toHaveCount(0);
+});
+
+test("plays the rules demo's QR stage: codes are listed, fire rules, and the right one answers the riddle", async ({
+  page,
+}) => {
+  const sheet = `data:image/svg+xml;base64,${readFileSync("public/games/rules-demo/qr/codes.svg").toString("base64")}`;
+  await page.context().grantPermissions(["camera"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFakeCamera(page, { hello: await qrPng("hello"), sheet }, { width: 1280, height: 720 });
+  await seedCalibration(page);
+  await page.goto("/game/rules-demo/play");
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-qr").click();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:hello"));
+  await expect(page.locator("#qr-last")).toHaveText("hello", { timeout: 30_000 });
+  await expect(page.locator("#qr-card")).toBeVisible();
+  await expect(page.locator('polygon.qr-outline[data-qr-text="hello"]')).toBeAttached();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:sheet"));
+  await expect(page.locator("#stage-link-qr")).toHaveClass(/completed/, { timeout: 30_000 });
 });

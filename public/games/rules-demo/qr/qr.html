@@ -1,0 +1,16 @@
+<div class="qr-screen">
+  <p class="qr-message">
+    Hold up printed QR codes (games/rules-demo/qr/codes.svg) or a phone showing one.
+    Cover the lamp with a code and keep it still to light it; bring a code near the door to open it.
+    The code that says "sesame" answers the riddle: "What opens a cave of treasure?"
+  </p>
+  <div class="qr-props">
+    <div id="qr-lamp" class="qr-lamp{{#if state.lit}} lit{{/if}}" aria-label="Lamp"></div>
+    <div id="qr-door" class="qr-door{{#if state.open}} open{{/if}}" aria-label="Door"></div>
+  </div>
+  <p class="qr-readout">
+    Codes seen: <span id="qr-count">{{game.qr.count}}</span> — <span id="qr-csv">{{game.qr.csv}}</span><br />
+    Last to appear: <span id="qr-last">{{state.last}}</span>
+  </p>
+  <div id="qr-card" class="qr-card" data-qr-position="any" data-qr-orientation-fix="true">{{state.last}}</div>
+</div>
