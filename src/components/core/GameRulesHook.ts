@@ -46,8 +46,8 @@ import {
   POINTER_INTERACTIONS,
   type GameAction,
   type GameSpawnAction,
-  type GameTrigger,
 } from "../../entities/data/scenes/GameSceneData";
+import { type GameTrigger } from "../../entities/data/scenes/GameTriggerData";
 
 /** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
 const isPointerInteraction = (interaction: string): boolean =>

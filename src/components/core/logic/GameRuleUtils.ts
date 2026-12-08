@@ -1,10 +1,5 @@
-import type {
-  GameAction,
-  GameInteraction,
-  GameInteractTrigger,
-  PointerInteraction,
-  GameTrigger,
-} from "../../../entities/data/scenes/GameSceneData";
+import type { GameAction, GameInteraction, PointerInteraction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameInteractTrigger, GameTrigger } from "../../../entities/data/scenes/GameTriggerData";
 import type { SceneScope, GameState } from "../../../entities/state/GameState";
 import { applyRule } from "./ActionRuns";
 import { forgetFinishedResets, sceneRun, startSceneRuns } from "./GameStateUtils";

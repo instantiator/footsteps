@@ -1,11 +1,10 @@
 import {
   GAME_INTERACTIONS,
   type GameAction,
-  type GameEffectEndTrigger,
-  type GameInteractTrigger,
   type GameRewardAction,
   type GameRule,
 } from "../../../entities/data/scenes/GameSceneData";
+import { type GameEffectEndTrigger, type GameInteractTrigger } from "../../../entities/data/scenes/GameTriggerData";
 import { type GameAvatarMode } from "../../../entities/data/scenes/GameAvatarData";
 import {
   GAME_EFFECT_NAMES,

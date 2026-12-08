@@ -9,8 +9,8 @@ import type {
   GameFeedbackAction,
   GameOverviewScenePurpose,
   GameSpawnAction,
-  GameTrigger,
 } from "../data/scenes/GameSceneData";
+import type { GameTrigger } from "../data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../data/scenes/GameVideoData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
 import type { GameData } from "../data/GameData";

@@ -5,12 +5,14 @@ import {
   type GameAction,
   type GameSceneBase,
   type GameFeedbackAction,
-  type GameInteractTrigger,
   type GameRule,
   type GameSceneMode,
+} from "../../../entities/data/scenes/GameSceneData";
+import {
+  type GameInteractTrigger,
   type GameTrigger,
   type GameWhenTrigger,
-} from "../../../entities/data/scenes/GameSceneData";
+} from "../../../entities/data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { type GameAvatarMode, type GameSceneAvatarData } from "../../../entities/data/scenes/GameAvatarData";
 import { isDefined } from "../../../util/ObjectUtils";

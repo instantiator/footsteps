@@ -4,6 +4,9 @@
         "GameAction": {
             "anyOf": [
                 {
+                    "$ref": "#/definitions/GameQrScanningAction"
+                },
+                {
                     "$ref": "#/definitions/GamePlayAction"
                 },
                 {
@@ -20,9 +23,6 @@
                 },
                 {
                     "$ref": "#/definitions/GameUnloadAction"
-                },
-                {
-                    "$ref": "#/definitions/GameQrScanningAction"
                 },
                 {
                     "$ref": "#/definitions/GameQuakeEffect"
@@ -2646,10 +2646,10 @@
         "GameTrigger": {
             "anyOf": [
                 {
-                    "$ref": "#/definitions/GameVideoPassesTrigger"
+                    "$ref": "#/definitions/GameQrTrigger"
                 },
                 {
-                    "$ref": "#/definitions/GameQrTrigger"
+                    "$ref": "#/definitions/GameVideoPassesTrigger"
                 },
                 {
                     "$ref": "#/definitions/GameInteractTrigger"
