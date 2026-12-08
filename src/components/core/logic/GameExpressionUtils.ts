@@ -21,7 +21,17 @@ export interface ExpressionContext {
      * waits still reaches them. Absent if no tracked player fired the rule.
      */
     playerId?: number;
+    /** The code that fired a QR rule. */
+    qr?: QrEvent;
   };
+}
+
+/** The code that fired a QR rule, as `event.qr`. */
+export interface QrEvent {
+  /** The code's text. */
+  text: string;
+  /** Where it is in `game.qr.texts`; -1 once it has gone. */
+  index: number;
 }
 
 /** A compiled expression, ready to evaluate against a context. */

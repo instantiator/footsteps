@@ -57,12 +57,17 @@ describe("publishedQr", () => {
   });
 });
 
+const env: RuleEnvironment = { gameId: "g", expressions: new Map() };
+
 describe("useQrCodes", () => {
   /** The hook, over a game state it updates. */
   const render = (state: GameState) =>
     renderHook(() => {
       const [gameState, setGameState] = useState(state);
-      return { gameState, onCodes: useQrCodes(setGameState) };
+      const stateRef = { current: gameState };
+      const fire: Parameters<typeof useQrCodes>[1]["fire"] = (scope, pick) =>
+        setGameState((previous) => fireRules(env, previous, scope, pick));
+      return { gameState, onCodes: useQrCodes(setGameState, { stateRef, fire }) };
     });
 
   it("publishes codes as they come and go", () => {
@@ -98,6 +103,15 @@ describe("useQrCodes", () => {
     expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(true);
   });
 
+  it("fires a scene's QR rules as their codes appear", () => {
+    const rules: GameRule[] = [{ on: { qr: "appear", code: "door" }, do: [{ completeChallenge: true }] }];
+    const { result } = render(playing(undefined, undefined, rules));
+    act(() => result.current.onCodes([code(1, "window")], 0, []));
+    expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(false);
+    act(() => result.current.onCodes([code(1, "window"), code(2, "door")], 10, []));
+    expect(result.current.gameState.stages[0].challengeStates[0].succeeded).toBe(true);
+  });
+
   it("submits nothing without challenges to answer", () => {
     const { result } = render(playing());
     act(() => result.current.onCodes([code(1, "ANSWER")], 0, []));
@@ -123,7 +137,6 @@ describe("resolveQr", () => {
 });
 
 describe("the qrScanning action", () => {
-  const env: RuleEnvironment = { gameId: "g", expressions: new Map() };
   const start = (state: GameState) => fireRules(env, state, SCOPE, () => NO_EVENT);
 
   it("turns scanning on or off for its scene's run", () => {

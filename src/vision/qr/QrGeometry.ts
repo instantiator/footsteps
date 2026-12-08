@@ -45,3 +45,87 @@ export const centreOf = (corners: QrCorners): Point => ({
 /** The texts as one line of CSV, quoting any with a comma, quote or line break. */
 export const toCsv = (texts: string[]): string =>
   texts.map((text) => (/[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)).join(",");
+
+/** Keeps the part of a polygon on the inner side of one edge of a rectangle (Sutherland–Hodgman). */
+const clipTo = (points: Point[], inside: (p: Point) => boolean, cross: (a: Point, b: Point) => Point): Point[] =>
+  points.flatMap((current, i) => {
+    const previous = points[(i + points.length - 1) % points.length];
+    if (inside(current)) return inside(previous) ? [current] : [cross(previous, current), current];
+    return inside(previous) ? [cross(previous, current)] : [];
+  });
+
+/** Where the segment a→b crosses x = `x`. */
+const atX = (x: number) => (a: Point, b: Point) => ({ x, y: a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x) });
+
+/** Where the segment a→b crosses y = `y`. */
+const atY = (y: number) => (a: Point, b: Point) => ({ x: a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y), y });
+
+/** How much of the rectangle the code covers, from 0 to 1. */
+export const quadRectOverlap = (corners: QrCorners, { left, top, right, bottom }: Edges): number => {
+  const area = (right - left) * (bottom - top);
+  if (area <= 0) return 0;
+  let clipped: Point[] = corners;
+  clipped = clipTo(clipped, (p) => p.x >= left, atX(left));
+  clipped = clipTo(clipped, (p) => p.x <= right, atX(right));
+  clipped = clipTo(clipped, (p) => p.y >= top, atY(top));
+  clipped = clipTo(clipped, (p) => p.y <= bottom, atY(bottom));
+  return clipped.length < 3 ? 0 : Math.min(Math.abs(doubleArea(clipped)) / 2 / area, 1);
+};
+
+/** The distance from a point to the nearest point of a segment. */
+const toSegment = (p: Point, a: Point, b: Point): number => {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0 : Math.min(Math.max(((p.x - a.x) * dx + (p.y - a.y) * dy) / length, 0), 1);
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+};
+
+/** The distance from a point to the nearest part of the code: 0 inside it. */
+export const distanceToQuad = (p: Point, corners: QrCorners): number => {
+  const sides = corners.map((a, i) => {
+    const b = corners[(i + 1) % 4];
+    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+  });
+  if (sides.every((side) => side >= 0) || sides.every((side) => side <= 0)) return 0;
+  return Math.min(...corners.map((a, i) => toSegment(p, a, corners[(i + 1) % 4])));
+};
+
+/** The furthest any corner has moved between two placings of a code. */
+export const maxCornerShift = (from: QrCorners, to: QrCorners): number =>
+  Math.max(...from.map((a, i) => Math.hypot(to[i].x - a.x, to[i].y - a.y)));
+
+/** Whether a code's text matches a `code` setting; any text matches a missing one. */
+export const matchesCode = (text: string, code: string | undefined): boolean => {
+  if (code === undefined) return true;
+  const pattern = codePattern(code);
+  return typeof pattern === "string" ? text === pattern : pattern.test(text);
+};
+
+/** A rectangle by its edges. */
+export interface Edges {
+  /** The left edge. */
+  left: number;
+  /** The top edge. */
+  top: number;
+  /** The right edge. */
+  right: number;
+  /** The bottom edge. */
+  bottom: number;
+}
+
+/** Compiled `/regex/flags` code patterns, so each compiles once. */
+const PATTERNS = new Map<string, RegExp>();
+
+/**
+ * What a `code` setting matches: the exact text, or a regular expression written `/pattern/flags`.
+ * @throws if it is written as a regular expression that doesn't compile
+ */
+export const codePattern = (code: string): string | RegExp => {
+  const regex = /^\/(.*)\/([a-z]*)$/s.exec(code);
+  if (!regex) return code;
+  const known = PATTERNS.get(code);
+  if (known) return known;
+  const pattern = new RegExp(regex[1], regex[2]);
+  PATTERNS.set(code, pattern);
+  return pattern;
+};

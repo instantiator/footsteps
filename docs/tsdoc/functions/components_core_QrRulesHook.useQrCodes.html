@@ -14,19 +14,20 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="useqrcodes"><span class="tsd-kind-call-signature">useQrCodes</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">setGameState</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Dispatch</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">SetStateAction</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/entities_state_GameState.GameState.html" class="tsd-signature-type tsd-kind-interface">GameState</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../types/components_core_QrRulesHook.OnQrCodes.html" class="tsd-signature-type tsd-kind-type-alias">OnQrCodes</a><a href="#useqrcodes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="useqrcodes"><span class="tsd-kind-call-signature">useQrCodes</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">setGameState</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Dispatch</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">SetStateAction</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/entities_state_GameState.GameState.html" class="tsd-signature-type tsd-kind-interface">GameState</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">rules</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_core_QrRulesHook.QrRuleFiring.html" class="tsd-signature-type tsd-kind-interface">QrRuleFiring</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../types/components_core_QrRulesHook.OnQrCodes.html" class="tsd-signature-type tsd-kind-type-alias">OnQrCodes</a><a href="#useqrcodes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Gives rules and templates the QR codes the camera reads (<code>game.qr</code>): at once as codes come and go, and at most
 <code>qrUpdatesPerSecond</code> a second while they move. Each code that appears is submitted as an answer to <code>autoSubmit</code>'s
-challenges.</p>
+challenges. QR rules fire as their codes come, go, cover elements and come near them.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">setGameState</span>: <span class="tsd-signature-type">Dispatch</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">SetStateAction</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/entities_state_GameState.GameState.html" class="tsd-signature-type tsd-kind-interface">GameState</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></span></li></ul></div>
+<li><span><span class="tsd-kind-parameter">setGameState</span>: <span class="tsd-signature-type">Dispatch</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">SetStateAction</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/entities_state_GameState.GameState.html" class="tsd-signature-type tsd-kind-interface">GameState</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span></span></li>
+<li><span><span class="tsd-kind-parameter">rules</span>: <a href="../interfaces/components_core_QrRulesHook.QrRuleFiring.html" class="tsd-signature-type tsd-kind-interface">QrRuleFiring</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="../types/components_core_QrRulesHook.OnQrCodes.html" class="tsd-signature-type tsd-kind-type-alias">OnQrCodes</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/QrRulesHook.ts#L34">components/core/QrRulesHook.ts:34</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/QrRulesHook.ts#L120">components/core/QrRulesHook.ts:120</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
