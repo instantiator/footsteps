@@ -26,7 +26,7 @@ import {
   type SpectatorSettings,
 } from "./Spectators";
 import { SpectatorsContext, type ShownSpectators } from "../../providers/SpectatorsContext";
-import { mediaVideoRecorder, screenVideoRecorder, type Recorder } from "../../debug/Recorder";
+import { jpegOf, mediaVideoRecorder, screenVideoRecorder, type Recorder } from "../../debug/Recorder";
 import { frameReporter, type FrameReporterHandlers } from "./FrameReporter";
 import { placePlayers, type PlacementFloor, type VirtualSettings } from "./VirtualPlayers";
 import { RecorderContext } from "../../debug/RecorderContext";
@@ -171,6 +171,9 @@ const onNextFrame = (video: HTMLVideoElement, callback: () => void): (() => void
   return () => cancelAnimationFrame(handle);
 };
 
+/** Keeps a copy of the picture the model is given, for a debug recording. */
+type KeepInput = (picture: CanvasImageSource, width: number, height: number) => void;
+
 /**
  * Tracks the people in a video frame, giving the model a scaled-down copy when the video is wider than `inputWidth`.
  * Masks come back at the size of the frame given, so a smaller frame makes every per-pixel step after the model
@@ -179,12 +182,16 @@ const onNextFrame = (video: HTMLVideoElement, callback: () => void): (() => void
 const detectFrame = async (
   model: FootstepsVisionModelImplementation,
   video: HTMLVideoElement,
-  { inputWidth, shown }: { inputWidth: number; shown?: FrameRect },
+  { inputWidth, shown, keep }: { inputWidth: number; shown?: FrameRect; keep?: KeepInput },
   timestamp: number,
 ): Promise<VisionFrame> => {
-  if (inputWidth <= 0 || video.videoWidth <= inputWidth) return model.detect(video, timestamp, shown);
+  if (inputWidth <= 0 || video.videoWidth <= inputWidth) {
+    keep?.(video, video.videoWidth, video.videoHeight);
+    return model.detect(video, timestamp, shown);
+  }
   const resizeHeight = Math.round((video.videoHeight * inputWidth) / video.videoWidth);
   const bitmap = await createImageBitmap(video, { resizeWidth: inputWidth, resizeHeight, resizeQuality: "medium" });
+  keep?.(bitmap, inputWidth, resizeHeight); // before a worker takes the bitmap
   try {
     return await model.detect(bitmap, timestamp, shown);
   } finally {
@@ -225,6 +232,8 @@ interface LoopSettings {
   fillGaps: boolean;
   /** The widest frame the model is given; see {@link detectFrame}. */
   inputWidth: number;
+  /** Whether a debug recording keeps the pictures the model is given. */
+  keepInputs: boolean;
   /** How far the silhouette's edges fade out, in canvas pixels. */
   featherPx: number;
   /** How a player's position follows them. */
@@ -239,13 +248,14 @@ interface LoopSettings {
 const useLoopSettings = (config: AppConfig): LoopSettings => {
   const { visionSmoothing, cameraHoldMs, cameraFadeMs, cameraFillGaps, visionInputWidth, cameraFeatherPx } = config;
   const { cameraDepthWindowMs, cameraDepthDeadband, spectatorMargin, spectatorHoldMs, spectatorReturnMs } = config;
-  const { playerScale, motionGain } = config;
+  const { playerScale, motionGain, recordingModelFrames } = config;
   return useMemo(
     () => ({
       smoothing: visionSmoothing,
       hold: { holdMs: cameraHoldMs, fadeMs: cameraFadeMs },
       fillGaps: cameraFillGaps,
       inputWidth: visionInputWidth,
+      keepInputs: recordingModelFrames,
       featherPx: cameraFeatherPx,
       position: { windowMs: cameraDepthWindowMs, deadband: cameraDepthDeadband },
       spectators: { margin: spectatorMargin, holdMs: spectatorHoldMs, returnMs: spectatorReturnMs },
@@ -257,6 +267,7 @@ const useLoopSettings = (config: AppConfig): LoopSettings => {
       cameraFadeMs,
       cameraFillGaps,
       visionInputWidth,
+      recordingModelFrames,
       cameraFeatherPx,
       cameraDepthWindowMs,
       cameraDepthDeadband,
@@ -312,6 +323,14 @@ const noteReturns = (watching: SpectatorReport, shown: ShownSpectators) => {
   if (watching.returned.some(({ distance }) => distance > RETURN_DISTANCE)) shown.onReturnElsewhere?.();
 };
 
+/** Keeps the model's pictures for the recorder, only while it records, and only if asked. */
+const inputKeeper =
+  (keepInputs: boolean, recorder: Recorder | null | undefined) =>
+  (timestamp: number): KeepInput | undefined =>
+    keepInputs && recorder?.state === "recording"
+      ? (picture, width, height) => recorder.addInput(timestamp, jpegOf(picture, width, height))
+      : undefined;
+
 /** A frame given to the model. */
 interface Detection {
   /** When the frame was taken, in milliseconds. */
@@ -334,8 +353,11 @@ const modelWork = new WeakMap<FootstepsVisionModelImplementation, Promise<unknow
 const videoDetections = (
   model: FootstepsVisionModelImplementation,
   video: HTMLVideoElement,
-  inputWidth: number,
-  floor: RefObject<PlayersFloor>,
+  {
+    inputWidth,
+    floor,
+    keeper,
+  }: { inputWidth: number; floor: RefObject<PlayersFloor>; keeper: (timestamp: number) => KeepInput | undefined },
 ) => {
   let cancelled = false;
   let cancelFrame: (() => void) | undefined;
@@ -356,10 +378,11 @@ const videoDetections = (
     newFrame = false;
     onNewFrame = undefined;
     const timestamp = performance.now();
+    const keep = keeper(timestamp);
     const work = async () => {
       try {
         return {
-          detected: await detectFrame(model, video, { inputWidth, shown: floor.current.shown }, timestamp),
+          detected: await detectFrame(model, video, { inputWidth, shown: floor.current.shown, keep }, timestamp),
           inferenceEnd: performance.now(),
         };
       } finally {
@@ -437,7 +460,7 @@ const startTrackingLoop = (
     offScreenThreshold_percent,
     onPlayersChange,
     maskType,
-    settings: { smoothing, hold, fillGaps, inputWidth, featherPx, position, spectators, virtual },
+    settings: { smoothing, hold, fillGaps, inputWidth, keepInputs, featherPx, position, spectators, virtual },
     onStats,
     onPeople,
     floor,
@@ -445,7 +468,7 @@ const startTrackingLoop = (
     recorder,
   }: LoopHandlers,
 ): (() => void) => {
-  const detections = videoDetections(model, video, inputWidth, floor);
+  const detections = videoDetections(model, video, { inputWidth, floor, keeper: inputKeeper(keepInputs, recorder) });
   sizeToVideo(video, reference, canvases, registry);
   const positions = new PlayerPositions(position);
   const watch = new SpectatorWatch(spectators);

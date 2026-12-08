@@ -9,3 +9,10 @@
     transform: translate(0, 0) scale(1);
   }
 }
+
+/* Games set the float inline, so only an important rule can stop it for players who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  [style*="floatAndZoom"] {
+    animation: none !important;
+  }
+}

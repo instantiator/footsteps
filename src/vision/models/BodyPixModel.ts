@@ -110,6 +110,26 @@ export const personFromParts = (
   return { id, mask, keyPoints, scale };
 };
 
+/** Where the default model is bundled with the app (`scripts/fetch-models.sh`), under its base URL. */
+const BUNDLED_MODEL_PATH = "models/bodypix/mobilenet/quant2/075/model-stride16.json";
+
+/**
+ * The bundled copy of the model these settings ask for, so camera mode needs nothing from Google's storage; only the
+ * default (MobileNetV1 0.75, stride 16, 2-byte weights) is bundled.
+ * @param base the app's base URL
+ * @param page the page's (or worker's) address, which the model's is resolved against
+ * @returns undefined for other settings, which BodyPix loads from Google's storage
+ */
+export const bundledModelUrl = (
+  settings: { architecture: string; outputStride: number; multiplier: number; quantBytes: number },
+  base: string,
+  page: string,
+): string | undefined => {
+  const { architecture, outputStride, multiplier, quantBytes } = settings;
+  const bundled = architecture === "MobileNetV1" && outputStride === 16 && multiplier === 0.75 && quantBytes === 2;
+  return bundled ? new URL(`${base}${BUNDLED_MODEL_PATH}`, page).href : undefined;
+};
+
 /** BodyPix on tfjs: segments each person into body parts, from which we take the silhouette and key points. */
 export class BodyPixModel extends FootstepsVisionModelImplementation {
   private readonly config: AppConfig;
@@ -127,8 +147,10 @@ export class BodyPixModel extends FootstepsVisionModelImplementation {
     // ResNet50 only has strides 16 and 32, and only a multiplier of 1; MobileNetV1 only has strides 8 and 16
     const unsupported = architecture === "ResNet50" ? 8 : 32;
     const outputStride = bodypixOutputStride === unsupported ? 16 : bodypixOutputStride;
-    const multiplier = architecture === "ResNet50" ? 1 : 0.75;
-    this.net = await bodyPix.load({ architecture, outputStride, multiplier, quantBytes });
+    const multiplier: 1 | 0.75 = architecture === "ResNet50" ? 1 : 0.75;
+    const settings = { architecture, outputStride, multiplier, quantBytes };
+    const modelUrl = bundledModelUrl(settings, import.meta.env.BASE_URL, globalThis.location.href);
+    this.net = await bodyPix.load({ ...settings, ...(modelUrl !== undefined && { modelUrl }) });
   }
 
   /** A person from their segmentation, without the stray patches, which are noted for the debug view. */

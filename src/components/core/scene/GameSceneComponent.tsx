@@ -22,10 +22,7 @@ interface GameSceneComponentProps {
   onSceneEvent?: (event: SceneDomEvent) => void;
 }
 
-/**
- * Whether a scene's rules follow the mouse entering or leaving elements.
- * ponytail: template scenes only; pass it through dialogs and scrolls when one of those has moving targets.
- */
+/** Whether a scene's rules follow the mouse entering or leaving elements. */
 const followsMouse = ({ rules }: Pick<GameSceneComponentData, "rules">): boolean =>
   (rules ?? []).some(
     ({ on }) => "interact" in on && triggerInteractions(on).some((i) => i === "mouse-enter" || i === "mouse-exit"),
@@ -67,6 +64,7 @@ export default function GameSceneComponent({ render, layerHint, onAnswer, onScen
     scope: render.scope,
     run: render.run,
     onSceneEvent,
+    watchPointer: followsMouse(component),
     contents: component.contents,
     stageId: render.stageId,
     challengeId: render.challengeId,

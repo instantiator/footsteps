@@ -57,8 +57,9 @@ without a camera, as a stand-in while designing, or as a camera mode's `fallback
   ([game data](game-data.md#scene-and-avatar-modes)).
 - **Moving** onto an element fires `foot-enter` and `any-enter` (after the rule's `holdMs`), and moving off it fires
   `foot-exit` and `any-exit`. The feet are on an element when at least the rule's `threshold` of the footprint is
-  over it, measured at 21 points across it, as a camera foot is: by default, all of it. An element drawn over another
-  covers it, unless the rule sets `includeCovered`.
+  over it, measured at 21 points across it: by default, all of it. An element drawn over another covers it, unless
+  the rule sets `includeCovered`; as for a camera foot, that is checked once, at the middle of the points over it, so
+  a post drawn over the footprint's edge doesn't take the feet off the mat behind it.
 - **A drag** from A to B is a jump that takes off from whatever is under A and lands on whatever is under B. Taking
   off leaves everything, and landing fires `jump-from` for A, `jump-onto` for B, and `jump` for an element under both
   (and for a `jump` rule with no target), then enters B. The browser's click at the end of a drag is dropped. Mid-jump
@@ -141,7 +142,9 @@ game uses: **Plan space** names it in the query string (`/setup?camera=<label>&s
 the page asks the browser for its default camera, which it names only once the camera has been granted. A camera that
 isn't known, at that size, starts on the generic webcam. The page shows the floor's size, the camera's distance from the floor, its height and tilt
 (and where the picture's centre meets the floor), the margins left over, and an isometric drawing of the result. Every
-value and assumption has − and + buttons, so the effect of a change can be watched.
+value and assumption has − and + buttons, so the effect of a change can be watched. The values, assumptions and
+webcam are kept in the browser as they change, and the page starts with them on the next visit, unless **Plan space**
+names the game's camera.
 
 The page is laid out like the landing page, in panels: a title, then inputs on the left in collapsible groups ("Your
 space", open, with the room, the webcam and the players; "Space around the floor", "Camera details and field-of-view
@@ -152,8 +155,9 @@ height and distance, with a worked example from the planner's defaults); "How it
 Below the drawing, a wireframe shows what the screen will show: the camera's picture of the room's floor, walls and
 ceiling edges, with the game floor shaded, the tallest player at its front and back, and the picture's edge kept clear
 for tracking dashed. The picture is fitted to a screen whose size is one of the assumptions, by default a 55-inch
-16:9 television's picture (1.22 m × 0.68 m, as on the Samsung Frame 55"). It is the camera's whole picture,
-unmirrored, as a 2D scene shows it; a 2.5D scene crops it to the floor.
+16:9 television's picture (1.22 m × 0.68 m, as on the Samsung Frame 55"). A switch shows it as a 2D game does, the
+camera's whole picture, unmirrored; or as a 2.5D game does, cropped to the floor's width and depth and filling the
+scene box, mirrored when the game's camera choice is. The planner keeps the switch's setting with its values.
 
 The recommendation is the largest floor that:
 
@@ -558,6 +562,11 @@ or replayed in tests.
 - **The screen too:** with [`recordingScreen`](configuration.md) on (`?recordingScreen=true`), **Record** first asks
   to share the tab, and records the game's screen beside the camera, from the same moment, to show what the players
   saw. Declining records the camera alone. Sharing ends with the recording, or from the browser's own sharing bar.
+- **What the model saw:** with [`recordingModelFrames`](configuration.md) on (`?recordingModelFrames=true`), each
+  frame keeps the very picture the model was given, as a JPEG, so a replay or fixture sees exactly it rather than the
+  video's frame nearest its time. It is costly: about 60–180 MB a minute, as the pictures are stored, not compressed
+  again. The replay page shows each frame's picture below its details. Frames already with the model when **Record**
+  was pressed have none.
 - **Consent:** recordings never leave the browser unless downloaded. Ask anyone in view before recording them.
 
 The zip holds:
@@ -569,9 +578,10 @@ The zip holds:
 | `recording.json`                    | the camera, the floor's corners, the app's settings, and each processed frame (below)                 |
 | `masks/<frame>-<person>.bin`        | each person's mask in a frame, one byte per pixel (1 for the person), row by row, at the frame's size |
 | `masks/<frame>-<person>-strays.bin` | the stray patches removed from that person's mask, when there were any                                |
+| `inputs/<frame>.jpg`                | the picture the model was given for a frame, with `recordingModelFrames` on                           |
 
 Each frame in `recording.json` has its `timestamp`, its `videoMs` (where it is in the video), the model's time, its
-mask size, `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
+mask size, its `input` (the model's picture's file, if kept), `detected` (each person the model found: key points, scale, and their mask's file) and `players` (each
 person tracked: number, role, floor position, distance off the floor, and smoothed key points), and `states` (what is
 happening to each player the game knows: `active`, `leaving`, `frozen` or `removed`, so a player who falls into a pit
 isn't mistaken for one the tracker lost). `scenes` lists the scenes played, each from its `fromMs`. `rules` lists each
@@ -670,7 +680,7 @@ npx playwright install chromium  # once
 scripts/run-browser-tests.sh
 ```
 
-It is local only, needs network access to download the model, and takes about 2–3 minutes on Apple
+It is local only, needs network access for any model but the bundled BodyPix default, and takes about 2–3 minutes on Apple
 Silicon. The opt-in vision benchmark shows the fake webcam 25 photos of people and reports, for each, the frame
 rate, inference time, and the people, hands and feet found:
 

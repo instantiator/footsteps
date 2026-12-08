@@ -24,6 +24,10 @@ export default function Attributions() {
           </a>{" "}
           by <a href="https://gallery.yopriceville.com/">YoPriceVille Gallery</a>
         </li>
+        <li>
+          <a href="https://github.com/tensorflow/tfjs-models/tree/master/body-pix">BodyPix model weights</a> by Google
+          (Apache-2.0), served with the app
+        </li>
       </ul>
       {gamesWithCredits.map(([gameId, game]) => (
         <Fragment key={`credits-${gameId}`}>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { GameRepository } from "../../src/entities/GameRepository";
+import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** The 2D runner, one of the demo game's stages, played by mouse (its fallback) with the camera left off. */
 const GAME_ID = "rules-demo";
@@ -10,9 +11,7 @@ const GAME_ID = "rules-demo";
  * (`mouse-feet`), and the snowballs hit feet too.
  */
 const openWarmUp = async (page: Page, target?: number, { feet = false } = {}) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const game = repository.games[GAME_ID];
     const [scene] = game.stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
     if (target !== undefined) scene.component.data.target = target;
@@ -22,7 +21,6 @@ const openWarmUp = async (page: Page, target?: number, { feet = false } = {}) =>
         if ("interact" in on && on.target === ".jd-snowball") on.interact = ["foot-enter"];
       }
     }
-    await route.fulfill({ response, json: repository });
   });
   await page.goto(`/game/${GAME_ID}/play?noCamera=true`);
   await page.locator("#demo-title").click();
@@ -33,7 +31,7 @@ const openWarmUp = async (page: Page, target?: number, { feet = false } = {}) =>
 /** Stands on the shared reset's Start, and waits out its countdown until the run is under way. */
 const startRun = async (page: Page) => {
   await expect(page.locator("#reset-message")).toBeVisible();
-  await page.locator("#reset-start").hover({ force: true });
+  await standOnStart(page);
   await expect(page.locator("#reset-count")).toBeVisible();
   await expect(page.locator("#jd-status")).toBeVisible({ timeout: 10_000 });
 };
@@ -53,12 +51,9 @@ const laneSpot = async (page: Page, lane: keyof typeof LANES, nudge = 0) => {
  * obstacle for a moment, so it only counts as popped once it has stayed gone.
  */
 const firstInLaneCostsALife = async (page: Page, lane: keyof typeof LANES, moving: boolean) => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     const [scene] = repository.games[GAME_ID].stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
     scene.component.data.target = 100;
-    await route.fulfill({ response, json: repository });
   });
   await page.goto(`/game/${GAME_ID}/play?noCamera=true`);
   await page.locator("#demo-title").click();

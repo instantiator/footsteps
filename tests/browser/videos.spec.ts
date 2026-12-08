@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { GameData } from "../../src/entities/data/GameData";
-import type { GameRepository } from "../../src/entities/GameRepository";
 import type { GameTransitionType } from "../../src/entities/data/scenes/GameTransitionData";
+import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /**
  * The rules demo's Videos stage, with the test's changes, played by mouse-feet (no camera). Motion is reduced unless
@@ -13,11 +14,8 @@ const openVideos = async (
   motion = false,
 ) => {
   if (!motion) await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     change(repository.games["rules-demo"].stages.find(({ id }) => id === "videos")!);
-    await route.fulfill({ response, json: repository });
   });
   await page.goto("/game/rules-demo/play?noCamera=true");
   await page.locator("#demo-title").click();
@@ -82,7 +80,7 @@ test("plays the bridge, then the person, then the cut-scene, each in turn, by mo
     page.mouse.move(box.x + box.width * fx, box.y + box.height * fy, { steps: 8 });
 
   // The stage opens on the start scene, which the mouse steps off to begin
-  await page.locator("#reset-start").hover({ force: true });
+  await standOnStart(page);
 
   // The bridge: stand in the front third, let the viewscreen play (after its first wait), then run it to its end
   await expect(page.locator("#viewscreen")).toBeAttached({ timeout: 15_000 });

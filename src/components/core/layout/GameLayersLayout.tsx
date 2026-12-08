@@ -518,12 +518,18 @@ const viewportStyle = (scene: SceneTransition<GameLayers>, floor: FloorView | un
 };
 
 /**
- * The chosen camera's mirror setting and floor, as the landing page left them. Read once: changing them means going
- * back to the landing page.
+ * The chosen camera's mirror setting and floor, as the landing page left them, or the default floor if asked. Read
+ * once: changing them means going back to the landing page.
  */
-const loadCameraSetup = () => {
+const loadCameraSetup = (defaultFloor: boolean) => {
   const choice = loadCameraChoice();
-  return { mirror: choice.mirror, corners: calibrationOrDefault(cameraKeyOf(choice)) };
+  return { mirror: choice.mirror, corners: defaultFloor ? DEFAULT_CORNERS : calibrationOrDefault(cameraKeyOf(choice)) };
+};
+
+/** The camera setup, read as the layout mounts. */
+const useCameraSetup = () => {
+  const { defaultFloor } = useAppConfig();
+  return useState(() => loadCameraSetup(defaultFloor))[0];
 };
 
 /**
@@ -550,7 +556,7 @@ export default function GameLayersLayout({
   ...aids
 }: GameLayersLayoutProps) {
   const [cameraAspectRatio, setCameraAspectRatio] = useState<number>();
-  const [{ mirror, corners }] = useState(loadCameraSetup);
+  const { mirror, corners } = useCameraSetup();
   const measured = useViewportMeasurements();
   const { viewportRef } = measured;
   const { mouseFeet, camera, onCameraError } = useCameraFallback(requestedAvatar);

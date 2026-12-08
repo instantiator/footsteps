@@ -29,6 +29,6 @@ echo "Validating $DATA_FILE against $SCHEMA_PATH..."
 node scripts/validate-schema.ts "$SCHEMA_PATH" "$DATA_FILE"
 
 echo "Checking the repository's resource paths, templates and names..."
-node scripts/validate-resources.ts repository "$DATA_FILE" "$@"
+node --import ./scripts/resolve-ts.ts scripts/validate-resources.ts repository "$DATA_FILE" "$@"
 
 echo "Validation successful for $DATA_FILE."

@@ -1,8 +1,8 @@
 import _ from "lodash";
 import { isDefined } from "../../util/ObjectUtils";
-import { sizeOf, type CameraChoice } from "./CameraChoice";
+import { loadCameraChoice, sizeOf, type CameraChoice } from "./CameraChoice";
 import { CORNER_NAMES, DEFAULT_CORNERS, isValidFloor, type Corners } from "./FloorGeometry";
-import { isFloorSize, type FloorSize } from "./FloorSize";
+import { DEFAULT_FLOOR_SIZE, isFloorSize, type FloorSize } from "./FloorSize";
 import { isPlayerScaling, LIFE_SIZE, type PlayerScaling } from "./PlayerScaling";
 
 /**
@@ -74,6 +74,10 @@ const loadAll = (): Record<string, Corners> => {
 /** The camera configuration's measured floor size, if the player gave one. */
 export const loadFloorSize = (cameraKey: string): FloorSize | undefined =>
   loadStore(FLOOR_SIZE_KEY, isFloorSize)[cameraKey];
+
+/** The chosen camera's floor size, or the default one when it has none, or `useDefault` asks for it. */
+export const chosenFloorSize = (useDefault = false): FloorSize =>
+  (useDefault ? undefined : loadFloorSize(cameraKeyOf(loadCameraChoice()))) ?? DEFAULT_FLOOR_SIZE;
 
 /**
  * Saves a camera configuration's value under a key, or forgets it when there is none.

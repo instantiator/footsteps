@@ -169,7 +169,7 @@ describe("rules demo, played by camera", () => {
   it("starts each new balloon in a different column, in the next colour", async () => {
     await start();
     await startBalloons();
-    expect($("#balloon-0")).toHaveStyle({ left: "45cqw" });
+    expect($("#balloon-0")).toHaveAttribute("style", expect.stringContaining("left: 45cqw"));
     expect($("#balloon-0 .balloon-body")).toHaveAttribute("data-colour", "0");
 
     touch("#balloon-0", "hand-enter");
@@ -178,7 +178,7 @@ describe("rules demo, played by camera", () => {
     const popEnd = Object.assign(new Event("webkitAnimationEnd", { bubbles: true }), { animationName: "pop" });
     act(() => void $("#balloon-0 .balloon-body")!.dispatchEvent(popEnd));
 
-    await waitFor(() => expect($("#balloon-1")).toHaveStyle({ left: "47cqw" }));
+    await waitFor(() => expect($("#balloon-1")).toHaveAttribute("style", expect.stringContaining("left: 47cqw")));
     expect($("#balloon-1 .balloon-body")).toHaveAttribute("data-colour", "1");
   });
 
@@ -440,17 +440,17 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
   const [DOOR, LAVA] = [425, 700];
   const SECTION = (n: number) => SECTIONS[n - 1];
 
-  /** The topmost element at a point, by the boxes. */
-  const elementAt = (x: number, y: number): Element | null => {
-    const hits = BOXES.filter(([id, [l, t, r, b]]) => {
+  /** The elements at a point, by the boxes, topmost first. */
+  const elementsAt = (x: number, y: number): Element[] =>
+    BOXES.flatMap(([id, [l, t, r, b]]) => {
       const element = document.getElementById(id);
       // A fallen section is hidden, and one yet to appear (or still appearing) takes no feet, so none is there to touch
       const absent = ["gone", "unseen", "appearing"].some((name) => element?.classList.contains(name));
-      return element && !absent && x >= l && x < r && y >= t && y < b;
-    });
-    const top = hits.at(-1);
-    return top ? document.getElementById(top[0]) : null;
-  };
+      return element && !absent && x >= l && x < r && y >= t && y < b ? [element] : [];
+    }).reverse();
+
+  /** The topmost element at a point, by the boxes. */
+  const elementAt = (x: number, y: number): Element | null => elementsAt(x, y)[0] ?? null;
 
   /** Puts the mouse's feet at a place across the game viewport. */
   const moveTo = (x: number) => fireEvent.pointerMove($("#game-viewport")!, { clientX: x, clientY: 25, buttons: 0 });
@@ -461,6 +461,7 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
   beforeEach(() => {
     animated.length = 0;
     Object.defineProperty(document, "elementFromPoint", { configurable: true, value: elementAt });
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: elementsAt });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       const box = BOXES.find(([id]) => id === this.id)?.[1];
       return box
@@ -484,6 +485,7 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
   });
   afterEach(() => {
     Reflect.deleteProperty(document, "elementFromPoint");
+    Reflect.deleteProperty(document, "elementsFromPoint");
     Reflect.deleteProperty(Element.prototype, "animate");
     vi.restoreAllMocks();
   });

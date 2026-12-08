@@ -8,7 +8,14 @@ import { GameDataProvider } from "../providers/GameDataProvider";
 import GameMusicProvider from "../providers/GameMusicProvider";
 import GameRepositoryProvider from "../providers/GameRepositoryProvider";
 import GameStateProvider from "../providers/GameStateProvider";
-import { SCENE_RENDERER_GAME_ID, STARTER_SCENE, sceneRendererRepository } from "./SceneRendererGame";
+import RecorderProvider from "../debug/RecorderProvider";
+import {
+  SCENE_RENDERER_GAME_ID,
+  STARTER_SCENE,
+  parseSceneRules,
+  sceneRendererRepository,
+  type SceneRules,
+} from "./SceneRendererGame";
 import "./SceneRenderer.css";
 
 /** How long typing must pause before the scene is rebuilt. */
@@ -24,25 +31,79 @@ const useSettled = (value: string) => {
   return settled;
 };
 
+/** The renderer's switches, beside the editors. */
+interface Switches {
+  /** Whether the editors wrap long lines. */
+  wrap: boolean;
+  /** Whether the floor is outlined, as the debug aids do. */
+  showFloor: boolean;
+  /** Whether the default floor is used, as in the docs' pictures, rather than this browser's calibrated one. */
+  defaultFloor: boolean;
+  /** Whether the scene plays by camera where there is one, so it can be recorded. */
+  camera: boolean;
+}
+
+/** Each switch, and its checkbox's label. */
+const SWITCH_LABELS: [keyof Switches, string][] = [
+  ["wrap", "Wrap lines"],
+  ["showFloor", "Show floor"],
+  ["defaultFloor", "Default floor"],
+  ["camera", "Camera"],
+];
+
+/** A row of checkboxes for the switches. */
+function SwitchBoxes({ switches, onChange }: { switches: Switches; onChange: (switches: Switches) => void }) {
+  return (
+    <div style={{ display: "flex", gap: "1em", justifyContent: "flex-end", flexWrap: "wrap" }}>
+      {SWITCH_LABELS.map(([key, label]) => (
+        <label key={key}>
+          <input
+            type="checkbox"
+            checked={switches[key]}
+            onChange={(event) => onChange({ ...switches, [key]: event.target.checked })}
+          />{" "}
+          {label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** The rules typed so far that compile, and what is wrong with the latest, if anything. */
+const useSceneRules = (text: string, html: string) => {
+  const parsed = useMemo(() => parseSceneRules(text, html), [text, html]);
+  const [good, setGood] = useState<SceneRules>({});
+  // Kept while the latest is broken, so the scene plays on with the last rules that worked
+  if (typeof parsed !== "string" && parsed !== good) setGood(parsed);
+  return { rules: good, problem: typeof parsed === "string" ? parsed : undefined };
+};
+
 /**
- * A split screen for game authors: a scene's HTML and CSS on the left, in two tabs, with what the validator would say
- * about the HTML, and the scene on the right, rendered in 2.5D with the mouse as feet.
+ * A split screen for game authors: a scene's HTML, CSS, and rules and starting state, on the left in three tabs, with
+ * what the validator would say about them, and the scene on the right, rendered in 2.5D with the mouse as feet (or the
+ * camera, which can then be recorded).
  */
 export default function SceneRenderer() {
   const [html, setHtml] = useState(STARTER_SCENE);
   const [css, setCss] = useState("");
+  const [rulesText, setRulesText] = useState("");
   const rendered = useSettled(html);
   const renderedCss = useSettled(css);
-  const [wrap, setWrap] = useState(false);
-  const [showFloor, setShowFloor] = useState(false);
+  const { rules, problem } = useSceneRules(useSettled(rulesText), rendered);
+  const [switches, setSwitches] = useState<Switches>({
+    wrap: false,
+    showFloor: false,
+    defaultFloor: false,
+    camera: false,
+  });
   const editor = (label: string, value: string, onChange: (value: string) => void) => (
     <textarea
       aria-label={label}
       value={value}
       onChange={(event) => onChange(event.target.value)}
       spellCheck={false}
-      wrap={wrap ? "soft" : "off"}
-      style={{ flex: 1, fontFamily: "monospace", whiteSpace: wrap ? "pre-wrap" : "pre" }}
+      wrap={switches.wrap ? "soft" : "off"}
+      style={{ flex: 1, fontFamily: "monospace", whiteSpace: switches.wrap ? "pre-wrap" : "pre" }}
     />
   );
 
@@ -58,15 +119,7 @@ export default function SceneRenderer() {
           fontSize: "13px",
         }}
       >
-        <div style={{ display: "flex", gap: "1em" }}>
-          <label style={{ marginLeft: "auto" }}>
-            <input type="checkbox" checked={wrap} onChange={(event) => setWrap(event.target.checked)} /> Wrap lines
-          </label>
-          <label>
-            <input type="checkbox" checked={showFloor} onChange={(event) => setShowFloor(event.target.checked)} /> Show
-            floor
-          </label>
-        </div>
+        <SwitchBoxes switches={switches} onChange={setSwitches} />
         <Tabs
           className="scene-editor"
           useHash={false}
@@ -74,20 +127,24 @@ export default function SceneRenderer() {
           tabs={[
             { id: "html", label: "Template (HTML)", content: editor("Scene HTML", html, setHtml) },
             { id: "css", label: "Stylesheet (CSS)", content: editor("Scene CSS", css, setCss) },
+            { id: "rules", label: "Rules (JSON)", content: editor("Scene rules", rulesText, setRulesText) },
           ]}
         />
-        <ValidationMessages html={rendered} />
+        <ValidationMessages html={rendered} rulesProblem={problem} />
       </div>
-      <ScenePreview html={rendered} css={renderedCss} showFloor={showFloor} />
+      <ScenePreview html={rendered} css={renderedCss} rules={rules} switches={switches} />
     </div>
   );
 }
 
-/** What the validator would say about the HTML, as a scene that shows in 2.5D. */
-function ValidationMessages({ html }: { html: string }) {
+/** What the validator would say about the HTML, as a scene that shows in 2.5D, and what is wrong with the rules. */
+function ValidationMessages({ html, rulesProblem }: { html: string; rulesProblem?: string }) {
   const { problems, warnings } = useMemo(() => templateMessages(html, true), [html]);
   return (
     <ul id="scene-messages" aria-label="Validation" style={{ margin: 0, paddingLeft: "1.2em" }}>
+      {rulesProblem && (
+        <li className="problem">Problem in the rules, so the last ones that worked play: {rulesProblem}</li>
+      )}
       {problems.map((message) => (
         <li key={message} className="problem">
           Problem: {message}
@@ -103,11 +160,21 @@ function ValidationMessages({ html }: { html: string }) {
 }
 
 /**
- * The HTML played as a game's only scene, with the floor outlined if asked; each change to either starts it afresh.
- * The CSS is a stylesheet beside it, so a change to that restyles the scene as it plays.
+ * The HTML played as a game's only scene, with its rules, the floor outlined if asked; each change to any of them, or
+ * to a switch, starts it afresh. The CSS is a stylesheet beside it, so a change to that restyles the scene as it plays.
  */
-function ScenePreview({ html, css, showFloor }: { html: string; css: string; showFloor: boolean }) {
-  const repository = useMemo(() => sceneRendererRepository(html), [html]);
+function ScenePreview({
+  html,
+  css,
+  rules,
+  switches: { showFloor, defaultFloor, camera },
+}: {
+  html: string;
+  css: string;
+  rules: SceneRules;
+  switches: Switches;
+}) {
+  const repository = useMemo(() => sceneRendererRepository(html, { ...rules, camera }), [html, rules, camera]);
   // The game's hooks are client-only, and an in-memory repository is ready during prerendering
   const isClient = useIsClient();
 
@@ -115,13 +182,15 @@ function ScenePreview({ html, css, showFloor }: { html: string; css: string; sho
     <div id="scene-pane" style={{ flex: 1, position: "relative" }}>
       <style>{css}</style>
       {isClient && (
-        // The floor outline is a debug aid, which the game reads as it starts
-        <AppConfigProvider debug={showFloor}>
+        // The floor outline is a debug aid, and the floor is read, as the game starts
+        <AppConfigProvider debug={showFloor} defaultFloor={defaultFloor}>
           <GameRepositoryProvider source={{ type: "RawRepository", repository }}>
             <GameDataProvider id={SCENE_RENDERER_GAME_ID}>
-              <GameStateProvider key={`${showFloor}:${html}`}>
+              <GameStateProvider key={JSON.stringify([showFloor, defaultFloor, repository])}>
                 <GameMusicProvider>
-                  <Game />
+                  <RecorderProvider>
+                    <Game />
+                  </RecorderProvider>
                 </GameMusicProvider>
               </GameStateProvider>
             </GameDataProvider>

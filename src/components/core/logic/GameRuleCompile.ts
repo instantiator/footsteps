@@ -7,6 +7,7 @@ import {
   type GameFeedbackAction,
   type GameInteractTrigger,
   type GameRule,
+  type GameSceneMode,
   type GameTrigger,
   type GameWhenTrigger,
 } from "../../../entities/data/scenes/GameSceneData";
@@ -28,6 +29,7 @@ import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } 
 import { renamedKeyProblems } from "./RenamedKeys";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
 import { EVENT_TARGET, isMediaAction } from "./RuleActions";
+import { checkChunksAre2D, checkOneCameraPerChunk, declaredSceneMode } from "./ChunkChecks";
 
 /** Actions that act on the scene's own challenge, so only make sense on challenge scenes. */
 const CHALLENGE_ACTIONS = ["completeChallenge", "answer", "resetChallenge"] as const;
@@ -101,9 +103,17 @@ const compilable = (scene: SceneToCompile["scene"], { path, isChallenge, ...inhe
   );
 
 /** A stage's scenes to check, with what they inherit. */
-const stageScenes = (stage: GameStageData, s: number, fromOverview: GameAvatarMode[] | undefined): SceneToCompile[] => {
+const stageScenes = (
+  stage: GameStageData,
+  s: number,
+  fromOverview: GameAvatarMode[] | undefined,
+  sceneFromOverview: GameSceneMode | undefined,
+): SceneToCompile[] => {
   const stagePath = `stages[${s}] (${stage.id})`;
   const challengeModes = stage.challenges.map((challenge) => declaredModes(challenge.scenes) ?? []);
+  const chunkOf = (c: number) => Math.floor(c / (stage.challengeChunking ?? 1));
+  checkOneCameraPerChunk(stage, stagePath, challengeModes, chunkOf);
+  checkChunksAre2D(stage, stagePath, sceneFromOverview, chunkOf);
   const inherited = declaredModes(stage.scenes ?? []) ?? fromOverview;
   return [
     ...(stage.scenes ?? []).flatMap((scene, d) =>
@@ -120,8 +130,7 @@ const stageScenes = (stage: GameStageData, s: number, fromOverview: GameAvatarMo
           path: `${stagePath} › challenges[${c}] (${challenge.id}) › scenes[${d}] (${scene.purpose})`,
           isChallenge: true,
           inherited,
-          // ponytail: any other challenge counts if the stage shows several at once, even in another chunk
-          alongside: (stage.challengeChunking ?? 1) > 1 ? challengeModes.filter((_, other) => other !== c).flat() : [],
+          alongside: challengeModes.filter((_, other) => other !== c && chunkOf(other) === chunkOf(c)).flat(),
         }),
       ),
     ),
@@ -142,7 +151,9 @@ const allScenes = (gameData: GameData): SceneToCompile[] => {
       }),
     ),
     ...gameData.stages.flatMap((stage, s) =>
-      stageScenes(stage, s, stage.showOverview === true ? fromOverview : fromGame),
+      stage.showOverview === true
+        ? stageScenes(stage, s, fromOverview, declaredSceneMode(gameData.scenes) ?? gameData.modules?.scene)
+        : stageScenes(stage, s, fromGame, gameData.modules?.scene),
     ),
   ];
 };
@@ -250,7 +261,7 @@ const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek"];
 /** Checks the selector of the videos an action acts on, if it is a video action. */
 const checkVideoSelector = (action: GameAction, where: string): void => {
   const [key, selector] = Object.entries(action).find(([name]) => VIDEO_KEYS.includes(name)) ?? [];
-  if (typeof selector === "string") checkSelector(selector, `${where}.${key}`);
+  if (typeof selector === "string" && selector !== EVENT_TARGET) checkSelector(selector, `${where}.${key}`);
 };
 
 /** An action's times that are expressions: its delay, and an effect's duration and loop length. */
@@ -291,9 +302,13 @@ const actionSources = (
   return times;
 };
 
-/** Whether an action targets the element its rule fired for, as a target, the copies to despawn, or where to spawn. */
+/**
+ * Whether an action targets the element its rule fired for, as a target, the copies to despawn, where to spawn, or the
+ * videos to play, pause, resume or seek.
+ */
 const targetsEvent = (action: GameAction): boolean =>
   ("target" in action && action.target === EVENT_TARGET) ||
+  Object.entries(action).some(([name, value]) => VIDEO_KEYS.includes(name) && value === EVENT_TARGET) ||
   ("despawn" in action && action.despawn === EVENT_TARGET) ||
   ("into" in action && action.into === EVENT_TARGET);
 
@@ -362,7 +377,23 @@ export const compileGameRules = (authored: GameData): GameExpressions => {
     });
   }
   warnUnheardNames(scenes);
+  warnTypedAnswersByCamera(scenes);
   return expressions;
+};
+
+/**
+ * Warns about a dialog or scroll asking for a typed answer in a scene the camera can be on for: camera players turn
+ * its pages by hand, but can't type, so someone needs the keyboard.
+ */
+const warnTypedAnswersByCamera = (scenes: SceneToCompile[]): void => {
+  for (const { scene, path, modes } of scenes) {
+    const { component } = scene;
+    if (!modes.has("camera") || !("contents" in component)) continue;
+    component.contents.forEach(({ showInput }, p) => {
+      if (showInput)
+        console.warn(`${path} › contents[${p}]: a typed answer can't be given by camera, only by keyboard`);
+    });
+  }
 };
 
 /** The names a game's actions have, and the events they raise. */

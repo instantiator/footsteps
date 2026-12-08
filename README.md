@@ -26,6 +26,17 @@ If `npm run dev` or `npm run build` fails with errors from files inside `node_mo
 
 Footsteps is a React application written in Typescript and built with Vite.
 
+### What needs the internet
+
+The app and its sample games run from this site alone, including camera mode with its default vision model (BodyPix,
+bundled under `public/models`, fetched by `scripts/fetch-models.sh`). Camera frames never leave the device. These
+still load from elsewhere at play time, so they need an internet connection:
+
+- the camera's other vision models (`?visionModel=movenet` or `mediapipe`), from Google's storage;
+- games and resources from remote repositories, and any `url` resources a game names.
+
+A game's landing page warns when the browser is offline.
+
 ### Documentation
 
 - [Documentation](https://instantiator.dev/footsteps/docs/)

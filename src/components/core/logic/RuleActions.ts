@@ -103,6 +103,23 @@ export const resolveEventTarget = <T extends string | undefined>(
   return undefined;
 };
 
+/**
+ * A video action with `"event"` made into a selector for the element its rule fired for; undefined (after logging)
+ * if it can't be. Other media actions are as they are.
+ */
+export const withEventVideo = (run: RuleRun, action: GameMediaAction, where: string): GameMediaAction | undefined => {
+  const swap = (selector: string, key: string, rebuild: (resolved: string) => GameMediaAction) => {
+    if (selector !== EVENT_TARGET) return action;
+    const resolved = resolveEventTarget(selector, run.event, `${where}.${key}`);
+    return isDefined(resolved) ? rebuild(resolved) : undefined;
+  };
+  if ("play" in action) return swap(action.play, "play", (play) => ({ ...action, play }));
+  if ("pause" in action) return swap(action.pause, "pause", (pause) => ({ ...action, pause }));
+  if ("resume" in action) return swap(action.resume, "resume", (resume) => ({ ...action, resume }));
+  if ("seek" in action) return swap(action.seek, "seek", (seek) => ({ ...action, seek }));
+  return action;
+};
+
 /** An effect with its target worked out for the rule's event; undefined (after logging) if it can't be. */
 const withEventTarget = (run: RuleRun, effect: ResolvedEffect, where: string): ResolvedEffect | undefined => {
   if (!("target" in effect) || effect.target !== EVENT_TARGET) return effect;

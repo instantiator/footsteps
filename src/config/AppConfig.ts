@@ -11,6 +11,8 @@ export interface AppConfig {
   showFps: boolean;
   /** Plays without the camera, even where it is available, in each scene's fallback mode. */
   noCamera: boolean;
+  /** Uses the default floor, not the one calibrated for the chosen camera, as the docs' pictures do. */
+  defaultFloor: boolean;
   /** Which vision model tracks the players. */
   visionModel: (typeof VISION_MODELS)[number];
   /** The tfjs backend for tfjs models (BodyPix, MoveNet); WebGPU falls back to WebGL where unsupported. */
@@ -61,6 +63,8 @@ export interface AppConfig {
   recordingCountdownSeconds: number;
   /** Whether a debug recording asks to record the game's screen too, beside the camera. */
   recordingScreen: boolean;
+  /** Whether a debug recording keeps each picture the model was given, as a JPEG, so a replay sees exactly it. */
+  recordingModelFrames: boolean;
   /** The grid players' positions are rounded to for rules and templates: the size of a cell, in position units. */
   positionCellSize: number;
   /** The most times a second players' positions reach rules and templates. */
@@ -99,6 +103,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   skipResets: false,
   showFps: false,
   noCamera: false,
+  defaultFloor: false,
   visionModel: "bodypix",
   visionBackend: "webgpu",
   visionWorker: true,
@@ -124,6 +129,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   recordingMaxSeconds: 60,
   recordingCountdownSeconds: 5,
   recordingScreen: false,
+  recordingModelFrames: false,
   positionCellSize: 5,
   positionUpdatesPerSecond: 10,
   jumpMinRise: 0.04,
@@ -195,6 +201,7 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   skipResets: bool,
   showFps: bool,
   noCamera: bool,
+  defaultFloor: bool,
   visionModel: oneOf(...VISION_MODELS),
   visionBackend: oneOf("webgl", "webgpu"),
   visionWorker: bool,
@@ -220,6 +227,7 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   recordingMaxSeconds: int(1),
   recordingCountdownSeconds: int(0),
   recordingScreen: bool,
+  recordingModelFrames: bool,
   positionCellSize: int(1),
   positionUpdatesPerSecond: int(1),
   jumpMinRise: fraction,

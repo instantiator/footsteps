@@ -16,13 +16,6 @@
       "count": 1
     },
     {
-      "rule": "jsx-a11y/media-has-caption",
-      "engine": "lint",
-      "file": "src/components/core/display/GameAudioComponent.tsx",
-      "fingerprint": "fef479a0af38ffa4",
-      "count": 1
-    },
-    {
       "rule": "jsx-a11y/click-events-have-key-events",
       "engine": "lint",
       "file": "src/components/core/layout/GameLayerWrappers.tsx",
@@ -34,13 +27,6 @@
       "engine": "lint",
       "file": "src/components/core/layout/GameLayerWrappers.tsx",
       "fingerprint": "d70b8e28e0ce8716",
-      "count": 1
-    },
-    {
-      "rule": "knip/skipped",
-      "engine": "code-quality",
-      "file": "package.json",
-      "fingerprint": "message:afa23e90d1b253b4",
       "count": 1
     }
   ]

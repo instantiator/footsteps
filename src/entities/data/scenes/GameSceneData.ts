@@ -132,6 +132,11 @@ export interface GameSceneComponentBase {
   initialState?: Record<string, unknown>;
   /** Whether state returns to `initialState` each time the scene is shown. Defaults to false. */
   resetStateOnShow?: boolean;
+  /**
+   * Whether the scene's state is kept in the player's saved progress, so it is restored when they come back. Most
+   * scenes' state only matters while they play, so it isn't saved unless this is true. Defaults to false.
+   */
+  saveState?: boolean;
   /** Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false. */
   keepRemovedPlayers?: boolean;
   /** What happens in response to events, in order. */

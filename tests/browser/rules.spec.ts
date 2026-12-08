@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { GameData } from "../../src/entities/data/GameData";
-import type { GameRepository } from "../../src/entities/GameRepository";
+import { standOnStart } from "./fixtures/resetStart";
+import { patchRepository } from "./fixtures/patchRepository";
 
 /** The example game for scene rules. */
 const GAME_ID = "rules-demo";
@@ -11,11 +12,8 @@ const GAME_ID = "rules-demo";
  * during a fade the scene ignores clicks, and raw mouse clicks (unlike locator clicks) don't wait for it.
  */
 const openDemo = async (page: Page, change: (game: GameData) => void = () => {}): Promise<void> => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
+  await patchRepository(page, (repository) => {
     change(repository.games[GAME_ID]);
-    await route.fulfill({ response, json: repository });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/game/${GAME_ID}/play?noCamera=true`);
@@ -96,7 +94,7 @@ const clickNow = async (page: Page, selector: string) => {
 /** Stands the mouse on the pits' reset scene's start, and waits for the floor to be revealed. */
 const returnToStart = async (page: Page) => {
   await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#reset-message")).toHaveText("Get ready!");
   await expect(page.locator("#door")).toBeVisible({ timeout: 6000 });
 };
@@ -105,7 +103,7 @@ const returnToStart = async (page: Page) => {
 const crossingStart = async (page: Page) => {
   await page.locator("#stage-link-bridge-across-lava").click();
   await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#bridge-1")).toBeVisible({ timeout: 6000 });
 };
 
@@ -128,7 +126,7 @@ const walkOnto = async (page: Page, n: number) => {
 const startBalloons = async (page: Page) => {
   await page.locator("#stage-link-balloons").click();
   await expect(page.locator("#reset-message")).toBeVisible();
-  await page.locator("#reset-start").hover();
+  await standOnStart(page);
   await expect(page.locator("#reset-count")).toBeVisible();
   await expect(page.locator("#balloon-0")).toBeVisible({ timeout: 6000 });
 };
@@ -153,7 +151,7 @@ test.describe("rules demo", () => {
     await page.locator("#stage-link-balloons").click();
     await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
 
-    await page.locator("#reset-start").hover();
+    await standOnStart(page);
 
     await expect(page.locator("#reset-message")).toHaveText("Get ready!");
     await expect(page.locator("#reset-count")).toHaveText("3");
@@ -196,7 +194,7 @@ test.describe("rules demo", () => {
     await openDemo(page);
     await page.locator("#stage-link-effects").click();
     await expect(page.locator("#reset-message")).toBeVisible();
-    await page.locator("#reset-start").hover();
+    await standOnStart(page);
     await expect(page.locator("#rock")).toBeVisible({ timeout: 6000 });
   };
 
@@ -649,7 +647,7 @@ test.describe("rules demo", () => {
       await page.clock.install();
       await openDemo(page);
       await page.locator("#stage-link-rings").click();
-      await page.locator("#reset-start").hover();
+      await standOnStart(page);
       await expect(page.locator("#reset-count")).toBeVisible();
       await page.clock.runFor(4000);
       await expect(page.locator("#ring-0")).toBeVisible();
@@ -665,6 +663,8 @@ test.describe("rules demo", () => {
       await moveTo(page, "#ring-near-0");
 
       await expect(page.locator(".rings-scroll")).toHaveText("Collected 1 ring");
+      // Off the next ring, which can land under the mouse, so it isn't collected too
+      await page.mouse.move(5, 5);
       // The next ring comes a moment later
       await expect(page.locator("#ring-1")).toHaveCount(0);
       await awaitRing(page, 1);
@@ -719,6 +719,8 @@ test.describe("rules demo", () => {
     test("at 0 the ring goes and the score shows large, then the stage completes after 10 s", async ({ page }) => {
       await startRings(page);
       await moveTo(page, "#ring-near-0");
+      // Off the next ring, which can land under the mouse, so it isn't collected too
+      await page.mouse.move(5, 5);
       await awaitRing(page, 1);
 
       await page.clock.runFor(31_000);
