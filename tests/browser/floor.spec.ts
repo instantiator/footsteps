@@ -70,7 +70,12 @@ const openWalkAround = async (
   await page.locator("#stage-link-depth").click();
   await page.getByLabel("Next page").click();
   await page.locator('input[name="answer"]').fill("walk");
-  if (!camera) await page.locator("#reset-start").hover({ force: true });
+  if (!camera) {
+    // Start is a floor area: hovering it before it is placed would aim at its plain box, off where it is drawn
+    const start = page.locator("#reset-start");
+    await expect(start).toHaveAttribute("style", /transform/);
+    await start.hover({ force: true });
+  }
   await expect(page.locator("#depth-far")).toBeVisible();
   if (camera) await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
 };
