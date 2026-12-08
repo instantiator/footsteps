@@ -89,6 +89,48 @@ describe("QrMonitor", () => {
     expect(update([code(1, "a", 55.5, 50)], 190)).toEqual(["a"]);
   });
 
+  it("fires reveal as a code stops covering the element, at the default and at a threshold", () => {
+    const update = monitoring({ qr: "reveal", target: "#lamp" });
+    expect(update([code(1, "a", 45, 45)], 0)).toEqual([]);
+    expect(update([code(1, "a", 46, 46)], 10)).toEqual([]);
+    expect(update([code(1, "a", 0, 0)], 20)).toEqual(["a"]);
+    expect(update([code(1, "a", 0, 0)], 30)).toEqual([]);
+    const partly = monitoring({ qr: "reveal", target: "#lamp", threshold: 0.2 });
+    partly([code(1, "a", 50, 50)], 0);
+    expect(partly([code(1, "a", 45, 45)], 10)).toEqual(["a"]);
+  });
+
+  it("fires leave as a code moves beyond within", () => {
+    const update = monitoring({ qr: "leave", target: "#lamp", within: 5 });
+    expect(update([code(1, "a", 64, 55)], 0)).toEqual([]);
+    expect(update([code(1, "a", 70, 55)], 10)).toEqual(["a"]);
+  });
+
+  it("fires reveal and leave when a code that held goes", () => {
+    const reveal = monitoring({ qr: "reveal", target: "#lamp" });
+    reveal([code(1, "a", 50, 50)], 0);
+    expect(reveal([], 10)).toEqual(["a"]);
+    const leave = monitoring({ qr: "leave", target: "#lamp", within: 5 });
+    leave([code(1, "a", 64, 55)], 0);
+    expect(leave([], 10)).toEqual(["a"]);
+  });
+
+  it("waits forMs before firing an exit, and a return within it calls it off", () => {
+    const update = monitoring({ qr: "reveal", target: "#lamp", forMs: 100 });
+    update([code(1, "a", 50, 50)], 0);
+    expect(update([code(1, "a", 0, 0)], 10)).toEqual([]);
+    expect(update([code(1, "a", 50, 50)], 50)).toEqual([]);
+    expect(update([code(1, "a", 0, 0)], 60)).toEqual([]);
+    expect(update([code(1, "a", 0, 0)], 159)).toEqual([]);
+    expect(update([code(1, "a", 0, 0)], 160)).toEqual(["a"]);
+  });
+
+  it("doesn't fire an exit for a code that never held", () => {
+    const update = monitoring({ qr: "reveal", target: "#lamp" });
+    update([code(1, "a", 0, 0)], 0);
+    expect(update([], 10)).toEqual([]);
+  });
+
   it("starts afresh for a new run of the scene", () => {
     const monitor = new QrMonitor();
     const trigger: GameQrTrigger = { qr: "appear" };
@@ -114,6 +156,8 @@ describe("QR triggers when the game loads", () => {
     expect(compiling({ qr: "disappear" })).not.toThrow();
     expect(compiling({ qr: "obscure", target: "#a", threshold: 0.5, still: true })).not.toThrow();
     expect(compiling({ qr: "near", target: "#a", within: 5, still: true }, [{ despawn: "event" }])).not.toThrow();
+    expect(compiling({ qr: "reveal", target: "#a", threshold: 0.5, forMs: 10 })).not.toThrow();
+    expect(compiling({ qr: "leave", target: "#a", within: 5 }, [{ despawn: "event" }])).not.toThrow();
   });
 
   it.each<[string, GameQrTrigger, RegExp]>([
@@ -124,7 +168,11 @@ describe("QR triggers when the game loads", () => {
     ["appear with a target", { qr: "appear", target: "#a" }, /\.target: appear can't have a target/],
     ["near without within", { qr: "near", target: "#a" }, /\.within: near needs within/],
     ["a threshold over 1", { qr: "obscure", target: "#a", threshold: 2 }, /\.threshold: obscure must be between/],
-    ["a threshold on near", { qr: "near", target: "#a", within: 1, threshold: 0.5 }, /only obscure can have/],
+    ["a threshold on near", { qr: "near", target: "#a", within: 1, threshold: 0.5 }, /only obscure and reveal can/],
+    ["a threshold on leave", { qr: "leave", target: "#a", within: 1, threshold: 0.5 }, /only obscure and reveal can/],
+    ["leave without within", { qr: "leave", target: "#a" }, /\.within: leave needs within/],
+    ["reveal without a target", { qr: "reveal" }, /\.target: reveal needs a target/],
+    ["reveal kept still", { qr: "reveal", target: "#a", still: true }, /\.still: reveal only obscure and near/],
     ["appear kept still", { qr: "appear", still: true }, /\.still: appear only obscure and near can be still/],
   ])("rejects %s", (_, on, error) => {
     expect(compiling(on)).toThrow(error);

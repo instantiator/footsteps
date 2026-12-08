@@ -38,7 +38,7 @@ more. [Game data](game-data.md#rules) explains how they behave.
 | `actionEnd`          | When a named action ends, in any shown scene; `target` limits it to the element it ended with.                                           | [Named actions](game-data.md#named-actions-and-raised-events)                    |
 | `raised`             | When a `raise` action raises the event, in any shown scene.                                                                              | [Named actions](game-data.md#named-actions-and-raised-events)                    |
 | `video` and `passes` | Each time the video's position goes from before `passes` seconds to at or after it.                                                      | [Video triggers](videos.md#triggers)                                             |
-| `qr`                 | As QR codes appear, disappear, cover an element or come near one.                                                                        | [QR triggers](#qr-triggers)                                                      |
+| `qr`                 | As QR codes appear, disappear, cover an element or come near one, or stop.                                                               | [QR triggers](#qr-triggers)                                                      |
 
 ### Interactions
 
@@ -62,7 +62,7 @@ has gone false. It sees state and game changes, so it follows `state`, `game.pla
 
 A `qr` trigger fires once for each code (and each element `target` matches) as its condition starts to hold, and again
 only after it has stopped. `event.qr.text` is the code's text and `event.qr.index` its place in `game.qr.texts` (-1
-once it has gone); for `obscure` and `near`, `event.id` is the element's. See [QR codes](camera-mode.md#qr-codes).
+once it has gone); for the kinds with a `target`, `event.id` is the element's. See [QR codes](camera-mode.md#qr-codes).
 
 | `qr`        | Fires as                                                                                | Also takes                                |
 | ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -70,9 +70,12 @@ once it has gone); for `obscure` and `near`, `event.id` is the element's. See [Q
 | `disappear` | A code has gone: unseen for the scene's `holdMs`.                                       | `code`, `forMs`                           |
 | `obscure`   | A code covers part of an element: any of it, or at least `threshold` (0–1) of its area. | `target` (needed), `threshold`, `still`   |
 | `near`      | A code comes `within` that % of the scene's width of an element's centre.               | `target`, `within` (both needed), `still` |
+| `reveal`    | A code that covered an element (as for `obscure`) no longer does, or has gone.          | `target` (needed), `threshold`            |
+| `leave`     | A code that was near an element (as for `near`) no longer is, or has gone.              | `target`, `within` (both needed)          |
 
 `code` limits it to codes with that text, or matching `/pattern/flags`. `forMs` waits until the condition has held that
-long without a break (for `disappear`, after the code has gone, for up to 60 s, as gone codes are forgotten then). With `still`, the code must also keep still while it
+long without a break (for `disappear`, after the code has gone, for up to 60 s, as gone codes are forgotten then; for
+`reveal` and `leave`, after the condition stopped, and coming back first calls it off). With `still`, the code must also keep still while it
 waits: moving more than `qrStillWithin` ([configuration](configuration.md)) starts the wait again.
 
 ## Actions

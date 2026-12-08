@@ -3,7 +3,13 @@ import { isDefined } from "../../../util/ObjectUtils";
 import { codePattern } from "../../../vision/qr/QrGeometry";
 
 /** The QR trigger kinds that watch elements. */
-const ELEMENT_KINDS: readonly string[] = ["obscure", "near"];
+const ELEMENT_KINDS: readonly string[] = ["obscure", "near", "reveal", "leave"];
+
+/** The kinds measured by how much of an element a code covers. */
+const COVER_KINDS: readonly string[] = ["obscure", "reveal"];
+
+/** The kinds measured by how near a code is to an element. */
+const NEAR_KINDS: readonly string[] = ["near", "leave"];
 
 /** Why a QR trigger's kind is unknown, or its target doesn't fit it, as [problem, setting], or undefined if fine. */
 const targetProblem = ({ qr: kind, target }: GameQrTrigger): [string, string] | undefined => {
@@ -15,10 +21,13 @@ const targetProblem = ({ qr: kind, target }: GameQrTrigger): [string, string] | 
 
 /** Why a QR trigger has settings its kind doesn't, or lacks one it needs, as [problem, setting], or undefined if not. */
 const settingProblem = ({ qr: kind, within, threshold, still }: GameQrTrigger): [string, string] | undefined => {
-  if (kind === "near" && !isDefined(within)) return ["needs within", "within"];
-  if (kind !== "near" && isDefined(within)) return ["only near can have within", "within"];
-  if (kind !== "obscure" && isDefined(threshold)) return ["only obscure can have a threshold", "threshold"];
-  if (!ELEMENT_KINDS.includes(kind) && isDefined(still)) return ["only obscure and near can be still", "still"];
+  const near = NEAR_KINDS.includes(kind);
+  if (near && !isDefined(within)) return ["needs within", "within"];
+  if (!near && isDefined(within)) return ["only near and leave can have within", "within"];
+  if (!COVER_KINDS.includes(kind) && isDefined(threshold)) {
+    return ["only obscure and reveal can have a threshold", "threshold"];
+  }
+  if (!["obscure", "near"].includes(kind) && isDefined(still)) return ["only obscure and near can be still", "still"];
   return undefined;
 };
 

@@ -13,10 +13,11 @@
 <h1>Class QrMonitor</h1></div>
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>Works out which QR rules fire as codes come, go and move: each fires once per code (and element) as its condition
-has held for <code>forMs</code>, and again only after it stops holding. <code>still</code> restarts the wait when the code moves.</p>
+has held for <code>forMs</code>, and again only after it stops holding. <code>still</code> restarts the wait when the code moves. Exit
+rules (<code>reveal</code>, <code>leave</code>) fire once a condition that held has stopped for <code>forMs</code>, or its code has gone.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/logic/QrMonitor.ts#L91">components/core/logic/QrMonitor.ts:91</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/logic/QrMonitor.ts#L102">components/core/logic/QrMonitor.ts:102</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -61,7 +62,7 @@ has held for <code>forMs</code>, and again only after it stops holding. <code>st
 <h4 class="tsd-returns-title">Returns <a href="../interfaces/components_core_logic_QrMonitor.QrFiring.html" class="tsd-signature-type tsd-kind-interface">QrFiring</a><span class="tsd-signature-symbol">[]</span></h4><p>the rules to fire, in the order the watches were given</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/logic/QrMonitor.ts#L101">components/core/logic/QrMonitor.ts:101</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/logic/QrMonitor.ts#L116">components/core/logic/QrMonitor.ts:116</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

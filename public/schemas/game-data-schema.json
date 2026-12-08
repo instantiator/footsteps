@@ -1477,24 +1477,26 @@
             "type": "object"
         },
         "GameQrTrigger": {
-            "description": "A QR code appearing, disappearing, covering an element or coming near one. Fires once per code each time it becomes\ntrue; `obscure` and `near` fire again only after they stop being true.",
+            "description": "A QR code appearing, disappearing, covering an element or coming near one, or stopping. Fires once per code each\ntime it becomes true; `obscure` and `near` fire again only after they stop being true, which `reveal` and `leave`\nfire on.",
             "properties": {
                 "code": {
                     "description": "Only codes with this text, or matching `/pattern/flags`. Defaults to any code.",
                     "type": "string"
                 },
                 "forMs": {
-                    "description": "Fires only once it has been true this many milliseconds without a break: seen, gone, covering or near.",
+                    "description": "Fires only once it has been true this many milliseconds without a break: seen, gone, covering or near; or, for\n`reveal` and `leave`, no longer covering or near.",
                     "minimum": 0,
                     "type": "number"
                 },
                 "qr": {
-                    "description": "`appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code\ncovers part of an element. `near`: a code comes within `within` of an element.",
+                    "description": "`appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code\ncovers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code that covered an\nelement no longer does (or has gone). `leave`: a code that was near an element no longer is (or has gone).",
                     "enum": [
                         "appear",
                         "disappear",
+                        "leave",
                         "near",
-                        "obscure"
+                        "obscure",
+                        "reveal"
                     ],
                     "type": "string"
                 },
@@ -1503,17 +1505,17 @@
                     "type": "boolean"
                 },
                 "target": {
-                    "description": "`obscure` and `near`, which need it: CSS selector for the elements.",
+                    "description": "`obscure`, `near`, `reveal` and `leave`, which need it: CSS selector for the elements.",
                     "type": "string"
                 },
                 "threshold": {
-                    "description": "`obscure` only: the fraction of the element the code must cover (0–1). Defaults to any part of it.",
+                    "description": "`obscure` and `reveal` only: the fraction of the element the code must cover (0–1). Defaults to any part of it.",
                     "maximum": 1,
                     "minimum": 0,
                     "type": "number"
                 },
                 "within": {
-                    "description": "`near` only, which needs it: how close counts as near. The distance from the element's centre to the closest part\nof the code, as a % of the scene's width.",
+                    "description": "`near` and `leave` only, which need it: how close counts as near. The distance from the element's centre to the closest part\nof the code, as a % of the scene's width.",
                     "minimum": 0,
                     "type": "number"
                 }

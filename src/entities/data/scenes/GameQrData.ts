@@ -31,34 +31,37 @@ export interface GameQrScanningAction extends GameActionBase {
 export type GameQrCode = string;
 
 /**
- * A QR code appearing, disappearing, covering an element or coming near one. Fires once per code each time it becomes
- * true; `obscure` and `near` fire again only after they stop being true.
+ * A QR code appearing, disappearing, covering an element or coming near one, or stopping. Fires once per code each
+ * time it becomes true; `obscure` and `near` fire again only after they stop being true, which `reveal` and `leave`
+ * fire on.
  */
 export interface GameQrTrigger {
   /**
    * `appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code
-   * covers part of an element. `near`: a code comes within `within` of an element.
+   * covers part of an element. `near`: a code comes within `within` of an element. `reveal`: a code that covered an
+   * element no longer does (or has gone). `leave`: a code that was near an element no longer is (or has gone).
    */
-  qr: "appear" | "disappear" | "obscure" | "near";
+  qr: "appear" | "disappear" | "obscure" | "near" | "reveal" | "leave";
   /** Only codes with this text, or matching `/pattern/flags`. Defaults to any code. */
   code?: GameQrCode;
   /**
-   * Fires only once it has been true this many milliseconds without a break: seen, gone, covering or near.
+   * Fires only once it has been true this many milliseconds without a break: seen, gone, covering or near; or, for
+   * `reveal` and `leave`, no longer covering or near.
    *
    * @minimum 0
    */
   forMs?: number;
-  /** `obscure` and `near`, which need it: CSS selector for the elements. */
+  /** `obscure`, `near`, `reveal` and `leave`, which need it: CSS selector for the elements. */
   target?: string;
   /**
-   * `obscure` only: the fraction of the element the code must cover (0–1). Defaults to any part of it.
+   * `obscure` and `reveal` only: the fraction of the element the code must cover (0–1). Defaults to any part of it.
    *
    * @minimum 0
    * @maximum 1
    */
   threshold?: number;
   /**
-   * `near` only, which needs it: how close counts as near. The distance from the element's centre to the closest part
+   * `near` and `leave` only, which need it: how close counts as near. The distance from the element's centre to the closest part
    * of the code, as a % of the scene's width.
    *
    * @minimum 0

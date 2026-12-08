@@ -2232,8 +2232,7 @@
                         "do": [{ "set": { "open": "true" } }, { "sound": "pop" }]
                       },
                       {
-                        "on": { "qr": "disappear", "forMs": 2000 },
-                        "if": "game.qr.count == 0",
+                        "on": { "qr": "leave", "target": "#qr-door", "within": 15, "forMs": 1000 },
                         "do": [{ "set": { "open": "false" } }]
                       }
                     ],
