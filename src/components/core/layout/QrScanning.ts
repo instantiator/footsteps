@@ -58,7 +58,7 @@ interface QrScanningOptions extends Placing {
  * @returns the codes read last, for drawing every animation frame between scans
  */
 export function useQrScanning(video: HTMLVideoElement | null, options: QrScanningOptions): RefObject<SceneQr[]> {
-  const { qrScansPerSecond } = useAppConfig();
+  const { qrScansPerSecond, qrReader } = useAppConfig();
   const codesRef = useRef<SceneQr[]>([]);
   const optionsRef = useRef(options);
   useEffect(() => {
@@ -69,9 +69,9 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
 
   useEffect(() => {
     if (!scanning || !video) return;
-    const scanner = new QrScanner(qrScansPerSecond);
+    const scanner = new QrScanner(qrScansPerSecond, qrReader);
     const tracker = new QrTracker(holdMs);
-    let [frame, warned] = [0, false];
+    let [frame, warned, told] = [0, false, false];
     const tick = () => {
       frame = requestAnimationFrame(tick);
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
@@ -80,6 +80,9 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
         .scan(video, now)
         .then((scan) => {
           if (!scan || frame === 0) return;
+          if (!told)
+            console.info(`QR codes are read with ${scan.reader === "native" ? "the browser's reader" : "zxing"}`);
+          told = true;
           const placing = optionsRef.current;
           codesRef.current = tracker.update(scan.codes, now).map((code) => inScene(code, scan, placing));
           placing.onCodes(codesRef.current, now);
@@ -97,7 +100,7 @@ export function useQrScanning(video: HTMLVideoElement | null, options: QrScannin
       codesRef.current = [];
       optionsRef.current.onCodes([], performance.now());
     };
-  }, [scanning, video, holdMs, qrScansPerSecond]);
+  }, [scanning, video, holdMs, qrScansPerSecond, qrReader]);
 
   return codesRef;
 }

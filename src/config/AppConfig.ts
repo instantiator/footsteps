@@ -1,3 +1,5 @@
+import type { QrReaderSetting } from "../vision/qr/QrWorkerProtocol";
+
 /** The vision models the game can track players with. */
 export const VISION_MODELS = ["bodypix", "mediapipe", "movenet"] as const;
 
@@ -71,6 +73,8 @@ export interface AppConfig {
   positionUpdatesPerSecond: number;
   /** The most camera frames read for QR codes in a second. */
   qrScansPerSecond: number;
+  /** Which QR reader to use: zxing-wasm, or the browser's own `BarcodeDetector` where it has one (`native`). */
+  qrReader: QrReaderSetting;
   /** The most times a second QR codes' corners reach rules and templates while they move. */
   qrUpdatesPerSecond: number;
   /** How far a QR code's corners may move and it still counts as still, as a % of the scene's width. */
@@ -139,6 +143,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   positionCellSize: 5,
   positionUpdatesPerSecond: 10,
   qrScansPerSecond: 15,
+  qrReader: "zxing",
   qrUpdatesPerSecond: 10,
   qrStillWithin: 1,
   jumpMinRise: 0.04,
@@ -240,6 +245,7 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   positionCellSize: int(1),
   positionUpdatesPerSecond: int(1),
   qrScansPerSecond: int(1),
+  qrReader: oneOf("zxing", "native"),
   qrUpdatesPerSecond: int(1),
   qrStillWithin: between(0, 100),
   jumpMinRise: fraction,

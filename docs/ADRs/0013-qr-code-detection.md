@@ -76,11 +76,13 @@ Coordinates are in % of the scene box. The same shape could later carry fiducial
    changes it while the scene shows.
 9. **Pinned elements are hidden** while they have no code. The engine marks a placed element `data-qr-visible`.
 
-### Amendment (004.02.03): native fast path and Aztec
+### Amendment (004.02.03): the browser's reader, and Aztec
 
-- **Native first.** Where `BarcodeDetector` reads `qr_code` (Chrome on macOS, Android and ChromeOS), the worker uses
-  it, and falls back to zxing-wasm everywhere else. `qrReader` (`auto`, `native` or `zxing`) forces one for tests and
-  the bench. The native reader doesn't read Micro QR or rMQR; printed codes are plain QR, so that costs nothing.
+- **The browser's reader, opt-in.** The worker can read with `BarcodeDetector` where the browser reads `qr_code` (Chrome
+  on macOS, Android and ChromeOS), falling back to zxing-wasm. But measured on an M1
+  ([model benchmarks](../model-benchmarks.md)), it was about twice as slow as zxing-wasm, and missed Aztec codes when
+  several were in view. So `qrReader` defaults to `zxing`, and `native` is a setting to try on other machines. The
+  native reader doesn't read Micro QR or rMQR either.
 - **Aztec as the second marker.** `BarcodeDetector` doesn't read fiducials: its formats are QR, Aztec, Data Matrix,
   PDF417 and linear barcodes. Nor does zxing-wasm. ArUco or AprilTag would need a second detector with no native path,
   and a table from keywords to tag IDs that shifts whenever a game's codes change. Aztec codes have a bullseye finder

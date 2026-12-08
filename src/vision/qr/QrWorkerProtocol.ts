@@ -11,10 +11,18 @@ export interface QrDetection {
   corners: QrCorners;
 }
 
+/** Which reader read a frame: the browser's own `BarcodeDetector`, or zxing-wasm. */
+export type QrReader = "native" | "zxing";
+
+/** Which reader to use: zxing-wasm, or the browser's own where it has one (zxing elsewhere). */
+export type QrReaderSetting = "zxing" | "native";
+
 /** Asks the worker to read the codes in one frame. */
 export interface QrScanRequest {
   /** The frame, transferred to the worker, which closes it. */
   bitmap: ImageBitmap;
+  /** Which reader to use. */
+  reader: QrReaderSetting;
 }
 
 /** The codes read in one frame. */
@@ -29,6 +37,8 @@ interface QrCodesResponse {
   height: number;
   /** How long reading took, in milliseconds. */
   ms: number;
+  /** Which reader read it. */
+  reader: QrReader;
 }
 
 /** Reading the frame failed. */

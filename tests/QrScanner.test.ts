@@ -30,8 +30,8 @@ class FakeWorker {
 
 const bitmap = { close: vi.fn() };
 const video = document.createElement("video");
-const CODES: QrScanResponse = {
-  type: "codes",
+const CODES = {
+  type: "codes" as const,
   codes: [
     {
       text: "door",
@@ -46,7 +46,8 @@ const CODES: QrScanResponse = {
   width: 640,
   height: 480,
   ms: 7,
-};
+  reader: "zxing" as const,
+} satisfies QrScanResponse;
 
 /** Lets the scanner capture its frame and post it. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -66,9 +67,16 @@ describe("QrScanner", () => {
     const scanner = new QrScanner(10);
     const scan = scanner.scan(video, 0);
     await settle();
-    expect(FakeWorker.latest.sent).toEqual([{ request: { bitmap }, transfer: [bitmap] }]);
+    expect(FakeWorker.latest.sent).toEqual([{ request: { bitmap, reader: "zxing" }, transfer: [bitmap] }]);
     FakeWorker.latest.answer(CODES);
-    await expect(scan).resolves.toEqual({ codes: CODES.codes, width: 640, height: 480, ms: 7 });
+    await expect(scan).resolves.toEqual({ codes: CODES.codes, width: 640, height: 480, ms: 7, reader: "zxing" });
+  });
+
+  it("asks the worker for the reader it was given", async () => {
+    const scanner = new QrScanner(10, "native");
+    void scanner.scan(video, 0);
+    await settle();
+    expect(FakeWorker.latest.sent[0].request).toMatchObject({ reader: "native" });
   });
 
   it("skips a frame while one is being read", async () => {

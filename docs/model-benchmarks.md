@@ -32,6 +32,23 @@ The headless bench runs on a 30 fps fake camera, so no row can go above 30 fps. 
 such as people at the back of the room, lighting, or a camera behind the players. Those come from camera sessions
 (`docs/testing/sessions/`).
 
+## 2026-12-08: native BarcodeDetector against zxing-wasm (004.02.03)
+
+`QR_BENCH=1 scripts/run-browser-tests.sh qr-bench` times the game's own QR worker, with each reader, on 1280×720
+frames holding 1, 4 or 8 codes, 220 pixels wide and upright: the median of 30 reads. This was run in Playwright's
+Chromium on an Apple M1. These times include drawing the frame to read it, which the table below this one doesn't
+count.
+
+| Reader                     | Format |   Codes | Read    | Median ms        |
+| -------------------------- | ------ | ------: | ------- | ---------------- |
+| native (`BarcodeDetector`) | QR     | 1, 4, 8 | all     | 14.1, 16.9, 20.0 |
+| zxing-wasm                 | QR     | 1, 4, 8 | all     | 7.9, 8.8, 7.8    |
+| native (`BarcodeDetector`) | Aztec  | 1, 4, 8 | 1, 2, 3 | 13.3, 17.6, 23.9 |
+| zxing-wasm                 | Aztec  | 1, 4, 8 | all     | 7.9, 8.3, 7.5    |
+
+The browser's reader is about twice as slow as zxing-wasm here, and misses Aztec codes when several are in view. So
+`qrReader` defaults to `zxing`, and `native` is there to try on other machines, such as Chrome on Android.
+
 ## 2026-12-08: QR code reading (ADR 0013)
 
 [ADR 0013](ADRs/0013-qr-code-detection.md) reads QR codes with zxing-wasm 3.1.8, in a worker of its own. These are

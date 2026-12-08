@@ -1,4 +1,4 @@
-import type { QrScan, QrScanRequest, QrScanResponse } from "./QrWorkerProtocol";
+import type { QrReaderSetting, QrScan, QrScanRequest, QrScanResponse } from "./QrWorkerProtocol";
 
 /**
  * Reads QR codes in camera frames, in a web worker of its own so reading never holds up body tracking.
@@ -7,6 +7,7 @@ import type { QrScan, QrScanRequest, QrScanResponse } from "./QrWorkerProtocol";
  */
 export class QrScanner {
   private readonly scansPerSecond: number;
+  private readonly reader: QrReaderSetting;
   private readonly worker: Worker;
   /** The scan awaiting the worker's answer. */
   private pending: { resolve: (response: QrScanResponse) => void; reject: (error: Error) => void } | null = null;
@@ -15,9 +16,13 @@ export class QrScanner {
   /** When the last scan started, in milliseconds. */
   private lastStart = -Infinity;
 
-  /** @param scansPerSecond the most frames read in a second */
-  constructor(scansPerSecond: number) {
+  /**
+   * @param scansPerSecond the most frames read in a second
+   * @param reader zxing-wasm, or the browser's own reader where it has one
+   */
+  constructor(scansPerSecond: number, reader: QrReaderSetting = "zxing") {
     this.scansPerSecond = scansPerSecond;
+    this.reader = reader;
     this.worker = new Worker(new URL("./qr.worker.ts", import.meta.url), { type: "module" });
     this.worker.onmessage = ({ data }: MessageEvent<QrScanResponse>) => this.settle((pending) => pending.resolve(data));
     this.worker.onerror = (event) =>
@@ -36,11 +41,11 @@ export class QrScanner {
       const bitmap = await createImageBitmap(video);
       const response = await new Promise<QrScanResponse>((resolve, reject) => {
         this.pending = { resolve, reject };
-        this.worker.postMessage({ bitmap } satisfies QrScanRequest, [bitmap]);
+        this.worker.postMessage({ bitmap, reader: this.reader } satisfies QrScanRequest, [bitmap]);
       });
       if (response.type === "error") throw new Error(response.message);
-      const { codes, width, height, ms } = response;
-      return { codes, width, height, ms };
+      const { codes, width, height, ms, reader } = response;
+      return { codes, width, height, ms, reader };
     } finally {
       this.busy = false;
     }
