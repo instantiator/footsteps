@@ -1,35 +1,27 @@
 import type { GameData } from "../../../entities/data/GameData";
 import type { GameState } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
+import { gameUsesQr } from "./GameQrCodes";
 import { allScenes, gameCameraRequirement } from "./GamePermissionUtils";
 
-/** What the camera badge says, from how much the game asks of the camera. */
-const CAMERA_BADGES = { required: "Camera", enabled: "Camera optional", none: "No camera" } as const;
-
-/** The scene modes in the order badges list them. */
+/** The scene modes in the order indicators list them. */
 const SCENE_MODES = ["2D", "2.5D"] as const;
 
-/** The scene modes the game uses: its own setting and every scene's, or `2D` when none says. */
-const sceneModes = (gameData: GameData): string[] => {
-  const used = new Set([gameData.modules?.scene ?? "2D", ...allScenes(gameData).map(({ scene }) => scene)]);
-  return SCENE_MODES.filter((mode) => used.has(mode));
-};
-
-/** What the sound badge says: whether the game has music, sound effects (its own or its rules'), both, or neither. */
-const soundBadge = (gameData: GameData): string => {
-  const { openingMusicResource, closingMusicResource, stageOpenedSoundResource, stageCompletedSoundResource } =
-    gameData.sounds ?? {};
-  const music = isDefined(openingMusicResource) || isDefined(closingMusicResource);
-  const effects =
-    isDefined(stageOpenedSoundResource) ||
-    isDefined(stageCompletedSoundResource) ||
-    allScenes(gameData).some(({ component }) =>
-      (component.rules ?? []).some((rule) => rule.do.some((action) => "sound" in action)),
-    );
-  if (music && effects) return "Music and sound effects";
-  if (music) return "Music";
-  return effects ? "Sound effects" : "Silent";
-};
+/** What a game's tile and landing page show about it, worked out from its data and saved progress. */
+export interface GameIndicators {
+  /** The scene modes it uses: its own setting and every scene's, or `2D` when none says. */
+  modes: (typeof SCENE_MODES)[number][];
+  /** Whether it can't be played without the camera. */
+  camera: boolean;
+  /** Whether it has opening or closing music. */
+  music: boolean;
+  /** Whether it has sound effects: its own, or its rules'. */
+  sfx: boolean;
+  /** Whether it reads QR codes. */
+  qr: boolean;
+  /** How much of a saved game is done, as a whole percentage of its challenges; undefined with no save. */
+  progress?: number;
+}
 
 /** How much of a saved game is done, as a whole percentage of its challenges. */
 const percentComplete = (saved: GameState): number => {
@@ -38,20 +30,23 @@ const percentComplete = (saved: GameState): number => {
   return challenges.length === 0 ? 0 : Math.round((done / challenges.length) * 100);
 };
 
-/** "1 stage", "3 stages". */
-const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;
-
-/**
- * The badges a game shows, worked out from its data and saved progress so authors don't write them: its scene modes,
- * its use of the camera, its size, how far a saved game has got (only when there is one), and its sound.
- */
-export const gameBadges = (gameData: GameData, saved?: GameState): string[] => {
-  const challenges = gameData.stages.reduce((total, stage) => total + stage.challenges.length, 0);
-  return [
-    ...sceneModes(gameData),
-    CAMERA_BADGES[gameCameraRequirement(gameData) || "none"],
-    `${count(gameData.stages.length, "stage")} · ${count(challenges, "challenge")}`,
-    ...(isDefined(saved) ? [`${percentComplete(saved)}% complete`] : []),
-    soundBadge(gameData),
-  ];
+/** A game's indicators, worked out from its data and saved progress so authors don't write them. */
+export const gameIndicators = (gameData: GameData, saved?: GameState): GameIndicators => {
+  const scenes = allScenes(gameData);
+  const used = new Set([gameData.modules?.scene ?? "2D", ...scenes.map(({ scene }) => scene)]);
+  const { openingMusicResource, closingMusicResource, stageOpenedSoundResource, stageCompletedSoundResource } =
+    gameData.sounds ?? {};
+  return {
+    modes: SCENE_MODES.filter((mode) => used.has(mode)),
+    camera: gameCameraRequirement(gameData) === "required",
+    music: isDefined(openingMusicResource) || isDefined(closingMusicResource),
+    sfx:
+      isDefined(stageOpenedSoundResource) ||
+      isDefined(stageCompletedSoundResource) ||
+      scenes.some(({ component }) =>
+        (component.rules ?? []).some((rule) => rule.do.some((action) => "sound" in action)),
+      ),
+    qr: gameUsesQr(gameData),
+    progress: isDefined(saved) ? percentComplete(saved) : undefined,
+  };
 };
