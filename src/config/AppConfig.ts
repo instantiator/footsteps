@@ -69,6 +69,12 @@ export interface AppConfig {
   positionCellSize: number;
   /** The most times a second players' positions reach rules and templates. */
   positionUpdatesPerSecond: number;
+  /** The most camera frames read for QR codes in a second. */
+  qrScansPerSecond: number;
+  /** The most times a second QR codes' corners reach rules and templates while they move. */
+  qrUpdatesPerSecond: number;
+  /** How far a QR code's corners may move and it still counts as still, as a % of the scene's width. */
+  qrStillWithin: number;
   /** How far the feet must rise for a jump, as a fraction of the player's height. */
   jumpMinRise: number;
   /** How far the feet may wander while standing, as a fraction of the player's height. */
@@ -132,6 +138,9 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   recordingModelFrames: false,
   positionCellSize: 5,
   positionUpdatesPerSecond: 10,
+  qrScansPerSecond: 15,
+  qrUpdatesPerSecond: 10,
+  qrStillWithin: 1,
   jumpMinRise: 0.04,
   jumpStill: 0.02,
   jumpMinGroundedMs: 100,
@@ -230,6 +239,9 @@ const PARSERS: { [K in keyof AppConfig]: Parser<AppConfig[K]> } = {
   recordingModelFrames: bool,
   positionCellSize: int(1),
   positionUpdatesPerSecond: int(1),
+  qrScansPerSecond: int(1),
+  qrUpdatesPerSecond: int(1),
+  qrStillWithin: between(0, 100),
   jumpMinRise: fraction,
   jumpStill: fraction,
   jumpMinGroundedMs: int(0),

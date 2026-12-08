@@ -99,6 +99,9 @@ React Router re-reads the query when the URL changes, so a setting can be change
 | `motionGain`                | `1`     | number, 0.5–4 | A spike: moves each player this many times further from the floor's centre than they walk; the calibration page sets it per camera                                                          |
 | `positionCellSize`          | `5`     | whole number  | The grid players' positions are rounded to for rules and templates, in position units                                                                                                       |
 | `positionUpdatesPerSecond`  | `10`    | whole number  | The most times a second players' positions reach rules and templates                                                                                                                        |
+| `qrScansPerSecond`          | `15`    | whole number  | The most camera frames read for QR codes in a second ([camera mode](camera-mode.md#qr-codes))                                                                                               |
+| `qrUpdatesPerSecond`        | `10`    | whole number  | The most times a second QR codes' corners reach rules and templates while they move                                                                                                         |
+| `qrStillWithin`             | `1`     | number, 0–100 | How far a QR code's corners may move and it still counts as still for `still` triggers, as a % of the scene's width                                                                         |
 
 [ADR 0007](ADRs/0007-camera-flicker.md) explains holding, fading and filling gaps, and
 [ADR 0010](ADRs/0010-player-tracking-from-behind.md) how a player's depth is found. Which camera to use, and whether to

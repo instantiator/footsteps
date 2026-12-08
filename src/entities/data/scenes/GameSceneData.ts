@@ -2,6 +2,7 @@ import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
 import type { GameTransitionData } from "./GameTransitionData";
 import type { GameMediaAction, GameVideoPassesTrigger } from "./GameVideoData";
+import type { GameQrData, GameQrScanningAction, GameQrTrigger } from "./GameQrData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -89,6 +90,8 @@ export interface GameSceneBase {
   spectators?: GameSpectatorsData;
   /** How the game moves to this scene, over broader settings. */
   transition?: GameTransitionData;
+  /** Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'. */
+  qr?: GameQrData;
   /**
    * Shown in this scene's place first, to help the player get ready for it, until one of its rules finishes it: the
    * scene itself, or the name of one of the game's `resetScenes`.
@@ -285,7 +288,8 @@ export type GameTrigger =
   | GameActionStartTrigger
   | GameActionEndTrigger
   | GameRaisedTrigger
-  | GameVideoPassesTrigger;
+  | GameVideoPassesTrigger
+  | GameQrTrigger;
 
 /** A time in milliseconds: a number, or an expression worked out when it is needed. */
 export type GameTime = number | GameExpressionSource;
@@ -414,6 +418,7 @@ export type GameAction =
   | GameResetChallengeAction
   | GameEnterStageAction
   | GameRaiseAction
+  | GameQrScanningAction
   | GameSeriesAction
   | GameParallelAction
   | GameSpawnAction

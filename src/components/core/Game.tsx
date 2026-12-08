@@ -4,10 +4,10 @@ import { useMediaQuery } from "@uidotdev/usehooks";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { GameOverviewScenePurpose } from "../../entities/data/scenes/GameSceneData";
 import type { GameChallengeId } from "../../entities/data/GameChallengeData";
-import type { GameData, GameId, GameRewardData } from "../../entities/data/GameData";
+import type { GameId, GameRewardData } from "../../entities/data/GameData";
 import type { GameChallengeAnswerValidation } from "../../entities/data/GameChallengeSolution";
 import type { GameStageId } from "../../entities/data/GameStageData";
-import type { SceneScope, GameState, QueuedEffect } from "../../entities/state/GameState";
+import type { SceneScope, GameSession, GameState, QueuedEffect } from "../../entities/state/GameState";
 import { RecorderContext } from "../../debug/RecorderContext";
 import { usePlayTest } from "./PlayTestContext";
 import PlayTestProvider from "./PlayTestProvider";
@@ -23,7 +23,7 @@ import { PLACEMENT_WAIT_FRAMES, awaitsPlacement } from "./layout/FloorPlacement"
 import type { PlayerEffects } from "./effects/PlayerEffects";
 import "./Game.css";
 import GameStylesheets from "./GameStylesheets";
-import GameLayersLayout, { type GameLayers } from "./layout/GameLayersLayout";
+import GameLayersLayout, { type GameLayers, type QrLayoutSettings } from "./layout/GameLayersLayout";
 import {
   challengesResetOnReturn,
   resolveAvatarMode,
@@ -46,6 +46,8 @@ import {
 import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
+import type { OnQrCodes } from "./QrRulesHook";
+import { resolveQr } from "./logic/QrSettings";
 import WakeLockNotice from "./WakeLockNotice";
 import useAppConfig from "../../providers/AppConfigHook";
 import { chosenFloorSize } from "../camera/FloorCalibration";
@@ -333,10 +335,11 @@ function useAnswerHandler(): GameAnswerFunction {
   );
 }
 
-/** The avatar, layout, transition and spectator settings for the scenes shown, the same objects while they are. */
-function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRenderData) {
+/** The avatar, layout, transition, spectator and QR settings for the scenes shown, the same objects while they are. */
+function useSceneSettings({ gameData, session }: GameState, renderData: LayeredGameSceneRenderData, onQr: OnQrCodes) {
   const { setGameState } = useGameState();
-  return useMemo(() => {
+  const qr = useQrSettings(renderData, session.qrScanning, onQr);
+  const settings = useMemo(() => {
     const resets = challengesResetOnReturn(gameData, renderData) ?? [];
     const onReturnElsewhere = () =>
       setGameState((state) =>
@@ -354,6 +357,21 @@ function useSceneSettings(gameData: GameData, renderData: LayeredGameSceneRender
       },
     };
   }, [gameData, renderData, setGameState]);
+  return useMemo(() => ({ ...settings, layout: { ...settings.layout, qr } }), [settings, qr]);
+}
+
+/** How the scenes shown read QR codes, and where the codes the camera reads go, with the challenges they answer. */
+function useQrSettings(
+  renderData: LayeredGameSceneRenderData,
+  overrides: GameSession["qrScanning"],
+  onQrCodes: OnQrCodes,
+): QrLayoutSettings {
+  const settings = useMemo(() => resolveQr(renderData, overrides), [renderData, overrides]);
+  const onCodes = useCallback<QrLayoutSettings["onCodes"]>(
+    (codes, now) => onQrCodes(codes, now, settings.autoSubmit),
+    [onQrCodes, settings.autoSubmit],
+  );
+  return useMemo(() => ({ ...settings, onCodes }), [settings, onCodes]);
 }
 
 /**
@@ -400,14 +418,14 @@ export default function Game() {
 
   const onAnswer = useAnswerHandler();
   const { renderData, sceneKey, loading } = useRenderData(gameState, gameId);
-  const { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd } =
-    useGameRules(debug);
+  const rules = useGameRules(debug);
+  const { onSceneEvent, playerEffects, onActionEnd } = rules;
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
   const layers = useMemo(
     () => createLayers(renderData, { onAnswer, onSceneEvent }),
     [renderData, onAnswer, onSceneEvent],
   );
-  const { layout, spectators } = useSceneSettings(gameState.gameData, renderData);
+  const { layout, spectators } = useSceneSettings(gameState, renderData, rules.onQrCodes);
 
   return (
     <div
@@ -432,7 +450,7 @@ export default function Game() {
         <RewardBurst key={id} id={id} reward={reward} at={at} onDone={() => ruleRewards.done({ id, actionId })} />
       ))}
       <PlayTestProvider playTest={playTest}>
-        <PlayerRegistryContext.Provider value={players}>
+        <PlayerRegistryContext.Provider value={rules.players}>
           <SpectatorsContext.Provider value={spectators}>
             <GameLayersLayout
               debug={debug}
@@ -441,9 +459,9 @@ export default function Game() {
               sceneKey={sceneKey}
               loading={loading}
               {...layout}
-              cameraRules={cameraRules}
-              onPlayerInteraction={onPlayerInteraction}
-              onPlayerPositions={onPlayerPositions}
+              cameraRules={rules.cameraRules}
+              onPlayerInteraction={rules.onPlayerInteraction}
+              onPlayerPositions={rules.onPlayerPositions}
             />
           </SpectatorsContext.Provider>
         </PlayerRegistryContext.Provider>

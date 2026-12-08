@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { DEFAULT_CORNERS, type Corners } from "../../../src/components/camera/FloorGeometry";
 import type { GameSceneMode } from "../../../src/entities/data/scenes/GameSceneData";
 import type { GameRepository } from "../../../src/entities/GameRepository";
+import type { GameData } from "../../../src/entities/data/GameData";
 import { installCameraDrawCounter } from "./cameraDraws";
 import { installFakeCamera } from "./fakeCamera";
 
@@ -29,6 +30,8 @@ export interface CameraGameOptions {
   cameraOnChallenges?: boolean;
   /** Paints when each frame was painted across the top of the fake camera's picture; see {@link installFakeCamera}. */
   timeCode?: boolean;
+  /** Changes the game further before the page loads it. */
+  change?: (game: GameData) => void;
 }
 
 /**
@@ -69,6 +72,7 @@ const patchRepository = async (page: Page, options: CameraGameOptions): Promise<
       scene.avatar = { mode: "mouse" };
     }
 
+    options.change?.(game);
     await route.fulfill({ response, json: repository });
   });
 };

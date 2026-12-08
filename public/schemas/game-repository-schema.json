@@ -22,6 +22,9 @@
                     "$ref": "#/definitions/GameUnloadAction"
                 },
                 {
+                    "$ref": "#/definitions/GameQrScanningAction"
+                },
+                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -266,6 +269,10 @@
                 "purpose": {
                     "$ref": "#/definitions/GameChallengeScenePurpose",
                     "description": "When this scene is shown."
+                },
+                "qr": {
+                    "$ref": "#/definitions/GameQrData",
+                    "description": "Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'."
                 },
                 "requiredResources": {
                     "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
@@ -1046,6 +1053,10 @@
                     "$ref": "#/definitions/GameOverviewScenePurpose",
                     "description": "When this scene is shown."
                 },
+                "qr": {
+                    "$ref": "#/definitions/GameQrData",
+                    "description": "Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'."
+                },
                 "requiredResources": {
                     "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
                     "items": {
@@ -1545,6 +1556,100 @@
             "required": [
                 "left",
                 "top"
+            ],
+            "type": "object"
+        },
+        "GameQrData": {
+            "description": "How a scene reads QR codes held up to the camera. Needs the camera: without one, nothing is read.",
+            "properties": {
+                "autoSubmit": {
+                    "description": "Challenge scenes only: submits each code's text as an answer as it appears, as the `answer` action does. Wrong\nanswers are ignored. Defaults to false.",
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "description": "Whether codes are read when the scene starts; the `qrScanning` action changes it while it shows. Defaults to false.",
+                    "type": "boolean"
+                },
+                "holdMs": {
+                    "description": "How long a code may go unseen, in milliseconds, before it is gone. Until then it keeps its last place, so a hand\npassing in front doesn't lose it. Defaults to 1000.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "outlineStyle": {
+                    "$ref": "#/definitions/React.CSSProperties",
+                    "description": "Draws an outline round each code read, with this style (eg. `stroke`, `fill`); none is drawn without it."
+                }
+            },
+            "type": "object"
+        },
+        "GameQrScanningAction": {
+            "description": "Turns reading QR codes on or off in this scene, until it next starts.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "qrScanning": {
+                    "description": "Whether to read codes.",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "qrScanning"
+            ],
+            "type": "object"
+        },
+        "GameQrTrigger": {
+            "description": "A QR code appearing, disappearing, covering an element or coming near one. Fires once per code each time it becomes\ntrue; `obscure` and `near` fire again only after they stop being true.",
+            "properties": {
+                "code": {
+                    "description": "Only codes with this text, or matching `/pattern/flags`. Defaults to any code.",
+                    "type": "string"
+                },
+                "forMs": {
+                    "description": "Fires only once it has been true this many milliseconds without a break: seen, gone, covering or near.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "qr": {
+                    "description": "`appear`: a code is read. `disappear`: a code has been gone (unseen for the scene's `holdMs`). `obscure`: a code\ncovers part of an element. `near`: a code comes within `within` of an element.",
+                    "enum": [
+                        "appear",
+                        "disappear",
+                        "near",
+                        "obscure"
+                    ],
+                    "type": "string"
+                },
+                "still": {
+                    "description": "`obscure` and `near` only: the code must also stay still (see the `qrStillWithin` setting) throughout `forMs`.\nDefaults to false.",
+                    "type": "boolean"
+                },
+                "target": {
+                    "description": "`obscure` and `near`, which need it: CSS selector for the elements.",
+                    "type": "string"
+                },
+                "threshold": {
+                    "description": "`obscure` only: the fraction of the element the code must cover (0–1). Defaults to any part of it.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "within": {
+                    "description": "`near` only, which needs it: how close counts as near. The distance from the element's centre to the closest part\nof the code, as a % of the scene's width.",
+                    "minimum": 0,
+                    "type": "number"
+                }
+            },
+            "required": [
+                "qr"
             ],
             "type": "object"
         },
@@ -2510,6 +2615,10 @@
                     "description": "When this scene is shown.",
                     "type": "string"
                 },
+                "qr": {
+                    "$ref": "#/definitions/GameQrData",
+                    "description": "Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'."
+                },
                 "requiredResources": {
                     "description": "Resources (names in the game's `resources`) that must be downloaded before this scene shows.",
                     "items": {
@@ -2668,6 +2777,9 @@
             "anyOf": [
                 {
                     "$ref": "#/definitions/GameVideoPassesTrigger"
+                },
+                {
+                    "$ref": "#/definitions/GameQrTrigger"
                 },
                 {
                     "$ref": "#/definitions/GameInteractTrigger"

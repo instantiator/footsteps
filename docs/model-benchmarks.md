@@ -32,6 +32,24 @@ The headless bench runs on a 30 fps fake camera, so no row can go above 30 fps. 
 such as people at the back of the room, lighting, or a camera behind the players. Those come from camera sessions
 (`docs/testing/sessions/`).
 
+## 2026-12-08: QR code reading (ADR 0013)
+
+[ADR 0013](ADRs/0013-qr-code-detection.md) reads QR codes with zxing-wasm 3.1.8, in a worker of its own. These are
+the median times to read one frame in Chromium on an Apple M1. Each frame was drawn with 0–8 codes, turned and
+sheared, either 160 or 60 pixels wide, and read with the reader's settings: QR, Micro QR and rMQR, up to 8 codes.
+
+| Frame    | Codes | Code size | `tryHarder` on (used)   | `tryHarder` off         |
+| -------- | ----: | --------: | ----------------------- | ----------------------- |
+| 1280×720 |     0 |         — | 3.5–4.3 ms              | 3.3 ms                  |
+| 1280×720 |     1 |  160 / 60 | 3.8 / 3.5 ms, both read | 3.6 / 3.3 ms, both read |
+| 1280×720 |     4 |  160 / 60 | 4.4 / 3.9 ms, all read  | 4.3 / 3.6 ms, 3 of 4    |
+| 1280×720 |     8 |  160 / 60 | 3.9 / 3.8 ms, all read  | 3.8 / 4.0 ms, 5 of 8    |
+| 960×540  |     8 |  160 / 60 | 2.6 / 2.5 ms, all read  | 2.6 / 2.7 ms, 6 of 8    |
+
+Reading takes about 4 ms a frame at the camera's full 720p, so the reader stays at full resolution, which small codes
+need. `tryHarder` (the reader's default) stays on: it costs almost nothing and finds small codes the faster mode
+misses. Scanning is still capped at `qrScansPerSecond` (15), which leaves the CPU to the rest of the game.
+
 ## 2026-11-30: after the 004.01.01 dependency upgrade
 
 Headless Chromium, Apple M1, WebGPU in the worker, 720p fake camera, each model's defaults. MediaPipe tasks-vision
