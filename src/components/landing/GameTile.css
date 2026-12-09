@@ -1,6 +1,7 @@
-/* A square game tile: the graphic fills the box, with the text on a translucent panel over it. */
+/* A square game tile: the graphic fills the box, with the text on a translucent panel over it, indicators below. */
 .game-tile {
-  display: block;
+  display: flex;
+  flex-direction: column;
   aspect-ratio: 1;
   overflow: hidden;
   border: 2px solid #22303c;
@@ -40,6 +41,11 @@
 .game-tile-panel {
   max-height: 60%;
   margin: 0.5rem;
+}
+
+/* The indicators sit along the tile's bottom, out of the text, so they never scroll away */
+.game-tile .game-indicators {
+  margin: auto 0.5rem 0.5rem;
 }
 
 .game-tile-panel h3 {

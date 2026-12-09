@@ -1,4 +1,4 @@
-import type { GameTrigger } from "../../../entities/data/scenes/GameSceneData";
+import type { GameTrigger } from "../../../entities/data/scenes/GameTriggerData";
 import type {
   GameMediaAction,
   GameResourceAction,

@@ -40,13 +40,14 @@ import type { CameraInteraction } from "../camera/PlayerMonitor";
 import { PlayerRegistry } from "../camera/PlayerRegistry";
 import { useForwardFiredRules, useLoggingRules } from "../../debug/RuleLog";
 import type { PublishedPositions } from "../camera/PositionPublisher";
+import { useQrCodes, type OnQrCodes, type QrRuleFiring } from "./QrRulesHook";
 import {
   DEFAULT_INTERACTION_THRESHOLD,
   POINTER_INTERACTIONS,
   type GameAction,
   type GameSpawnAction,
-  type GameTrigger,
 } from "../../entities/data/scenes/GameSceneData";
+import { type GameTrigger } from "../../entities/data/scenes/GameTriggerData";
 
 /** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
 const isPointerInteraction = (interaction: string): boolean =>
@@ -324,10 +325,15 @@ export interface GameRules {
   onPlayerPositions: (positions: PublishedPositions) => void;
   /** Reports that a running action has ended, with the element it ended on, if any. */
   onActionEnd: (actionId: number, ended?: EndedWith) => void;
+  /** Gives rules and templates the QR codes the camera reads. */
+  onQrCodes: OnQrCodes;
 }
 
-/** The game's player registry, and how its counts and positions reach the session, for rules and templates. */
-function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>) {
+/**
+ * The game's player registry, and how its counts and positions, and the QR codes the camera reads, reach the session,
+ * for rules and templates.
+ */
+function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>, qrRules: QrRuleFiring) {
   const [players] = useState(() => new PlayerRegistry());
   useEffect(
     () =>
@@ -341,7 +347,7 @@ function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>) {
       setGameState((state) => ({ ...state, session: { ...state.session, playerPositions: positions } })),
     [setGameState],
   );
-  return { players, onPlayerPositions };
+  return { players, onPlayerPositions, onQrCodes: useQrCodes(setGameState, qrRules) };
 }
 
 /**
@@ -377,7 +383,6 @@ export function useGameRules(debug = false): GameRules {
   const { gameState, setGameState } = useGameState();
   const env = useRuleEnvironment(gameId, expressions);
   useForwardFiredRules(gameState.session.firedRules);
-  const { players, onPlayerPositions } = usePlayerSession(setGameState);
   const stateRef = useRef(gameState);
   useEffect(() => {
     stateRef.current = gameState;
@@ -391,6 +396,7 @@ export function useGameRules(debug = false): GameRules {
     (actionId: number, ended?: EndedWith) => setGameState((previous) => endAction(env, previous, actionId, ended)),
     [env, setGameState],
   );
+  const { players, ...published } = usePlayerSession(setGameState, { stateRef, fire });
   useSceneLifecycles(env, gameState, stateRef, fire);
   const mouseHolds = useMouseHolds(gameState, stateRef, fire);
   useWhenRules(env, gameState, setGameState, fire);
@@ -428,5 +434,5 @@ export function useGameRules(debug = false): GameRules {
   );
 
   const cameraRules = useMemo(() => getCameraRules(gameState), [gameState]);
-  return { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onPlayerPositions, onActionEnd };
+  return { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onActionEnd, ...published };
 }

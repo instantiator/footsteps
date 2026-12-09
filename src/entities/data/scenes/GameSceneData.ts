@@ -1,7 +1,9 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
 import type { GameTransitionData } from "./GameTransitionData";
-import type { GameMediaAction, GameVideoPassesTrigger } from "./GameVideoData";
+import type { GameTrigger } from "./GameTriggerData";
+import type { GameMediaAction } from "./GameVideoData";
+import type { GameQrData, GameQrScanningAction } from "./GameQrData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -89,6 +91,8 @@ export interface GameSceneBase {
   spectators?: GameSpectatorsData;
   /** How the game moves to this scene, over broader settings. */
   transition?: GameTransitionData;
+  /** Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'. */
+  qr?: GameQrData;
   /**
    * Shown in this scene's place first, to help the player get ready for it, until one of its rules finishes it: the
    * scene itself, or the name of one of the game's `resetScenes`.
@@ -158,134 +162,6 @@ export interface GameRule {
   /** What the rule does, in order. */
   do: GameAction[];
 }
-
-/** A player (or a click) interacting with an element of the scene. */
-export interface GameInteractTrigger {
-  /** The interactions that fire the rule. */
-  interact: GameInteraction | GameInteraction[];
-  /**
-   * CSS selector for the elements, eg. `#door` or `.lava`. May be left out for `jump` alone, which then fires on every
-   * landing; every other interaction needs it, as checked when the game loads.
-   */
-  target?: string;
-  /**
-   * `near-enter` and `near-exit` only, which need it: how close counts as near. The distance from the centre of the
-   * element to the closest part of the player's silhouette, as a % of the scene's width.
-   *
-   * @minimum 0
-   */
-  within?: number;
-  /**
-   * Camera interactions only: the fraction of the body part that must be inside the element (0–1). Defaults to 1.
-   *
-   * @minimum 0
-   * @maximum 1
-   */
-  threshold?: number;
-  /** Camera interactions only: also fire when the element is covered by another element. Defaults to false. */
-  includeCovered?: boolean;
-  /**
-   * Entering interactions only (`mouse-enter` and the camera's `-enter`s): fire once the player has stayed over the
-   * element this many milliseconds, rather than as they arrive.
-   *
-   * @minimum 0
-   */
-  holdMs?: number;
-}
-
-/** A CSS animation ending on an element of the scene. */
-export interface GameAnimationEndTrigger {
-  /** The animation's name, as in `@keyframes`. */
-  animationEnd: string;
-  /** CSS selector for the elements. */
-  target: string;
-}
-
-/** A CSS transition ending on an element of the scene. */
-export interface GameTransitionEndTrigger {
-  /** The transitioned CSS property, eg. `left`. */
-  transitionEnd: string;
-  /** CSS selector for the elements. */
-  target: string;
-}
-
-/** An effect finishing. Not when ended early by `stop`, or by its scene closing or resetting. */
-export interface GameEffectEndTrigger {
-  /** The effect's name, eg. `item-fall`. */
-  effectEnd: string;
-  /** CSS selector: only fire for these elements. Item effects only. Defaults to any element. */
-  target?: string;
-}
-
-/** An expression turning from false to true, or staying true for a while after that. */
-export interface GameWhenTrigger {
-  /** Fires on each change from false to true, after any state or game change. */
-  when: GameExpressionSource;
-  /**
-   * Fires once the expression has stayed true this many milliseconds after changing to true, rather than straight
-   * away. Turning false, or the scene being hidden, starts it again.
-   *
-   * @minimum 0
-   */
-  forMs?: number;
-}
-
-/** Repeatedly, while the scene is shown. */
-export interface GameEveryTrigger {
-  /** Milliseconds between firings: a number, or an expression re-evaluated each time. */
-  every: number | GameExpressionSource;
-}
-
-/** Once, some time after the scene is shown. */
-export interface GameAfterTrigger {
-  /** Milliseconds after the scene is shown: a number, or an expression. */
-  after: number | GameExpressionSource;
-}
-
-/** When the scene is shown. */
-export interface GameStartTrigger {
-  /** Always true. */
-  start: true;
-}
-
-/** A named action starting, in any shown scene, once any `delayMs` of its own is over. */
-export interface GameActionStartTrigger {
-  /** The action's `name`. */
-  actionStart: string;
-}
-
-/**
- * A named action ending, in any shown scene: see each action for when it ends. Not when its scene closes or resets
- * first. `event` is the one the action ran with, except that a spawn's end gives the copy, and an effect's end the
- * element it ended on.
- */
-export interface GameActionEndTrigger {
-  /** The action's `name`. */
-  actionEnd: string;
-  /** CSS selector: only fire if the element the action ended with matches, eg. a spawned copy. Defaults to any. */
-  target?: string;
-}
-
-/** An event raised by a `raise` action, in any shown scene. */
-export interface GameRaisedTrigger {
-  /** The event's name. */
-  raised: string;
-}
-
-/** What makes a rule fire. */
-export type GameTrigger =
-  | GameInteractTrigger
-  | GameAnimationEndTrigger
-  | GameTransitionEndTrigger
-  | GameEffectEndTrigger
-  | GameWhenTrigger
-  | GameEveryTrigger
-  | GameAfterTrigger
-  | GameStartTrigger
-  | GameActionStartTrigger
-  | GameActionEndTrigger
-  | GameRaisedTrigger
-  | GameVideoPassesTrigger;
 
 /** A time in milliseconds: a number, or an expression worked out when it is needed. */
 export type GameTime = number | GameExpressionSource;
@@ -414,6 +290,7 @@ export type GameAction =
   | GameResetChallengeAction
   | GameEnterStageAction
   | GameRaiseAction
+  | GameQrScanningAction
   | GameSeriesAction
   | GameParallelAction
   | GameSpawnAction

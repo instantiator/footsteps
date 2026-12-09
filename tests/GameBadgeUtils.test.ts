@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameBadges } from "../src/components/core/logic/GameBadgeUtils";
+import { gameIndicators } from "../src/components/core/logic/GameBadgeUtils";
 import { completeChallenge } from "../src/components/core/logic/GameStateUtils";
 import type { GameData } from "../src/entities/data/GameData";
 import { createBlankGameState } from "../src/entities/state/GameState";
@@ -19,52 +19,57 @@ const savedWith = (...solved: [string, string][]) =>
     createBlankGameState(simpleGameData),
   );
 
-describe("gameBadges", () => {
-  it("describes a game with no settings as 2D, with no camera and no sound, and counts its size", () => {
-    expect(gameBadges(game())).toEqual(["2D", "No camera", "3 stages · 4 challenges", "Silent"]);
+describe("gameIndicators", () => {
+  it("describes a game with no settings as 2D, needing nothing, silent, with no progress", () => {
+    expect(gameIndicators(game())).toEqual({
+      modes: ["2D"],
+      camera: false,
+      music: false,
+      sfx: false,
+      qr: false,
+      progress: undefined,
+    });
   });
 
   it("lists every scene mode the game uses, in order", () => {
-    expect(gameBadges(game({ modules: { scene: "2.5D" } })).slice(0, 2)).toEqual(["2.5D", "No camera"]);
-    expect(gameBadges({ ...withTitleScene("2.5D"), modules: { scene: "2D" } }).slice(0, 2)).toEqual(["2D", "2.5D"]);
+    expect(gameIndicators(game({ modules: { scene: "2.5D" } })).modes).toEqual(["2.5D"]);
+    expect(gameIndicators({ ...withTitleScene("2.5D"), modules: { scene: "2D" } }).modes).toEqual(["2D", "2.5D"]);
   });
 
   it.each([
-    ["Camera", { avatar: { mode: "camera" as const } }],
-    ["Camera optional", { avatar: { mode: "camera" as const, fallback: "mouse-feet" as const } }],
-    ["No camera", { avatar: { mode: "mouse-feet" as const } }],
-  ])("says %s from the game's avatar modes", (badge, modules) => {
-    expect(gameBadges(game({ modules }))).toContain(badge);
+    [true, { avatar: { mode: "camera" as const } }],
+    [false, { avatar: { mode: "camera" as const, fallback: "mouse-feet" as const } }],
+    [false, { avatar: { mode: "mouse-feet" as const } }],
+  ])("shows the camera (%s) only when the game can't be played without it", (camera, modules) => {
+    expect(gameIndicators(game({ modules })).camera).toBe(camera);
   });
 
   it("says a scene requiring the camera makes the game need it, whatever the game's own setting", () => {
     const scenes = simpleGameData.scenes.map((s) => ({ ...s, avatar: { mode: "camera" as const } }));
-    expect(gameBadges(game({ scenes, modules: { avatar: { mode: "mouse" } } }))).toContain("Camera");
+    expect(gameIndicators(game({ scenes, modules: { avatar: { mode: "mouse" } } })).camera).toBe(true);
   });
 
   it("shows progress only for a saved game, as a whole percentage of its challenges", () => {
-    expect(gameBadges(game()).some((badge) => badge.endsWith("% complete"))).toBe(false);
-    expect(gameBadges(game(), savedWith())).toContain("0% complete");
-    expect(gameBadges(game(), savedWith(["stage-1", "stage-1-challenge-1"]))).toContain("25% complete");
-    expect(
-      gameBadges(
-        game(),
-        savedWith(
-          ["stage-1", "stage-1-challenge-1"],
-          ["stage-2", "stage-2-challenge-1"],
-          ["stage-2", "stage-2-challenge-2"],
-          ["stage-3", "stage-3-challenge-1"],
-        ),
-      ),
-    ).toContain("100% complete");
+    expect(gameIndicators(game(), savedWith()).progress).toBe(0);
+    expect(gameIndicators(game(), savedWith(["stage-1", "stage-1-challenge-1"])).progress).toBe(25);
+    const all = savedWith(
+      ["stage-1", "stage-1-challenge-1"],
+      ["stage-2", "stage-2-challenge-1"],
+      ["stage-2", "stage-2-challenge-2"],
+      ["stage-3", "stage-3-challenge-1"],
+    );
+    expect(gameIndicators(game(), all).progress).toBe(100);
   });
 
   it.each([
-    ["Music", { openingMusicResource: "tune" }],
-    ["Sound effects", { stageCompletedSoundResource: "ding" }],
-    ["Music and sound effects", { closingMusicResource: "tune", stageOpenedSoundResource: "ding" }],
-  ])("says %s from the game's sounds", (badge, sounds) => {
-    expect(gameBadges(game({ sounds })).at(-1)).toBe(badge);
+    [{ music: true, sfx: false }, { openingMusicResource: "tune" }],
+    [{ music: false, sfx: true }, { stageCompletedSoundResource: "ding" }],
+    [
+      { music: true, sfx: true },
+      { closingMusicResource: "tune", stageOpenedSoundResource: "ding" },
+    ],
+  ])("shows %o from the game's sounds", (expected, sounds) => {
+    expect(gameIndicators(game({ sounds }))).toMatchObject(expected);
   });
 
   it("counts a rule's sound action as a sound effect", () => {
@@ -72,10 +77,11 @@ describe("gameBadges", () => {
       ...s,
       component: { ...s.component, rules: [{ on: { start: true as const }, do: [{ sound: "pop" }] }] },
     }));
-    expect(gameBadges(game({ scenes })).at(-1)).toBe("Sound effects");
+    expect(gameIndicators(game({ scenes })).sfx).toBe(true);
   });
 
-  it("says 1 stage and 1 challenge in the singular", () => {
-    expect(gameBadges(game({ stages: simpleGameData.stages.slice(0, 1) }))).toContain("1 stage · 1 challenge");
+  it("shows QR codes for a game with a scene that reads them", () => {
+    const scenes = simpleGameData.scenes.map((s) => ({ ...s, qr: { enabled: true } }));
+    expect(gameIndicators(game({ scenes })).qr).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 30** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 31** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -28,6 +28,8 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - session 2's fixes (G3–G14), each a step, and the bridge's new landing;
 - dialogs by hand;
 - videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
+- QR and Aztec codes: reading distance, angles, a phone's screen, the demo's QR triggers (exits too), the fps cost,
+  and the browser's own reader against zxing;
 - debug recordings in Safari, with `recordingModelFrames`;
 - device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 
@@ -277,3 +279,11 @@ be encoded on macOS (`scripts/video-alpha.sh` skips it elsewhere, so Safari show
 
 **Act when:** a target browser shows neither format, or an author without a Mac needs Safari. Add a stacked-alpha
 mode to `scripts/video-alpha.sh` and a canvas-drawn video element.
+
+## The camera doesn't read QR codes in mouse scenes
+
+A mouse or mouse-feet scene with `qr.enabled` takes codes typed in with Q, but doesn't open the camera to read held-up
+ones.
+
+**Act when:** a game wants players to hold codes up in a scene played by mouse. Then open the camera for reading
+alone, without drawing players.

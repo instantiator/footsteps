@@ -21,6 +21,7 @@ import {
   SURFACE_PROPERTIES,
   SURFACE_SELECTOR,
 } from "./FloorSurfacePlacement";
+import { QR_PLACED_SELECTOR, QR_PROPERTIES } from "./QrProjection";
 
 /** The selector for items placed on the floor. */
 export const FLOOR_ITEM_SELECTOR = "[data-floor-y]";
@@ -90,6 +91,14 @@ export const floorRegionOf = (element: Element): FloorArea | undefined => {
   };
 };
 
+/** Where the layout draws an element, and how much larger than laid out. */
+interface LaidOut {
+  /** Its top left in the viewport, in the viewport's pixels. */
+  at: Point;
+  /** How much larger it is drawn than laid out. */
+  scale: number;
+}
+
 /** Whether a floor point is in a region. */
 export const isInRegion = ({ x, y }: Point, { left, back, right, front }: FloorArea): boolean =>
   x >= left && x <= right && y >= back && y <= front;
@@ -101,7 +110,7 @@ export const isInRegion = ({ x, y }: Point, { left, back, right, front }: FloorA
  *
  * `ponytail:` a wrapper that turns or skews it is measured by its bounding box, so only moves and scales are right.
  */
-const frameIn = (element: HTMLElement, viewport: HTMLElement): { at: Point; scale: number } => {
+export const frameIn = (element: HTMLElement, viewport: HTMLElement): LaidOut => {
   const view = viewport.getBoundingClientRect();
   const viewScale = view.width / viewport.offsetWidth || 1;
   const parent = element.offsetParent;
@@ -190,13 +199,14 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
 /** The properties placement sets on an element, if it places it at all. */
 const placedPropertiesOf = (element: Element): string[] => {
   if (element.matches(SURFACE_SELECTOR)) return SURFACE_PROPERTIES;
+  if (element.matches(QR_PLACED_SELECTOR)) return QR_PROPERTIES;
   return element.matches(FLOOR_ITEM_SELECTOR) ? PLACEMENT_PROPERTIES : [];
 };
 
 /**
- * Callbacks for a template re-render's morph that keep each floor item and surface where placement put it. A morph
- * rewrites the `style` attribute, which would drop an item back to where the layout put it until the next frame, long
- * enough for the pointer to enter or leave it. Only an element that is placed the same way after the morph keeps them,
+ * Callbacks for a template re-render's morph that keep each floor item, surface and element on a QR code where
+ * placement put it. A morph rewrites the `style` attribute, which would drop an item back to where the layout put it
+ * until the next frame, long enough for the pointer to enter or leave it. Only an element that is placed the same way after the morph keeps them,
  * as a morph can reuse an element for a different one, and a property the template now sets itself is left as it says.
  * They also keep spawned copies, which aren't in the template's markup.
  */

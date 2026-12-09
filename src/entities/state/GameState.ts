@@ -9,14 +9,16 @@ import type {
   GameFeedbackAction,
   GameOverviewScenePurpose,
   GameSpawnAction,
-  GameTrigger,
 } from "../data/scenes/GameSceneData";
+import type { GameTrigger } from "../data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../data/scenes/GameVideoData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
 import type { GameData } from "../data/GameData";
 import type { GameChallengeId } from "../data/GameChallengeData";
 import type { GameStageId } from "../data/GameStageData";
 import type { GameStageState } from "./GameStageState";
+import type { ScreenCorners } from "../../vision/qr/QrGeometry";
+import type { Point } from "../../vision/VisionTypes";
 
 /**
  * Identifies one scene, and so its state: `overview:<purpose>`, `stage:<stageId>:shared`, or
@@ -135,6 +137,31 @@ export interface VideoState {
   loaded: boolean;
 }
 
+/** The QR codes the camera can see, for rules and templates, in % of the scene box; codes in the order they appeared. */
+export interface PublishedQr {
+  /** How many codes there are. */
+  count: number;
+  /** Their texts, as a line of CSV. */
+  csv: string;
+  /** Their texts. */
+  texts: string[];
+  /** Each code's corners in its own orientation: its top left, top right, bottom right and bottom left. */
+  corners: Point[][];
+  /** Each code's corners by where they are on screen. */
+  screenCorners: ScreenCorners[];
+}
+
+/** A scene's `qrScanning` action's setting, for the run of the scene it was made in. */
+export interface QrScanningOverride {
+  /** The scene's run when it was set. */
+  run: number;
+  /** Whether to read codes. */
+  on: boolean;
+}
+
+/** No QR codes. */
+export const NO_QR: PublishedQr = { count: 0, csv: "", texts: [], corners: [], screenCorners: [] };
+
 /** What lasts only while the game is open, and is never saved with its progress. */
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
@@ -155,6 +182,10 @@ export interface GameSession {
   playerPositions: PublishedPositions;
   /** Each video on screen with an id, by id. Updated a few times a second while one plays. */
   videos: Record<string, VideoState>;
+  /** The QR codes the camera can see. Updated as they come and go, and a few times a second while they move. */
+  qr: PublishedQr;
+  /** Scenes whose `qrScanning` action has turned reading QR codes on or off, until the scene next starts (`run`). */
+  qrScanning: Record<SceneScope, QrScanningOverride>;
   /** The id the next queued effect or delayed action gets. */
   nextEffectId: number;
   /**
@@ -187,6 +218,8 @@ export const newGameSession = (): GameSession => ({
   players: NO_PLAYERS,
   playerPositions: {},
   videos: {},
+  qr: NO_QR,
+  qrScanning: {},
   nextEffectId: 1,
   sceneRuns: {},
   firedRules: [],

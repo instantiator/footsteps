@@ -49,7 +49,7 @@ background when the game names no graphic, and uses the game's `gameContainerSty
 same translucent style as the home-page tiles, in two columns that each scroll in the space above a bar of buttons
 (stacked, and scrolling together, on narrow screens):
 
-- **On the left**, the game's title, its [badges](#badges) and its description.
+- **On the left**, the game's title, its [indicators](#indicators) and its description.
 - **On the right**, if the game uses the camera, the permissions panel and the **Camera configuration** panel: the
   [camera and configuration choice](camera-mode.md#choosing-a-camera), with a live preview. The panel takes the rest
   of its column, and the preview is as large as fits in it, in the camera's shape. What's still needed
@@ -81,20 +81,21 @@ starts at `/game/:id/play?noCamera=true` (the [`noCamera`](configuration.md) set
 it is available, each scene plays in its [fallback mode](game-data.md#scene-and-avatar-modes), and the floor needn't
 be calibrated. It's for playing, or testing, by mouse.
 
-### Badges
+### Indicators
 
-Each game's tile on the home page, and its landing page, show badges worked out from its data and saved progress, so
-authors never write them:
+Each game's tile on the home page (below its text), and its landing page, show indicators worked out from its data and
+saved progress, so authors never write them. Each has a tooltip.
 
-| Badge       | Shows                                                                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scene modes | `2D`, `2.5D`, or both: every scene's `scene` and the game's own, or `2D` if none says                                                         |
-| Camera      | **Camera** if a scene needs it (`camera` with no `fallback`), **Camera optional** if one uses it with a fallback, or **No camera**            |
-| Size        | Its number of stages and challenges, eg. "3 stages · 4 challenges"                                                                            |
-| Progress    | "% complete": the share of its challenges solved, only when there is a saved game                                                             |
-| Sound       | **Music** (an opening or closing music resource), **Sound effects** (a stage sound resource, or a rule's `sound` action), both, or **Silent** |
+| Indicator    | Shows                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| Scene modes  | `2D`, `2.5D`, or both: every scene's `scene` and the game's own, or `2D` if none says                  |
+| Camera icon  | A scene needs the camera (`camera` with no `fallback`); nothing if it can be played without            |
+| Music icon   | An opening or closing music resource                                                                   |
+| Speaker icon | Sound effects: a stage sound resource, or a rule's `sound` action                                      |
+| QR code icon | It reads [QR codes](camera-mode.md#qr-codes): a scene with `qr.enabled` or `qr.codes`, or `qrScanning` |
+| Progress pie | The share of its challenges solved, only when there is a saved game                                    |
 
-The code is `gameBadges` in `src/components/core/logic/GameBadgeUtils.ts`, shown by `GameBadges`.
+The code is `gameIndicators` in `src/components/core/logic/GameBadgeUtils.ts`, shown by `GameBadges`.
 
 ## Permissions
 
@@ -188,8 +189,8 @@ unlocked.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `src/pages/LocalGameLanding.tsx`                   | Loads the local repository and game for the landing route                            |
 | `src/components/landing/GameLanding.tsx`           | Landing layout, and the Continue and New game controls                               |
-| `src/components/landing/GameBadges.tsx`            | A game's badges, on its tile and landing page                                        |
-| `src/components/core/logic/GameBadgeUtils.ts`      | Works out the badges from the game's data and saved progress                         |
+| `src/components/landing/GameBadges.tsx`            | A game's indicators, on its tile and landing page                                    |
+| `src/components/core/logic/GameBadgeUtils.ts`      | Works out the indicators from the game's data and saved progress                     |
 | `src/components/landing/GamePermissionPanel.tsx`   | Permission list, states, and Grant buttons                                           |
 | `src/components/landing/CameraPicker.tsx`          | Camera and configuration dropdowns, mirror checkbox, live preview, and floor buttons |
 | `src/components/landing/ButtonBar.tsx`             | The bar of buttons along the bottom of the landing and calibration pages             |

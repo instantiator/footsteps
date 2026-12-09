@@ -252,6 +252,26 @@ The issue: _videos and transitions are unproven on real browsers and a real came
 **Passes when:** videos with sound play once the landing page's Play was clicked; each transition looks right with
 players in it; and in Safari the NPC's background is transparent, and a video in 3D perspective doesn't flicker.
 
+## 19a. QR codes
+
+QR codes haven't been tried on a real camera. On the demo's landing page, use **Download QR codes**. Print
+`hello.qrcode.png` and `hello.aztec.png` side by side, each about 9 cm across, and `public/games/rules-demo/qr/codes.svg`
+at 100% on A4.
+
+1. Play the demo's **QR codes** stage. Hold up the "hello" QR code, then the "hello" Aztec code, at 1 m, 2 m and 3 m
+   from the camera, flat on and turned about 45° away, in the room's usual light. Note the furthest distance each is
+   still outlined, and whether the card stays on it as it moves.
+2. Cover the lamp with a code and hold it still; bring a code near the door, then take it away (it closes after a
+   second); then show "sesame".
+3. Show a code on a phone at full brightness.
+4. Note the HUD's fps with codes in view, against the Videos stage's fps.
+5. Repeat step 1 with `?qrReader=native`, in Chrome (the camera's `<video>` element's `data-qr-reader` says which reader is in use). Note whether the
+   browser's reader reads further or less far, and the fps.
+
+**Passes when:** codes read from at least 2 m flat on; the lamp lights, the door opens and closes, and "sesame"
+completes the challenge; the phone's code reads; and the fps stays within about 10% of the Videos stage's. Record
+which of QR and Aztec reads further, and whether `native` beats `zxing` on this machine.
+
 ## 20. Recording in Safari
 
 The issue: _debug recordings are unproven in Safari_.

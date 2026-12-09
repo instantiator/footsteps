@@ -1,7 +1,7 @@
 import type { PlayerCounts } from "../../components/camera/PlayerRegistry";
 import type { PublishedPositions } from "../../components/camera/PositionPublisher";
 import type { GameId } from "../data/GameData";
-import type { GameState, VideoState } from "./GameState";
+import type { GameState, PublishedQr, VideoState } from "./GameState";
 import type { GameStageAvailabilityState, GameStageCompletionState } from "./GameStageState";
 
 /**
@@ -36,6 +36,8 @@ export interface GameSnapshot {
   players: PlayerCounts & PublishedPositions & PlayerExtremes;
   /** Each video on screen with an id, by id: `videos.intro.time`, `videos.intro.ended`. */
   videos: Record<string, VideoState>;
+  /** The QR codes the camera can see, in % of the scene box: `qr.count`, `qr.texts`, `qr.corners`; see `docs/game-data.md`. */
+  qr: PublishedQr;
 }
 
 /**
@@ -108,4 +110,5 @@ export const toGameSnapshot = (gameId: GameId, state: GameState): GameSnapshot =
     ...playerExtremes(state.session.playerPositions),
   },
   videos: state.session.videos,
+  qr: state.session.qr,
 });

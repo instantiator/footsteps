@@ -496,7 +496,7 @@
           "url": "https://commons.wikimedia.org/wiki/File:Climate_Resilience_through_Knowledge_-_Lightning_Talk_-_Wikimania_Day_3_-_Nairobi.webm"
         }
       ],
-      "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css"],
+      "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css", "qr-css"],
       "resetScenes": {
         "start": {
           "showOn": "every-show",
@@ -534,6 +534,7 @@
         "tile": { "type": "local", "target": "games/rules-demo/demo-no-camera/tile.svg" },
         "ndc-css": { "type": "local", "target": "games/rules-demo/demo-no-camera/demo-no-camera.css" },
         "videos-css": { "type": "local", "target": "games/rules-demo/videos/videos.css" },
+        "qr-css": { "type": "local", "target": "games/rules-demo/qr/qr.css" },
         "video-screen": {
           "type": "local",
           "target": "games/rules-demo/videos/screen.mp4",
@@ -588,7 +589,8 @@
                 "riddle": "A riddle",
                 "doors": "Pick a door",
                 "rings": "Ring collection",
-                "videos": "Videos"
+                "videos": "Videos",
+                "qr": "QR codes"
               }
             },
             "initialState": { "leftLit": false, "rightLit": false },
@@ -675,6 +677,11 @@
               {
                 "on": { "interact": ["hand-enter"], "target": "#stage-link-videos", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "videos" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-qr" }, "do": [{ "enterStage": "qr" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-qr", "threshold": 0.5, "holdMs": 500 },
+                "do": [{ "enterStage": "qr" }]
               }
             ],
             "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/stages.html" },
@@ -2190,6 +2197,52 @@
                       "templateSource": "games/rules-demo/videos/cutscene.html"
                     },
                     "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qr",
+          "challenges": [
+            {
+              "id": "read-codes",
+              "solution": { "answers": ["sesame"] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "scene": "2D",
+                  "avatar": { "mode": "camera", "fallback": "mouse" },
+                  "qr": {
+                    "enabled": true,
+                    "autoSubmit": true,
+                    "outlineStyle": { "stroke": "gold", "strokeWidth": 4 },
+                    "codes": ["hello", "lamp", "door"]
+                  },
+                  "component": {
+                    "type": "template",
+                    "data": {},
+                    "initialState": { "lit": false, "open": false, "last": "" },
+                    "resetStateOnShow": true,
+                    "rules": [
+                      { "on": { "qr": "appear" }, "do": [{ "set": { "last": "event.qr.text" } }] },
+                      {
+                        "on": { "qr": "obscure", "target": "#qr-lamp", "forMs": 1000, "still": true },
+                        "do": [{ "set": { "lit": "not state.lit" } }, { "sound": "chime" }]
+                      },
+                      {
+                        "on": { "qr": "near", "target": "#qr-door", "within": 15 },
+                        "if": "not state.open",
+                        "do": [{ "set": { "open": "true" } }, { "sound": "pop" }]
+                      },
+                      {
+                        "on": { "qr": "leave", "target": "#qr-door", "within": 15, "forMs": 1000 },
+                        "do": [{ "set": { "open": "false" } }]
+                      }
+                    ],
+                    "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/qr/qr.html" },
+                    "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
                   }
                 }
               ]

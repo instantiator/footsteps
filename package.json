@@ -51,7 +51,8 @@
     "partycles": "^1.2.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "^8.4.0"
+    "react-router": "^8.4.0",
+    "zxing-wasm": "^3.1.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

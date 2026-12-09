@@ -97,13 +97,13 @@ describe("GameLanding without the camera", () => {
 });
 
 describe("GameLanding badges", () => {
-  it("shows the game's badges, with how far a saved game has got", () => {
+  it("shows the game's indicators, with a pie of how far a saved game has got", () => {
     saveGameState(GAME_ID, partlyComplete());
     renderLanding(optionalCameraGame);
     const badges = screen.getByRole("list", { name: "About this game" });
     expect(badges).toHaveTextContent("2D");
-    expect(badges).toHaveTextContent("Camera optional");
-    expect(badges).toHaveTextContent("% complete");
+    expect(screen.queryByLabelText("Needs a camera")).toBeNull();
+    expect(screen.getByRole("img", { name: /^\d+% complete$/ })).toBeInTheDocument();
   });
 });
 

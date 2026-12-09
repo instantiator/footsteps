@@ -5,12 +5,14 @@ import {
   type GameAction,
   type GameSceneBase,
   type GameFeedbackAction,
-  type GameInteractTrigger,
   type GameRule,
   type GameSceneMode,
+} from "../../../entities/data/scenes/GameSceneData";
+import {
+  type GameInteractTrigger,
   type GameTrigger,
   type GameWhenTrigger,
-} from "../../../entities/data/scenes/GameSceneData";
+} from "../../../entities/data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { type GameAvatarMode, type GameSceneAvatarData } from "../../../entities/data/scenes/GameAvatarData";
 import { isDefined } from "../../../util/ObjectUtils";
@@ -27,6 +29,7 @@ import {
 import { avatarOver, declaredChoice } from "./AvatarModeUtils";
 import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } from "./GameRuleUtils";
 import { renamedKeyProblems } from "./RenamedKeys";
+import { checkQrTrigger } from "./QrRuleCompile";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
 import { EVENT_TARGET, isMediaAction } from "./RuleActions";
 import { checkChunksAre2D, checkOneCameraPerChunk, declaredSceneMode } from "./ChunkChecks";
@@ -199,6 +202,7 @@ const checkTrigger = (trigger: GameTrigger, where: string): void => {
     checkInteractTrigger(trigger, where);
   }
   if ("effectEnd" in trigger) checkEffectEnd(trigger, where);
+  if ("qr" in trigger) checkQrTrigger(trigger, where);
   if ("video" in trigger) {
     checkSelector(trigger.video, `${where}.video`);
     if (trigger.passes < 0) throw new Error(`${where}.passes: a video's point can't be negative`);
@@ -315,12 +319,17 @@ const targetsEvent = (action: GameAction): boolean =>
 /** Triggers that fire for no element, so `event` has none for a target to mean. */
 const ELEMENTLESS_TRIGGERS = ["start", "every", "after", "when"] as const;
 
+/** QR triggers that fire for a code alone, with no element. */
+const ELEMENTLESS_QR = ["appear", "disappear"];
+
 /**
  * Checks that a rule only targets `"event"` when its trigger can have an element.
  * @throws naming `where` if it can't
  */
 const checkEventTargets = ({ on, do: actions }: GameRule, where: string): void => {
-  const trigger = ELEMENTLESS_TRIGGERS.find((key) => key in on);
+  const trigger =
+    ELEMENTLESS_TRIGGERS.find((key) => key in on) ??
+    ("qr" in on && ELEMENTLESS_QR.includes(on.qr) ? `qr ${on.qr}` : undefined);
   const [, at] = actionsWithin(actions, `${where}.do`).find(([action]) => targetsEvent(action)) ?? [];
   if (isDefined(trigger) && isDefined(at)) {
     throw new Error(`${at}: a ${trigger} rule fires for no element, so "event" means nothing`);

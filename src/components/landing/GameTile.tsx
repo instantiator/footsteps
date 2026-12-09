@@ -34,7 +34,7 @@ function tileGraphicURL(gameData: GameData, source: GameSource): string | undefi
   }
 }
 
-/** A square, clickable tile: a game's title, id, description and badges over its graphic. */
+/** A square, clickable tile: a game's title, id and description over its graphic, with its indicators below them. */
 export default function GameTile({ gameId, gameData }: GameTileProps) {
   const { source } = useContext(GameRepositoryContext);
   const graphic = tileGraphicURL(gameData, source);
@@ -50,8 +50,8 @@ export default function GameTile({ gameId, gameData }: GameTileProps) {
         <h3>{gameData.title}</h3>
         <p className="game-tile-id">{gameId}</p>
         <p className="game-tile-description">{gameData.description}</p>
-        <GameBadges gameData={gameData} saved={loadGameState(gameId, gameData)} />
       </div>
+      <GameBadges gameData={gameData} saved={loadGameState(gameId, gameData)} />
     </Link>
   );
 }

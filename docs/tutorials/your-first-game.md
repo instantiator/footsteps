@@ -130,8 +130,8 @@ the title and description ([landing tile](../game-data.md#landing-tile)).
 "tile": { "type": "local", "target": "games/demo-no-camera/tile.svg" },
 ```
 
-**Look for:** the home page lists the game with its picture. Its landing page shows badges for what the game needs:
-"2D" and "No camera", from `modules`, and how many stages and challenges it has.
+**Look for:** the home page lists the game with its picture. Its landing page shows indicators for what the game
+needs: "2D", and no camera icon, from `modules`.
 
 ## Step 5: stages and a challenge
 

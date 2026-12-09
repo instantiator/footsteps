@@ -1,0 +1,62 @@
+/* The QR codes stage: a plain 2D screen whose lamp and door react to codes held up to the camera */
+.qr-screen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 4vmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#1d3557, #457b9d);
+  font-family: system-ui, sans-serif;
+  color: white;
+  text-align: center;
+  font-size: 3vmin;
+}
+
+.qr-props {
+  display: flex;
+  gap: 30vmin;
+}
+
+.qr-lamp {
+  width: 12vmin;
+  height: 12vmin;
+  border-radius: 50%;
+  background: #555;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.qr-lamp.lit {
+  background: gold;
+  box-shadow: 0 0 6vmin gold;
+}
+
+.qr-door {
+  width: 14vmin;
+  height: 24vmin;
+  background: #8b5a2b;
+  border: 1vmin solid #5c3a1a;
+  transform-origin: left center;
+  transition: transform 0.5s;
+}
+
+.qr-door.open {
+  transform: perspective(60vmin) rotateY(-70deg);
+}
+
+/* Sits on a code, upright; laid out at the top left, as placement draws it from there */
+.qr-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.85);
+  color: #1d3557;
+  font-size: 32px;
+  font-weight: bold;
+}

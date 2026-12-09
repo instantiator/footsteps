@@ -7,22 +7,46 @@
   background: #ffffffe6;
 }
 
-/* A game's badges: what it needs and how far a saved game has got, as small labels in a row. */
+/* A game's indicators: small labels and icons for what it needs, and a pie of a saved game's progress at the end. */
+.game-indicators {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
 .game-badges {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
-  margin: 0.4rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
 }
 
 .game-badges li {
+  display: flex;
+  align-items: center;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
   background: #22303c;
   color: #fff;
+}
+
+/* Icons are a little larger than the labels, so they read at a glance */
+.game-badges .game-badge-icon {
+  padding: 0.15rem 0.35rem;
+  font-size: 0.95rem;
+}
+
+.game-progress {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid #22303c;
+  border-radius: 50%;
 }
 
 /* The bar of buttons along the bottom of a game's pages: one group at the start, one at the end */

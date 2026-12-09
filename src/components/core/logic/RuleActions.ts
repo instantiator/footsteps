@@ -158,7 +158,11 @@ const applySet = (run: RuleRun, state: GameState, values: Record<string, string>
 };
 
 /** Submits an answer to the scene's challenge; a correct one completes it, as a typed answer does. */
-const applyAnswer = (state: GameState, { stageId, challengeId }: ShownScene, answer: unknown): GameState => {
+export const applyAnswer = (
+  state: GameState,
+  { stageId, challengeId }: Pick<ShownScene, "stageId" | "challengeId">,
+  answer: unknown,
+): GameState => {
   const challengeState = findChallengeState(state, stageId!, challengeId!);
   if (challengeState.succeeded || validateAnswer(challengeState.challenge, String(answer)) !== true) return state;
   return completeChallenge(state, stageId!, challengeId!);
@@ -317,5 +321,9 @@ const applyGameAction = (
     return done ? state : completeChallenge(state, stageId!, challengeId!);
   }
   if ("resetChallenge" in action) return resetChallenge(state, stageId!, challengeId!);
+  if ("qrScanning" in action) {
+    const qrScanning = { ...state.session.qrScanning, [scope]: { run: sceneRun(state, scope), on: action.qrScanning } };
+    return { ...state, session: { ...state.session, qrScanning } };
+  }
   return enterStage(state, action.enterStage) ?? state;
 };

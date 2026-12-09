@@ -57,6 +57,9 @@ import LoadingBar from "./LoadingBar";
 import { DEFAULT_TRANSITION } from "./SceneTransitions";
 import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
+import QrLayer from "./QrLayer";
+import { useQrScanning, useTypedCodes, type SceneQr } from "./QrScanning";
+import type { ResolvedQr } from "../logic/QrSettings";
 
 /** Props for {@link GameLayersLayout}. */
 interface GameLayersLayoutProps {
@@ -82,7 +85,26 @@ interface GameLayersLayoutProps {
   onPlayerInteraction?: (event: CameraRuleEvent) => void;
   /** Gives rules and templates every player's position; keep it stable. */
   onPlayerPositions?: (positions: PublishedPositions) => void;
+  /** How the scenes shown read QR codes, and where the codes go; none are read if not given. */
+  qr?: QrLayoutSettings;
 }
+
+/** How the scenes shown read QR codes, and what is given the codes after each scan. */
+export interface QrLayoutSettings extends ResolvedQr {
+  /** Given the codes after each scan, oldest first, and none as reading stops. */
+  onCodes: (codes: SceneQr[], now: number) => void;
+  /** Player 1's published position, where a typed code goes in a camera scene. */
+  playerAt?: () => Point | undefined;
+}
+
+/** Reads nothing. */
+const NO_QR_SCANNING: QrLayoutSettings = {
+  scanning: false,
+  outlineStyle: undefined,
+  holdMs: 0,
+  autoSubmit: [],
+  onCodes: () => undefined,
+};
 
 /** The nodes for the background and foreground of the overview, the stage, and its challenges. */
 export interface GameLayers {
@@ -192,6 +214,8 @@ interface SceneProps {
   floor: FloorView | undefined;
   /** In `mouse-feet` mode, how the pointer's feet look, and where the avatar puts its draw function. */
   feet: { look: ResolvedFeet; drawRef: RefObject<DrawFeet | null> } | undefined;
+  /** How the scenes shown read QR codes, and where the codes go. */
+  qr: QrLayoutSettings;
 }
 
 /** The given element's width-to-height ratio, kept up to date as it resizes. */
@@ -282,8 +306,17 @@ function DepthStack({
 }
 
 /** The scene and camera layers, grouped so a scene change can fade them together. */
-function Scene({ scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, ...depth }: SceneProps) {
+function Scene(props: SceneProps) {
+  const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, ...depth } = props;
   const { mirror, debug } = depth;
+  const typed = useTypedCodes(qr, scene.camera.enabled, depth.floor);
+  const codes = useQrScanning(media.video, {
+    ...qr,
+    camera: scene.camera.enabled,
+    simulated: typed.simulated,
+    floor: depth.floor,
+    mirrored: mirror,
+  });
   const aids = { mirror, debug };
   return (
     <div
@@ -294,6 +327,7 @@ function Scene({ scene, cameraToMount, showPreview, show, media, debugPlayers, s
     >
       {show && <LowerSceneLayers layers={scene.layers} />}
       {show && <DepthStack scene={scene} media={media} {...depth} />}
+      <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
           zIndex={7}
@@ -550,10 +584,9 @@ export default function GameLayersLayout({
   transition,
   avatar: requestedAvatar,
   sceneMode = "2D",
-  cameraRules,
-  onPlayerInteraction,
-  onPlayerPositions,
-  ...aids
+  debug,
+  onToggleDebug,
+  ...rules
 }: GameLayersLayoutProps) {
   const [cameraAspectRatio, setCameraAspectRatio] = useState<number>();
   const { mirror, corners } = useCameraSetup();
@@ -577,8 +610,8 @@ export default function GameLayersLayout({
     mirror,
     feet: mouseFeet ? requestedAvatar.feet : undefined,
     floor,
-    debug: aids.debug,
-    rules: { cameraRules, onPlayerInteraction, onPlayerPositions },
+    debug,
+    rules,
   });
   useFloorPlacement(viewportRef, floor);
 
@@ -593,7 +626,8 @@ export default function GameLayersLayout({
         scene={scene}
         {...cameraLayersOf(camera, scene, cameraAspectRatio)}
         mirror={mirror}
-        debug={aids.debug}
+        debug={debug}
+        qr={rules.qr ?? NO_QR_SCANNING}
         media={{ ...media, onCameraError }}
         aspectRatio={cameraAspectRatio}
         setAspectRatio={setCameraAspectRatio}
@@ -601,7 +635,7 @@ export default function GameLayersLayout({
         {...input}
       />
       {scene.loading && <LoadingBar progress={loading?.progress} />}
-      <HudLayerWrapper zIndex={10} {...aids} />
+      <HudLayerWrapper zIndex={10} debug={debug} onToggleDebug={onToggleDebug} />
     </div>
   );
 }

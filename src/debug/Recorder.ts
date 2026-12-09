@@ -1,4 +1,5 @@
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
+import { downloadBlob } from "../util/Download";
 import type { VisionFrame } from "../vision/VisionTypes";
 import {
   RECORDING_JSON,
@@ -372,11 +373,7 @@ export class Recorder {
   async download() {
     const zip = await this.zip();
     if (!zip) return;
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(zip);
-    link.download = `footsteps-recording-${this.take?.recordedAt.replace(/[:.]/g, "-")}.zip`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    downloadBlob(zip, `footsteps-recording-${this.take?.recordedAt.replace(/[:.]/g, "-")}.zip`);
     this.discard();
   }
 

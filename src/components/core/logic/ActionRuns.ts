@@ -1,5 +1,6 @@
 import _ from "lodash";
-import type { GameAction, GameTrigger } from "../../../entities/data/scenes/GameSceneData";
+import type { GameAction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameTrigger } from "../../../entities/data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import type { DelayedAction, FiredRule, GameState, RunningAction, SceneScope } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";

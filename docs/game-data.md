@@ -435,7 +435,8 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 A `target` (or `despawn`, or `into`) of `"event"` means the element the rule fired for: the one clicked, entered,
 animated or spawned, as `event.id` names it. So one rule can act on whichever of many copies fired it, as Jump and
 duck's do. It needs an element with an `id`: a rule with none logs an error, and the action ends at once. A `start`,
-`every`, `after` or `when` rule fires for no element, so `"event"` there stops the game loading.
+`every`, `after` or `when` rule, or a `qr` rule that `appear`s or `disappear`s, fires for no element, so `"event"` there
+stops the game loading.
 
 #### Named actions and raised events
 
@@ -505,12 +506,12 @@ Conditions, `set` values, answers and times are short [filtrex](filtrex.md) expr
 Times are `every`, `after`, and any action's `delayMs`, and an effect's `durationMs` and `cycleMs` (see
 [special effects](special-effects.md#common-properties)). They see:
 
-| Name    | What it is                                                                                                                            |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `state` | This scene's state                                                                                                                    |
-| `data`  | The component's `data`, as authored                                                                                                   |
-| `game`  | The game's progress: `id`, `title`, `config`, `stages` (each with `id`, `availability`, `completion` and `challenges`), and `current` |
-| `event` | For element triggers: the matched element's `id` (empty if it has none), the `interaction`, and the `player`'s number                 |
+| Name    | What it is                                                                                                                                                                                                             |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state` | This scene's state                                                                                                                                                                                                     |
+| `data`  | The component's `data`, as authored                                                                                                                                                                                    |
+| `game`  | The game's progress: `id`, `title`, `config`, `stages` (each with `id`, `availability`, `completion` and `challenges`), and `current`; and what the camera sees, such as `players` and [`qr`](camera-mode.md#qr-codes) |
+| `event` | For element triggers: the matched element's `id` (empty if it has none), the `interaction`, and the `player`'s number; for [QR triggers](rules.md#qr-triggers), `qr`                                                   |
 
 Besides filtrex's own functions (`abs`, `ceil`, `floor`, `log`, `max`, `min`, `round`, `sqrt`, `exists`, `empty`),
 an expression can call `random(min, max)`: a number picked evenly from `min` up to (not including) `max`, different
