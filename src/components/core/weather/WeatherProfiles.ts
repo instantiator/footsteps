@@ -139,14 +139,39 @@ const SAFE_FLASH: FlashStyle = { minGapMs: 4000, rampMs: 600, fadeMs: 900, peak:
 export const flashStyle = (safe: boolean): FlashStyle => (safe ? SAFE_FLASH : FLASH);
 
 /**
- * How long until the next flash: about 1 s at intensity 1, longer as it drops, give or take 30%, and never under the
- * style's least gap.
+ * How long from one flash to the next: about 1 s at intensity 1, longer as it drops, give or take 30% by `jitter` (from 0
+ * to 1), and never under the style's least gap.
  */
-export const nextFlashMs = (intensity: number, safe: boolean, random: () => number): number =>
-  Math.max(flashStyle(safe).minGapMs, (1000 / Math.max(intensity, 0.01)) * (0.7 + 0.6 * random()));
+export const flashGapMs = (intensity: number, safe: boolean, jitter: number): number =>
+  Math.max(flashStyle(safe).minGapMs, (1000 / Math.max(intensity, 0.01)) * (0.7 + 0.6 * jitter));
 
 /** How bright a flash is `ms` after it began, from 0 to 1: up over the ramp, then down over the fade. */
 export const flashAt = (ms: number, { rampMs, fadeMs }: FlashStyle): number => {
   if (ms < 0 || ms > rampMs + fadeMs) return 0;
   return ms < rampMs ? ms / rampMs : 1 - (ms - rampMs) / fadeMs;
+};
+
+/** A storm's lightning: when the last flash began, and its draw of the jitter for the gap to the next. */
+export interface Lightning {
+  /** When the last flash began, in milliseconds. */
+  began: number;
+  /** The gap's jitter, from 0 to 1, drawn at each flash. */
+  jitter: number;
+}
+
+/**
+ * How bright the lightning is at `now`, from 0 to 1, starting a flash once the gap since the last one has passed. The
+ * gap follows the storm's intensity as it is now, so a storm easing in flashes sooner as it builds.
+ */
+export const lightningAt = (
+  lightning: Lightning,
+  { level, safe }: { level: number; safe: boolean },
+  now: number,
+  random: () => number,
+): number => {
+  if (level > 0 && now - lightning.began >= flashGapMs(level, safe, lightning.jitter)) {
+    lightning.began = now;
+    lightning.jitter = random();
+  }
+  return flashAt(now - lightning.began, flashStyle(safe)) * Math.min(1, level * 2);
 };

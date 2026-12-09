@@ -281,8 +281,9 @@ floor is a hole in it. The stone above could have it, to hide a player who falls
 
 A whole scene, made from the samples above: sky, with a skyline of houses and trees drawn in an inline SVG, grass
 with tufts, a tiled courtyard with a knee-high picket fence round the back and sides, a pond with stepping stones, an
-open archway and a door, a lantern hanging at head height, and a title. The fence, doors and lantern are sized with
-[person-scale values](../positions-sizes-units.md#person-scale), so they are life-size in any room. Paste it into the scene renderer
+open archway and a door a little lower than life, a lantern hanging at chest height, and a title. The fence, doors and
+lantern are sized with [person-scale values](../positions-sizes-units.md#person-scale), so they keep their size in any
+room; CSS `calc` scales the doors to 0.8 of `{{scale.door}}`. Paste it into the scene renderer
 and tick **Show floor** to see how it sits on the floor. Each part is labelled with a comment.
 
 ```html [docs/tutorials/samples/courtyard.html]
@@ -428,8 +429,8 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
 <div id="stone-3" data-floor-area="62 44 70 52" style="background: #888; border-radius: 45%"></div>
 
 <!--
-  Two doorways, life-size and drawn at the players' scale: an open stone archway near the front, to see players
-  through, and a wooden door at the back
+  Two doorways, a little low (0.8 of a door's size, so players stoop a little) and drawn at the players' scale: an
+  open stone archway near the front, to see players through, and a wooden door at the back
 -->
 <div
   id="near-arch"
@@ -438,9 +439,9 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   data-floor-player-sized
   style="
     box-sizing: border-box;
-    width: calc(1cqw * {{scale.doorWidth}});
-    height: calc(1cqw * {{scale.door}});
-    border: calc(1cqw * {{scale.doorWidth}} / 6) solid #a59a88;
+    width: calc(0.8cqw * {{scale.doorWidth}});
+    height: calc(0.8cqw * {{scale.door}});
+    border: calc(0.8cqw * {{scale.doorWidth}} / 6) solid #a59a88;
     border-bottom: 0;
     border-radius: 50% 50% 0 0 / 30% 30% 0 0;
   "
@@ -452,9 +453,9 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   data-floor-player-sized
   style="
     box-sizing: border-box;
-    width: calc(1cqw * {{scale.doorWidth}});
-    height: calc(1cqw * {{scale.door}});
-    border: calc(1cqw * {{scale.doorWidth}} / 8) solid #a59a88;
+    width: calc(0.8cqw * {{scale.doorWidth}});
+    height: calc(0.8cqw * {{scale.door}});
+    border: calc(0.8cqw * {{scale.doorWidth}} / 8) solid #a59a88;
     border-bottom: 0;
     border-radius: 50% 50% 0 0 / 30% 30% 0 0;
     background:
@@ -464,8 +465,8 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
 ></div>
 
 <!--
-  A lamp post with an arm at door height, and a lantern hanging from it on a chain to head height, all drawn at the
-  players' scale. CSS calc does the sums Handlebars can't: the chain is the door's height less a person's.
+  A lamp post as tall as the doorways, and a lantern hanging from its arm on a chain to chest height, all drawn at the
+  players' scale. The lantern is the middle of a box reaching up to the arm; CSS calc does the sums Handlebars can't.
 -->
 <div
   id="lamp-post"
@@ -476,7 +477,7 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   style="
     box-sizing: border-box;
     width: 7cqw;
-    height: calc(1cqw * {{scale.door}});
+    height: calc(0.8cqw * {{scale.door}});
     border-left: 1cqw solid #3a3a3a;
     border-top: 0.6cqw solid #3a3a3a;
   "
@@ -485,15 +486,15 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   id="lantern"
   data-floor-x="62"
   data-floor-y="86"
-  data-floor-height="{{scale.door}}"
-  data-floor-anchor="center top"
+  data-floor-height="{{scale.chest}}"
+  data-floor-anchor="center center"
   data-floor-player-sized
   style="
     width: 4cqw;
-    height: calc(1cqw * ({{scale.door}} - {{scale.person}}) + 2cqw);
+    height: calc(1.6cqw * {{scale.door}} - 2cqw * {{scale.chest}});
     background:
-      linear-gradient(#3a3a3a 0 0) 50% 0 / 0.3cqw calc(100% - 4cqw) no-repeat,
-      radial-gradient(closest-side, #fff6c0, gold 60%, #c90 95%, transparent) 50% 100% / 4cqw 4cqw no-repeat;
+      linear-gradient(#3a3a3a 0 0) 50% 0 / 0.3cqw 50% no-repeat,
+      radial-gradient(closest-side, #fff6c0, gold 60%, #c90 95%, transparent) 50% 50% / 4cqw 4cqw no-repeat;
     filter: drop-shadow(0 0 1cqw gold);
   "
 ></div>

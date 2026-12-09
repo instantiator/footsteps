@@ -5,7 +5,9 @@ import {
   flashAt,
   flashStyle,
   fogClearRadius,
-  nextFlashMs,
+  flashGapMs,
+  lightningAt,
+  type Lightning,
   smokeMetres,
 } from "../src/components/core/weather/WeatherProfiles";
 
@@ -16,19 +18,33 @@ describe("the weather profiles", () => {
   });
 
   it("flashes about once a second at full storm, less often as it drops, never under the least gap", () => {
-    expect(nextFlashMs(1, false, () => 0)).toBe(1000);
-    expect(nextFlashMs(1, false, () => 1)).toBeCloseTo(1300);
-    expect(nextFlashMs(0.25, false, () => 0.5)).toBeCloseTo(4000);
-    expect(nextFlashMs(5, false, () => 0)).toBe(flashStyle(false).minGapMs);
+    expect(flashGapMs(1, false, 0)).toBe(1000);
+    expect(flashGapMs(1, false, 1)).toBeCloseTo(1300);
+    expect(flashGapMs(0.25, false, 0.5)).toBeCloseTo(4000);
+    expect(flashGapMs(5, false, 0)).toBe(flashStyle(false).minGapMs);
   });
 
   it("keeps flashes slow, gentle and far apart in safe mode, and lightens the dark to make up", () => {
     const [normal, safe] = [flashStyle(false), flashStyle(true)];
-    expect(nextFlashMs(1, true, () => 0)).toBe(4000);
+    expect(flashGapMs(1, true, 0)).toBe(4000);
     expect(safe.rampMs).toBeGreaterThanOrEqual(10 * normal.rampMs);
     expect(safe.peak).toBeLessThan(normal.peak);
     expect(darkness(1, false)).toBe(1);
     expect(darkness(1, true)).toBeCloseTo(0.6);
+  });
+
+  it("flashes within a couple of seconds of a storm easing in, however faintly it began", () => {
+    const lightning: Lightning = { began: -Infinity, jitter: 0.5 };
+    const flashes: number[] = [];
+    // The storm eases from 0 to 0.8 over 2 s, then holds; one frame every 16 ms for 10 s
+    for (let now = 0; now < 10000; now += 16) {
+      const level = Math.min(0.8, (0.8 * now) / 2000);
+      lightningAt(lightning, { level, safe: false }, now, () => 0.5);
+      if (lightning.began === now) flashes.push(now);
+    }
+    const seen = flashes.filter((at) => at > 500);
+    expect(seen[0]).toBeLessThan(3000);
+    expect(seen.length).toBeGreaterThanOrEqual(6);
   });
 
   it("ramps a flash up, then fades it out", () => {
