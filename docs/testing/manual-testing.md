@@ -376,6 +376,23 @@ The rules demo's Effects stage has floating items to wave a hand into for the it
 - [ ] With the menu closed, the HUD covers no more of the game than Menu, Close challenge, To title and Full screen.
       The menu closes after Go, Reset or Debug. On a phone-width window, nothing runs off the screen.
 
+## Weather
+
+The rules demo's Weather stage steps through every type every 30 s: wait, or
+set the `every` shorter locally. Use a real person, with the camera on. See [weather](../weather.md).
+
+- [ ] **Band layering:** in rain or snow, walk from the front of the floor to the back. The weather falls in front of
+      you when you are further back than it, and behind you when you are nearer than it, with no pop as you cross a band.
+- [ ] **Fog holes follow:** in the fog of war phase, the clear patch stays round on the floor and follows you, and a
+      second person gets their own. With nobody in shot, the screen is fully covered.
+- [ ] **Smoke at the ankles:** in the smoke phase, it hides your ankles and shins but not your waist.
+- [ ] **Frame time under a blizzard:** in the blizzard phase on a target laptop, with `?showFps=true`, the frame time stays
+      under 16 ms. If not, note it in [outstanding issues](../outstanding-issues.md).
+- [ ] **Safe mode:** in the storm phase, **Menu**, **Reduce flashing: on** slows the lightning (4 s apart at least) and
+      lightens the dark at once, with no reload. Turn it off and they return. The landing page's checkbox agrees with it.
+- [ ] **Scene renderer picker:** at `/scene-renderer`, tick snow, set 1.0 and the extents to `fill`, and copy the JSON
+      into a scene's `weather`: it looks the same in the game.
+
 ## Running the automated browser suite
 
 The suite runs the real vision pipeline in Chromium against a fake webcam, so it needs no

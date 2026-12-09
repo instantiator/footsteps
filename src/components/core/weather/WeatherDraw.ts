@@ -25,26 +25,37 @@ export interface WeatherFrame {
   time: number;
 }
 
+/** A square sprite of a radial gradient through the given colour stops; null where canvases can't be drawn on. */
+const radialSprite = (size: number, stops: [number, string][]): HTMLCanvasElement | null => {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = size;
+  const context = sprite.getContext("2d");
+  if (!context) return null;
+  const middle = size / 2;
+  const gradient = context.createRadialGradient(middle, middle, 0, middle, middle, middle);
+  for (const [at, colour] of stops) gradient.addColorStop(at, colour);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  return sprite;
+};
+
 /** A soft glowing dot, drawn once per hue band and stamped for every spark. */
 const glowSprites = new Map<number, HTMLCanvasElement | null>();
 
 /** The glow sprite for a hue, rounded to 10°; null where canvases can't be drawn on. */
 const glowFor = (hue: number): HTMLCanvasElement | null => {
   const key = Math.round(hue / 10) * 10;
-  if (glowSprites.has(key)) return glowSprites.get(key) ?? null;
-  const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 32;
-  const context = sprite.getContext("2d");
-  if (context) {
-    const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
-    gradient.addColorStop(0, `hsla(${key}, 100%, 85%, 1)`);
-    gradient.addColorStop(0.25, `hsla(${key}, 100%, 60%, 0.6)`);
-    gradient.addColorStop(1, `hsla(${key}, 100%, 50%, 0)`);
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 32, 32);
+  if (!glowSprites.has(key)) {
+    glowSprites.set(
+      key,
+      radialSprite(32, [
+        [0, `hsla(${key}, 100%, 85%, 1)`],
+        [0.25, `hsla(${key}, 100%, 60%, 0.6)`],
+        [1, `hsla(${key}, 100%, 50%, 0)`],
+      ]),
+    );
   }
-  glowSprites.set(key, context ? sprite : null);
-  return context ? sprite : null;
+  return glowSprites.get(key) ?? null;
 };
 
 /** Rain streaks, from each drop's head back up the way it came. */
@@ -112,19 +123,13 @@ let puffSprite: HTMLCanvasElement | null | undefined;
 
 /** The puff sprite, drawn the first time it is needed. */
 const puffFor = (): HTMLCanvasElement | null => {
-  if (puffSprite !== undefined) return puffSprite;
-  const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 64;
-  const context = sprite.getContext("2d");
-  if (context) {
-    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, "rgba(190, 192, 196, 0.9)");
-    gradient.addColorStop(0.6, "rgba(170, 172, 178, 0.45)");
-    gradient.addColorStop(1, "rgba(160, 162, 168, 0)");
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 64, 64);
+  if (puffSprite === undefined) {
+    puffSprite = radialSprite(64, [
+      [0, "rgba(190, 192, 196, 0.9)"],
+      [0.6, "rgba(170, 172, 178, 0.45)"],
+      [1, "rgba(160, 162, 168, 0)"],
+    ]);
   }
-  puffSprite = context ? sprite : null;
   return puffSprite;
 };
 

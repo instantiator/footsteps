@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 31** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 36** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -287,3 +287,37 @@ ones.
 
 **Act when:** a game wants players to hold codes up in a scene played by mouse. Then open the camera for reading
 alone, without drawing players.
+
+## Weather's intensity tables are untuned on a real camera
+
+The numbers in `src/components/core/weather/WeatherProfiles.ts` (drop and flake rates, smoke heights, fog radii, flash
+timing) were set by eye on a mouse. How rain bands pass a real player, fog holes follow one, and smoke meets ankles is
+only checked by [the manual Weather checklist](testing/manual-testing.md#weather).
+
+**Act when:** the next camera session. Tune the tables and record the values kept.
+
+## Weather's canvas fill-rate cost is unmeasured on a laptop
+
+Weather in 2.5D draws on up to seven full-scene canvases, plus the overlay, every frame. A blizzard is the heaviest case.
+
+**Act when:** frame time exceeds 16 ms with weather on a target laptop. Then move drawing to an OffscreenCanvas in a
+worker, or use fewer bands.
+
+## Snow settles on the floor, not on items
+
+Flakes land and melt on the floor plane only; they don't settle on the tops of floor-placed items or players.
+
+**Act when:** a game asks for snow on items. Then give floor-placed items a top surface for flakes to land on.
+
+## The weather demo's indicator is dimmed by dark and storm
+
+The Weather stage's indicator is template content, which sits under the weather overlay, so `dark`, storm and fog dim it.
+
+**Act when:** a game needs HUD-like text readable in the dark. Then draw such text above the overlay, or exempt a
+`data-` marked layer from it.
+
+## The Scene renderer's preview restarts on every weather pick
+
+Ticking a type or moving an intensity slider rebuilds the scene, and fades the weather in again, as a rule edit does.
+
+**Act when:** designers find it disruptive. Then debounce the picks as the text editors are.

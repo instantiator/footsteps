@@ -1,7 +1,6 @@
 import { useMediaQuery } from "@uidotdev/usehooks";
 import {
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -25,7 +24,6 @@ import {
   floorCrop,
   sceneBox,
   sceneBoxOf,
-  viewportToFloor,
   type Corners,
   type FloorView,
 } from "../../camera/FloorGeometry";
@@ -49,11 +47,10 @@ import { usePlayerInteractions, type CameraRuleEvent, type CameraRuleTarget } fr
 import { footprintAt, footprintPoints, useMouseFeet, type FeetAt, type FootprintOf } from "./MouseFeetHook";
 import MouseFeetAvatar, { type DrawFeet } from "./MouseFeetAvatar";
 import { useFloorPlacement, useUnreachableWarnings } from "./FloorPlacement";
-import { usePositionVariables, type PublishedPositions } from "../../camera/PositionPublisher";
-import { PlayerRegistryContext } from "../../../providers/PlayerRegistryContext";
-import type { PlayerRegistry } from "../../camera/PlayerRegistry";
+import type { PublishedPositions } from "../../camera/PositionPublisher";
 import type { Point } from "../../../vision/VisionTypes";
 import LoadingBar from "./LoadingBar";
+import { usePositionReports } from "./PositionReports";
 import { useSafeMotion } from "../Photosensitivity";
 import { DEFAULT_TRANSITION, safeTransition } from "./SceneTransitions";
 import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
@@ -405,69 +402,6 @@ function useDebugPlayers(handlePlayers: SceneProps["handlePlayers"], debug: bool
     [handlePlayers, debug],
   );
   return { debugPlayers, onPlayers };
-}
-
-/** Each camera player's position, by their number; players with no number or position have none. */
-const numberedPositions = (players: PlayerFrame[], registry: PlayerRegistry): Map<number, Point> =>
-  new Map(
-    players.flatMap(({ id, position }) => {
-      const number = registry.numberOf(id);
-      return isDefined(number) && position !== null ? [[number, position] as const] : [];
-    }),
-  );
-
-/**
- * Publishes players' positions to rules and templates: the camera's players from each frame, or the mouse as
- * player 1's feet, in floor coordinates in a 2.5D scene and % of the viewport in a 2D one.
- * @returns the camera frame handler, which also publishes, and the feet's position handler
- */
-function usePositionReports(
-  viewportRef: RefObject<HTMLElement | null>,
-  {
-    handlePlayers,
-    floor,
-    publish,
-  }: Pick<SceneProps, "handlePlayers" | "floor"> & {
-    publish: GameLayersLayoutProps["onPlayerPositions"];
-  },
-) {
-  const publishPositions = usePositionVariables(publish);
-  // The latest positions, every frame, for the weather to clear fog around
-  const latest = useRef<ReadonlyMap<number, Point>>(new Map());
-  const report = useCallback(
-    (positions: Map<number, Point>) => {
-      latest.current = positions;
-      publishPositions(positions);
-    },
-    [publishPositions],
-  );
-  const registry = useContext(PlayerRegistryContext);
-  const floorRef = useRef(floor);
-  useEffect(() => {
-    floorRef.current = floor;
-  }, [floor]);
-
-  const onCameraPlayers = useCallback(
-    (players: PlayerFrame[], timestamp: number) => {
-      handlePlayers(players, timestamp);
-      report(numberedPositions(players, registry));
-    },
-    [handlePlayers, report, registry],
-  );
-  const onFeet = useCallback(
-    (feet: FeetAt | null) => {
-      // A jump's position stays held at its take-off until it lands
-      if (feet?.airborne === true) return;
-      const rect = viewportRef.current?.getBoundingClientRect();
-      if (feet === null || !rect || rect.width === 0 || rect.height === 0) return report(new Map());
-      const { point } = feet;
-      const at = { x: (point.x - rect.left) / rect.width, y: (point.y - rect.top) / rect.height };
-      const view = floorRef.current;
-      report(new Map([[1, view ? viewportToFloor(view, at) : { x: 100 * at.x, y: 100 * at.y }]]));
-    },
-    [viewportRef, report],
-  );
-  return { onCameraPlayers, onFeet, clear: useCallback(() => report(new Map()), [report]), latest };
 }
 
 /** What players do and where they are, for {@link usePlayerInput}. */

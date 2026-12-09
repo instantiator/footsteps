@@ -32,12 +32,15 @@ export interface SceneWalls {
 /** The area 2D weather covers: the whole scene, with the floor taken as its bottom 8%. */
 export const SCENE_AREA_2D: WeatherArea = { left: 0, back: 92, right: 100, front: 100 };
 
-/** How far one side reaches out from the floor, from its keyword or number, or the wall that side by default. */
-const reach = (value: number | string | undefined, wall: number | undefined, fallback: number): number => {
+/**
+ * How far one side reaches out from the floor, from its keyword or number, or the wall that side by default. With no
+ * wall, a side is open: it reaches the screen's edge, or the horizon at the rear.
+ */
+const reach = (value: number | string | undefined, wall: number | undefined, open: number): number => {
   if (typeof value === "number") return value;
   if (value === "fill") return Infinity;
-  if (value === "horizon") return fallback;
-  return wall ?? fallback;
+  if (value === "horizon" || wall === undefined) return open;
+  return wall;
 };
 
 /**

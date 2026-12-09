@@ -59,6 +59,9 @@ same translucent style as the home-page tiles, in two columns that each scroll i
   the preview (under it on a narrow screen), **Reset** saves the default floor for that configuration, **Clear**
   forgets it, and **Calibrate** calibrates it.
 
+An **Accessibility** panel has **Reduce flashing (photosensitivity)**, which softens and slows flashes such as lightning for
+every game in this browser ([safe mode](weather.md#safe-mode-and-the-photosensitivity-flag)).
+
 The bar along the bottom has:
 
 - **Back to games**, on the far left, which returns to the home page's list of games.
@@ -172,6 +175,7 @@ bars. Menu opens a panel below it, which closes again after any of its actions:
 | **Go to** and **Go**             | Goes to the catalogue of games, the game's landing page, its title screen and stages overview (if it has them), or any stage or challenge. Completed (✓) and locked (🔒) stages and challenges can't be picked.                                                 |
 | **Reset** and **Reset**          | Lists each solved challenge (✓), and makes the picked one playable again. Disabled while nothing is solved.                                                                                                                                                     |
 | **Debug on / Debug off**         | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                                                                |
+| **Reduce flashing: on / off**    | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                             |
 | **Player size**, **Motion gain** | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved. |
 | **Skip resets on / off**         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                       |
 | **Reset play-test settings**     | Returns the debug aids, skip resets, player size and motion gain to what the game started with.                                                                                                                                                                 |
