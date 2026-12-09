@@ -496,7 +496,7 @@
           "url": "https://commons.wikimedia.org/wiki/File:Climate_Resilience_through_Knowledge_-_Lightning_Talk_-_Wikimania_Day_3_-_Nairobi.webm"
         }
       ],
-      "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css", "qr-css"],
+      "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css", "qr-css", "weather-css"],
       "resetScenes": {
         "start": {
           "showOn": "every-show",
@@ -535,6 +535,7 @@
         "ndc-css": { "type": "local", "target": "games/rules-demo/demo-no-camera/demo-no-camera.css" },
         "videos-css": { "type": "local", "target": "games/rules-demo/videos/videos.css" },
         "qr-css": { "type": "local", "target": "games/rules-demo/qr/qr.css" },
+        "weather-css": { "type": "local", "target": "games/rules-demo/weather/weather.css" },
         "video-screen": {
           "type": "local",
           "target": "games/rules-demo/videos/screen.mp4",
@@ -590,7 +591,8 @@
                 "doors": "Pick a door",
                 "rings": "Ring collection",
                 "videos": "Videos",
-                "qr": "QR codes"
+                "qr": "QR codes",
+                "weather": "Weather"
               }
             },
             "initialState": { "leftLit": false, "rightLit": false },
@@ -682,6 +684,11 @@
               {
                 "on": { "interact": ["hand-enter"], "target": "#stage-link-qr", "threshold": 0.5, "holdMs": 500 },
                 "do": [{ "enterStage": "qr" }]
+              },
+              { "on": { "interact": ["click"], "target": "#stage-link-weather" }, "do": [{ "enterStage": "weather" }] },
+              {
+                "on": { "interact": ["hand-enter"], "target": "#stage-link-weather", "threshold": 0.5, "holdMs": 500 },
+                "do": [{ "enterStage": "weather" }]
               }
             ],
             "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/stages.html" },
@@ -2242,6 +2249,109 @@
                       }
                     ],
                     "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/qr/qr.html" },
+                    "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "weather",
+          "challenges": [
+            {
+              "id": "weather-cycle",
+              "solution": { "answers": [] },
+              "scenes": [
+                {
+                  "purpose": "challenge-in-progress",
+                  "avatar": { "mode": "camera", "fallback": "mouse-feet" },
+                  "resetScene": "start",
+                  "component": {
+                    "type": "template",
+                    "data": {},
+                    "initialState": { "phase": 0, "label": "Clear" },
+                    "resetStateOnShow": true,
+                    "rules": [
+                      {
+                        "on": { "every": 30000 },
+                        "do": [{ "set": { "phase": "if state.phase >= 8 then 0 else state.phase + 1" } }]
+                      },
+                      {
+                        "on": { "when": "state.phase == 0" },
+                        "do": [{ "clearWeather": true }, { "set": { "label": "\"Clear\"" } }]
+                      },
+                      {
+                        "on": { "when": "state.phase == 1" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "dark", "intensity": 0.7 } },
+                          { "set": { "label": "\"Dark\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 2" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "rain", "intensity": 0.5 } },
+                          { "set": { "label": "\"Rain\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 3" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "snow", "intensity": 0.5 } },
+                          { "set": { "label": "\"Snow\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 4" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "snow", "intensity": 1 } },
+                          { "set": { "label": "\"Blizzard\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 5" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "fog", "intensity": 0.5 } },
+                          { "set": { "label": "\"Fog of war\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 6" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "smoke", "intensity": 0.7 } },
+                          { "set": { "label": "\"Smoke\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 7" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "rain", "intensity": 0.8 } },
+                          { "startWeather": { "type": "dark", "intensity": 0.6 } },
+                          { "startWeather": { "type": "stormy", "intensity": 0.8 } },
+                          { "set": { "label": "\"Storm\"" } }
+                        ]
+                      },
+                      {
+                        "on": { "when": "state.phase == 8" },
+                        "do": [
+                          { "clearWeather": true },
+                          { "startWeather": { "type": "sparks", "intensity": 0.6 } },
+                          { "set": { "label": "\"Sparks\"" } }
+                        ]
+                      }
+                    ],
+                    "foregroundTemplate": {
+                      "sourceType": "relative",
+                      "templateSource": "games/rules-demo/weather/weather.html"
+                    },
                     "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
                   }
                 }
