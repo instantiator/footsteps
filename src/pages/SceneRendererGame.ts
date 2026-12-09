@@ -1,6 +1,7 @@
 import { compileGameRules } from "../components/core/logic/GameRuleCompile";
 import type { GameId } from "../entities/data/GameData";
 import type { GameRule } from "../entities/data/scenes/GameSceneData";
+import type { GameWeatherData } from "../entities/data/scenes/GameWeatherData";
 import type { GameRepository } from "../entities/GameRepository";
 import courtyard from "../../docs/tutorials/samples/courtyard.html?raw";
 
@@ -22,6 +23,8 @@ export interface SceneRules {
 interface SceneOptions extends SceneRules {
   /** Plays by camera where there is one, falling back to the mouse as feet. */
   camera?: boolean;
+  /** The weather in the scene. */
+  weather?: GameWeatherData[];
 }
 
 /**
@@ -31,7 +34,7 @@ interface SceneOptions extends SceneRules {
  */
 export const sceneRendererRepository = (
   html: string,
-  { rules, initialState, camera = false }: SceneOptions = {},
+  { rules, initialState, camera = false, weather }: SceneOptions = {},
 ): GameRepository => ({
   games: {
     [SCENE_RENDERER_GAME_ID]: {
@@ -44,6 +47,7 @@ export const sceneRendererRepository = (
       scenes: [
         {
           purpose: "game-overview-stages",
+          weather,
           component: {
             type: "template",
             data: {},
