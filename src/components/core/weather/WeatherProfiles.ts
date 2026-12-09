@@ -138,12 +138,16 @@ const SAFE_FLASH: FlashStyle = { minGapMs: 4000, rampMs: 600, fadeMs: 900, peak:
 /** How lightning flashes, in or out of safe mode. */
 export const flashStyle = (safe: boolean): FlashStyle => (safe ? SAFE_FLASH : FLASH);
 
+/** The average wait between flashes at intensity 1, beyond the least gap, in milliseconds. */
+const FLASH_WAIT_MS = 2500;
+
 /**
- * How long from one flash to the next: about 1 s at intensity 1, longer as it drops, give or take 30% by `jitter` (from 0
- * to 1), and never under the style's least gap.
+ * How long from one flash to the next: the style's least gap, then a wait drawn from `jitter` (0 to 1) as storms do,
+ * mostly short with now and then a long lull, averaging 2.5 s at intensity 1 and longer as it drops, and at most three
+ * times its average.
  */
 export const flashGapMs = (intensity: number, safe: boolean, jitter: number): number =>
-  Math.max(flashStyle(safe).minGapMs, (1000 / Math.max(intensity, 0.01)) * (0.7 + 0.6 * jitter));
+  flashStyle(safe).minGapMs + (FLASH_WAIT_MS / Math.max(intensity, 0.01)) * -Math.log(1 - Math.min(jitter, 0.95));
 
 /** How bright a flash is `ms` after it began, from 0 to 1: up over the ramp, then down over the fade. */
 export const flashAt = (ms: number, { rampMs, fadeMs }: FlashStyle): number => {
