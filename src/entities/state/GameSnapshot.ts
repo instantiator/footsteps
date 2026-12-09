@@ -1,6 +1,8 @@
 import type { PlayerCounts } from "../../components/camera/PlayerRegistry";
 import type { PublishedPositions } from "../../components/camera/PositionPublisher";
+import { weatherLevels } from "../../components/core/logic/WeatherSettings";
 import type { GameId } from "../data/GameData";
+import type { GameWeatherType } from "../data/scenes/GameWeatherData";
 import type { GameState, PublishedQr, VideoState } from "./GameState";
 import type { GameStageAvailabilityState, GameStageCompletionState } from "./GameStageState";
 
@@ -38,6 +40,8 @@ export interface GameSnapshot {
   videos: Record<string, VideoState>;
   /** The QR codes the camera can see, in % of the scene box: `qr.count`, `qr.texts`, `qr.corners`; see `docs/game-data.md`. */
   qr: PublishedQr;
+  /** The weather on screen, by type: 0 when off, otherwise its intensity (0–1). */
+  weather: Record<GameWeatherType, number>;
 }
 
 /**
@@ -111,4 +115,5 @@ export const toGameSnapshot = (gameId: GameId, state: GameState): GameSnapshot =
   },
   videos: state.session.videos,
   qr: state.session.qr,
+  weather: weatherLevels(state),
 });

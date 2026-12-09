@@ -30,6 +30,7 @@ import { avatarOver, declaredChoice } from "./AvatarModeUtils";
 import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } from "./GameRuleUtils";
 import { renamedKeyProblems } from "./RenamedKeys";
 import { checkQrTrigger } from "./QrRuleCompile";
+import { checkSceneWeather, weatherActionProblem } from "./WeatherRuleCompile";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
 import { EVENT_TARGET, isMediaAction } from "./RuleActions";
 import { checkChunksAre2D, checkOneCameraPerChunk, declaredSceneMode } from "./ChunkChecks";
@@ -39,7 +40,7 @@ const CHALLENGE_ACTIONS = ["completeChallenge", "answer", "resetChallenge"] as c
 
 /** A scene to check, with a readable path to it for error messages. */
 interface SceneToCompile {
-  scene: Pick<GameSceneBase, "component" | "avatar" | "resetScene">;
+  scene: Pick<GameSceneBase, "component" | "avatar" | "resetScene" | "weather">;
   path: string;
   isChallenge: boolean;
   /** Whether it is a reset scene, where `finishReset` can be used. */
@@ -239,7 +240,7 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
   if ("enterStage" in action && !gameData.stages.some((stage) => stage.id === action.enterStage)) {
     return `there is no stage "${action.enterStage}"`;
   }
-  return contentProblem(action, gameData);
+  return weatherActionProblem(action) ?? contentProblem(action, gameData);
 };
 
 /** Why a sound, reward, effect, or video or resource action can't be carried out, or undefined if it can. */
@@ -379,6 +380,7 @@ export const compileGameRules = (authored: GameData): GameExpressions => {
   const expressions = new Map<string, GameExpression>();
   const scenes = allScenes(gameData);
   for (const target of scenes) {
+    checkSceneWeather(target.scene.weather, target.path);
     (target.scene.component.rules ?? []).forEach((rule, r) => {
       for (const [source, where] of ruleSources(rule, `${target.path} › rules[${r}]`, target, gameData)) {
         if (!expressions.has(source)) expressions.set(source, compileGameExpression(source, where));

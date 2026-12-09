@@ -32,6 +32,7 @@ import {
 } from "./GameExpressionUtils";
 import { completeChallenge, resetChallenge, sceneRun, startSceneRuns, validateAnswer } from "./GameStateUtils";
 import { getSceneState, type ShownScene } from "./RenderDataUtils";
+import { applyWeatherAction, isWeatherAction, type WeatherAction } from "./WeatherActions";
 
 /** Every expression in a game's rules, compiled once when the game loads, by source text. */
 export type GameExpressions = ReadonlyMap<string, GameExpression>;
@@ -300,6 +301,7 @@ export type ImmediateAction = Exclude<
 /** Applies one action that happens at once, to the game or (for finishing a reset scene) to the session. */
 export const applyAction = (run: RuleRun, state: GameState, action: ImmediateAction, where: string): GameState => {
   if ("finishReset" in action) return finishReset(state, run.scene.scope);
+  if (isWeatherAction(action)) return applyWeather(run, state, action, where);
   return applyGameAction(run, state, action, where);
 };
 
@@ -307,7 +309,7 @@ export const applyAction = (run: RuleRun, state: GameState, action: ImmediateAct
 const applyGameAction = (
   run: RuleRun,
   state: GameState,
-  action: Exclude<ImmediateAction, GameFinishResetAction>,
+  action: Exclude<ImmediateAction, GameFinishResetAction | WeatherAction>,
   where: string,
 ): GameState => {
   const { scope, stageId, challengeId } = run.scene;
@@ -326,4 +328,17 @@ const applyGameAction = (
     return { ...state, session: { ...state.session, qrScanning } };
   }
   return enterStage(state, action.enterStage) ?? state;
+};
+
+/** Records a weather action in the session, working out a started weather's intensity now. */
+const applyWeather = (run: RuleRun, state: GameState, action: WeatherAction, where: string): GameState => {
+  if (!("startWeather" in action)) return applyWeatherAction(state, run.scene.scope, action);
+  const { intensity } = action.startWeather;
+  const level =
+    typeof intensity === "string" ? evaluate(run, state, intensity, `${where}.startWeather.intensity`) : intensity;
+  if (typeof level === "number" && !Number.isNaN(level)) {
+    return applyWeatherAction(state, run.scene.scope, action, _.clamp(level, 0, 1));
+  }
+  console.error(`${where}.startWeather.intensity: must be a number from 0 to 1, not ${String(level)}`);
+  return state;
 };

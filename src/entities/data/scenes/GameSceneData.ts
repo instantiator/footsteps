@@ -4,6 +4,12 @@ import type { GameTransitionData } from "./GameTransitionData";
 import type { GameTrigger } from "./GameTriggerData";
 import type { GameMediaAction } from "./GameVideoData";
 import type { GameQrData, GameQrScanningAction } from "./GameQrData";
+import type {
+  GameClearWeatherAction,
+  GameStartWeatherAction,
+  GameStopWeatherAction,
+  GameWeatherData,
+} from "./GameWeatherData";
 import type { GameRewardData } from "../GameData";
 import type { GameStageId } from "../GameStageData";
 import type { GameSceneDialogComponentData } from "./GameSceneDialogComponentData";
@@ -93,6 +99,8 @@ export interface GameSceneBase {
   transition?: GameTransitionData;
   /** Whether and how this scene reads QR codes held up to the camera. Settings other than `enabled` add to broader scenes'. */
   qr?: GameQrData;
+  /** Weather in this scene, from the start: one entry per type, the narrowest scene's over broader scenes'. */
+  weather?: GameWeatherData[];
   /**
    * Shown in this scene's place first, to help the player get ready for it, until one of its rules finishes it: the
    * scene itself, or the name of one of the game's `resetScenes`.
@@ -291,6 +299,9 @@ export type GameAction =
   | GameEnterStageAction
   | GameRaiseAction
   | GameQrScanningAction
+  | GameStartWeatherAction
+  | GameStopWeatherAction
+  | GameClearWeatherAction
   | GameSeriesAction
   | GameParallelAction
   | GameSpawnAction

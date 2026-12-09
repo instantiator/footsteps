@@ -17,6 +17,7 @@ import type { GameData } from "../data/GameData";
 import type { GameChallengeId } from "../data/GameChallengeData";
 import type { GameStageId } from "../data/GameStageData";
 import type { GameStageState } from "./GameStageState";
+import type { GameWeatherType, ResolvedWeather } from "../data/scenes/GameWeatherData";
 import type { ScreenCorners } from "../../vision/qr/QrGeometry";
 import type { Point } from "../../vision/VisionTypes";
 
@@ -159,6 +160,18 @@ export interface QrScanningOverride {
   on: boolean;
 }
 
+/** What a scene's weather actions have done to its weather, for the run of the scene they were made in. */
+export interface WeatherOverride {
+  /** The scene's run when they were made. */
+  run: number;
+  /** Whether `clearWeather` was used, and the milliseconds it takes to fade; the scene's declared weather is gone. */
+  clearedFadeMs?: number;
+  /** The types `stopWeather` has stopped, with the milliseconds each takes to fade. */
+  stopped: Partial<Record<GameWeatherType, number>>;
+  /** The weather `startWeather` has started, by type, over the scene's declared weather. */
+  started: Partial<Record<GameWeatherType, ResolvedWeather>>;
+}
+
 /** No QR codes. */
 export const NO_QR: PublishedQr = { count: 0, csv: "", texts: [], corners: [], screenCorners: [] };
 
@@ -186,6 +199,8 @@ export interface GameSession {
   qr: PublishedQr;
   /** Scenes whose `qrScanning` action has turned reading QR codes on or off, until the scene next starts (`run`). */
   qrScanning: Record<SceneScope, QrScanningOverride>;
+  /** What scenes' weather actions have done to their weather, until the scene next starts (`run`). */
+  weather: Record<SceneScope, WeatherOverride>;
   /** The id the next queued effect or delayed action gets. */
   nextEffectId: number;
   /**
@@ -220,6 +235,7 @@ export const newGameSession = (): GameSession => ({
   videos: {},
   qr: NO_QR,
   qrScanning: {},
+  weather: {},
   nextEffectId: 1,
   sceneRuns: {},
   firedRules: [],
