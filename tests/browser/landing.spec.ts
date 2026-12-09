@@ -137,3 +137,18 @@ test("shows a friendly page, with its details folded away, for an address with n
   await page.getByText("Details, for reporting the problem").click();
   await expect(page.locator("pre")).toContainText("Response: 404");
 });
+
+test("keeps the reduce flashing setting across a reload", async ({ page }) => {
+  await seedCalibration(page);
+  await page.goto("/game/magic-trifle");
+  const reduce = page.getByRole("checkbox", { name: "Reduce flashing (photosensitivity)" });
+  await expect(reduce).not.toBeChecked();
+  await reduce.check();
+
+  await page.reload();
+  await expect(reduce).toBeChecked();
+
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("button", { name: "Reduce flashing: on" })).toHaveAttribute("aria-pressed", "true");
+});

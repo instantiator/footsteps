@@ -170,6 +170,7 @@ describe("ItemEffects", () => {
   const run = (extra: Partial<EffectRun> = {}): EffectRun => ({
     onEnd: vi.fn(),
     reducedMotion: false,
+    safeMotion: false,
     find: () => undefined,
     ...extra,
   });

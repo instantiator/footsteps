@@ -127,6 +127,7 @@ describe("PlayerEffects", () => {
     event: { ...NO_EVENT, player: 1 },
     where: "rule",
     reducedMotion: false,
+    safeMotion: false,
     find: () => undefined,
     onEnd: vi.fn(),
     ...extra,
@@ -253,7 +254,7 @@ describe("PlayerEffects", () => {
 
     it("jumps to its end for players who prefer reduced motion, with the same state", () => {
       const { players, ids, effects } = withPlayers(1);
-      effects.play(fall, run({ reducedMotion: true }));
+      effects.play(fall, run({ reducedMotion: true, safeMotion: true }));
       expect(optionsOf(0)).toMatchObject({ duration: 0, fill: "forwards" });
       finishLast();
       expect(players.stateOf(ids[0])).toBe("removed");
@@ -521,7 +522,7 @@ describe("PlayerEffects", () => {
 
     it("holds still for players who prefer reduced motion", () => {
       const { players, ids, effects } = withPlayers(1);
-      effects.play({ effect: "player-static" }, run({ reducedMotion: true }));
+      effects.play({ effect: "player-static" }, run({ reducedMotion: true, safeMotion: true }));
       expect(look(players, ids[0])?.still).toBe(true);
     });
 

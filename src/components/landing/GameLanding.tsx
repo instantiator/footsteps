@@ -8,6 +8,7 @@ import { isDefined } from "../../util/ObjectUtils";
 import { loadCameraChoice, sizeOf } from "../camera/CameraChoice";
 import { cameraKeyOf } from "../camera/FloorCalibration";
 import GameStylesheets from "../core/GameStylesheets";
+import { usePhotosensitive } from "../core/Photosensitivity";
 import { gameQrCodes } from "../core/logic/GameQrCodes";
 import { calibrationNeeded, gameCameraRequirement, gameUsesFloor } from "../core/logic/GamePermissionUtils";
 import "./GamePanel.css";
@@ -100,6 +101,21 @@ function CameraPanel(props: ComponentProps<typeof CameraPicker>) {
   );
 }
 
+/** The player's accessibility settings, in their own panel. */
+function AccessibilityPanel() {
+  const [photosensitive, setPhotosensitive] = usePhotosensitive();
+  return (
+    <section className="game-panel game-landing-panel" aria-labelledby="accessibility-settings">
+      <h2 id="accessibility-settings">Accessibility</h2>
+      <label>
+        <input type="checkbox" checked={photosensitive} onChange={(event) => setPhotosensitive(event.target.checked)} />{" "}
+        Reduce flashing (photosensitivity)
+      </label>
+      <p>Softens and slows flashes such as lightning, and lightens darkness to make up for them.</p>
+    </section>
+  );
+}
+
 /**
  * Whether the camera is ready to play: granted where it's required, and calibrated where the game uses the floor, unless
  * the player plays without it. What's still needed is given as warnings for the preview.
@@ -153,23 +169,24 @@ export default function GameLanding() {
           <p>{gameData.description}</p>
           <LandingNotices />
         </div>
-        {permissions.length > 0 && (
-          <div className="game-landing-side">
+        <div className="game-landing-side">
+          {permissions.length > 0 && (
             <GamePermissionPanel permissions={permissions} states={states} granting={granting} onGrant={grant} />
-            {cameraRequirement && (
-              <CameraPanel
-                granted={cameraGranted}
-                calibrateTo={gameUsesFloor(gameData) ? `/game/${gameId}/calibrate` : undefined}
-                onCameraChange={readiness.setCamera}
-                onCalibrationChange={readiness.calibrationChanged}
-                noCamera={
-                  cameraRequirement === "enabled" ? { checked: noCamera, onChange: readiness.setNoCamera } : undefined
-                }
-                warnings={readiness.warnings}
-              />
-            )}
-          </div>
-        )}
+          )}
+          <AccessibilityPanel />
+          {permissions.length > 0 && cameraRequirement && (
+            <CameraPanel
+              granted={cameraGranted}
+              calibrateTo={gameUsesFloor(gameData) ? `/game/${gameId}/calibrate` : undefined}
+              onCameraChange={readiness.setCamera}
+              onCalibrationChange={readiness.calibrationChanged}
+              noCamera={
+                cameraRequirement === "enabled" ? { checked: noCamera, onChange: readiness.setNoCamera } : undefined
+              }
+              warnings={readiness.warnings}
+            />
+          )}
+        </div>
       </div>
       <ActionBar
         planCamera={readiness.planCamera}

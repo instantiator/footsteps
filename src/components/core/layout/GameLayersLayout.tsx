@@ -54,7 +54,8 @@ import { PlayerRegistryContext } from "../../../providers/PlayerRegistryContext"
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import type { Point } from "../../../vision/VisionTypes";
 import LoadingBar from "./LoadingBar";
-import { DEFAULT_TRANSITION } from "./SceneTransitions";
+import { useSafeMotion } from "../Photosensitivity";
+import { DEFAULT_TRANSITION, safeTransition } from "./SceneTransitions";
 import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
 import useSceneTransition, { type SceneTransition, type ViewportTarget } from "./useSceneTransition";
 import QrLayer from "./QrLayer";
@@ -570,11 +571,15 @@ const useCameraSetup = () => {
  * What a scene change waits for, and how it plays: a white fade unless the scenes say otherwise, and at once for
  * players who prefer reduced motion.
  */
-const useChangeOptions = (loading: GameLayersLayoutProps["loading"], transition: GameTransitionData | undefined) => ({
-  ready: loading?.ready ?? true,
-  transition: { ...DEFAULT_TRANSITION, ...transition },
-  reducedMotion: useMediaQuery("(prefers-reduced-motion: reduce)"),
-});
+const useChangeOptions = (loading: GameLayersLayoutProps["loading"], transition: GameTransitionData | undefined) => {
+  const safeMotion = useSafeMotion();
+  const resolved = { ...DEFAULT_TRANSITION, ...transition };
+  return {
+    ready: loading?.ready ?? true,
+    transition: safeMotion ? safeTransition(resolved) : resolved,
+    reducedMotion: useMediaQuery("(prefers-reduced-motion: reduce)"),
+  };
+};
 
 /** Stacks the game's scene layers, the optional camera character, debug overlay, and HUD, and runs mouse-feet input. */
 export default function GameLayersLayout({
