@@ -1,9 +1,12 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CORNERS, cropPlacement, floorCrop } from "../src/components/camera/FloorGeometry";
 import { depthZIndex, UNSORTED_PLAYER_Z_INDEX } from "../src/components/camera/PlayerPosition";
+import { readSafeMotion } from "../src/components/core/Photosensitivity";
 import WeatherLayer from "../src/components/core/weather/WeatherLayer";
+import WeatherOverlay from "../src/components/core/weather/WeatherOverlay";
 import { easeLevels, noLevels, type ShownWeather } from "../src/components/core/weather/WeatherLayers";
+import { darkness } from "../src/components/core/weather/WeatherProfiles";
 
 const floor = { corners: DEFAULT_CORNERS, crop: cropPlacement(floorCrop(DEFAULT_CORNERS), false), mirrored: false };
 const rain: ShownWeather = new Map([["rain", { intensity: 0.5, fadeMs: 1000 }]]);
@@ -49,5 +52,22 @@ describe("the weather layer", () => {
     easeLevels(levels, new Map(), 500);
     expect(levels.rain).toBeCloseTo(0);
     expect(levels.snow).toBe(0);
+  });
+});
+
+describe("the weather overlay", () => {
+  const players = { current: new Map() };
+  const overlay = (weather: ShownWeather) =>
+    render(<WeatherOverlay weather={weather} floor={floor} players={players} pointerIsPlayer={false} />).container;
+
+  it("shows nothing for weather it doesn't draw", () => {
+    expect(overlay(rain).querySelector(".weatherOverlay")).toBeNull();
+  });
+
+  it("darkens the scene to the dark's intensity, lightened in safe mode", async () => {
+    const container = overlay(new Map([["dark", { intensity: 0.7, fadeMs: 1 }]]));
+    const dark = container.querySelector<HTMLDivElement>(".weatherDark");
+    expect(container.querySelector("canvas.weatherOverlay")).not.toBeNull();
+    await waitFor(() => expect(Number(dark?.style.opacity)).toBeCloseTo(darkness(0.7, readSafeMotion())));
   });
 });

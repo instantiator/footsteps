@@ -77,6 +77,27 @@
   pointer-events: none;
 }
 
+/* Weather over the whole scene, players included, just above the depth stack: fog of war, darkness, a lightning flash */
+.weatherOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.weatherDark {
+  background: #000;
+  opacity: 0;
+}
+
+.weatherFlash {
+  background: #f4f6ff;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
 /* z-index only applies to positioned elements; :where() keeps this from overriding an author's own position */
 :where([data-floor-y]) {
   position: relative;

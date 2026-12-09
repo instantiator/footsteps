@@ -62,6 +62,7 @@ import QrLayer from "./QrLayer";
 import { useQrScanning, useTypedCodes, type SceneQr } from "./QrScanning";
 import type { ResolvedQr } from "../logic/QrSettings";
 import WeatherLayer from "../weather/WeatherLayer";
+import WeatherOverlay from "../weather/WeatherOverlay";
 import type { ShownWeather } from "../weather/WeatherLayers";
 
 /** Props for {@link GameLayersLayout}. */
@@ -219,6 +220,8 @@ interface SceneProps {
   floor: FloorView | undefined;
   /** The weather the scenes shown ask for. */
   weather: ShownWeather;
+  /** Where each player stands, every frame: floor points in 2.5D, scene percentages in 2D. */
+  playersAt: RefObject<ReadonlyMap<number, Point>>;
   /** In `mouse-feet` mode, how the pointer's feet look, and where the avatar puts its draw function. */
   feet: { look: ResolvedFeet; drawRef: RefObject<DrawFeet | null> } | undefined;
   /** How the scenes shown read QR codes, and where the codes go. */
@@ -314,9 +317,33 @@ function DepthStack({
   );
 }
 
+/**
+ * The weather over the whole scene, once the scene shows; the pointer stands in for the player when neither the
+ * camera nor feet do.
+ */
+function SceneWeather({
+  shown,
+  scene,
+  weather,
+  floor,
+  feet,
+  playersAt,
+}: Pick<SceneProps, "scene" | "weather" | "floor" | "feet" | "playersAt"> & { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    <WeatherOverlay
+      weather={weather}
+      floor={floor}
+      players={playersAt}
+      pointerIsPlayer={!scene.camera.enabled && !feet}
+    />
+  );
+}
+
 /** The scene and camera layers, grouped so a scene change can fade them together. */
 function Scene(props: SceneProps) {
-  const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, ...depth } = props;
+  const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, playersAt, ...depth } =
+    props;
   const { mirror, debug } = depth;
   const typed = useTypedCodes(qr, scene.camera.enabled, depth.floor);
   const codes = useQrScanning(media.video, {
@@ -336,6 +363,7 @@ function Scene(props: SceneProps) {
     >
       {show && <LowerSceneLayers layers={scene.layers} />}
       {show && <DepthStack scene={scene} media={media} {...depth} />}
+      <SceneWeather shown={show} scene={scene} playersAt={playersAt} {...depth} />
       <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
@@ -403,7 +431,16 @@ function usePositionReports(
     publish: GameLayersLayoutProps["onPlayerPositions"];
   },
 ) {
-  const report = usePositionVariables(publish);
+  const publishPositions = usePositionVariables(publish);
+  // The latest positions, every frame, for the weather to clear fog around
+  const latest = useRef<ReadonlyMap<number, Point>>(new Map());
+  const report = useCallback(
+    (positions: Map<number, Point>) => {
+      latest.current = positions;
+      publishPositions(positions);
+    },
+    [publishPositions],
+  );
   const registry = useContext(PlayerRegistryContext);
   const floorRef = useRef(floor);
   useEffect(() => {
@@ -430,7 +467,7 @@ function usePositionReports(
     },
     [viewportRef, report],
   );
-  return { onCameraPlayers, onFeet, clear: useCallback(() => report(new Map()), [report]) };
+  return { onCameraPlayers, onFeet, clear: useCallback(() => report(new Map()), [report]), latest };
 }
 
 /** What players do and where they are, for {@link usePlayerInput}. */
@@ -450,7 +487,7 @@ interface PlayerInputProps extends Pick<SceneProps, "scene" | "mirror" | "floor"
 function usePlayerInput(
   viewportRef: RefObject<HTMLElement | null>,
   props: PlayerInputProps,
-): Pick<SceneProps, "canvasRef" | "debugPlayers" | "handlePlayers" | "feet"> {
+): Pick<SceneProps, "canvasRef" | "debugPlayers" | "handlePlayers" | "feet" | "playersAt"> {
   const { scene, mirror, feet: look, floor, debug, rules } = props;
   const mouseFeet = isDefined(look);
   const { canvasRef, handlePlayers } = usePlayerInteractions(
@@ -489,7 +526,7 @@ function usePlayerInput(
   useEffect(() => clear(), [mouseFeet, scene.camera.enabled, clear]);
   useUnreachableWarnings(viewportRef, { view: floor, rules: rules.cameraRules, debug: debug === true });
   const feet = isDefined(look) ? { look, drawRef: drawFeetRef } : undefined;
-  return { canvasRef, debugPlayers, handlePlayers: onPlayers, feet };
+  return { canvasRef, debugPlayers, handlePlayers: onPlayers, feet, playersAt: positions.latest };
 }
 
 /** The game viewport's ref, and ways to measure it and its container. */

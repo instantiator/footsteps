@@ -5,21 +5,23 @@ import { useSafeMotion } from "../Photosensitivity";
 import { drawWeather } from "./WeatherDraw";
 import { wallsIn, type SceneWalls } from "./WeatherExtent";
 import {
+  anyWeather,
   easeLevels,
   fieldsFor,
+  frameStep,
   layerOf,
   noLevels,
   weatherZIndexes,
+  useFloorScale,
   type ShownWeather,
   type WeatherLevels,
 } from "./WeatherLayers";
+import { smokeHeight2D, smokeMetres } from "./WeatherProfiles";
+import type { FloorScale } from "../../camera/FloorSize";
 import { newSimulation, step, type Particle, type WeatherSimulation } from "./WeatherParticles";
 
 /** How often the scene's walls are looked up again, as templates can change, in milliseconds. */
 const WALLS_EVERY_MS = 500;
-
-/** The longest step simulated, so a tab coming back from the background doesn't jump. */
-const MAX_STEP_MS = 100;
 
 /** Sizes a canvas to its box, one canvas pixel to a CSS pixel; true if it changed. */
 const fitCanvas = (canvas: HTMLCanvasElement, { width, height }: MaskSize): boolean => {
@@ -27,9 +29,6 @@ const fitCanvas = (canvas: HTMLCanvasElement, { width, height }: MaskSize): bool
   [canvas.width, canvas.height] = [width, height];
   return true;
 };
-
-/** Whether any weather is asked for. */
-const anyWeather = (weather: ShownWeather): boolean => [...weather.values()].some(({ intensity }) => intensity > 0);
 
 /** Whether nothing is left to draw: no weather asked for, all faded, and every particle gone. */
 const finished = (weather: ShownWeather, levels: WeatherLevels, particles: Particle[]) =>
@@ -45,6 +44,8 @@ interface WeatherLoop {
   floor: FloorView | undefined;
   /** Whether flashing is kept gentle and particles thinned. */
   safe: boolean;
+  /** Person-scale sizes in floor units, for how high smoke reaches. */
+  scale: FloorScale;
 }
 
 /** What carries from one frame of the loop to the next. */
@@ -58,7 +59,8 @@ interface LoopState {
 }
 
 /** Runs and draws one frame of the weather, `ms` after the last. */
-const runFrame = ({ weather, canvases, floor, safe }: WeatherLoop, state: LoopState, now: number, ms: number) => {
+const runFrame = (loop: WeatherLoop, state: LoopState, now: number, ms: number) => {
+  const { weather, canvases, floor, safe } = loop;
   const elements = canvases.current.filter((canvas) => canvas !== null);
   const parent = elements[0]?.parentElement;
   if (!parent) return;
@@ -81,26 +83,27 @@ const runFrame = ({ weather, canvases, floor, safe }: WeatherLoop, state: LoopSt
     levels,
     safe,
     time: sim.time,
+    smokeHeight: floor ? smokeMetres(levels.smoke) * loop.scale.metre : smokeHeight2D(levels.smoke),
   });
 };
 
 /** Runs the weather each animation frame while `running`, and calls `onFinished` once there is nothing left to draw. */
 const useWeatherLoop = (running: boolean, loop: WeatherLoop, onFinished: () => void) => {
-  const { weather, canvases, floor, safe } = loop;
+  const { weather, canvases, floor, safe, scale } = loop;
   useEffect(() => {
     if (!running) return;
     const state: LoopState = { sim: newSimulation(), levels: noLevels(), walls: { at: -Infinity, found: {} } };
     let last = performance.now();
     let frame = 0;
     const tick = (now: number) => {
-      runFrame({ weather, canvases, floor, safe }, state, now, Math.min(MAX_STEP_MS, now - last));
+      runFrame({ weather, canvases, floor, safe, scale }, state, now, frameStep(now, last));
       last = now;
       if (finished(weather.current, state.levels, state.sim.particles)) onFinished();
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, weather, canvases, floor, safe, onFinished]);
+  }, [running, weather, canvases, floor, safe, scale, onFinished]);
 };
 
 /** Props for {@link WeatherLayer}. */
@@ -124,7 +127,8 @@ export default function WeatherLayer({ weather, floor }: WeatherLayerProps) {
     weatherRef.current = weather;
   }, [weather]);
   const [hide] = useState(() => () => setShown(false));
-  useWeatherLoop(shown, { weather: weatherRef, canvases, floor, safe: useSafeMotion() }, hide);
+  const loop = { weather: weatherRef, canvases, floor, safe: useSafeMotion(), scale: useFloorScale() };
+  useWeatherLoop(shown, loop, hide);
   if (!shown) return null;
   return (
     <>

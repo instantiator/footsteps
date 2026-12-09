@@ -1,5 +1,5 @@
 import type { Particle, ParticleLevels } from "./WeatherParticles";
-import { snowWhiteout, sparkTwinkle } from "./WeatherProfiles";
+import { smokeOpacity, snowWhiteout, sparkTwinkle } from "./WeatherProfiles";
 import type { Projected, WeatherView } from "./WeatherView";
 
 /** A particle with where it appears this frame. */
@@ -17,6 +17,8 @@ export interface WeatherFrame {
   particles: Particle[];
   /** Each weather's intensity now. */
   levels: ParticleLevels;
+  /** How high smoke reaches, in the view's units of height. */
+  smokeHeight: number;
   /** Whether flashing is kept gentle. */
   safe: boolean;
   /** Milliseconds simulated, for twinkling. */
@@ -105,6 +107,44 @@ const drawSparks = (context: CanvasRenderingContext2D, sparks: Placed[], { safe,
   context.globalCompositeOperation = "source-over";
 };
 
+/** A soft grey puff, drawn once and stretched for every puff of smoke; null where canvases can't be drawn on. */
+let puffSprite: HTMLCanvasElement | null | undefined;
+
+/** The puff sprite, drawn the first time it is needed. */
+const puffFor = (): HTMLCanvasElement | null => {
+  if (puffSprite !== undefined) return puffSprite;
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 64;
+  const context = sprite.getContext("2d");
+  if (context) {
+    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(190, 192, 196, 0.9)");
+    gradient.addColorStop(0.6, "rgba(170, 172, 178, 0.45)");
+    gradient.addColorStop(1, "rgba(160, 162, 168, 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 64, 64);
+  }
+  puffSprite = context ? sprite : null;
+  return puffSprite;
+};
+
+/** How wide a puff is, in floor units (2.5D) or % of the scene's height (2D), at its average size. */
+const PUFF_RADIUS = 12;
+
+/** Smoke: wide, low puffs that hug the floor up to the smoke's height, fading in and out over their lives. */
+const drawPuffs = (context: CanvasRenderingContext2D, puffs: Placed[], { levels, smokeHeight }: WeatherFrame) => {
+  const sprite = puffFor();
+  if (!sprite || puffs.length === 0) return;
+  const opacity = smokeOpacity(levels.smoke);
+  for (const { particle, x, y, unit } of puffs) {
+    const life = particle.age / particle.life;
+    context.globalAlpha = opacity * 0.45 * Math.min(1, life * 4, (1 - life) * 4);
+    const [across, up] = [PUFF_RADIUS * particle.size * unit, smokeHeight * unit];
+    context.drawImage(sprite, x - across, y - up, across * 2, up * 1.3);
+  }
+  context.globalAlpha = 1;
+};
+
 /** Each layer's particles, by kind, placed on screen. */
 const placeAll = ({ particles, view, layerOf, contexts }: WeatherFrame) => {
   const layers = contexts.map(() => ({
@@ -112,6 +152,7 @@ const placeAll = ({ particles, view, layerOf, contexts }: WeatherFrame) => {
     splashes: [] as Placed[],
     flakes: [] as Placed[],
     sparks: [] as Placed[],
+    puffs: [] as Placed[],
   }));
   for (const particle of particles) {
     const placed = { particle, ...view.project(particle.x, particle.y, particle.h) };
@@ -119,6 +160,7 @@ const placeAll = ({ particles, view, layerOf, contexts }: WeatherFrame) => {
     if (particle.kind === "drop") layer.drops.push(placed);
     else if (particle.kind === "splash") layer.splashes.push(placed);
     else if (particle.kind === "spark") layer.sparks.push(placed);
+    else if (particle.kind === "puff") layer.puffs.push(placed);
     else layer.flakes.push(placed);
   }
   return layers;
@@ -129,7 +171,8 @@ export const drawWeather = (frame: WeatherFrame): void => {
   const layers = placeAll(frame);
   frame.contexts.forEach((context, index) => {
     context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-    const { drops, splashes, flakes, sparks } = layers[index];
+    const { drops, splashes, flakes, sparks, puffs } = layers[index];
+    drawPuffs(context, puffs, frame);
     drawDrops(context, drops, frame.levels.rain);
     drawSplashes(context, splashes);
     drawFlakes(context, flakes);

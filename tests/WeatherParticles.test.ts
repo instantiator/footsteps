@@ -19,10 +19,16 @@ const seeded = (seed: number) => () => {
 
 /** A flat field: anywhere on a 100 × 100 floor, with the top of the screen 50 units up everywhere. */
 const flat: WeatherField = { landing: (random) => ({ x: random() * 100, y: random() * 100 }), topAt: () => 50 };
-const fields = { rain: flat, snow: flat, sparks: flat };
+const fields = { rain: flat, snow: flat, sparks: flat, smoke: flat };
 
 /** Levels with only the given weather on. */
-const only = (levels: Partial<ParticleLevels>): ParticleLevels => ({ rain: 0, snow: 0, sparks: 0, ...levels });
+const only = (levels: Partial<ParticleLevels>): ParticleLevels => ({
+  rain: 0,
+  snow: 0,
+  sparks: 0,
+  smoke: 0,
+  ...levels,
+});
 
 /** Runs a simulation for `ms` in 50 ms steps. */
 const run = (sim: WeatherSimulation, ms: number, levels: ParticleLevels, safe = false) => {

@@ -1,3 +1,7 @@
+import { useMemo } from "react";
+import { chosenFloorSize } from "../../camera/FloorCalibration";
+import { floorScale, type FloorScale } from "../../camera/FloorSize";
+import useAppConfig from "../../../providers/AppConfigHook";
 import type { FloorView, MaskSize } from "../../camera/FloorGeometry";
 import { depthZIndex, UNSORTED_PLAYER_Z_INDEX } from "../../camera/PlayerPosition";
 import {
@@ -50,6 +54,12 @@ export const layerOf =
 export const noLevels = (): WeatherLevels =>
   Object.fromEntries(WEATHER_TYPES.map((type) => [type, 0])) as WeatherLevels;
 
+/**
+ * How far to step a frame on, in milliseconds: never backwards, as the first frame's time can come before the loop
+ * started, and never over 100 ms, so a tab coming back from the background doesn't jump.
+ */
+export const frameStep = (now: number, last: number): number => Math.max(0, Math.min(100, now - last));
+
 /** Moves each level towards what the weather asks for, taking `fadeMs` to go from off to full; off by default. */
 export const easeLevels = (levels: WeatherLevels, weather: ShownWeather, ms: number): void => {
   for (const type of WEATHER_TYPES) {
@@ -66,7 +76,22 @@ export const fieldsFor = (
   weather: ShownWeather,
   { floor, size, walls }: { floor: FloorView | undefined; size: MaskSize; walls: SceneWalls },
 ): Record<ParticleWeather, WeatherView> => {
-  const fieldOf = (type: ParticleWeather): WeatherView =>
-    floor ? view25D(floor, size, weatherArea(weather.get(type)?.extent, walls)) : view2D(size);
-  return { rain: fieldOf("rain"), snow: fieldOf("snow"), sparks: fieldOf("sparks") };
+  const fieldOf = (type: ParticleWeather): WeatherView => {
+    const extent = weather.get(type)?.extent ?? (type === "smoke" ? SMOKE_EXTENT : undefined);
+    return floor ? view25D(floor, size, weatherArea(extent, walls)) : view2D(size);
+  };
+  return { rain: fieldOf("rain"), snow: fieldOf("snow"), sparks: fieldOf("sparks"), smoke: fieldOf("smoke") };
+};
+
+/** Smoke's reach when its weather gives none: the floor itself, as from a smoke machine, out to the screen's bottom. */
+const SMOKE_EXTENT = { left: 0, right: 0, rear: 0 };
+
+/** Whether any weather is asked for. */
+export const anyWeather = (weather: ShownWeather): boolean =>
+  [...weather.values()].some(({ intensity }) => intensity > 0);
+
+/** Person-scale sizes in floor units for the chosen camera's floor, measured on the calibration page. */
+export const useFloorScale = (): FloorScale => {
+  const { defaultFloor } = useAppConfig();
+  return useMemo(() => floorScale(chosenFloorSize(defaultFloor)), [defaultFloor]);
 };

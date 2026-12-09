@@ -5,6 +5,7 @@ import {
   RAIN_SLANT,
   SAFE_PARTICLE_SCALE,
   SNOW_SETTLED_MS,
+  SMOKE_LIFE_MS,
   SNOW_SPEED,
   SPARK_LIFE_MS,
   SPLASH_MS,
@@ -12,17 +13,23 @@ import {
   rainSpeed,
   snowRate,
   snowWind,
+  smokeCount,
   sparkCount,
 } from "./WeatherProfiles";
 
 /** The weather kinds drawn as particles. */
 export type ParticleWeather = keyof typeof PARTICLE_CAPS;
 
-/** What a particle is now: a falling drop or its splash, a falling or settled flake, or a floating spark. */
-type ParticleKind = "drop" | "splash" | "flake" | "settled" | "spark";
+/** What a particle is now: a falling drop or its splash, a falling or settled flake, a floating spark, or a smoke puff. */
+type ParticleKind = "drop" | "splash" | "flake" | "settled" | "spark" | "puff";
 
 /** The weather each airborne kind of particle belongs to, for its cap. Splashes and settled snow have their own. */
-const WEATHER_OF: Partial<Record<ParticleKind, ParticleWeather>> = { drop: "rain", flake: "snow", spark: "sparks" };
+const WEATHER_OF: Partial<Record<ParticleKind, ParticleWeather>> = {
+  drop: "rain",
+  flake: "snow",
+  spark: "sparks",
+  puff: "smoke",
+};
 
 /**
  * One particle, at floor point (x, y) and height h above it. Speeds are per second; `vh` is downward for rain and
@@ -77,7 +84,7 @@ export interface WeatherSimulation {
 export const newSimulation = (): WeatherSimulation => ({
   particles: [],
   time: 0,
-  owed: { rain: 0, snow: 0, sparks: 0 },
+  owed: { rain: 0, snow: 0, sparks: 0, smoke: 0 },
 });
 
 /** The intensity of each particle weather now, 0 when off. */
@@ -105,7 +112,7 @@ const SPARK_MAX_SPEED = 6;
 
 /** A new particle of a kind, landing at (or floating above) a floor point. */
 const spawn = (
-  kind: "drop" | "flake" | "spark",
+  kind: "drop" | "flake" | "spark" | "puff",
   at: Point,
   level: number,
   { field, random }: { field: WeatherField; random: () => number },
@@ -133,6 +140,10 @@ const spawn = (
     particle.vh = SNOW_SPEED * between(random, 0.5, 1.5);
     particle.size = between(random, 0.5, 1.5);
     particle.hue = random() * Math.PI * 2;
+  } else if (kind === "puff") {
+    Object.assign(particle, { h: 0, vx: between(random, -1.5, 1.5), vy: between(random, -1, 1), near: random() < 0.5 });
+    particle.life = between(random, ...SMOKE_LIFE_MS);
+    particle.size = between(random, 0.7, 1.4);
   } else {
     particle.h = top * between(random, 0.05, 0.85);
     particle.life = between(random, ...SPARK_LIFE_MS);
@@ -166,6 +177,10 @@ const advance = (particle: Particle, seconds: number, wind: number, random: () =
       particle.h = Math.max(0, particle.h - particle.vh * seconds);
       return particle.age < particle.life;
     }
+    case "puff":
+      particle.x += particle.vx * seconds;
+      particle.y += particle.vy * seconds;
+      return particle.age < particle.life;
     default:
       return particle.age < particle.life;
   }
@@ -173,7 +188,7 @@ const advance = (particle: Particle, seconds: number, wind: number, random: () =
 
 /** How many of each weather's particles are in the air. */
 export const countOf = (particles: Particle[]): Record<ParticleWeather, number> => {
-  const counts = { rain: 0, snow: 0, sparks: 0 };
+  const counts = { rain: 0, snow: 0, sparks: 0, smoke: 0 };
   for (const { kind } of particles) {
     const weather = WEATHER_OF[kind];
     if (weather) counts[weather]++;
@@ -191,7 +206,7 @@ const keeps = (particle: Particle, grounded: Record<"splash" | "settled", number
 const spawnAll = (sim: WeatherSimulation, seconds: number, levels: ParticleLevels, context: Resolved) => {
   const scale = context.safe ? SAFE_PARTICLE_SCALE : 1;
   const counts = countOf(sim.particles);
-  const add = (weather: ParticleWeather, kind: "drop" | "flake" | "spark", wanted: number) => {
+  const add = (weather: ParticleWeather, kind: "drop" | "flake" | "spark" | "puff", wanted: number) => {
     const cap = PARTICLE_CAPS[weather] * scale;
     for (; wanted >= 1 && counts[weather] < cap; wanted--, counts[weather]++) {
       const field = context.fields[weather];
@@ -209,6 +224,7 @@ const spawnAll = (sim: WeatherSimulation, seconds: number, levels: ParticleLevel
     add(weather, kind, whole);
   }
   add("sparks", "spark", Math.round(sparkCount(levels.sparks) * scale) - counts.sparks);
+  add("smoke", "puff", Math.round(smokeCount(levels.smoke) * scale) - counts.smoke);
 };
 
 /**
