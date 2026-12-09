@@ -61,6 +61,8 @@ import useSceneTransition, { type SceneTransition, type ViewportTarget } from ".
 import QrLayer from "./QrLayer";
 import { useQrScanning, useTypedCodes, type SceneQr } from "./QrScanning";
 import type { ResolvedQr } from "../logic/QrSettings";
+import WeatherLayer from "../weather/WeatherLayer";
+import type { ShownWeather } from "../weather/WeatherLayers";
 
 /** Props for {@link GameLayersLayout}. */
 interface GameLayersLayoutProps {
@@ -88,6 +90,8 @@ interface GameLayersLayoutProps {
   onPlayerPositions?: (positions: PublishedPositions) => void;
   /** How the scenes shown read QR codes, and where the codes go; none are read if not given. */
   qr?: QrLayoutSettings;
+  /** The weather the scenes shown ask for; none if not given. */
+  weather?: ShownWeather;
 }
 
 /** How the scenes shown read QR codes, and what is given the codes after each scan. */
@@ -213,6 +217,8 @@ interface SceneProps {
   setAspectRatio: Dispatch<SetStateAction<number | undefined>>;
   /** The floor a 2.5D scene is fitted to; undefined in a 2D scene. */
   floor: FloorView | undefined;
+  /** The weather the scenes shown ask for. */
+  weather: ShownWeather;
   /** In `mouse-feet` mode, how the pointer's feet look, and where the avatar puts its draw function. */
   feet: { look: ResolvedFeet; drawRef: RefObject<DrawFeet | null> } | undefined;
   /** How the scenes shown read QR codes, and where the codes go. */
@@ -276,12 +282,14 @@ function DepthStack({
   debug,
   floor,
   feet,
+  weather,
 }: Pick<
   SceneProps,
-  "scene" | "media" | "aspectRatio" | "canvasRef" | "handlePlayers" | "mirror" | "debug" | "floor" | "feet"
+  "scene" | "media" | "aspectRatio" | "canvasRef" | "handlePlayers" | "mirror" | "debug" | "floor" | "feet" | "weather"
 >) {
   return (
     <div className={DEPTH_STACK_CLASS}>
+      <WeatherLayer weather={weather} floor={floor} />
       {feet && <MouseFeetAvatar look={feet.look} floor={floor} drawRef={feet.drawRef} />}
       {scene.camera.enabled && (
         <CharacterCanvasLayerWrapper
@@ -581,6 +589,15 @@ const useChangeOptions = (loading: GameLayersLayoutProps["loading"], transition:
   };
 };
 
+/** No weather. */
+const NO_WEATHER: ShownWeather = new Map();
+
+/** The QR and weather settings the scene takes, with none of either if not given. */
+const sceneSettingsOf = ({ qr, weather }: Pick<GameLayersLayoutProps, "qr" | "weather">) => ({
+  qr: qr ?? NO_QR_SCANNING,
+  weather: weather ?? NO_WEATHER,
+});
+
 /** Stacks the game's scene layers, the optional camera character, debug overlay, and HUD, and runs mouse-feet input. */
 export default function GameLayersLayout({
   gameLayers = {},
@@ -632,7 +649,7 @@ export default function GameLayersLayout({
         {...cameraLayersOf(camera, scene, cameraAspectRatio)}
         mirror={mirror}
         debug={debug}
-        qr={rules.qr ?? NO_QR_SCANNING}
+        {...sceneSettingsOf(rules)}
         media={{ ...media, onCameraError }}
         aspectRatio={cameraAspectRatio}
         setAspectRatio={setCameraAspectRatio}

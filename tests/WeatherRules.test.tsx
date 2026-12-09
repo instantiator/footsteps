@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import { fireRules, NO_EVENT, runWhens, type RuleEnvironment } from "../src/components/core/logic/GameRuleUtils";
 import { getLayeredRenderData } from "../src/components/core/logic/RenderDataUtils";
-import { resolveWeather } from "../src/components/core/logic/WeatherSettings";
+import { resolveWeather, shownWeather } from "../src/components/core/logic/WeatherSettings";
 import type { GameAction, GameRule } from "../src/entities/data/scenes/GameSceneData";
 import type { GameWeatherData } from "../src/entities/data/scenes/GameWeatherData";
 import { toGameSnapshot } from "../src/entities/state/GameSnapshot";
@@ -72,6 +72,15 @@ describe("the weather actions", () => {
     expect(resolved(state).size).toBe(0);
     const restarted = start(doing(declared, { stopWeather: "rain" }, { startWeather: rain(0.1) }));
     expect(resolved(restarted).get("rain")?.intensity).toBe(0.1);
+  });
+
+  it("keeps stopped and cleared weather on screen at 0, to fade away over the action's time", () => {
+    const declared = [rain(0.5), { type: "snow" as const, intensity: 0.5 }];
+    const stopped = shownWeather(start(doing(declared, { stopWeather: { type: "snow", fadeMs: 10 } })));
+    expect(stopped.get("snow")).toEqual({ intensity: 0, fadeMs: 10 });
+    expect(stopped.get("rain")?.intensity).toBe(0.5);
+    const cleared = shownWeather(start(doing(declared, { clearWeather: { fadeMs: 5 } })));
+    expect(cleared.get("rain")).toEqual({ intensity: 0, fadeMs: 5 });
   });
 
   it("clearWeather empties all weather, declared or started, and later starts still count", () => {

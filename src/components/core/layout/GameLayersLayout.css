@@ -68,6 +68,15 @@
   pointer-events: none;
 }
 
+/* The weather's canvases, each over the whole viewport, among the players by z-index */
+.weatherLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* z-index only applies to positioned elements; :where() keeps this from overriding an author's own position */
 :where([data-floor-y]) {
   position: relative;

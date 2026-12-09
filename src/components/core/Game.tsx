@@ -48,6 +48,7 @@ import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import type { OnQrCodes } from "./QrRulesHook";
 import { resolveQr } from "./logic/QrSettings";
+import { shownWeather } from "./logic/WeatherSettings";
 import WakeLockNotice from "./WakeLockNotice";
 import useAppConfig from "../../providers/AppConfigHook";
 import { chosenFloorSize } from "../camera/FloorCalibration";
@@ -335,8 +336,9 @@ function useAnswerHandler(): GameAnswerFunction {
   );
 }
 
-/** The avatar, layout, transition, spectator and QR settings for the scenes shown, the same objects while they are. */
-function useSceneSettings({ gameData, session }: GameState, renderData: LayeredGameSceneRenderData, onQr: OnQrCodes) {
+/** The avatar, layout, transition, spectator, QR and weather settings for the scenes shown, the same objects while they are. */
+function useSceneSettings(state: GameState, renderData: LayeredGameSceneRenderData, onQr: OnQrCodes) {
+  const { gameData, session } = state;
   const { setGameState } = useGameState();
   const qr = useQrSettings(renderData, session, onQr);
   const settings = useMemo(() => {
@@ -357,7 +359,8 @@ function useSceneSettings({ gameData, session }: GameState, renderData: LayeredG
       },
     };
   }, [gameData, renderData, setGameState]);
-  return useMemo(() => ({ ...settings, layout: { ...settings.layout, qr } }), [settings, qr]);
+  const weather = useMemo(() => shownWeather(state), [state]);
+  return useMemo(() => ({ ...settings, layout: { ...settings.layout, qr, weather } }), [settings, qr, weather]);
 }
 
 /** How the scenes shown read QR codes, and where the codes the camera reads go, with the challenges they answer. */

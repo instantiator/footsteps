@@ -86,6 +86,31 @@ const NO_WEATHER: Record<GameWeatherType, number> = {
   sparks: 0,
 };
 
+/** How long each type stopped or cleared in the scenes' current runs takes to fade away. */
+const fadesOut = (scenes: WeatherScene[], overrides: GameSession["weather"]): Map<GameWeatherType, number> => {
+  const fades = new Map<GameWeatherType, number>();
+  for (const { scope, run } of scenes) {
+    const override = overrides[scope];
+    if (override?.run !== run) continue;
+    if (isDefined(override.clearedFadeMs)) for (const type of WEATHER_TYPES) fades.set(type, override.clearedFadeMs);
+    for (const [type, fadeMs] of Object.entries(override.stopped)) fades.set(type as GameWeatherType, fadeMs);
+  }
+  return fades;
+};
+
+/**
+ * The weather of the scenes on screen, as drawn: each type's intensity, extent and fade, with types that were stopped
+ * or cleared kept at intensity 0, so they fade away over the time the action gave.
+ */
+export const shownWeather = (state: GameState): Map<GameWeatherType, ResolvedWeather> => {
+  const scenes = shownWeatherScenes(state);
+  const weather = resolveWeather(scenes, state.session.weather);
+  for (const [type, fadeMs] of fadesOut(scenes, state.session.weather)) {
+    if (!weather.has(type)) weather.set(type, { intensity: 0, fadeMs });
+  }
+  return weather;
+};
+
 /** The weather on screen as `game.weather` has it: every type, 0 when off, otherwise its intensity. */
 export const weatherLevels = (state: GameState): Record<GameWeatherType, number> => {
   const weather = resolveWeather(shownWeatherScenes(state), state.session.weather);
