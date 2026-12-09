@@ -50,7 +50,9 @@ same translucent style as the home-page tiles, in two columns that each scroll i
 (stacked, and scrolling together, on narrow screens):
 
 - **On the left**, the game's title, its [indicators](#indicators) and its description.
-- **On the right**, if the game uses the camera, the permissions panel and the **Camera configuration** panel: the
+- **On the right**, side by side, the **Permissions** panel (if the game uses the camera) and the **Accessibility**
+  panel, each folding up to its heading. Permissions opens while any is still to grant, and folds up once all are
+  granted; Accessibility starts folded. Below them, if the game uses the camera, the **Camera configuration** panel: the
   [camera and configuration choice](camera-mode.md#choosing-a-camera), with a live preview. The panel takes the rest
   of its column, and the preview is as large as fits in it, in the camera's shape. What's still needed
   before the game can begin shows over the preview: "Camera required" while a required camera isn't granted, and
@@ -59,14 +61,14 @@ same translucent style as the home-page tiles, in two columns that each scroll i
   the preview (under it on a narrow screen), **Reset** saves the default floor for that configuration, **Clear**
   forgets it, and **Calibrate** calibrates it.
 
-An **Accessibility** panel has **Reduce flashing (photosensitivity)**, which softens and slows flashes such as lightning for
+The **Accessibility** panel has **Reduce flashing (photosensitivity)**, which softens and slows flashes such as lightning for
 every game in this browser ([safe mode](weather.md#safe-mode-and-the-photosensitivity-flag)).
 
 The bar along the bottom has:
 
-- **Back to games**, on the far left, which returns to the home page's list of games.
+- **Back**, on the far left, which returns to the home page's list of games.
 - **Plan space**, which opens the [setup planner](camera-mode.md#planning-the-space) in a new tab.
-- **Clear all calibrations**, for a game with 2.5D scenes, which forgets every camera configuration's floor after
+- **Clear calibrations**, for a game with 2.5D scenes, which forgets every camera configuration's floor after
   asking.
 - **Continue**, only when valid saved progress exists, which resumes it.
 - **New game**, which clears this game's saved progress and starts a fresh game, after asking first if there is
@@ -200,7 +202,7 @@ unlocked.
 | `src/components/landing/ButtonBar.tsx`             | The bar of buttons along the bottom of the landing and calibration pages             |
 | `src/components/landing/PlanSpaceLink.tsx`         | **Plan space**: the setup planner for the camera in use, in a new tab                |
 | `src/components/landing/PictureWarnings.tsx`       | What's still needed, over a camera picture                                           |
-| `src/components/landing/ClearAllCalibrations.tsx`  | **Clear all calibrations**, after asking                                             |
+| `src/components/landing/ClearAllCalibrations.tsx`  | **Clear calibrations**, after asking                                                 |
 | `src/components/landing/GamePageStyle.ts`          | A game's background and font, for its landing and calibration pages                  |
 | `src/components/landing/useGamePermissions.ts`     | Checks, grants, and gates the landing controls                                       |
 | `src/components/core/logic/GamePermissionUtils.ts` | Camera requirement scan, permission query, and request                               |

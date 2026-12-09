@@ -149,11 +149,11 @@ the validator warns; `data-depth`, which came before them, fails validation.
 
 ### CSS variables and scale
 
-| Name                      | What it is                                                                                                                                                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--floor-unit`            | Set by the engine on a surface whose box it sizes: the pixels a floor unit takes there. Size textures with it, eg. `background-size: calc(var(--floor-unit) * 20)`. A box the author's shape sizes has none.                                     |
-| `{{scale.metre}}` and kin | Person-scale sizes in floor units from the calibrated floor, eg. `data-floor-height="{{scale.chest}}"`. [Person scale](positions-sizes-units.md#person-scale) lists them: `metre`, `metreDeep`, `person`, `waist`, `chest`, `door`, `doorWidth`. |
-| `--metre`                 | Not built in: the spaceship sets `--metre: calc(1cqw * {{scale.metre}})` on its outer element to size items in metres.                                                                                                                           |
+| Name                      | What it is                                                                                                                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--floor-unit`            | Set by the engine on a surface whose box it sizes: the pixels a floor unit takes there. Size textures with it, eg. `background-size: calc(var(--floor-unit) * 20)`. A box the author's shape sizes has none.                                             |
+| `{{scale.metre}}` and kin | Person-scale sizes in floor units from the calibrated floor, eg. `data-floor-height="{{scale.chest}}"`. [Person scale](positions-sizes-units.md#person-scale) lists them: `metre`, `metreDeep`, `person`, `knee`, `waist`, `chest`, `door`, `doorWidth`. |
+| `--metre`                 | Not built in: the spaceship sets `--metre: calc(1cqw * {{scale.metre}})` on its outer element to size items in metres.                                                                                                                                   |
 
 ### Other classes
 

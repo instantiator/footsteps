@@ -12,7 +12,7 @@ export default function ClearAllCalibrations({ onCleared }: { onCleared: () => v
         onCleared();
       }}
     >
-      Clear all calibrations
+      Clear calibrations
     </button>
   );
 }

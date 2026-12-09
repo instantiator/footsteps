@@ -279,21 +279,79 @@ floor is a hole in it. The stone above could have it, to hide a player who falls
 
 ## Putting it together
 
-A whole scene, made from the samples above: sky and hills, a tiled courtyard with brick walls round the back and
-sides, a pond with stepping stones, two trees and a hanging lantern, and a title. Paste it into the scene renderer
+A whole scene, made from the samples above: sky, with a skyline of houses and trees drawn in an inline SVG, grass
+with tufts, a tiled courtyard with a knee-high picket fence round the back and sides, a pond with stepping stones, an
+open archway and a door, a lantern hanging at head height, and a title. The fence, doors and lantern are sized with
+[person-scale values](../positions-sizes-units.md#person-scale), so they are life-size in any room. Paste it into the scene renderer
 and tick **Show floor** to see how it sits on the floor. Each part is labelled with a comment.
 
 ```html [docs/tutorials/samples/courtyard.html]
-<!-- Sky, ground, and hills beyond the walls -->
-<div class="horizon-background" style="background: linear-gradient(#1e5799, #7db9e8 80%, #fff)"></div>
-<div class="floor-background" style="background: #6a4"></div>
+<!-- Sky, and the hills, houses and trees beyond the fence, brought close so the horizon shows -->
 <div
-  class="rear-background"
-  data-wall-distance="60"
-  data-fill-width
+  class="horizon-background"
+  data-wall-distance="150"
+  style="background: linear-gradient(#3b6ea5, #9cc3e4 75%, #e8eef0)"
+></div>
+<div class="rear-background" data-wall-distance="40" data-fill-width style="aspect-ratio: 100 / 12">
+  <!-- A skyline, drawn twice side by side, so wide screens trim its ends rather than its rooftops -->
+  <svg viewBox="0 0 1000 60" preserveAspectRatio="xMidYMax slice" style="width: 100%; height: 100%; display: block">
+    <g>
+      <path d="M0 60V44Q40 34 90 42T200 40T320 38T420 41T500 39V60Z" fill="#6f8f5a" />
+      <rect x="40" y="30" width="44" height="22" fill="#d8c8a8" />
+      <path d="M34 31L62 12L90 31Z" fill="#9a5a44" />
+      <rect x="74" y="14" width="6" height="10" fill="#8a4a3a" />
+      <rect x="55" y="40" width="8" height="12" fill="#6a4a3a" />
+      <circle cx="125" cy="30" r="14" fill="#4f7a4a" />
+      <rect x="122" y="40" width="6" height="12" fill="#5a4636" />
+      <path d="M160 52L170 18L180 52Z" fill="#3e6248" />
+      <path d="M178 52L186 26L194 52Z" fill="#456b4e" />
+      <rect x="238" y="18" width="18" height="34" fill="#b8b0a2" />
+      <path d="M235 19L247 0L259 19Z" fill="#7a6e66" />
+      <rect x="244" y="26" width="6" height="8" fill="#4e4a48" />
+      <rect x="300" y="32" width="50" height="20" fill="#a85a48" />
+      <path d="M296 33L325 20L354 33Z" fill="#6e4a40" />
+      <ellipse cx="385" cy="28" rx="7" ry="22" fill="#4a6e44" />
+      <circle cx="440" cy="33" r="16" fill="#577f4c" />
+      <circle cx="460" cy="38" r="11" fill="#4c7444" />
+      <path d="M0 60V52Q60 48 120 52T250 51T380 52T500 51V60Z" fill="#5d7a48" />
+    </g>
+    <g transform="translate(500 0)">
+      <path d="M0 60V44Q40 34 90 42T200 40T320 38T420 41T500 39V60Z" fill="#6f8f5a" />
+      <rect x="40" y="30" width="44" height="22" fill="#d8c8a8" />
+      <path d="M34 31L62 12L90 31Z" fill="#9a5a44" />
+      <rect x="74" y="14" width="6" height="10" fill="#8a4a3a" />
+      <rect x="55" y="40" width="8" height="12" fill="#6a4a3a" />
+      <circle cx="125" cy="30" r="14" fill="#4f7a4a" />
+      <rect x="122" y="40" width="6" height="12" fill="#5a4636" />
+      <path d="M160 52L170 18L180 52Z" fill="#3e6248" />
+      <path d="M178 52L186 26L194 52Z" fill="#456b4e" />
+      <rect x="238" y="18" width="18" height="34" fill="#b8b0a2" />
+      <path d="M235 19L247 0L259 19Z" fill="#7a6e66" />
+      <rect x="244" y="26" width="6" height="8" fill="#4e4a48" />
+      <rect x="300" y="32" width="50" height="20" fill="#a85a48" />
+      <path d="M296 33L325 20L354 33Z" fill="#6e4a40" />
+      <ellipse cx="385" cy="28" rx="7" ry="22" fill="#4a6e44" />
+      <circle cx="440" cy="33" r="16" fill="#577f4c" />
+      <circle cx="460" cy="38" r="11" fill="#4c7444" />
+      <path d="M0 60V52Q60 48 120 52T250 51T380 52T500 51V60Z" fill="#5d7a48" />
+    </g>
+  </svg>
+</div>
+
+<!-- Grass to the horizon: muted, with patches of earth and scattered tufts -->
+<div
+  class="floor-background"
   style="
-    aspect-ratio: 100 / 20;
-    background: radial-gradient(ellipse at 50% 100%, #385 60%, transparent 61%) 0 100% / 25% 100% repeat-x;
+    --tuft: radial-gradient(ellipse 3% 20% at 50% 100%, #4f6b34 0 100%, transparent 0);
+    --earth: radial-gradient(closest-side, #7d6e4a, #7d6e4a88 60%, transparent);
+    background:
+      var(--tuft) 0 0 / calc(var(--floor-unit) * 13) calc(var(--floor-unit) * 11),
+      var(--tuft) calc(var(--floor-unit) * 6) calc(var(--floor-unit) * 4) / calc(var(--floor-unit) * 19)
+        calc(var(--floor-unit) * 17),
+      var(--earth) calc(var(--floor-unit) * 20) 0 / calc(var(--floor-unit) * 40) calc(var(--floor-unit) * 25),
+      var(--earth) calc(var(--floor-unit) * 70) calc(var(--floor-unit) * 40) / calc(var(--floor-unit) * 90)
+        calc(var(--floor-unit) * 55),
+      #67803f;
   "
 ></div>
 
@@ -303,38 +361,59 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   style="aspect-ratio: 1; background: repeating-conic-gradient(#ddd 0 25%, #bbb 0 50%) 0 0 / 20% 20%"
 ></div>
 
-<!-- Brick walls, 15 floor units high, round the back and sides -->
+<!-- A knee-high white picket fence round the back and sides: pointed pickets on two rails, with gaps between -->
 <div
   class="rear-wall"
-  data-floor-height="15"
+  data-floor-height="{{scale.knee}}"
   style="
-    background: repeating-linear-gradient(
-      90deg,
-      #b54 0 calc(var(--floor-unit) * 9),
-      #833 0 calc(var(--floor-unit) * 10)
-    );
+    background:
+      conic-gradient(from 150deg at 50% 0, #fafafa 60deg, transparent 0) 0 0 / calc(var(--floor-unit) * 4)
+        calc(var(--floor-unit) * 2) repeat-x,
+      linear-gradient(
+          90deg,
+          transparent calc(var(--floor-unit) * 0.85),
+          #f2f2f2 0 calc(var(--floor-unit) * 3.15),
+          transparent 0
+        )
+        0 calc(var(--floor-unit) * 2) / calc(var(--floor-unit) * 4) 100% repeat-x,
+      linear-gradient(#d8d8d8 0 0) 0 35% / 100% calc(var(--floor-unit) * 1) no-repeat,
+      linear-gradient(#d8d8d8 0 0) 0 80% / 100% calc(var(--floor-unit) * 1) no-repeat;
   "
 ></div>
 <div
   class="left-wall"
-  data-floor-height="15"
+  data-floor-height="{{scale.knee}}"
   style="
-    background: repeating-linear-gradient(
-      90deg,
-      #a43 0 calc(var(--floor-unit) * 9),
-      #722 0 calc(var(--floor-unit) * 10)
-    );
+    background:
+      conic-gradient(from 150deg at 50% 0, #ececec 60deg, transparent 0) 0 0 / calc(var(--floor-unit) * 4)
+        calc(var(--floor-unit) * 2) repeat-x,
+      linear-gradient(
+          90deg,
+          transparent calc(var(--floor-unit) * 0.85),
+          #e4e4e4 0 calc(var(--floor-unit) * 3.15),
+          transparent 0
+        )
+        0 calc(var(--floor-unit) * 2) / calc(var(--floor-unit) * 4) 100% repeat-x,
+      linear-gradient(#c8c8c8 0 0) 0 35% / 100% calc(var(--floor-unit) * 1) no-repeat,
+      linear-gradient(#c8c8c8 0 0) 0 80% / 100% calc(var(--floor-unit) * 1) no-repeat;
   "
 ></div>
 <div
   class="right-wall"
-  data-floor-height="15"
+  data-floor-height="{{scale.knee}}"
   style="
-    background: repeating-linear-gradient(
-      90deg,
-      #a43 0 calc(var(--floor-unit) * 9),
-      #722 0 calc(var(--floor-unit) * 10)
-    );
+    background:
+      conic-gradient(from 150deg at 50% 0, #ececec 60deg, transparent 0) 0 0 / calc(var(--floor-unit) * 4)
+        calc(var(--floor-unit) * 2) repeat-x,
+      linear-gradient(
+          90deg,
+          transparent calc(var(--floor-unit) * 0.85),
+          #e4e4e4 0 calc(var(--floor-unit) * 3.15),
+          transparent 0
+        )
+        0 calc(var(--floor-unit) * 2) / calc(var(--floor-unit) * 4) 100% repeat-x,
+      linear-gradient(#c8c8c8 0 0) 0 35% / 100% calc(var(--floor-unit) * 1) no-repeat,
+      linear-gradient(#c8c8c8 0 0) 0 80% / 100% calc(var(--floor-unit) * 1) no-repeat;
   "
 ></div>
 
@@ -348,26 +427,75 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
 <div id="stone-2" data-floor-area="46 46 54 54" style="background: #888; border-radius: 45%"></div>
 <div id="stone-3" data-floor-area="62 44 70 52" style="background: #888; border-radius: 45%"></div>
 
-<!-- Trees, the far one smaller, and a lantern hanging 20 units up -->
+<!--
+  Two doorways, life-size and drawn at the players' scale: an open stone archway near the front, to see players
+  through, and a wooden door at the back
+-->
 <div
-  id="near-tree"
+  id="near-arch"
   data-floor-x="12"
   data-floor-y="88"
-  style="width: 10cqw; height: 25cqh; background: #262; border-radius: 50% 50% 0 0"
+  data-floor-player-sized
+  style="
+    box-sizing: border-box;
+    width: calc(1cqw * {{scale.doorWidth}});
+    height: calc(1cqw * {{scale.door}});
+    border: calc(1cqw * {{scale.doorWidth}} / 6) solid #a59a88;
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  "
 ></div>
 <div
-  id="far-tree"
+  id="far-door"
   data-floor-x="85"
   data-floor-y="15"
-  style="width: 10cqw; height: 25cqh; background: #262; border-radius: 50% 50% 0 0"
+  data-floor-player-sized
+  style="
+    box-sizing: border-box;
+    width: calc(1cqw * {{scale.doorWidth}});
+    height: calc(1cqw * {{scale.door}});
+    border: calc(1cqw * {{scale.doorWidth}} / 8) solid #a59a88;
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    background:
+      radial-gradient(circle at 80% 55%, #d4af37 0 3%, transparent 4%),
+      repeating-linear-gradient(90deg, #7a4a2a 0 18%, #5e3920 0 20%);
+  "
+></div>
+
+<!--
+  A lamp post with an arm at door height, and a lantern hanging from it on a chain to head height, all drawn at the
+  players' scale. CSS calc does the sums Handlebars can't: the chain is the door's height less a person's.
+-->
+<div
+  id="lamp-post"
+  data-floor-x="56"
+  data-floor-y="86"
+  data-floor-anchor="left bottom"
+  data-floor-player-sized
+  style="
+    box-sizing: border-box;
+    width: 7cqw;
+    height: calc(1cqw * {{scale.door}});
+    border-left: 1cqw solid #3a3a3a;
+    border-top: 0.6cqw solid #3a3a3a;
+  "
 ></div>
 <div
   id="lantern"
-  data-floor-x="50"
-  data-floor-y="80"
-  data-floor-height="20"
-  data-floor-anchor="center center"
-  style="width: 4cqw; height: 4cqw; background: gold; border-radius: 50%; box-shadow: 0 0 2cqw gold"
+  data-floor-x="62"
+  data-floor-y="86"
+  data-floor-height="{{scale.door}}"
+  data-floor-anchor="center top"
+  data-floor-player-sized
+  style="
+    width: 4cqw;
+    height: calc(1cqw * ({{scale.door}} - {{scale.person}}) + 2cqw);
+    background:
+      linear-gradient(#3a3a3a 0 0) 50% 0 / 0.3cqw calc(100% - 4cqw) no-repeat,
+      radial-gradient(closest-side, #fff6c0, gold 60%, #c90 95%, transparent) 50% 100% / 4cqw 4cqw no-repeat;
+    filter: drop-shadow(0 0 1cqw gold);
+  "
 ></div>
 
 <!-- Plain HTML: a title in the scene box, in front of everything -->
@@ -388,12 +516,12 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
 </h1>
 ```
 
-![A courtyard: a checked floor inside low brick walls, a pond with three stepping stones, two trees and a glowing lantern, with hills and sky beyond and a title above](images/courtyard.png)
+![A courtyard: a checked floor inside a white picket fence, a pond with three stepping stones, a stone archway, a wooden door and a lantern on a post, with grass, houses, trees and sky beyond and a title above](images/courtyard.png)
 
 Things to try in it:
 
-- Give the walls `data-fill-height`, and the courtyard becomes a room open to the sky.
-- Move the far tree's `data-floor-y` from 15 to 95, and it grows as it comes to the front.
+- Set the fence's `data-floor-height` to `{{scale.waist}}`, and it reaches a player's waist.
+- Move the far door's `data-floor-y` from 15 to 95, and it grows as it comes to the front.
 - Add `data-fill-width` to the left wall to see a validation warning, or `data-depth="3"` to the lantern to see a
   problem.
 - Add [weather](../weather.md): it is declared in the scene's data, not its template, as

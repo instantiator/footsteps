@@ -15,7 +15,9 @@ test("starts the game from the landing page at /play", async ({ page }) => {
 
   await expect(page.getByRole("heading", { level: 1, name: "Nanny's Magic Trifle" })).toBeVisible();
   await expect(page.getByText(/A rhyming Christmas treasure hunt/)).toBeVisible();
-  await expect(page.locator(".game-permission-granted")).toBeVisible();
+  // With everything granted, the permissions panel folds up
+  await expect(page.locator(".game-permission-granted")).toBeAttached();
+  await expect(page.locator("details", { hasText: "Permissions" })).not.toHaveAttribute("open");
   await expect(page.getByRole("button", { name: "Grant camera" })).toHaveCount(0);
 
   const style = await page.locator(".game-landing").evaluate((element) => {
@@ -141,11 +143,16 @@ test("shows a friendly page, with its details folded away, for an address with n
 test("keeps the reduce flashing setting across a reload", async ({ page }) => {
   await seedCalibration(page);
   await page.goto("/game/magic-trifle");
+  // The accessibility panel starts folded up
+  const openPanel = () => page.getByText("Accessibility", { exact: true }).click();
   const reduce = page.getByRole("checkbox", { name: "Reduce flashing (photosensitivity)" });
+  await expect(reduce).toBeHidden();
+  await openPanel();
   await expect(reduce).not.toBeChecked();
   await reduce.check();
 
   await page.reload();
+  await openPanel();
   await expect(reduce).toBeChecked();
 
   await page.getByRole("button", { name: "New game" }).click();

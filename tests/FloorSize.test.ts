@@ -7,6 +7,7 @@ describe("floor scale", () => {
       metre: 25,
       metreDeep: 50,
       person: 42.5,
+      knee: 12.5,
       waist: 22.5,
       chest: 32.5,
       door: 50,

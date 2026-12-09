@@ -51,6 +51,34 @@
   flex-shrink: 0;
 }
 
+/* The permissions and accessibility panels, side by side, each folding up to its heading */
+.game-landing-folds {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* Each takes half the row, or the whole row on its own when the column is too narrow for both */
+.game-landing-folds > .game-panel {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.game-landing-fold > summary {
+  cursor: pointer;
+}
+
+/* The heading sits beside the fold's marker, with no gap below it while folded */
+.game-landing-fold > summary > h2 {
+  display: inline;
+}
+
+.game-landing-fold[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
 /* The camera's panel takes the rest of its column; below the preview's smallest size, the panel scrolls */
 .game-landing-side > .game-camera-panel {
   flex: 1 0 0;

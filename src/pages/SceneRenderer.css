@@ -10,3 +10,36 @@
   display: flex;
   padding: 0;
 }
+
+/* Compact tabs, to leave the editors as much room as they can have: sized to the column's small text, not the page's */
+.scene-editor .tabs-tab {
+  padding: 0.3em 0.8em;
+  line-height: 1.3;
+}
+
+.scene-editor .tabs-list {
+  gap: 0.3em;
+  padding-left: 0.3em;
+}
+
+/* The camera's dropdown and calibrate link, beside the Camera switch */
+.scene-camera {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+}
+
+.scene-camera select {
+  max-width: 12em;
+  margin-left: 0.4em;
+}
+
+/* The editors' column, on the left of the preview */
+.scene-editor-column {
+  flex: 0 0 35%;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+  font-size: 13px;
+}
