@@ -223,7 +223,7 @@ const startOnElements = (
     const found = !needsElements || (elements.length > 0 && placed);
     const ready = targetsPlayers(selector) || (isOnScreen(scope, run) && found);
     if (!ready) return false;
-    warnIfTrappingFloorItems(elements, selector, where);
+    warnIfTrappingFloorItems(elements, effect.effect, selector, where);
     noteAffectedPlayers(elements, scope, players);
     const find = (other: string) => resolveTargets(scope, other, shownScopes)[0];
     runEffect(effects, effect, elements, { reducedMotion, safeMotion, find, onEnd, onCancel });

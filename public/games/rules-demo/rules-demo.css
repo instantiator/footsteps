@@ -737,3 +737,136 @@
   text-shadow: 0 0 2cqh #000;
   pointer-events: none;
 }
+
+/* Sliding things hero: shapes slide down four rails from the horizon, over the ring collection's floor */
+.sliding-sky {
+  background: linear-gradient(#5a5a5a, #2e2e2e 60%);
+}
+/* Pale, glowing symbols drift to and fro across the sky, each on its own slow curve */
+.sliding-symbol {
+  position: absolute;
+  font-size: 12cqh;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 3cqh rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: sliding-drift 24s ease-in-out infinite alternate;
+}
+.sliding-moon {
+  left: 8cqw;
+  top: 8cqh;
+}
+.sliding-heart {
+  left: 58cqw;
+  top: 4cqh;
+  animation-duration: 31s;
+  animation-direction: alternate-reverse;
+}
+.sliding-sun {
+  left: 80cqw;
+  top: 24cqh;
+  animation-duration: 27s;
+}
+@keyframes sliding-drift {
+  25% {
+    translate: 6cqw 4cqh;
+  }
+  50% {
+    translate: 12cqw 0;
+  }
+  75% {
+    translate: 6cqw -4cqh;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sliding-symbol {
+    animation: none;
+  }
+}
+/* A steel rail: lit along its middle, and gone by the horizon */
+.sliding-rail {
+  background: linear-gradient(90deg, #5c5c5c, #c9c9c9 50%, #5c5c5c);
+  mask: linear-gradient(transparent, #000 90%);
+}
+/* A copy only holds its shape and shadow, which floor placement draws */
+.slide {
+  display: contents;
+}
+.slide-shape,
+.slide-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: ring-appear 0.8s ease-out;
+}
+/* Each shape is lit from the top left, in its own colour */
+.slide-shape {
+  width: calc(var(--metre) * 0.45);
+  height: calc(var(--metre) * 0.45);
+  background: radial-gradient(
+    circle at 35% 30%,
+    hsl(var(--hue) 90% 85%),
+    hsl(var(--hue) 80% 55%) 45%,
+    hsl(var(--hue) 70% 32%)
+  );
+}
+.slide-shape-0 {
+  clip-path: circle(50%);
+}
+.slide-shape-1 {
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-shape-2 {
+  clip-path: polygon(
+    50% 0%,
+    64% 17%,
+    85% 15%,
+    83% 36%,
+    100% 50%,
+    83% 64%,
+    85% 85%,
+    64% 83%,
+    50% 100%,
+    36% 83%,
+    15% 85%,
+    17% 64%,
+    0% 50%,
+    17% 36%,
+    15% 15%,
+    36% 17%
+  );
+}
+.slide-shape-3 {
+  clip-path: polygon(50% 5%, 95% 90%, 5% 90%);
+}
+.slide-shape-4 {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.slide-shape-5 {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+/* The shadow is a low, wide card on the floor beneath the shape */
+.slide-shadow {
+  width: calc(var(--metre) * 0.6);
+  height: calc(var(--metre) * 0.15);
+  background: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.6), transparent);
+}
+/* The time left, in a pale box at the bottom right */
+.sliding-timer {
+  position: absolute;
+  right: 4cqw;
+  bottom: 4cqh;
+  margin: 0;
+  width: 16cqw;
+  padding: 1cqh 0;
+  border-radius: 1.5cqh;
+  background: #d9ead3;
+  border: 0.3cqh solid #93c47d;
+  color: #111;
+  font-size: 7cqh;
+  font-weight: bold;
+  pointer-events: none;
+}

@@ -1,0 +1,23 @@
+<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+  <div class="screen-background sliding-sky"></div>
+  <!-- Pale symbols drift across the sky, out of reach: scenery only -->
+  <span class="sliding-symbol sliding-moon">☾&#xFE0E;</span>
+  <span class="sliding-symbol sliding-heart">♥&#xFE0E;</span>
+  <span class="sliding-symbol sliding-sun">☀&#xFE0E;</span>
+  <div class="rings-floor" data-floor-area="0 0 100 100"></div>
+  <!-- Four rails run from the front of the floor back to the horizon, fading as they go -->
+  {{#each data.rails}}<div class="sliding-rail" data-floor-area="{{this.left}} -1000 {{this.right}} 115"></div>{{/each}}
+  <div class="rings-start" data-floor-area="0 80 20 100">Start</div>
+  <div id="slide-lane"></div>
+  <!-- Each shape is a fresh copy, far down its rail, with a shadow on the floor beneath it; item-slide carries both to
+       the front together. Their ids come from a counter, so a hit names this copy's shape -->
+  <template id="slide-item">
+    <div id="slide-{{state.n}}" class="slide">
+      <div id="slide-shadow-{{state.n}}" class="slide-shadow" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-thickness="{{data.reach}}"></div>
+      <div id="slide-shape-{{state.n}}" class="slide-shape slide-shape-{{state.shape}}" style="--hue: {{state.hue}}" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-height="{{scale.chest}}" data-floor-thickness="{{data.reach}}"></div>
+    </div>
+  </template>
+  <p class="rings-scroll">Hit {{state.score}} {{#if state.one}}shape{{else}}shapes{{/if}}</p>
+  {{#unless state.done}}<p class="sliding-timer">{{state.t}}</p>{{/unless}}
+  {{#if state.done}}<p id="sliding-final" class="rings-final">{{state.score}}</p>{{/if}}
+</div>
