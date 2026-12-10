@@ -16,6 +16,17 @@ import {
   sceneRendererRepository,
   type SceneRules,
 } from "./SceneRendererGame";
+import { WEATHER_TYPES, type GameWeatherData, type GameWeatherType } from "../entities/data/scenes/GameWeatherData";
+import {
+  EXTENT_KEYWORDS,
+  defaultExtents,
+  noPicks,
+  weatherFromPicks,
+  type ExtentChoices,
+  type ExtentSide,
+  type WeatherPick,
+  type WeatherPicks,
+} from "./SceneRendererWeather";
 import "./SceneRenderer.css";
 
 /** How long typing must pause before the scene is rebuilt. */
@@ -69,6 +80,90 @@ function SwitchBoxes({ switches, onChange }: { switches: Switches; onChange: (sw
   );
 }
 
+/** The extent of the picked weather: a select for each side, with a number field when "number" is chosen. */
+function ExtentSelects({ choices, onChange }: { choices: ExtentChoices; onChange: (choices: ExtentChoices) => void }) {
+  const sides = Object.keys(EXTENT_KEYWORDS) as ExtentSide[];
+  return (
+    <>
+      {sides.map((side) => (
+        <label key={side}>
+          {side}{" "}
+          <select
+            value={choices[side].choice}
+            onChange={(event) => onChange({ ...choices, [side]: { ...choices[side], choice: event.target.value } })}
+          >
+            {["default", ...EXTENT_KEYWORDS[side], "number"].map((choice) => (
+              <option key={choice}>{choice}</option>
+            ))}
+          </select>
+          {choices[side].choice === "number" && (
+            <input
+              type="number"
+              aria-label={`${side} extent`}
+              value={choices[side].value}
+              onChange={(event) =>
+                onChange({ ...choices, [side]: { ...choices[side], value: Number(event.target.value) } })
+              }
+              style={{ width: "5em" }}
+            />
+          )}
+        </label>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Picks weather for the scene: a checkbox and intensity slider for each kind, one extent for them all, and the JSON to
+ * copy into a scene's `weather`.
+ */
+function WeatherPicker({
+  picks,
+  extents,
+  onPicks,
+  onExtents,
+}: {
+  picks: WeatherPicks;
+  extents: ExtentChoices;
+  onPicks: (picks: WeatherPicks) => void;
+  onExtents: (extents: ExtentChoices) => void;
+}) {
+  const change = (type: GameWeatherType, pick: Partial<WeatherPick>) =>
+    onPicks({ ...picks, [type]: { ...picks[type], ...pick } });
+  return (
+    <fieldset style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+      <legend>Weather</legend>
+      {WEATHER_TYPES.map((type) => (
+        <div key={type} style={{ display: "flex", gap: "0.5em", alignItems: "center" }}>
+          <label style={{ flex: "0 0 6em" }}>
+            <input
+              type="checkbox"
+              checked={picks[type].on}
+              onChange={(event) => change(type, { on: event.target.checked })}
+            />{" "}
+            {type}
+          </label>
+          <input
+            type="range"
+            aria-label={`${type} intensity`}
+            min={0}
+            max={1}
+            step={0.05}
+            value={picks[type].intensity}
+            onChange={(event) => change(type, { intensity: Number(event.target.value) })}
+          />
+        </div>
+      ))}
+      <div style={{ display: "flex", gap: "1em", flexWrap: "wrap" }}>
+        <ExtentSelects choices={extents} onChange={onExtents} />
+      </div>
+      <pre aria-label="Weather JSON" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+        {JSON.stringify(weatherFromPicks(picks, extents))}
+      </pre>
+    </fieldset>
+  );
+}
+
 /** The rules typed so far that compile, and what is wrong with the latest, if anything. */
 const useSceneRules = (text: string, html: string) => {
   const parsed = useMemo(() => parseSceneRules(text, html), [text, html]);
@@ -96,6 +191,9 @@ export default function SceneRenderer() {
     defaultFloor: false,
     camera: false,
   });
+  const [picks, setPicks] = useState(noPicks);
+  const [extents, setExtents] = useState(defaultExtents);
+  const weather = useMemo(() => weatherFromPicks(picks, extents), [picks, extents]);
   const editor = (label: string, value: string, onChange: (value: string) => void) => (
     <textarea
       aria-label={label}
@@ -130,9 +228,10 @@ export default function SceneRenderer() {
             { id: "rules", label: "Rules (JSON)", content: editor("Scene rules", rulesText, setRulesText) },
           ]}
         />
+        <WeatherPicker picks={picks} extents={extents} onPicks={setPicks} onExtents={setExtents} />
         <ValidationMessages html={rendered} rulesProblem={problem} />
       </div>
-      <ScenePreview html={rendered} css={renderedCss} rules={rules} switches={switches} />
+      <ScenePreview html={rendered} css={renderedCss} rules={rules} weather={weather} switches={switches} />
     </div>
   );
 }
@@ -167,14 +266,19 @@ function ScenePreview({
   html,
   css,
   rules,
+  weather,
   switches: { showFloor, defaultFloor, camera },
 }: {
   html: string;
   css: string;
   rules: SceneRules;
+  weather: GameWeatherData[];
   switches: Switches;
 }) {
-  const repository = useMemo(() => sceneRendererRepository(html, { ...rules, camera }), [html, rules, camera]);
+  const repository = useMemo(
+    () => sceneRendererRepository(html, { ...rules, camera, weather }),
+    [html, rules, camera, weather],
+  );
   // The game's hooks are client-only, and an in-memory repository is ready during prerendering
   const isClient = useIsClient();
 

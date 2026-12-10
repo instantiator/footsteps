@@ -506,12 +506,12 @@ Conditions, `set` values, answers and times are short [filtrex](filtrex.md) expr
 Times are `every`, `after`, and any action's `delayMs`, and an effect's `durationMs` and `cycleMs` (see
 [special effects](special-effects.md#common-properties)). They see:
 
-| Name    | What it is                                                                                                                                                                                                             |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `state` | This scene's state                                                                                                                                                                                                     |
-| `data`  | The component's `data`, as authored                                                                                                                                                                                    |
-| `game`  | The game's progress: `id`, `title`, `config`, `stages` (each with `id`, `availability`, `completion` and `challenges`), and `current`; and what the camera sees, such as `players` and [`qr`](camera-mode.md#qr-codes) |
-| `event` | For element triggers: the matched element's `id` (empty if it has none), the `interaction`, and the `player`'s number; for [QR triggers](rules.md#qr-triggers), `qr`                                                   |
+| Name    | What it is                                                                                                                                                                                                                                                                                     |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state` | This scene's state                                                                                                                                                                                                                                                                             |
+| `data`  | The component's `data`, as authored                                                                                                                                                                                                                                                            |
+| `game`  | The game's progress: `id`, `title`, `config`, `stages` (each with `id`, `availability`, `completion` and `challenges`), and `current`; and what the camera sees, such as `players` and [`qr`](camera-mode.md#qr-codes); and the [`weather`](weather.md#reading-the-weather) on screen, by type |
+| `event` | For element triggers: the matched element's `id` (empty if it has none), the `interaction`, and the `player`'s number; for [QR triggers](rules.md#qr-triggers), `qr`                                                                                                                           |
 
 Besides filtrex's own functions (`abs`, `ceil`, `floor`, `log`, `max`, `min`, `round`, `sqrt`, `exists`, `empty`),
 an expression can call `random(min, max)`: a number picked evenly from `min` up to (not including) `max`, different
@@ -724,7 +724,7 @@ Every template, and every Handlebars value in a style, is rendered with `GameTem
 | `componentData`  | This scene's `component.data`, as authored                                                                                                                |
 | `data`           | The same `component.data`, by the name rules' expressions use                                                                                             |
 | `state`          | This scene's [state](#state)                                                                                                                              |
-| `game`           | The game's progress, as rules' [expressions](#expressions) see it                                                                                         |
+| `game`           | The game's progress, as rules' [expressions](#expressions) see it, including `game.weather.<type>` ([weather](weather.md#reading-the-weather))            |
 | `resources`      | Resource name → resolved URL                                                                                                                              |
 | `scale`          | Person-scale sizes in floor units on the player's floor: see [person scale](positions-sizes-units.md#person-scale)                                        |
 | `challenge`      | The challenge's `GameChallengeData`. Challenge scenes only, otherwise undefined.                                                                          |

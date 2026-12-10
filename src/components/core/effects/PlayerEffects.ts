@@ -168,7 +168,7 @@ export class PlayerEffects {
       easeMs,
       durationMs: durationMs === "indefinite" ? undefined : durationMs,
       easing: easing === "linear" ? (progress: number) => progress : easingFunction(easing),
-      still: run.reducedMotion,
+      still: run.safeMotion,
     };
     const running = new PlayerStatic(settings, performance.now());
     this.players.setStatic(id, running);

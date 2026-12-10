@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
+import { usePhotosensitive } from "./Photosensitivity";
 
 /** Where the browser has no fullscreen, what the button does instead, and how to get the real thing. */
 const FILL_VIEWPORT_HINT =
@@ -225,6 +226,7 @@ function HudMenu({ debug, onToggleDebug, onDone }: HudMenuProps) {
   const { gameState, setGameState } = useGameState();
   const { gameId } = useGameData();
   const navigate = useNavigate();
+  const [photosensitive, setPhotosensitive] = usePhotosensitive();
   const go = (target: GoToTarget) => {
     if (target.kind === "catalogue") navigate("/");
     else if (target.kind === "game") navigate(`/game/${gameId}`);
@@ -251,6 +253,16 @@ function HudMenu({ debug, onToggleDebug, onDone }: HudMenuProps) {
           {debug ? "Debug off" : "Debug on"}
         </button>
       )}
+      <button
+        style={buttonStyle}
+        onClick={() => {
+          setPhotosensitive(!photosensitive);
+          onDone();
+        }}
+        aria-pressed={photosensitive}
+      >
+        {photosensitive ? "Reduce flashing: on" : "Reduce flashing: off"}
+      </button>
       <PlayTestFields onDone={onDone} />
     </div>
   );

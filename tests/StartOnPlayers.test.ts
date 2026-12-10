@@ -18,7 +18,7 @@ const twoPlayers = () => {
   };
 };
 
-const RUN = { scope: "s", event: NO_EVENT, where: "w", reducedMotion: false, find: () => undefined };
+const RUN = { scope: "s", event: NO_EVENT, where: "w", reducedMotion: false, safeMotion: false, find: () => undefined };
 
 describe("startOnPlayers", () => {
   it("ends an effect on several players once every one of theirs has ended, announcing each", () => {

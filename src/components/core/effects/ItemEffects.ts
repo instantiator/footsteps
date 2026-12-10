@@ -132,6 +132,13 @@ const HIGHLIGHT_STYLES = { filter: "filter", shadow: "boxShadow", outline: "outl
 /** The length of a step that doesn't give one. */
 const DEFAULT_STEP_MS = 1000;
 
+/** The shortest a highlight's step may be in safe mode, so its styles change at most 3 times a second. */
+export const SAFE_STEP_MS = 333;
+
+/** A highlight's sequence with every step stretched to at least {@link SAFE_STEP_MS}. */
+export const safeSequence = (sequence: GameHighlightStep[]): GameHighlightStep[] =>
+  sequence.map((step) => ({ ...step, durationMs: Math.max(step.durationMs ?? DEFAULT_STEP_MS, SAFE_STEP_MS) }));
+
 /** The length of a highlight's sequence. */
 const sequenceLength = (sequence: GameHighlightStep[]): number =>
   sequence.reduce((total, { durationMs = DEFAULT_STEP_MS }) => total + durationMs, 0);
@@ -201,6 +208,8 @@ export interface EffectRun {
   onCancel?: (element: Element) => void;
   /** Whether players prefer reduced motion. */
   reducedMotion: boolean;
+  /** Whether flashing must be kept gentle: players prefer reduced motion, or have set the photosensitivity flag. */
+  safeMotion: boolean;
   /** Looks for the element a position is measured from, in the scene whose rule started the effect. */
   find: (selector: string) => Element | undefined;
 }
@@ -261,7 +270,9 @@ export class ItemEffects {
   }
 
   /** Plays a series of styles on the elements, after which they return to their own. */
-  highlight({ sequence, durationMs }: Resolved<GameHighlightEffect>, elements: Element[], run: EffectRun): void {
+  highlight(effect: Resolved<GameHighlightEffect>, elements: Element[], run: EffectRun): void {
+    const { durationMs } = effect;
+    const sequence = run.safeMotion ? safeSequence(effect.sequence) : effect.sequence;
     const total = sequenceLength(sequence);
     if (total <= 0) {
       elements.forEach(run.onEnd);

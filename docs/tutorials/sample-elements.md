@@ -396,3 +396,6 @@ Things to try in it:
 - Move the far tree's `data-floor-y` from 15 to 95, and it grows as it comes to the front.
 - Add `data-fill-width` to the left wall to see a validation warning, or `data-depth="3"` to the lantern to see a
   problem.
+- Add [weather](../weather.md): it is declared in the scene's data, not its template, as
+  `"weather": [{ "type": "snow", "intensity": 0.5 }, { "type": "dark", "intensity": 0.4 }]`. The scene renderer's
+  **Weather** fieldset tries it out on the pasted template.

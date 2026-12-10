@@ -14,6 +14,7 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - [Positions, sizes and units](positions-sizes-units.md): how a 2.5D scene measures positions and sizes, and the classes and attributes of its elements.
 - [Game repository data](game-repository-data.md): the repository file that holds games, and where it's loaded from.
 - [Special effects](special-effects.md): effects, animations and rewards, and the coordinate system for positions and distances.
+- [Weather](weather.md): dark, rain, snow, fog of war, smoke, lightning and sparks in a scene, and the photosensitivity flag.
 - [Videos](videos.md): cut-scenes and videos in scenes, video triggers and actions, downloading resources ahead of
   time, scene transitions, and making videos with transparent backgrounds.
 - [Player tracking](player-tracking.md): how players are followed and numbered, what can happen to them, and how they are restored.
@@ -48,3 +49,4 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - [0011 Effects and player state](ADRs/0011-effects-and-player-state.md)
 - [0012 Action runs and spawning](ADRs/0012-action-runs-and-spawning.md)
 - [0013 QR code detection](ADRs/0013-qr-code-detection.md)
+- [0014 Weather effects](ADRs/0014-weather-effects.md)

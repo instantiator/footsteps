@@ -1,4 +1,4 @@
-import type { GameTransitionData } from "../../../entities/data/scenes/GameTransitionData";
+import type { GameTransitionData, GameTransitionType } from "../../../entities/data/scenes/GameTransitionData";
 import { staticGrid, staticPixels } from "../../camera/DrawPeople";
 
 /** A transition with every setting filled in. */
@@ -12,6 +12,25 @@ export const DEFAULT_TRANSITION: ResolvedTransition = {
   includePlayers: true,
   durationMs: 2000,
 };
+
+/** The shortest a transition through a colour may take in safe mode: each half at least a third of a second. */
+const SAFE_TRANSITION_MS = 700;
+
+/** What each flickering transition is swapped for in safe mode. */
+const SAFE_TYPES: Partial<Record<GameTransitionType, GameTransitionType>> = {
+  static: "fade",
+  "static-direct": "fade-direct",
+};
+
+/**
+ * A transition made gentle for safe mode: static flickers every frame, so it becomes the matching fade, and a fade
+ * through a colour is slowed so it never flashes more than 3 times a second.
+ */
+export const safeTransition = (transition: ResolvedTransition): ResolvedTransition => ({
+  ...transition,
+  type: SAFE_TYPES[transition.type] ?? transition.type,
+  durationMs: Math.max(transition.durationMs, SAFE_TRANSITION_MS),
+});
 
 /** The players' layers: kept out of a transition that leaves them alone. */
 const PLAYER_LAYERS = ".characterCanvasStack, .mouse-feet-avatar";

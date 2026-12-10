@@ -25,6 +25,15 @@
                     "$ref": "#/definitions/GameUnloadAction"
                 },
                 {
+                    "$ref": "#/definitions/GameStartWeatherAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStopWeatherAction"
+                },
+                {
+                    "$ref": "#/definitions/GameClearWeatherAction"
+                },
+                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -307,6 +316,13 @@
                 "transition": {
                     "$ref": "#/definitions/GameTransitionData",
                     "description": "How the game moves to this scene, over broader settings."
+                },
+                "weather": {
+                    "description": "Weather in this scene, from the start: one entry per type, the narrowest scene's over broader scenes'.",
+                    "items": {
+                        "$ref": "#/definitions/GameWeatherData"
+                    },
+                    "type": "array"
                 }
             },
             "required": [
@@ -349,6 +365,45 @@
             },
             "required": [
                 "answers"
+            ],
+            "type": "object"
+        },
+        "GameClearWeatherAction": {
+            "description": "Stops all weather, including what the scene declares, until the scene next starts.",
+            "properties": {
+                "clearWeather": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "fadeMs": {
+                                    "description": "Milliseconds to fade away. Defaults to 2000.",
+                                    "minimum": 0,
+                                    "type": "number"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "const": true,
+                            "type": "boolean"
+                        }
+                    ],
+                    "description": "True, or an object saying how long it takes to fade away."
+                },
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "clearWeather"
             ],
             "type": "object"
         },
@@ -960,6 +1015,13 @@
                 "transition": {
                     "$ref": "#/definitions/GameTransitionData",
                     "description": "How the game moves to this scene, over broader settings."
+                },
+                "weather": {
+                    "description": "Weather in this scene, from the start: one entry per type, the narrowest scene's over broader scenes'.",
+                    "items": {
+                        "$ref": "#/definitions/GameWeatherData"
+                    },
+                    "type": "array"
                 }
             },
             "required": [
@@ -2531,6 +2593,13 @@
                 "transition": {
                     "$ref": "#/definitions/GameTransitionData",
                     "description": "How the game moves to this scene, over broader settings."
+                },
+                "weather": {
+                    "description": "Weather in this scene, from the start: one entry per type, the narrowest scene's over broader scenes'.",
+                    "items": {
+                        "$ref": "#/definitions/GameWeatherData"
+                    },
+                    "type": "array"
                 }
             },
             "required": [
@@ -2550,6 +2619,30 @@
             },
             "required": [
                 "start"
+            ],
+            "type": "object"
+        },
+        "GameStartWeatherAction": {
+            "description": "Starts weather in this scene, or changes the weather of that type already there, until the scene next starts.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "startWeather": {
+                    "$ref": "#/definitions/GameWeatherData",
+                    "description": "The weather to start."
+                }
+            },
+            "required": [
+                "startWeather"
             ],
             "type": "object"
         },
@@ -2591,6 +2684,60 @@
             },
             "required": [
                 "effect"
+            ],
+            "type": "object"
+        },
+        "GameStopWeatherAction": {
+            "description": "Stops one kind of weather, until the scene next starts.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "stopWeather": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "fadeMs": {
+                                    "description": "Milliseconds to fade away. Defaults to 2000.",
+                                    "minimum": 0,
+                                    "type": "number"
+                                },
+                                "type": {
+                                    "$ref": "#/definitions/GameWeatherType",
+                                    "description": "The kind to stop."
+                                }
+                            },
+                            "required": [
+                                "type"
+                            ],
+                            "type": "object"
+                        },
+                        {
+                            "enum": [
+                                "dark",
+                                "fog",
+                                "rain",
+                                "smoke",
+                                "snow",
+                                "sparks",
+                                "stormy"
+                            ],
+                            "type": "string"
+                        }
+                    ],
+                    "description": "The kind to stop, or the kind and how long it takes to fade away."
+                }
+            },
+            "required": [
+                "stopWeather"
             ],
             "type": "object"
         },
@@ -2738,6 +2885,112 @@
                 "video"
             ],
             "type": "object"
+        },
+        "GameWeatherData": {
+            "description": "One kind of weather in a scene. Scenes ignore extents in 2D, where weather covers the scene.",
+            "properties": {
+                "extent": {
+                    "$ref": "#/definitions/GameWeatherExtentData",
+                    "description": "Where on the floor it reaches."
+                },
+                "fadeMs": {
+                    "description": "Milliseconds to ease to this intensity. Defaults to 2000.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "intensity": {
+                    "description": "How strong it is, from 0 to 1 (0 is off), or an expression for that, as `startWeather` works it out.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "type": {
+                    "$ref": "#/definitions/GameWeatherType",
+                    "description": "The kind of weather. A scene has one of each kind at a time."
+                }
+            },
+            "required": [
+                "intensity",
+                "type"
+            ],
+            "type": "object"
+        },
+        "GameWeatherExtentData": {
+            "description": "Where in a 2.5D scene's floor weather reaches; a missing side reaches the first wall, else the screen edge or horizon.",
+            "properties": {
+                "front": {
+                    "anyOf": [
+                        {
+                            "const": "fill",
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ],
+                    "description": "The front edge: a number of floor units, or to the bottom of the screen."
+                },
+                "left": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "fill",
+                                "left-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ],
+                    "description": "The left edge: a number of floor units, to the screen edge, or to the left wall."
+                },
+                "rear": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "horizon",
+                                "rear-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ],
+                    "description": "The rear edge: a number of floor units, to the horizon, or to the rear wall."
+                },
+                "right": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "fill",
+                                "right-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ],
+                    "description": "The right edge: a number of floor units, to the screen edge, or to the right wall."
+                }
+            },
+            "type": "object"
+        },
+        "GameWeatherType": {
+            "description": "A kind of weather.",
+            "enum": [
+                "dark",
+                "fog",
+                "rain",
+                "smoke",
+                "snow",
+                "sparks",
+                "stormy"
+            ],
+            "type": "string"
         },
         "GameWhenTrigger": {
             "description": "An expression turning from false to true, or staying true for a while after that.",

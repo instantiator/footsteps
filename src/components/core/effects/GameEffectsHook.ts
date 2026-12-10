@@ -32,6 +32,7 @@ import { PlayerEffects, type PlayerEffectRun } from "./PlayerEffects";
 import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
+import { readSafeMotion } from "../Photosensitivity";
 
 /** How long an effect waits for its scene's elements to appear, before saying they haven't. */
 const TARGET_WAIT_MS = 5000;
@@ -152,7 +153,7 @@ const noteAffectedPlayers = (elements: Element[], scope: SceneScope, players: Pl
 
 /** What is needed to start an effect on elements. */
 type ElementEffectStart = Pick<QueuedVisualEffect, "scope" | "run" | "where"> &
-  Pick<EffectRun, "onEnd" | "onCancel" | "reducedMotion"> & {
+  Pick<EffectRun, "onEnd" | "onCancel" | "reducedMotion" | "safeMotion"> & {
     /** The effect. */
     effect: ResolvedEffect;
     /** Plays it. */
@@ -194,7 +195,19 @@ const eachFrameUntil = (
 
 /** Starts an effect on the elements it targets, once its scene's new elements have reached the screen. */
 const startOnElements = (
-  { scope, run, effect, where, effects, players, onEnd, onCancel, reducedMotion, settle }: ElementEffectStart,
+  {
+    scope,
+    run,
+    effect,
+    where,
+    effects,
+    players,
+    onEnd,
+    onCancel,
+    reducedMotion,
+    safeMotion,
+    settle,
+  }: ElementEffectStart,
   waiting: Waiting,
 ): void => {
   const selector = targetOf(effect);
@@ -212,7 +225,7 @@ const startOnElements = (
     warnIfTrappingFloorItems(elements, selector, where);
     noteAffectedPlayers(elements, scope, players);
     const find = (other: string) => resolveTargets(scope, other, shownScopes)[0];
-    runEffect(effects, effect, elements, { reducedMotion, find, onEnd, onCancel });
+    runEffect(effects, effect, elements, { reducedMotion, safeMotion, find, onEnd, onCancel });
     if (effect.effect === "stop" || elements.length === 0) settle();
     return true;
   };
@@ -318,6 +331,7 @@ export function useGameEffects(
   const start = useCallback(
     ({ scope, run, effect, event, where, actionId }: QueuedVisualEffect) => {
       const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motion = () => ({ reducedMotion: reducedMotion(), safeMotion: readSafeMotion() });
       const settle = settler(actionId, onActionEnd);
       if ("spawn" in effect || "despawn" in effect) return startSpawn({ scope, run, effect, where }, settle, waiting);
       if (isMediaAction(effect)) return startMedia({ scope, run, action: effect, where }, settle, waiting, cache);
@@ -331,7 +345,7 @@ export function useGameEffects(
         settle(element);
       };
       if (isOnPlayers(effect)) {
-        const playerRun = { scope, event, where, reducedMotion: reducedMotion(), find: () => undefined, announce };
+        const playerRun = { scope, event, where, ...motion(), find: () => undefined, announce };
         if (!visionSmoothing && !warnedRef.current) {
           warnedRef.current = true;
           console.warn(`${where}: player effects need visionSmoothing on, to follow who is who`);
@@ -339,7 +353,7 @@ export function useGameEffects(
         return startOnPlayers(effect, playerRun, settle, visionSmoothing ? playerEffects : undefined);
       }
       const starting = { scope, run, effect, where, effects, players, onEnd, onCancel: settle, settle };
-      startOnElements({ ...starting, reducedMotion: reducedMotion() }, waiting);
+      startOnElements({ ...starting, ...motion() }, waiting);
     },
     [stateRef, fire, effects, players, playerEffects, visionSmoothing, onActionEnd, waiting, cache],
   );

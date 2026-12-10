@@ -103,6 +103,9 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `load`              | Downloads a resource into the cache, so a later scene has it at once.                              | [Resources and caching](videos.md#resources-and-caching)      |
 | `unload`            | Lets go of a resource the cache holds in memory.                                                   | [Resources and caching](videos.md#resources-and-caching)      |
 | `qrScanning`        | Turns reading QR codes on (`true`) or off (`false`) for this showing of the scene.                 | [QR codes](camera-mode.md#qr-codes)                           |
+| `startWeather`      | Starts weather, or changes its intensity and extent, for this showing of the scene.                | [Weather](weather.md#actions)                                 |
+| `stopWeather`       | Stops one type of weather, fading out over `fadeMs`.                                               | [Weather](weather.md#actions)                                 |
+| `clearWeather`      | Stops all weather, declared weather included.                                                      | [Weather](weather.md#actions)                                 |
 | `effect`            | Runs a special effect, named below.                                                                | [Special effects](special-effects.md)                         |
 
 ### Effects

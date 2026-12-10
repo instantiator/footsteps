@@ -300,6 +300,7 @@ const getOverviewRenderData = (gameState: GameState, shared: SharedTemplateData)
   return {
     purpose: overviewScene.purpose,
     qr: overviewScene.qr,
+    weather: overviewScene.weather,
     component,
     avatar,
     scene,
@@ -364,6 +365,7 @@ const getChallengesRenderData = (
     return {
       purpose: challengeScene.purpose,
       qr: challengeScene.qr,
+      weather: challengeScene.weather,
       component,
       avatar,
       scene,
