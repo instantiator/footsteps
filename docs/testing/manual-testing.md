@@ -234,6 +234,14 @@ Play it once with the camera (`?debug=true` shows where your hands and feet are 
       hand (or move the mouse onto the shadow): a chime and sparkles, the ring spins off and fades, the count goes up,
       and a new ring is already somewhere else, never near Start. At 0 the ring goes and the score shows large in the
       middle for 10 s, then the stage completes.
+- [ ] **Sliding things hero:** opening it shows the grid reset; after Start, four rails run over the ring
+      collection's floor back to the horizon, fading as they go, and pale symbols (a moon, a heart, a sun) drift
+      across the sky. Shapes of every kind and colour come down the rails from far away, at chest height with a
+      shadow on the floor beneath, coming faster and closer together as time goes on. "Hit 0 shapes" shows on a scroll
+      at the top and a pale box counts down from 60 at the bottom right. Touch a shape with any part of you (or move
+      the mouse onto its shadow): sparks burst, a pop plays, the shape goes and the count goes up. A shape a stride
+      in front of or behind you doesn't count. At 0 the shapes go and the score shows large for 10 s, then the stage
+      completes.
 - [ ] **Walk around:** see [The floor and 2.5D scenes](#the-floor-and-25d-scenes) first, then
       [From behind](#from-behind). Its scroll opens first: page on, type "walk", and you are asked to stand on the start, in the front left
       corner. Step on it and the posts appear. Step on the spring in the middle: you spin away, and about 1.5 s later

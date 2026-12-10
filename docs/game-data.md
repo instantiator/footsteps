@@ -226,8 +226,8 @@ element holds (colour, images, text) is drawn in perspective.
 Nanny's Magic Trifle's stepping stones cross a river that runs across the screen, with its far bank and a forest just
 beyond, and the sky behind. Its title has a blurred copy of its picture as a screen background. The demo's "Walk
 around" stage has a tiled floor (with a spring in it), low walls, hills across the screen, and the sky. Its "Avoid the
-pits" and "Bridge across lava" stages lay their pits and bridge sections on the floor, and "Ring collection" floats
-rings above theirs.
+pits" and "Bridge across lava" stages lay their pits and bridge sections on the floor, "Ring collection" floats
+rings above theirs, and "Sliding things hero" slides shapes down rails from the horizon with `item-slide`.
 
 **`avatar`** is what stands in for the player:
 
@@ -434,7 +434,7 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 
 A `target` (or `despawn`, or `into`) of `"event"` means the element the rule fired for: the one clicked, entered,
 animated or spawned, as `event.id` names it. So one rule can act on whichever of many copies fired it, as Jump and
-duck's do. It needs an element with an `id`: a rule with none logs an error, and the action ends at once. A `start`,
+duck's do. A `reward`'s `target` can be `"event"` too, to burst from that element. It needs an element with an `id`: a rule with none logs an error, and the action ends at once. A `start`,
 `every`, `after` or `when` rule, or a `qr` rule that `appear`s or `disappear`s, fires for no element, so `"event"` there
 stops the game loading.
 
@@ -493,8 +493,9 @@ screen at once.
   find copies by selector, like any other element. Copies survive their template re-rendering around them.
 - A named spawn's `actionEnd` gives the copy as `event`, so a rule can start an effect on `"event"`: the copy that
   has just arrived. `actionEnd`'s `target` picks copies by selector, eg. `.jd-bat`.
-- `{ "despawn": "<selector>" }` removes the copies the selector matches; elements that weren't spawned stay. Use
-  `"event"` to remove the copy a rule fired for, eg. on its `effectEnd` once it has left the scene.
+- `{ "despawn": "<selector>" }` removes the copies the selector matches, or that hold an element it matches; elements
+  in no copy stay. Use `"event"` to remove the copy a rule fired for, eg. on its `effectEnd` once it has left the
+  scene, or when a player touches one of its parts.
 - Copies go when their scene closes or resets, and aren't saved.
 - A scene holds at most 100 copies at once: past that, a spawn is logged, once a run, and skipped.
 - A `spawn` whose template isn't a `<template>`, or whose `into` matches nothing, is a console warning.

@@ -7,9 +7,9 @@ import {
   highlightKeyframes,
   moveOffsets,
   quakeSteps,
-  slidDepths,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
+import { slidDepths } from "../src/components/core/effects/ItemSlide";
 
 const SCENE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
 

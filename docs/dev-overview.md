@@ -89,7 +89,7 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
   mouse). Its stage 3 shows two challenges side by side.
 - **`rules-demo`** (Demo scenes): a demonstration of 2.5D scenes, rules and state, by camera or by mouse without one.
   Its stages are balloons, pits, depth (walk around), effects, bridge across lava, jump and duck (warm-up and long
-  run), lamps, riddle, doors, rings and videos; the lamps, riddle and doors are 2D and played by mouse. Its stages
+  run), lamps, riddle, doors, rings, sliding things hero, videos, QR codes and weather; the lamps, riddle and doors are 2D and played by mouse. Its stages
   overview has two candles whose state is saved (`saveState`).
 
 ## Scene renderer

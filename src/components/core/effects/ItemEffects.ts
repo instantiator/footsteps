@@ -11,6 +11,7 @@ import type {
 } from "../../../entities/data/scenes/GameEffectData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { easingFunction } from "./EasingProbe";
+import { startSlide } from "./ItemSlide";
 import { SCENE_FRAME_CLASS, centreOnScreen, sceneDistance, sceneRect, type ScreenPoint } from "./EffectTargets";
 import { offscreenDistance, spinAwayKeyframes, spinAwayPath } from "./SpinAway";
 
@@ -125,20 +126,6 @@ export const moveOffsets = (
     return { x: ((x - layout.x) / scene.width) * 100, y: ((y - layout.y) / scene.height) * 100 };
   };
   return [offset(start), offset(end)];
-};
-
-/** The floor depth attribute an item slide moves. */
-const FLOOR_Y = "data-floor-y";
-
-/**
- * Where each floor item an element holds (the element first, if it is one) is at some point through a slide: the
- * element goes steadily from where it is to `to`, and the others keep their distance from it.
- * @param starts each item's `data-floor-y` as the slide starts
- * @param progress how far through the slide (0–1)
- */
-export const slidDepths = (starts: number[], to: number, progress: number): number[] => {
-  const by = (to - starts[0]) * Math.min(Math.max(progress, 0), 1);
-  return starts.map((start) => start + by);
 };
 
 /** The CSS property each of a highlight's styles sets. */
@@ -346,47 +333,14 @@ export class ItemEffects {
     }
   }
 
-  /**
-   * Slides the elements along the floor, rewriting their floor items' depths each frame, which floor placement draws.
-   * It runs on its own clock, not the Web Animations API, as that can't change attributes. A slide ends if its element
-   * leaves the page, which is how a spawned copy usually goes, with nothing more to tell its rule.
-   */
+  /** Slides the elements along the floor, on its own clock, as the Web Animations API can't change attributes. */
   slide(effect: Resolved<GameItemSlideEffect>, elements: Element[], run: EffectRun): void {
     const durationMs = typeof effect.durationMs === "number" ? effect.durationMs : 1000;
     for (const element of elements) {
       this.cancel(element, "item-slide");
-      const items = [element, ...element.querySelectorAll(`[${FLOOR_Y}]`)].filter((item) => item.hasAttribute(FLOOR_Y));
-      const starts = items.map((item) => Number(item.getAttribute(FLOOR_Y)));
-      if (items.length === 0 || starts.some((start) => !Number.isFinite(start))) {
-        console.warn(`item-slide: #${element.id} has no data-floor-y to slide`);
-        run.onEnd(element);
-        continue;
-      }
-      const begin = performance.now();
-      let frame = 0;
-      const place = (progress: number) =>
-        slidDepths(starts, effect.to, progress).forEach((y, index) => items[index].setAttribute(FLOOR_Y, String(y)));
-      const animation: EffectAnimation = {
-        onfinish: null,
-        persist: () => undefined,
-        cancel: () => cancelAnimationFrame(frame),
-        finish: () => {
-          cancelAnimationFrame(frame);
-          place(1);
-          run.onEnd(element);
-        },
-      };
-      const step = () => {
-        if (!element.isConnected) return;
-        const progress = durationMs > 0 ? (performance.now() - begin) / durationMs : 1;
-        if (progress >= 1) animation.finish();
-        else {
-          place(progress);
-          frame = requestAnimationFrame(step);
-        }
-      };
-      this.track({ element, name: "item-slide" }, animation, run);
-      step();
+      const slide = startSlide(element, effect.to, durationMs, () => run.onEnd(element));
+      if (slide === undefined) run.onEnd(element);
+      else this.track({ element, name: "item-slide" }, { onfinish: null, persist: () => undefined, ...slide }, run);
     }
   }
 

@@ -70,7 +70,7 @@ These apply to every effect:
 
 - **Bad values** are an error when the game loads, naming the rule: a negative number for a time, an expression that doesn't parse, an `easing` or `target` the browser can't parse, an effect that doesn't exist, or one of the mistakes listed under each effect.
 - **Firing again:** an effect fired on an element or player already running the same effect restarts it. Different effects run together. A player already leaving ignores another `player-fall` or `player-spin-away`.
-- **Reduced motion:** for players who prefer reduced motion, nothing moves. `quake` doesn't play. `item-fall`, `item-move`, `player-fall` and `player-spin-away` jump straight to their end. `player-static` shows, but doesn't flicker. Game state changes as it would otherwise, and `effectEnd` still fires and each effect still ends, so a series runs in order and these players can still finish the game.
+- **Reduced motion:** for players who prefer reduced motion, nothing moves. `quake` doesn't play. `item-fall`, `item-move`, `player-fall` and `player-spin-away` jump straight to their end. `item-slide` is the exception: it still runs, as it is how an item moves, and the game can't be played without it. `player-static` shows, but doesn't flicker. Game state changes as it would otherwise, and `effectEnd` still fires and each effect still ends, so a series runs in order and these players can still finish the game.
 - **Ending, for what waits on it:** a named effect, or one in a [series or parallel group](game-data.md#series-and-parallel-groups), ends as it first finishes, or is stopped or started again, on one of its elements; on players, once every chosen player's has finished or been cut short, as they can finish at different times. It ends at once if it found nothing to play on, or chose no players (as in `mouse-feet`). `stop` ends at once; a `player-static` it stops ends once it has faded out, so a series waiting on an endless static carries on. The elements of one effect start together and last as long.
 - **Not saved:** effects and player states last for the session, like rewards. Reloading shows items where their templates put them.
 
@@ -89,6 +89,7 @@ A fallen item stays off-screen during the scene's fade as its scene closes, rath
 | `quake`                                                | Allowed        | `cycleMs`                                    |
 | `item-fall`                                            | Allowed        | `cycleMs`, then it starts again from the top |
 | `item-move`                                            | Allowed        | `cycleMs`, then it starts again from `start` |
+| `item-slide`                                           | Error on load  | It must have an end, to reach its depth      |
 | `item-spin-away`                                       | Allowed        | `cycleMs`, then it starts again from rest    |
 | `highlight`                                            | Allowed        | The length of its `sequence`                 |
 | `player-static`                                        | Allowed        | Doesn't loop: it holds                       |
@@ -150,7 +151,7 @@ An effect on an element can't be applied to everything a player's canvas does:
 | `highlight` with `filter`              | Allowed                     | `brightness()` and `drop-shadow()` follow the silhouette. It redraws a scene-sized filter each camera frame, so use it sparingly. |
 | `highlight` with `shadow` or `outline` | Error on load               | These draw around the canvas's rectangle, which is the whole scene. Use `filter: drop-shadow()`.                                  |
 | `item-fall`                            | Error on load               | The silhouette would leave while the player stays active. Use `player-fall`.                                                      |
-| `item-move`                            | Error on load               | The silhouette would move away from where the player is really interacting.                                                       |
+| `item-move`, `item-slide`              | Error on load               | The silhouette would move away from where the player is really interacting.                                                       |
 
 ## Item effects
 
@@ -223,6 +224,28 @@ A position is one of:
 | `{ "left": 50, "top": 20 }`                      | A place in the scene.                                       |
 | `{ "by": { "left": 0, "top": -10 } }`            | An amount from where the element is when the effect starts. |
 | `{ "from": "#selector", "left": 0, "top": -10 }` | An amount from the centre of another element.               |
+
+### Item slide
+
+Slides a 2.5D element along the floor at a steady speed, towards the camera or away from it, by rewriting the
+`data-floor-y` of the element and of every [floor-placed item](game-data.md#floor-placed-items) inside it. They move
+together, keeping their distances, so a shape and its shadow stay together. Floor placement draws them where they now
+stand each frame: they grow as they come closer and sort among players by depth. The camera checks a player's depth
+(`data-floor-thickness`) at the depth the item has reached.
+
+```json
+{ "effect": "item-slide", "target": "event", "to": 115, "durationMs": "max(2000, 5000 - state.score * 50)" }
+```
+
+| Property     | Type   | Default  | Meaning                                                                                                                           |
+| ------------ | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `to`         | number | required | The `data-floor-y` it ends at. Depths behind the floor are negative, and approach the horizon; past 100 is in front of the floor. |
+| `durationMs` | time   | `1000`   | How long the slide takes. It can't be `"indefinite"`.                                                                             |
+
+It ends, firing `effectEnd`, when it reaches `to`, and the element stays there. It stops quietly, firing nothing, when
+`stop` ends it or the element leaves the page (eg. a `despawn`). It runs even for players who prefer reduced motion.
+It takes no `easing` or `cycleMs`. An element with no `data-floor-y`, in it or on it, logs a warning and ends at once.
+Sliding a wrapper doesn't trap its floor items, so it logs no warning about sorting among players.
 
 ### Item spin away
 
@@ -477,7 +500,7 @@ A `reward` action shows a [partycles](https://www.npmjs.com/package/partycles) c
 | Property  | Type                            | Default           | Meaning                                                                                                                |
 | --------- | ------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `reward`  | `{ animation, particleCount? }` | required          | The celebration, as for a game's [`reward`](game-data.md#reward).                                                      |
-| `target`  | CSS selector                    | the game's middle | Each burst starts from the centre of a matching element.                                                               |
+| `target`  | CSS selector, or `"event"`      | the game's middle | Each burst starts from the centre of a matching element; with `"event"`, the element the rule fired for.               |
 | `players` | `"triggering"`, `"all"`         | none              | Each burst starts from the centre of a player's body, instead of `target`; from the mouse's feet when the mouse plays. |
 | `delayMs` | number                          | `0`               | How long to wait first.                                                                                                |
 

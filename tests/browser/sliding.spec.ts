@@ -84,10 +84,15 @@ test.describe("sliding things hero", () => {
   test("the timer counts down from 60, and at 0 the shapes go and the score shows large", async ({ page }) => {
     await page.clock.install();
     await openStage(page);
+    // From here only the test moves time
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
     const before = Number(await page.locator(".sliding-timer").textContent());
     expect(before).toBeLessThanOrEqual(60);
     await page.clock.runFor(5000);
-    await expect(page.locator(".sliding-timer")).toHaveText(String(before - 5));
+    // A second at a time, give or take the tick that falls on the boundary
+    const after = Number(await page.locator(".sliding-timer").textContent());
+    expect(before - after).toBeGreaterThanOrEqual(4);
+    expect(before - after).toBeLessThanOrEqual(6);
 
     await page.clock.runFor(60_000);
 
