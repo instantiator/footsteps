@@ -7,6 +7,7 @@ import {
   highlightKeyframes,
   moveOffsets,
   quakeSteps,
+  slidDepths,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
 
@@ -389,5 +390,81 @@ describe("ItemEffects", () => {
       new ItemEffects().quake({ effect: "quake", dx: 5 }, [element()], run());
       expect(optionsOf(0).fill).toBeUndefined();
     });
+  });
+
+  describe("slide", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** A copy holding a shape and its shadow, both on the floor at depth -100. */
+    const copy = () => {
+      const made = element();
+      made.innerHTML = '<i class="shape" data-floor-y="-100"></i><i class="shadow" data-floor-y="-100"></i>';
+      return made;
+    };
+    const depths = (holder: Element) =>
+      Array.from(holder.querySelectorAll("[data-floor-y]"), (item) => Number(item.getAttribute("data-floor-y")));
+
+    it("moves every floor item an element holds steadily to the depth, together, then ends", () => {
+      const holder = copy();
+      const ended = run();
+      new ItemEffects().slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [holder], ended);
+      vi.advanceTimersByTime(500);
+      const [shape, shadow] = depths(holder);
+      expect(shape).toBeCloseTo(0, -1);
+      expect(shadow).toBe(shape);
+      expect(ended.onEnd).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(600);
+      expect(depths(holder)).toEqual([100, 100]);
+      expect(ended.onEnd).toHaveBeenCalledExactlyOnceWith(holder);
+    });
+
+    it("runs for players who prefer reduced motion, as it is how the item moves", () => {
+      const holder = copy();
+      new ItemEffects().slide(
+        { effect: "item-slide", to: 100, durationMs: 1000 },
+        [holder],
+        run({ reducedMotion: true }),
+      );
+      vi.advanceTimersByTime(500);
+      expect(depths(holder)[0]).toBeGreaterThan(-100);
+      expect(depths(holder)[0]).toBeLessThan(100);
+    });
+
+    it("stops where it is, without ending, when stopped or its element leaves the page", () => {
+      const [stopped, removed] = [copy(), copy()];
+      const effects = new ItemEffects();
+      const ended = run({ onCancel: vi.fn() });
+      effects.slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [stopped, removed], ended);
+      vi.advanceTimersByTime(300);
+      effects.stop([stopped], "item-slide");
+      removed.remove();
+      const [atStop, atRemoval] = [depths(stopped), depths(removed)];
+      vi.advanceTimersByTime(1000);
+      expect([depths(stopped), depths(removed)]).toEqual([atStop, atRemoval]);
+      expect(ended.onCancel).toHaveBeenCalledExactlyOnceWith(stopped);
+      expect(ended.onEnd).not.toHaveBeenCalled();
+    });
+
+    it("ends at once, with a warning, on an element with no floor depth", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const ended = run();
+      const bare = element();
+      new ItemEffects().slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [bare], ended);
+      expect(ended.onEnd).toHaveBeenCalledExactlyOnceWith(bare);
+      expect(warn).toHaveBeenCalledOnce();
+    });
+  });
+});
+
+describe("slidDepths", () => {
+  it("keeps each item's distance from the first, and goes no further than the ends", () => {
+    expect(slidDepths([-100, -90], 100, 0.5)).toEqual([0, 10]);
+    expect(slidDepths([-100, -90], 100, 2)).toEqual([100, 110]);
+    expect(slidDepths([-100, -90], 100, -1)).toEqual([-100, -90]);
   });
 });

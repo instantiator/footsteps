@@ -66,10 +66,12 @@ export const spawn = (
   return copy;
 };
 
-/** Removes the spawned copies a selector matches in a scene, leaving any element that wasn't spawned. */
+/**
+ * Removes the spawned copies a selector matches in a scene, or that hold an element it matches, so a rule can remove
+ * the copy a player touched part of. Leaves any element that isn't in a copy.
+ */
 export const despawn = (scope: SceneScope, selector: string): void => {
   for (const root of sceneRoots(scope)) {
-    for (const element of root.querySelectorAll(selector))
-      if (element.hasAttribute(SPAWNED_ATTRIBUTE)) element.remove();
+    for (const element of root.querySelectorAll(selector)) element.closest(`[${SPAWNED_ATTRIBUTE}]`)?.remove();
   }
 };

@@ -4,6 +4,7 @@ import type {
   GameHighlightStep,
   GameItemFallEffect,
   GameItemMoveEffect,
+  GameItemSlideEffect,
   GameItemSpinAwayEffect,
   GameQuakeEffect,
   Resolved,
@@ -124,6 +125,20 @@ export const moveOffsets = (
     return { x: ((x - layout.x) / scene.width) * 100, y: ((y - layout.y) / scene.height) * 100 };
   };
   return [offset(start), offset(end)];
+};
+
+/** The floor depth attribute an item slide moves. */
+const FLOOR_Y = "data-floor-y";
+
+/**
+ * Where each floor item an element holds (the element first, if it is one) is at some point through a slide: the
+ * element goes steadily from where it is to `to`, and the others keep their distance from it.
+ * @param starts each item's `data-floor-y` as the slide starts
+ * @param progress how far through the slide (0–1)
+ */
+export const slidDepths = (starts: number[], to: number, progress: number): number[] => {
+  const by = (to - starts[0]) * Math.min(Math.max(progress, 0), 1);
+  return starts.map((start) => start + by);
 };
 
 /** The CSS property each of a highlight's styles sets. */
@@ -332,6 +347,50 @@ export class ItemEffects {
   }
 
   /**
+   * Slides the elements along the floor, rewriting their floor items' depths each frame, which floor placement draws.
+   * It runs on its own clock, not the Web Animations API, as that can't change attributes. A slide ends if its element
+   * leaves the page, which is how a spawned copy usually goes, with nothing more to tell its rule.
+   */
+  slide(effect: Resolved<GameItemSlideEffect>, elements: Element[], run: EffectRun): void {
+    const durationMs = typeof effect.durationMs === "number" ? effect.durationMs : 1000;
+    for (const element of elements) {
+      this.cancel(element, "item-slide");
+      const items = [element, ...element.querySelectorAll(`[${FLOOR_Y}]`)].filter((item) => item.hasAttribute(FLOOR_Y));
+      const starts = items.map((item) => Number(item.getAttribute(FLOOR_Y)));
+      if (items.length === 0 || starts.some((start) => !Number.isFinite(start))) {
+        console.warn(`item-slide: #${element.id} has no data-floor-y to slide`);
+        run.onEnd(element);
+        continue;
+      }
+      const begin = performance.now();
+      let frame = 0;
+      const place = (progress: number) =>
+        slidDepths(starts, effect.to, progress).forEach((y, index) => items[index].setAttribute(FLOOR_Y, String(y)));
+      const animation: EffectAnimation = {
+        onfinish: null,
+        persist: () => undefined,
+        cancel: () => cancelAnimationFrame(frame),
+        finish: () => {
+          cancelAnimationFrame(frame);
+          place(1);
+          run.onEnd(element);
+        },
+      };
+      const step = () => {
+        if (!element.isConnected) return;
+        const progress = durationMs > 0 ? (performance.now() - begin) / durationMs : 1;
+        if (progress >= 1) animation.finish();
+        else {
+          place(progress);
+          frame = requestAnimationFrame(step);
+        }
+      };
+      this.track({ element, name: "item-slide" }, animation, run);
+      step();
+    }
+  }
+
+  /**
    * Knocks the elements off the scene, turning as they go, about the origin their placement gives them (their centre,
    * unless floor placement anchors them). They fade with `filter`, as it adds to any filter they have, where `opacity`
    * would replace their own.
@@ -397,14 +456,19 @@ export class ItemEffects {
     options: KeyframeAnimationOptions,
     run: EffectRun,
   ): EffectAnimation {
-    this.cancel(element, name);
     const animation = element.animate(keyframes, { composite: "add", ...options });
     animation.onfinish = () => run.onEnd(element);
+    this.track({ element, name }, animation, run);
+    return animation;
+  }
+
+  /** Keeps an element's effect, so it can be stopped, finished or replaced, in place of any of the same name. */
+  private track({ element, name }: EffectOn, animation: EffectAnimation, run: EffectRun): void {
+    this.cancel(element, name);
     if (isDefined(run.onCancel)) this.cancelled.set(animation, () => run.onCancel?.(element));
     const effects = this.running.get(element) ?? new Map<string, EffectAnimation>();
     effects.set(name, animation);
     this.running.set(element, effects);
-    return animation;
   }
 
   /** Ends an effect on an element, if it is running one. That doesn't count as it finishing. */

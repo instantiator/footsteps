@@ -60,6 +60,7 @@ describe("effects when the game loads", () => {
       { effect: "item-move", target: "#a", end: { left: 0, top: 0 }, durationMs: "3000 - state.score * 10" },
       { effect: "quake", target: "#a", durationMs: "indefinite", cycleMs: "random(50, 150)" },
       { effect: "player-fall", durationMs: "state.ms", delayMs: "random(0, 500)" },
+      { effect: "item-slide", target: "#a", to: 115, durationMs: "max(1500, 4000 - state.n * 50)" },
     ];
     for (const effect of effects) expect(compilingEffect(effect)).not.toThrow();
   });
@@ -76,6 +77,10 @@ describe("effects when the game loads", () => {
     ["indefinite showing", { effect: "player-visible", durationMs: "indefinite" }, "as it must finish"],
     ["indefinite restoring", { effect: "player-restore", durationMs: "indefinite" }, "as it must finish"],
     ["a move with no end", invalid('{ "effect": "item-move" }'), "item-move needs an end"],
+    ["a slide with nowhere to go", invalid('{ "effect": "item-slide" }'), "item-slide needs a number to slide to"],
+    ["a slide to an expression", invalid('{ "effect": "item-slide", "to": "data.end" }'), "needs a number"],
+    ["indefinite sliding", { effect: "item-slide", to: 0, durationMs: "indefinite" }, "as it must finish"],
+    ["a slide on a player", { effect: "item-slide", target: ".player", to: 0 }, "item-slide would move a player's"],
     ["a highlight with no sequence", invalid('{ "effect": "highlight" }'), "needs a sequence"],
     ["an empty sequence", { effect: "highlight", sequence: [] }, "needs a sequence"],
     ["a negative step", { effect: "highlight", sequence: [{ durationMs: -1 }] }, "sequence[0].durationMs"],

@@ -82,6 +82,19 @@ export interface GameItemMoveEffect extends GameItemEffectBase {
   end: GameEffectPosition;
 }
 
+/**
+ * Slides elements along the floor in 2.5D, towards or away from the camera, at a steady speed: moves their
+ * `data-floor-y`, and that of every floor item in them, so they grow, shrink and sort by depth as they go, and players
+ * reach them where they are drawn. It always runs (even for players who prefer reduced motion), as it is how an item
+ * moves, not a flourish, and it needs a `durationMs` that ends.
+ */
+export interface GameItemSlideEffect extends Omit<GameItemEffectBase, "cycleMs" | "easing"> {
+  /** Which effect this is. */
+  effect: "item-slide";
+  /** The floor depth (`data-floor-y`) the element ends at. Floor items in it keep their distance from it. */
+  to: number;
+}
+
 /** One step of a highlight. */
 export interface GameHighlightStep {
   /** A CSS `filter`. */
@@ -225,6 +238,7 @@ export type GameEffect =
   | GameQuakeEffect
   | GameItemFallEffect
   | GameItemMoveEffect
+  | GameItemSlideEffect
   | GameItemSpinAwayEffect
   | GameHighlightEffect
   | GamePlayerFallEffect
@@ -256,6 +270,7 @@ export const GAME_EFFECT_NAMES = [
   "quake",
   "item-fall",
   "item-move",
+  "item-slide",
   "item-spin-away",
   "highlight",
   "player-fall",
