@@ -279,11 +279,11 @@ describe("CalibrationView", () => {
     saveCalibration("rear", DEFAULT_CORNERS);
     renderView();
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.click(screen.getByRole("button", { name: "Clear all calibrations" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear calibrations" }));
     expect(loadCalibration("rear")).toBeDefined();
 
     confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Clear all calibrations" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear calibrations" }));
     expect(loadCalibration("rear")).toBeUndefined();
     expect(loadCalibration(cameraKeyOf({}))).toBeUndefined();
     expect(heading()).toHaveTextContent(/\*$/);

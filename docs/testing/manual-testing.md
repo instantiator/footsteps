@@ -75,7 +75,7 @@ on, so changing only the module is not enough.
       camera, and without asking to calibrate a 2.5D game's floor.
 - [ ] With saved progress, New game asks before clearing it; cancelling keeps it. Without saved progress, it doesn't
       ask.
-- [ ] **Back to games**, at the far left of the bar, returns to the home page.
+- [ ] **Back**, at the far left of the bar, returns to the home page.
 - [ ] **Plan space** opens `/setup` in a new tab.
 - [ ] **Layout:** at desktop size, the title is on the left, the permissions and camera configuration on the right,
       and the buttons in a bar along the bottom, with nothing hidden behind the bar. At phone width the panels stack
@@ -247,7 +247,7 @@ Play it once with the camera (`?debug=true` shows where your hands and feet are 
       and keep still for a second: it lights with a chime. Bring a code near the door: it opens with a pop. Show
       "sesame": the stage completes. Take the code away from the door: it closes after a second. By mouse
       (`?noCamera=true`), press Q and type "hello" and then "sesame": the card sits on the typed code, and the stage
-      completes. On the landing page, **Download QR codes** saves `rules-demo.printables.zip`, with a QR and an Aztec
+      completes. On the landing page, **QR codes** saves `rules-demo.printables.zip`, with a QR and an Aztec
       PNG for each of hello, lamp, door and sesame. See [QR codes](../camera-mode.md#qr-codes).
 - [ ] **Reduced motion:** with the system's reduce-motion setting on, the sounds still play but there are no
       sparkles or fireworks.
@@ -256,7 +256,7 @@ Play it once with the camera (`?debug=true` shows where your hands and feet are 
 ## The floor and 2.5D scenes
 
 Use the demo (`rules-demo`, "Demo scenes"), a 2.5D game, with the camera granted on its landing page. Start with no saved
-floor: on the landing page, **Clear all calibrations**.
+floor: on the landing page, **Clear calibrations**.
 
 - [ ] The landing page draws no floor on the preview, shows "Not yet calibrated" over it, and New game is disabled.
 - [ ] **Default corners:** with the camera set up as the defaults assume (about 2 m high, tilted down a little), the

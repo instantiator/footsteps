@@ -138,15 +138,44 @@ const SAFE_FLASH: FlashStyle = { minGapMs: 4000, rampMs: 600, fadeMs: 900, peak:
 /** How lightning flashes, in or out of safe mode. */
 export const flashStyle = (safe: boolean): FlashStyle => (safe ? SAFE_FLASH : FLASH);
 
+/** The average wait between flashes at intensity 1, beyond the least gap, in milliseconds. */
+const FLASH_WAIT_MS = 2500;
+
 /**
- * How long until the next flash: about 1 s at intensity 1, longer as it drops, give or take 30%, and never under the
- * style's least gap.
+ * How long from one flash to the next: the style's least gap, then a wait drawn from `jitter` (0 to 1) as storms do,
+ * mostly short with now and then a long lull, averaging 2.5 s at intensity 1 and longer as it drops, and at most three
+ * times its average.
  */
-export const nextFlashMs = (intensity: number, safe: boolean, random: () => number): number =>
-  Math.max(flashStyle(safe).minGapMs, (1000 / Math.max(intensity, 0.01)) * (0.7 + 0.6 * random()));
+export const flashGapMs = (intensity: number, safe: boolean, jitter: number): number =>
+  flashStyle(safe).minGapMs + (FLASH_WAIT_MS / Math.max(intensity, 0.01)) * -Math.log(1 - Math.min(jitter, 0.95));
 
 /** How bright a flash is `ms` after it began, from 0 to 1: up over the ramp, then down over the fade. */
 export const flashAt = (ms: number, { rampMs, fadeMs }: FlashStyle): number => {
   if (ms < 0 || ms > rampMs + fadeMs) return 0;
   return ms < rampMs ? ms / rampMs : 1 - (ms - rampMs) / fadeMs;
+};
+
+/** A storm's lightning: when the last flash began, and its draw of the jitter for the gap to the next. */
+export interface Lightning {
+  /** When the last flash began, in milliseconds. */
+  began: number;
+  /** The gap's jitter, from 0 to 1, drawn at each flash. */
+  jitter: number;
+}
+
+/**
+ * How bright the lightning is at `now`, from 0 to 1, starting a flash once the gap since the last one has passed. The
+ * gap follows the storm's intensity as it is now, so a storm easing in flashes sooner as it builds.
+ */
+export const lightningAt = (
+  lightning: Lightning,
+  { level, safe }: { level: number; safe: boolean },
+  now: number,
+  random: () => number,
+): number => {
+  if (level > 0 && now - lightning.began >= flashGapMs(level, safe, lightning.jitter)) {
+    lightning.began = now;
+    lightning.jitter = random();
+  }
+  return flashAt(now - lightning.began, flashStyle(safe)) * Math.min(1, level * 2);
 };

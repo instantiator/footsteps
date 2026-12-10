@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   gamePermissionLabel,
   type GamePermissionId,
@@ -16,13 +17,40 @@ interface GamePermissionPanelProps {
   onGrant: (id: GamePermissionId) => void;
 }
 
-/** The landing page's permissions panel, if the game uses any: each permission, its state, and a way to grant it. */
+/**
+ * Whether the panel is open: it opens when a permission is found ungranted, and folds up once all are granted. The
+ * player can open or fold it themselves in between.
+ */
+const usePanelOpen = (permissions: GamePermissionId[], states: GamePermissionPanelProps["states"]) => {
+  const unmet = permissions.some((id) => states[id] !== undefined && states[id] !== "granted");
+  const allGranted = permissions.every((id) => states[id] === "granted");
+  const [open, setOpen] = useState(unmet);
+  const [seen, setSeen] = useState({ unmet, allGranted });
+  if (seen.unmet !== unmet || seen.allGranted !== allGranted) {
+    setSeen({ unmet, allGranted });
+    if (unmet) setOpen(true);
+    if (allGranted) setOpen(false);
+  }
+  return [open, setOpen] as const;
+};
+
+/**
+ * The landing page's permissions panel, if the game uses any: each permission, its state, and a way to grant it. It
+ * folds up when there is nothing to grant.
+ */
 export default function GamePermissionPanel({ permissions, states, granting, onGrant }: GamePermissionPanelProps) {
+  const [open, setOpen] = usePanelOpen(permissions, states);
   if (permissions.length === 0) return null;
 
   return (
-    <div className="game-panel game-landing-panel">
-      <h2>Permissions</h2>
+    <details
+      className="game-panel game-landing-panel game-landing-fold"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>
+        <h2>Permissions</h2>
+      </summary>
       <ul className="game-permission-list">
         {permissions.map((id) => {
           const state = states[id];
@@ -54,6 +82,6 @@ export default function GamePermissionPanel({ permissions, states, granting, onG
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }

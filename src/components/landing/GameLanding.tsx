@@ -50,7 +50,7 @@ function ActionBar({
       start={
         <>
           <Link className="game-button" to="/">
-            Back to games
+            Back
           </Link>
           <PlanSpaceLink camera={planCamera} />
           {printables}
@@ -86,7 +86,7 @@ function QrPrintablesButton({ gameId, codes }: { gameId: GameId; codes: string[]
   };
   return (
     <button type="button" className="game-button" disabled={busy} onClick={download}>
-      Download QR codes
+      QR codes
     </button>
   );
 }
@@ -101,18 +101,20 @@ function CameraPanel(props: ComponentProps<typeof CameraPicker>) {
   );
 }
 
-/** The player's accessibility settings, in their own panel. */
+/** The player's accessibility settings, in a panel that starts folded up. */
 function AccessibilityPanel() {
   const [photosensitive, setPhotosensitive] = usePhotosensitive();
   return (
-    <section className="game-panel game-landing-panel" aria-labelledby="accessibility-settings">
-      <h2 id="accessibility-settings">Accessibility</h2>
+    <details className="game-panel game-landing-panel game-landing-fold">
+      <summary>
+        <h2>Accessibility</h2>
+      </summary>
       <label>
         <input type="checkbox" checked={photosensitive} onChange={(event) => setPhotosensitive(event.target.checked)} />{" "}
         Reduce flashing (photosensitivity)
       </label>
       <p>Softens and slows flashes such as lightning, and lightens darkness to make up for them.</p>
-    </section>
+    </details>
   );
 }
 
@@ -170,10 +172,12 @@ export default function GameLanding() {
           <LandingNotices />
         </div>
         <div className="game-landing-side">
-          {permissions.length > 0 && (
-            <GamePermissionPanel permissions={permissions} states={states} granting={granting} onGrant={grant} />
-          )}
-          <AccessibilityPanel />
+          <div className="game-landing-folds">
+            {permissions.length > 0 && (
+              <GamePermissionPanel permissions={permissions} states={states} granting={granting} onGrant={grant} />
+            )}
+            <AccessibilityPanel />
+          </div>
           {permissions.length > 0 && cameraRequirement && (
             <CameraPanel
               granted={cameraGranted}

@@ -211,7 +211,7 @@ function FloorActions({
 }
 
 /** The camera dropdown: the system default, each camera the browser lists, and playing without one where offered. */
-function CameraSelect({
+export function CameraSelect({
   choice,
   cameras,
   activeDeviceId,

@@ -1,5 +1,5 @@
 import { useIsClient } from "@uidotdev/usehooks";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { templateMessages } from "../components/core/logic/TemplateChecks";
 import Game from "../components/core/Game";
 import Tabs from "../components/landing/Tabs";
@@ -27,6 +27,8 @@ import {
   type WeatherPick,
   type WeatherPicks,
 } from "./SceneRendererWeather";
+import SceneRendererCamera from "./SceneRendererCamera";
+import type { CameraChoice } from "../components/camera/CameraChoice";
 import "./SceneRenderer.css";
 
 /** How long typing must pause before the scene is rebuilt. */
@@ -62,10 +64,18 @@ const SWITCH_LABELS: [keyof Switches, string][] = [
   ["camera", "Camera"],
 ];
 
-/** A row of checkboxes for the switches. */
-function SwitchBoxes({ switches, onChange }: { switches: Switches; onChange: (switches: Switches) => void }) {
+/** A row of checkboxes for the switches, then any controls that go with them. */
+function SwitchBoxes({
+  switches,
+  onChange,
+  children,
+}: {
+  switches: Switches;
+  onChange: (switches: Switches) => void;
+  children?: ReactNode;
+}) {
   return (
-    <div style={{ display: "flex", gap: "1em", justifyContent: "flex-end", flexWrap: "wrap" }}>
+    <div style={{ display: "flex", gap: "1em", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap" }}>
       {SWITCH_LABELS.map(([key, label]) => (
         <label key={key}>
           <input
@@ -76,6 +86,7 @@ function SwitchBoxes({ switches, onChange }: { switches: Switches; onChange: (sw
           {label}
         </label>
       ))}
+      {children}
     </div>
   );
 }
@@ -114,8 +125,8 @@ function ExtentSelects({ choices, onChange }: { choices: ExtentChoices; onChange
 }
 
 /**
- * Picks weather for the scene: a checkbox and intensity slider for each kind, one extent for them all, and the JSON to
- * copy into a scene's `weather`.
+ * Picks weather for the scene, in its own tab: a checkbox and intensity slider for each kind, one extent for them all,
+ * and the JSON to copy into a scene's `weather`.
  */
 function WeatherPicker({
   picks,
@@ -131,8 +142,7 @@ function WeatherPicker({
   const change = (type: GameWeatherType, pick: Partial<WeatherPick>) =>
     onPicks({ ...picks, [type]: { ...picks[type], ...pick } });
   return (
-    <fieldset style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-      <legend>Weather</legend>
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "8px", overflowY: "auto" }}>
       {WEATHER_TYPES.map((type) => (
         <div key={type} style={{ display: "flex", gap: "0.5em", alignItems: "center" }}>
           <label style={{ flex: "0 0 6em" }}>
@@ -160,9 +170,28 @@ function WeatherPicker({
       <pre aria-label="Weather JSON" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
         {JSON.stringify(weatherFromPicks(picks, extents))}
       </pre>
-    </fieldset>
+    </div>
   );
 }
+
+/** The weather picked for the scene, and the picker to pick it with. */
+const useWeatherPicker = () => {
+  const [picks, setPicks] = useState(noPicks);
+  const [extents, setExtents] = useState(defaultExtents);
+  const weather = useMemo(() => weatherFromPicks(picks, extents), [picks, extents]);
+  const picker = <WeatherPicker picks={picks} extents={extents} onPicks={setPicks} onExtents={setExtents} />;
+  return { weather, picker };
+};
+
+/** Asks before the page is closed or reloaded while there are edits it would lose. */
+const useLeaveWarning = (edited: boolean) => {
+  useEffect(() => {
+    if (!edited) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [edited]);
+};
 
 /** The rules typed so far that compile, and what is wrong with the latest, if anything. */
 const useSceneRules = (text: string, html: string) => {
@@ -174,9 +203,9 @@ const useSceneRules = (text: string, html: string) => {
 };
 
 /**
- * A split screen for game authors: a scene's HTML, CSS, and rules and starting state, on the left in three tabs, with
+ * A split screen for game authors: a scene's HTML, CSS, rules and starting state, and weather, on the left in tabs, with
  * what the validator would say about them, and the scene on the right, rendered in 2.5D with the mouse as feet (or the
- * camera, which can then be recorded).
+ * chosen camera, which can be calibrated from here, and recorded).
  */
 export default function SceneRenderer() {
   const [html, setHtml] = useState(STARTER_SCENE);
@@ -191,9 +220,10 @@ export default function SceneRenderer() {
     defaultFloor: false,
     camera: false,
   });
-  const [picks, setPicks] = useState(noPicks);
-  const [extents, setExtents] = useState(defaultExtents);
-  const weather = useMemo(() => weatherFromPicks(picks, extents), [picks, extents]);
+  const { weather, picker } = useWeatherPicker();
+  const [cameraChoice, setCameraChoice] = useState<CameraChoice>();
+  const edited = html !== STARTER_SCENE || css !== "" || rulesText !== "" || weather.length > 0;
+  useLeaveWarning(edited);
   const editor = (label: string, value: string, onChange: (value: string) => void) => (
     <textarea
       aria-label={label}
@@ -207,17 +237,10 @@ export default function SceneRenderer() {
 
   return (
     <div style={{ display: "flex", height: "100dvh" }}>
-      <div
-        style={{
-          flex: "0 0 35%",
-          display: "flex",
-          flexDirection: "column",
-          padding: "8px",
-          gap: "8px",
-          fontSize: "13px",
-        }}
-      >
-        <SwitchBoxes switches={switches} onChange={setSwitches} />
+      <div className="scene-editor-column">
+        <SwitchBoxes switches={switches} onChange={setSwitches}>
+          {switches.camera && <SceneRendererCamera edited={edited} onChange={setCameraChoice} />}
+        </SwitchBoxes>
         <Tabs
           className="scene-editor"
           useHash={false}
@@ -226,12 +249,19 @@ export default function SceneRenderer() {
             { id: "html", label: "Template (HTML)", content: editor("Scene HTML", html, setHtml) },
             { id: "css", label: "Stylesheet (CSS)", content: editor("Scene CSS", css, setCss) },
             { id: "rules", label: "Rules (JSON)", content: editor("Scene rules", rulesText, setRulesText) },
+            { id: "weather", label: "Weather", content: picker },
           ]}
         />
-        <WeatherPicker picks={picks} extents={extents} onPicks={setPicks} onExtents={setExtents} />
         <ValidationMessages html={rendered} rulesProblem={problem} />
       </div>
-      <ScenePreview html={rendered} css={renderedCss} rules={rules} weather={weather} switches={switches} />
+      <ScenePreview
+        html={rendered}
+        css={renderedCss}
+        rules={rules}
+        weather={weather}
+        switches={switches}
+        cameraChoice={cameraChoice}
+      />
     </div>
   );
 }
@@ -260,7 +290,7 @@ function ValidationMessages({ html, rulesProblem }: { html: string; rulesProblem
 
 /**
  * The HTML played as a game's only scene, with its rules, the floor outlined if asked; each change to any of them, or
- * to a switch, starts it afresh. The CSS is a stylesheet beside it, so a change to that restyles the scene as it plays.
+ * to a switch or the camera, starts it afresh. The CSS is a stylesheet beside it, so a change to that restyles the scene as it plays.
  */
 function ScenePreview({
   html,
@@ -268,12 +298,14 @@ function ScenePreview({
   rules,
   weather,
   switches: { showFloor, defaultFloor, camera },
+  cameraChoice,
 }: {
   html: string;
   css: string;
   rules: SceneRules;
   weather: GameWeatherData[];
   switches: Switches;
+  cameraChoice: CameraChoice | undefined;
 }) {
   const repository = useMemo(
     () => sceneRendererRepository(html, { ...rules, camera, weather }),
@@ -290,7 +322,7 @@ function ScenePreview({
         <AppConfigProvider debug={showFloor} defaultFloor={defaultFloor}>
           <GameRepositoryProvider source={{ type: "RawRepository", repository }}>
             <GameDataProvider id={SCENE_RENDERER_GAME_ID}>
-              <GameStateProvider key={JSON.stringify([showFloor, defaultFloor, repository])}>
+              <GameStateProvider key={JSON.stringify([showFloor, defaultFloor, cameraChoice, repository])}>
                 <GameMusicProvider>
                   <RecorderProvider>
                     <Game />

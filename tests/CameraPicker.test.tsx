@@ -320,7 +320,7 @@ describe("the preview's buttons", () => {
     );
     const buttons = document.querySelectorAll(".game-camera-floor-actions > *");
     expect([...buttons].map((button) => button.textContent)).toEqual(["Reset", "Clear", "Calibrate"]);
-    expect(screen.queryByRole("button", { name: "Clear all calibrations" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear calibrations" })).toBeNull();
   });
 
   it("start with the picture unmirrored, for a camera behind the player", () => {

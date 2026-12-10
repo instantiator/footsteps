@@ -187,7 +187,7 @@ edge is 2.5 m away, because it keeps more of the picture's bottom clear.
 For a game with 2.5D scenes, the landing page's camera preview outlines the chosen configuration's floor once it's
 saved, and says "Not yet calibrated" over the preview until then. To the right of the preview, **Reset** saves the
 [default floor](#the-default-floor) for that configuration, **Clear** forgets its floor, and **Calibrate** opens
-`/game/:id/calibrate`. **Clear all calibrations**, in the bar next to Plan space, forgets every configuration's floor
+`/game/:id/calibrate`. **Clear calibrations**, in the bar next to Plan space, forgets every configuration's floor
 after asking.
 
 The calibration page has the landing page's look: the game's title and the steps on the left, with **Plan space**
@@ -221,7 +221,7 @@ and Save and close is disabled, though everyone is still marked. The bar along t
 
 - **Close**, back to the landing page, after asking if the corners aren't saved;
 - **Reset**, which puts the corners back to the defaults, unsaved;
-- **Clear all calibrations**, which forgets every configuration's floor after asking. The corners stay as they are,
+- **Clear calibrations**, which forgets every configuration's floor after asking. The corners stay as they are,
   unsaved.
 
 Corners are saved in `localStorage` per camera configuration: the camera chosen on the landing page ("System default"
@@ -492,7 +492,7 @@ do. Escape closes the panel.
 
 ### Printing and performance
 
-A game that reads codes shows a QR icon on its tile, and its landing page offers **Download QR codes**:
+A game that reads codes shows a QR icon on its tile, and its landing page offers **QR codes**:
 `<game>.printables.zip`, with each code the game expects as `<text>.qrcode.png` and `<text>.aztec.png` (characters a
 file name can't hold become `_`). The codes are each scene's `qr.codes`, the answers of challenges that auto-submit,
 and trigger `code`s that aren't patterns. Codes only a template names (`data-qr-position-match`) must be listed in

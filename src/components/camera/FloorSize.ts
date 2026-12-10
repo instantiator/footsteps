@@ -15,8 +15,8 @@ export interface FloorSize {
 /** The floor the default corners make (see `DEFAULT_CORNERS`), assumed when nobody has measured theirs. */
 export const DEFAULT_FLOOR_SIZE: FloorSize = { width: 2.6, depth: 2 };
 
-/** The real sizes the scale is made from, in metres: an adult, their waist and chest heights, and a door. */
-const PERSON_METRES = { person: 1.7, waist: 0.9, chest: 1.3, door: 2, doorWidth: 0.9 };
+/** The real sizes the scale is made from, in metres: an adult, their knee, waist and chest heights, and a door. */
+const PERSON_METRES = { person: 1.7, knee: 0.5, waist: 0.9, chest: 1.3, door: 2, doorWidth: 0.9 };
 
 /** Person-scale sizes in floor units, which templates read as `{{scale.person}}` and so on. */
 export interface FloorScale {
@@ -26,6 +26,8 @@ export interface FloorScale {
   metreDeep: number;
   /** An adult's height. */
   person: number;
+  /** Knee height. */
+  knee: number;
   /** Waist height. */
   waist: number;
   /** Chest height. */
@@ -47,6 +49,7 @@ export const floorScale = ({ width, depth }: FloorSize): FloorScale => {
     metre: tenths(metre),
     metreDeep: tenths(100 / depth),
     person: scaled(PERSON_METRES.person),
+    knee: scaled(PERSON_METRES.knee),
     waist: scaled(PERSON_METRES.waist),
     chest: scaled(PERSON_METRES.chest),
     door: scaled(PERSON_METRES.door),

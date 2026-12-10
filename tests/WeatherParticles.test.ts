@@ -73,6 +73,21 @@ describe("weather particles", () => {
     expect(Math.max(...gusts)).toBeGreaterThan(Math.min(...gusts));
   });
 
+  it("brings blizzard snow in from the windy side, so it still settles across the floor", () => {
+    const sim = newSimulation();
+    // Through gusts rising and falling
+    for (const ms of [8000, 6000, 6000]) {
+      run(sim, ms, only({ snow: 1 }));
+      const settled = sim.particles.filter(({ kind }) => kind === "settled").map(({ x }) => x);
+      const middle = settled.reduce((sum, x) => sum + x, 0) / settled.length;
+      expect(settled.length).toBeGreaterThan(100);
+      expect(middle).toBeGreaterThan(35);
+      expect(middle).toBeLessThan(65);
+    }
+    // Some of what is still falling started off the windward edge
+    expect(sim.particles.some(({ kind, x }) => kind === "flake" && x < 0)).toBe(true);
+  });
+
   it("keeps sparks wandering both up and down", () => {
     const sim = run(newSimulation(), 1000, only({ sparks: 1 }));
     const before = new Map(sim.particles.map((particle) => [particle, particle.h]));

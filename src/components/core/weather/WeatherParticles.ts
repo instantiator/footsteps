@@ -110,12 +110,15 @@ const between = (random: () => number, from: number, to: number) => from + (to -
 const SPARK_WANDER = 12;
 const SPARK_MAX_SPEED = 6;
 
-/** A new particle of a kind, landing at (or floating above) a floor point. */
+/**
+ * A new particle of a kind, landing at (or floating above) a floor point. Rain and snow start upwind of where they
+ * land, so a slant or a wind brings them in from that side rather than sweeping the fall aside.
+ */
 const spawn = (
   kind: "drop" | "flake" | "spark" | "puff",
   at: Point,
   level: number,
-  { field, random }: { field: WeatherField; random: () => number },
+  { field, random, time }: { field: WeatherField; random: () => number; time: number },
 ) => {
   const top = field.topAt(at);
   const particle: Particle = {
@@ -138,6 +141,9 @@ const spawn = (
     particle.size = between(random, 0.7, 1.3);
   } else if (kind === "flake") {
     particle.vh = SNOW_SPEED * between(random, 0.5, 1.5);
+    // The wind is known ahead, so a flake starts by as much as the wind halfway down will blow it on its way
+    const fall = top / particle.vh;
+    particle.x -= snowWind(level, time + fall * 500) * fall;
     particle.size = between(random, 0.5, 1.5);
     particle.hue = random() * Math.PI * 2;
   } else if (kind === "puff") {
@@ -203,7 +209,12 @@ const keeps = (particle: Particle, grounded: Record<"splash" | "settled", number
 };
 
 /** Adds the particles each weather is owed this step, within its cap. */
-const spawnAll = (sim: WeatherSimulation, seconds: number, levels: ParticleLevels, context: Resolved) => {
+const spawnAll = (
+  sim: WeatherSimulation,
+  seconds: number,
+  levels: ParticleLevels,
+  context: Resolved & { time: number },
+) => {
   const scale = context.safe ? SAFE_PARTICLE_SCALE : 1;
   const counts = countOf(sim.particles);
   const add = (weather: ParticleWeather, kind: "drop" | "flake" | "spark" | "puff", wanted: number) => {
@@ -211,7 +222,8 @@ const spawnAll = (sim: WeatherSimulation, seconds: number, levels: ParticleLevel
     for (; wanted >= 1 && counts[weather] < cap; wanted--, counts[weather]++) {
       const field = context.fields[weather];
       const at = field.landing(context.random);
-      if (at) sim.particles.push(spawn(kind, at, levels[weather], { field, random: context.random }));
+      if (at)
+        sim.particles.push(spawn(kind, at, levels[weather], { field, random: context.random, time: context.time }));
     }
   };
   for (const [weather, kind, rate] of [
@@ -244,5 +256,5 @@ export const step = (sim: WeatherSimulation, ms: number, levels: ParticleLevels,
     }
   }
   sim.particles.length = kept;
-  spawnAll(sim, seconds, levels, resolved);
+  spawnAll(sim, seconds, levels, { ...resolved, time: sim.time });
 };

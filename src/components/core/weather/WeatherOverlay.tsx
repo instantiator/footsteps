@@ -5,7 +5,7 @@ import type { Point } from "../../../vision/VisionTypes";
 import { useSafeMotion } from "../Photosensitivity";
 import { drawFog } from "./WeatherFog";
 import { easeLevels, frameStep, noLevels, useFloorScale, type ShownWeather, type WeatherLevels } from "./WeatherLayers";
-import { darkness, flashAt, flashStyle, nextFlashMs } from "./WeatherProfiles";
+import { darkness, flashStyle, lightningAt, type Lightning } from "./WeatherProfiles";
 import { view25D, view2D } from "./WeatherView";
 
 /** The kinds of weather drawn over the whole scene rather than as particles. */
@@ -44,14 +44,6 @@ interface OverlayLoop extends OverlayElements {
   scale: FloorScale;
 }
 
-/** The lightning's timing: when the current flash began, and when the next one is due. */
-interface Lightning {
-  /** When the current (or last) flash began. */
-  began: number;
-  /** When the next flash is due. */
-  next: number;
-}
-
 /** Where the players are, as the fog's view takes points: those the game follows, else the pointer. */
 const playersOf = (loop: OverlayLoop, rect: DOMRect): Point[] => {
   const players = [...loop.players.current.values()];
@@ -59,19 +51,6 @@ const playersOf = (loop: OverlayLoop, rect: DOMRect): Point[] => {
   if (players.length > 0 || !pointer || rect.width === 0) return players;
   const at = { x: (pointer.x - rect.left) / rect.width, y: (pointer.y - rect.top) / rect.height };
   return [loop.floor ? viewportToFloor(loop.floor, at) : { x: at.x * 100, y: at.y * 100 }];
-};
-
-/** How bright lightning makes the scene now, from 0 to 1, scheduling the next flash when one is due. */
-const lightningAt = (lightning: Lightning, level: number, safe: boolean, now: number): number => {
-  if (level <= 0) {
-    lightning.next = Math.max(lightning.next, now);
-    return flashAt(now - lightning.began, flashStyle(safe));
-  }
-  if (now >= lightning.next) {
-    lightning.began = now;
-    lightning.next = now + nextFlashMs(level, safe, Math.random);
-  }
-  return flashAt(now - lightning.began, flashStyle(safe)) * Math.min(1, level * 2);
 };
 
 /** Sets the darkness, lessened by any lightning, and the lightning's wash. */
@@ -107,14 +86,14 @@ const useOverlayLoop = (running: boolean, loop: OverlayLoop, onFinished: () => v
   useEffect(() => {
     if (!running) return;
     const levels = noLevels();
-    const lightning: Lightning = { began: -Infinity, next: 0 };
+    const lightning: Lightning = { began: -Infinity, jitter: Math.random() };
     const started = performance.now();
     let last = started;
     let frame = 0;
     const tick = (now: number) => {
       easeLevels(levels, weather.current, frameStep(now, last));
       last = now;
-      const bright = lightningAt(lightning, levels.stormy, safe, now);
+      const bright = lightningAt(lightning, { level: levels.stormy, safe }, now, Math.random);
       const current = { weather, players, pointer, fog, dark, flash, floor, safe, scale };
       light(current, levels, bright);
       fogFrame(current, levels.fog, now - started);

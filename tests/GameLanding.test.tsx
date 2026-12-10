@@ -160,7 +160,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
     renderLanding(floorGame);
     await waitFor(() => expect(screen.getByRole("button", { name: "New game" })).toBeEnabled());
 
-    const clearAll = screen.getByRole("button", { name: "Clear all calibrations" });
+    const clearAll = screen.getByRole("button", { name: "Clear calibrations" });
     expect(clearAll.closest(".game-button-bar")).not.toBeNull();
     fireEvent.click(clearAll);
 
@@ -241,12 +241,15 @@ describe("GameLanding", () => {
     expect(screen.getByRole("button", { name: "New game" })).toBeEnabled();
   });
 
-  it("lists a required camera and enables New game after it is granted", async () => {
+  it("lists a required camera and enables New game after it is granted, folding the permissions away", async () => {
     permissionQuery("prompt");
     getUserMedia();
     renderLanding(cameraGame);
+    const panelOf = (name: string) => screen.getByRole("heading", { name }).closest("details");
 
     expect(await screen.findByText("Not granted")).toBeInTheDocument();
+    expect(panelOf("Permissions")).toHaveAttribute("open");
+    expect(panelOf("Accessibility")).not.toHaveAttribute("open");
     const newGame = screen.getByRole("button", { name: "New game" });
     expect(newGame).toBeDisabled();
 
@@ -254,6 +257,7 @@ describe("GameLanding", () => {
 
     expect(await screen.findByText("Granted")).toBeInTheDocument();
     expect(newGame).toBeEnabled();
+    expect(panelOf("Permissions")).not.toHaveAttribute("open");
   });
 
   it("enables New game when the camera is already granted", async () => {
@@ -346,13 +350,13 @@ describe("GameLanding", () => {
 
   it("offers to clear all calibrations only for a game that uses the floor", () => {
     renderLanding();
-    expect(screen.queryByRole("button", { name: "Clear all calibrations" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear calibrations" })).toBeNull();
   });
 
   it("starts the bar with a way back to the games", () => {
     renderLanding();
     const links = screen.getAllByRole("link");
-    expect(links[0]).toHaveTextContent("Back to games");
+    expect(links[0]).toHaveTextContent("Back");
     expect(links[0]).toHaveAttribute("href", "/");
     expect(links[0].closest(".game-button-bar")).not.toBeNull();
   });

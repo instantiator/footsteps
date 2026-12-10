@@ -96,6 +96,7 @@ out from the floor size measured at [calibration](camera-mode.md#calibrating-the
 | `{{scale.metre}}`     | a metre across the floor, or up from it          | 38.5                 |
 | `{{scale.metreDeep}}` | a metre from the floor's back to its front, in y | 50                   |
 | `{{scale.person}}`    | an adult's height (1.7 m)                        | 65.4                 |
+| `{{scale.knee}}`      | knee height (0.5 m)                              | 19.2                 |
 | `{{scale.waist}}`     | waist height (0.9 m)                             | 34.6                 |
 | `{{scale.chest}}`     | chest height (1.3 m)                             | 50                   |
 | `{{scale.door}}`      | a door's height (2 m)                            | 76.9                 |

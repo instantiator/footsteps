@@ -210,7 +210,7 @@ test("downloads a game's codes to print, as QR and Aztec pairs that read back, w
   await page.route(/jsdelivr|unpkg/, (route) => (fetched.push(route.request().url()), route.abort()));
   await page.goto("/game/rules-demo");
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download QR codes" }).click();
+  await page.getByRole("button", { name: "QR codes" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("rules-demo.printables.zip");
   const files = unzipSync(readFileSync(await file.path()));
