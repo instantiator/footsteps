@@ -1,0 +1,97 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** An element's drawn centre and size, in page pixels. */
+const drawn = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2, width, height };
+  });
+
+/** Opens the stage, skipping its start, with the mouse's feet parked in the bottom right corner, off every rail. */
+const openStage = async (page: Page) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/game/rules-demo/play?noCamera=true&skipResets=true");
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-sliding-things").click();
+  await page.mouse.move(1275, 715);
+  await expect(page.locator(".slide-shape").first()).toBeAttached({ timeout: 15_000 });
+};
+
+/** The id of the first shadow out on the floor, a little way past its back edge, once there is one. */
+const shadowOnFloor = async (page: Page): Promise<string> => {
+  const floorTop = (await page.locator(".rings-floor").boundingBox())!.y;
+  let id = "";
+  await expect
+    .poll(async () => {
+      id = await page.evaluate(
+        (top) =>
+          [...document.querySelectorAll(".slide-shadow")].find(
+            (shadow) => shadow.getBoundingClientRect().top > top + 60,
+          )?.id ?? "",
+        floorTop,
+      );
+      return id;
+    })
+    .not.toBe("");
+  return id;
+};
+
+test.describe("sliding things hero", () => {
+  test("four rails run from the front of the floor back towards the horizon", async ({ page }) => {
+    await openStage(page);
+    const floor = (await page.locator(".rings-floor").boundingBox())!;
+    const rails = await page
+      .locator(".sliding-rail")
+      .evaluateAll((all) => all.map((rail) => rail.getBoundingClientRect()));
+    expect(rails).toHaveLength(4);
+    for (const rail of rails) {
+      expect(rail.top).toBeLessThan(floor.y - floor.height / 2);
+      expect(rail.bottom).toBeGreaterThanOrEqual(floor.y + floor.height - 1);
+    }
+  });
+
+  test("a shape comes from far away, growing as it slides, and goes once it has passed the front", async ({ page }) => {
+    await openStage(page);
+    const id = await page.locator(".slide-shape").first().getAttribute("id");
+    const far = await drawn(page, `#${id}`);
+    await expect.poll(async () => (await drawn(page, `#${id}`)).width).toBeGreaterThan(far.width * 2);
+    await expect(page.locator(`#${id}`)).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.locator(".rings-scroll")).toHaveText("Hit 0 shapes");
+  });
+
+  test("stepping onto a shape's shadow scores it, sparks burst where the foot touched, and it goes", async ({
+    page,
+  }) => {
+    await openStage(page);
+    const shadow = await shadowOnFloor(page);
+    const shape = shadow.replace("slide-shadow-", "slide-shape-");
+    const box = (await page.locator(`#${shadow}`).boundingBox())!;
+    const at = await drawn(page, `#${shadow}`);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
+
+    await expect(page.locator(".rings-scroll")).toHaveText("Hit 1 shape");
+    const burst = page.locator("[id^=reward-burst-]");
+    await expect(burst).toHaveCount(1);
+    const start = await burst.evaluate((element: HTMLElement) => ({
+      x: parseFloat(element.style.left),
+      y: parseFloat(element.style.top),
+    }));
+    // From the shadow, where the foot touched, which slid on a little before the hit
+    expect(Math.hypot(start.x - at.x, start.y - at.y)).toBeLessThan(at.width * 2);
+    await expect(page.locator(`#${shape}`)).toHaveCount(0);
+  });
+
+  test("the timer counts down from 60, and at 0 the shapes go and the score shows large", async ({ page }) => {
+    await page.clock.install();
+    await openStage(page);
+    const before = Number(await page.locator(".sliding-timer").textContent());
+    expect(before).toBeLessThanOrEqual(60);
+    await page.clock.runFor(5000);
+    await expect(page.locator(".sliding-timer")).toHaveText(String(before - 5));
+
+    await page.clock.runFor(60_000);
+
+    await expect(page.locator("#sliding-final")).toHaveText("0");
+    await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);
+  });
+});
