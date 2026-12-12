@@ -41,6 +41,7 @@ import { PlayerRegistry } from "../camera/PlayerRegistry";
 import { useForwardFiredRules, useLoggingRules } from "../../debug/RuleLog";
 import type { PublishedPositions } from "../camera/PositionPublisher";
 import { useQrCodes, type OnQrCodes, type QrRuleFiring } from "./QrRulesHook";
+import { useFloorScale } from "./weather/WeatherLayers";
 import {
   DEFAULT_INTERACTION_THRESHOLD,
   POINTER_INTERACTIONS,
@@ -355,16 +356,17 @@ function usePlayerSession(setGameState: Dispatch<SetStateAction<GameState>>, qrR
  * recording doesn't make new callbacks for the camera and layout.
  */
 const useRuleEnvironment = (gameId: GameId, expressions: GameExpressions): RuleEnvironment => {
-  const logging = useLoggingRules();
+  const [logging, scale] = [useLoggingRules(), useFloorScale()];
   return useMemo(
     () => ({
       gameId,
       expressions,
+      scale,
       get logRules() {
         return logging.current;
       },
     }),
-    [gameId, expressions, logging],
+    [gameId, expressions, logging, scale],
   );
 };
 
@@ -402,7 +404,7 @@ export function useGameRules(debug = false): GameRules {
   useWhenRules(env, gameState, setGameState, fire);
   useDelayedActions(env, gameState, setGameState);
   useSceneVideos(debug, { setGameState, stateRef, fire });
-  const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd });
+  const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd, env });
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
   const onSceneEvent = useCallback(

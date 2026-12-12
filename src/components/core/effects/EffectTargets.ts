@@ -64,9 +64,17 @@ export const resolveTargets = (
   return [...new Set([...inScene, ...outside].flatMap(asItems))];
 };
 
-/** Warns about a target that traps items sorting among players, as moving or filtering it makes a stacking context. */
-export const warnIfTrappingFloorItems = (elements: Element[], selector: string | undefined, where: string): void => {
-  if (selector === undefined || !elements.some(holdsFloorItems)) return;
+/**
+ * Warns about a target that traps items sorting among players, as moving or filtering it makes a stacking context. A
+ * slide only rewrites their depths, so makes none.
+ */
+export const warnIfTrappingFloorItems = (
+  elements: Element[],
+  effect: string,
+  selector: string | undefined,
+  where: string,
+): void => {
+  if (effect === "item-slide" || selector === undefined || !elements.some(holdsFloorItems)) return;
   console.warn(`${where}: "${selector}" holds floor items, which can't sort among players during this effect`);
 };
 

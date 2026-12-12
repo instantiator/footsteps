@@ -518,6 +518,63 @@ describe("Game sounds and reward", () => {
       expect(animated).toEqual(["a", "b"]);
     });
 
+    it("waits for a slide in a series, and follows a named slide's end with the element it moved", async () => {
+      const data = withEffects([
+        {
+          series: [
+            { effect: "item-slide", target: "#a", to: { y: 50 }, durationMs: 50, name: "glide" },
+            { set: { done: "true" } },
+          ],
+        },
+      ]);
+      data.scenes[0].component.rules!.push({ on: { actionEnd: "glide" }, do: [{ set: { glided: "event.id" } }] });
+      data.scenes[0].component.foregroundTemplate = {
+        sourceType: "embedded",
+        content: '<p id="a" data-floor-y="0"></p>',
+      };
+      function Done() {
+        const { gameState } = useGameState();
+        const { done, glided } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
+        return <output data-testid="done">{`${String(glided)} ${String(done)}`}</output>;
+      }
+      render(
+        <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+          <Game />
+          <Done />
+        </GameProviders>,
+      );
+      expect(screen.getByTestId("done")).toHaveTextContent("undefined undefined");
+      await vi.waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("a true"));
+      expect(document.getElementById("a")).toHaveAttribute("data-floor-y", "50");
+    });
+
+    it("fires an outOfBounds rule once, for the element, as a slide takes it past the area's front", async () => {
+      const data = withEffects([{ effect: "item-slide", target: "#a", to: { y: 120 }, durationMs: 100 }]);
+      data.scenes[0].component.rules!.push({
+        on: { outOfBounds: { front: "data.edge" }, target: ".item" },
+        do: [{ set: { out: "event.id", times: "state.times + 1" } }],
+      });
+      Object.assign(data.scenes[0].component, { data: { edge: 100 }, initialState: { times: 0 } });
+      data.scenes[0].component.foregroundTemplate = {
+        sourceType: "embedded",
+        content: '<p id="a" class="item" data-floor-y="0"></p><p id="b" class="item" data-floor-y="50"></p>',
+      };
+      function Out() {
+        const { gameState } = useGameState();
+        const { out, times } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
+        return <output data-testid="out">{`${String(out)} ${String(times)}`}</output>;
+      }
+      render(
+        <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+          <Game />
+          <Out />
+        </GameProviders>,
+      );
+      await vi.waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("a 1"));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByTestId("out")).toHaveTextContent("a 1");
+    });
+
     describe("named, so rules follow their end", () => {
       /** The stages overview's state, as the rules following the sound and reward set it. */
       function Ended() {
@@ -597,6 +654,29 @@ describe("Game sounds and reward", () => {
           ["fixed", "5px", "5px"],
           ["fixed", "105px", "210px"],
         ]);
+      });
+
+      it("starts from the element its rule fired for, with the target event", async () => {
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+          return this.classList.contains("copy") ? new DOMRect(100, 200, 10, 20) : new DOMRect(0, 0, 10, 10);
+        });
+        const data = withEffects([{ spawn: "#t", into: "#lane", name: "made" }]);
+        data.scenes[0].component.foregroundTemplate = {
+          sourceType: "embedded",
+          content: '<div id="lane"></div><template id="t"><i class="copy"></i></template>',
+        };
+        data.scenes[0].component.rules!.push({
+          on: { actionEnd: "made" },
+          do: [{ reward: { animation: "stars" }, target: "event" }],
+        });
+        const { container } = render(
+          <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+            <Game />
+          </GameProviders>,
+        );
+        await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
+        const burst = container.querySelector<HTMLElement>('[id^="reward-burst-"]')!;
+        expect([burst.style.position, burst.style.left, burst.style.top]).toEqual(["fixed", "105px", "210px"]);
       });
 
       it("starts from the middle of the game if the element has gone", async () => {

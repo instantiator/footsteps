@@ -4,36 +4,6 @@
         "GameAction": {
             "anyOf": [
                 {
-                    "$ref": "#/definitions/GameQrScanningAction"
-                },
-                {
-                    "$ref": "#/definitions/GamePlayAction"
-                },
-                {
-                    "$ref": "#/definitions/GamePauseAction"
-                },
-                {
-                    "$ref": "#/definitions/GameResumeAction"
-                },
-                {
-                    "$ref": "#/definitions/GameSeekAction"
-                },
-                {
-                    "$ref": "#/definitions/GameLoadAction"
-                },
-                {
-                    "$ref": "#/definitions/GameUnloadAction"
-                },
-                {
-                    "$ref": "#/definitions/GameStartWeatherAction"
-                },
-                {
-                    "$ref": "#/definitions/GameStopWeatherAction"
-                },
-                {
-                    "$ref": "#/definitions/GameClearWeatherAction"
-                },
-                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -41,6 +11,9 @@
                 },
                 {
                     "$ref": "#/definitions/GameItemMoveEffect"
+                },
+                {
+                    "$ref": "#/definitions/GameItemSlideEffect"
                 },
                 {
                     "$ref": "#/definitions/GameHighlightEffect"
@@ -71,6 +44,36 @@
                 },
                 {
                     "$ref": "#/definitions/GameStopEffect"
+                },
+                {
+                    "$ref": "#/definitions/GameQrScanningAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePlayAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePauseAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeAction"
+                },
+                {
+                    "$ref": "#/definitions/GameSeekAction"
+                },
+                {
+                    "$ref": "#/definitions/GameLoadAction"
+                },
+                {
+                    "$ref": "#/definitions/GameUnloadAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStartWeatherAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStopWeatherAction"
+                },
+                {
+                    "$ref": "#/definitions/GameClearWeatherAction"
                 },
                 {
                     "$ref": "#/definitions/GameSetAction"
@@ -570,6 +573,174 @@
             ],
             "type": "object"
         },
+        "GameFloorBounds": {
+            "description": "An area of a 2.5D scene, side by side; a side left out is unbounded. See floor values in `docs/special-effects.md`.",
+            "properties": {
+                "bottom": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The least height."
+                },
+                "front": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The most y (nearest the front)."
+                },
+                "left": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The least x (across)."
+                },
+                "rear": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The least y (furthest back)."
+                },
+                "right": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The most x."
+                },
+                "top": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "The most height (`data-floor-height`)."
+                }
+            },
+            "type": "object"
+        },
+        "GameFloorOffset": {
+            "description": "An amount from the item's own value, or from a named place.",
+            "properties": {
+                "by": {
+                    "description": "How far, in floor units: a number, or an expression.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "from": {
+                    "description": "The place to measure from. Defaults to where the item is.",
+                    "enum": [
+                        "back",
+                        "front",
+                        "horizon",
+                        "left",
+                        "left-wall",
+                        "rear-wall",
+                        "right",
+                        "right-wall"
+                    ],
+                    "type": "string"
+                }
+            },
+            "required": [
+                "by"
+            ],
+            "type": "object"
+        },
+        "GameFloorPlace": {
+            "description": "Where a floor item goes, on any of its axes: across (x), into the scene (y), and up from the floor (z).",
+            "properties": {
+                "x": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-x`: 0–100 from the floor's left."
+                },
+                "y": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-y`: 0 at the floor's back, 100 at its front; negative towards the horizon."
+                },
+                "z": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-height`: how high above the floor."
+                }
+            },
+            "type": "object"
+        },
         "GameHighlightEffect": {
             "description": "Plays a series of styles on elements, which then return to their own styles.",
             "properties": {
@@ -841,6 +1012,51 @@
             ],
             "type": "object"
         },
+        "GameItemSlideEffect": {
+            "description": "Slides elements through a 2.5D scene: moves their floor attributes, and those of every floor item in them, so they\ngrow, shrink and sort by depth as they go, and players reach them where they are drawn. It always runs (even for\nplayers who prefer reduced motion), as it is how an item moves, not a flourish, and it needs a `durationMs` that\nends.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "durationMs": {
+                    "description": "How long it runs.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "easing": {
+                    "description": "A CSS easing function: how it speeds up and slows down.",
+                    "type": "string"
+                },
+                "effect": {
+                    "const": "item-slide",
+                    "description": "Which effect this is.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "target": {
+                    "description": "CSS selector for the elements. Defaults to every item in the shown scenes.",
+                    "type": "string"
+                },
+                "to": {
+                    "$ref": "#/definitions/GameFloorPlace",
+                    "description": "Where the element ends, on one or more axes. Floor items in it keep their distance from it."
+                }
+            },
+            "required": [
+                "effect",
+                "to"
+            ],
+            "type": "object"
+        },
         "GameItemSpinAwayEffect": {
             "description": "Knocks elements off the scene, turning as they go, where they stay until it resets.",
             "properties": {
@@ -954,6 +1170,24 @@
                     "description": "How the game moves from one scene to another, unless a stage or scene says otherwise. Defaults to a white fade."
                 }
             },
+            "type": "object"
+        },
+        "GameOutOfBoundsTrigger": {
+            "description": "A 2.5D item going outside an area: fires once for each element, the first frame it is outside, with `event` as that\nelement. Each axis is measured on the element, or on its first floor item with a value on that axis.",
+            "properties": {
+                "outOfBounds": {
+                    "$ref": "#/definitions/GameFloorBounds",
+                    "description": "The area."
+                },
+                "target": {
+                    "description": "CSS selector for the elements to watch, eg. `.slide`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "outOfBounds",
+                "target"
+            ],
             "type": "object"
         },
         "GameOverviewScene": {
@@ -2839,6 +3073,9 @@
                 },
                 {
                     "$ref": "#/definitions/GameRaisedTrigger"
+                },
+                {
+                    "$ref": "#/definitions/GameOutOfBoundsTrigger"
                 }
             ],
             "description": "What makes a rule fire."
@@ -3069,6 +3306,10 @@
             "properties": {
                 "autoAdvanceStages": {
                     "description": "Whether to move on to the next stage automatically on completion.\nNot yet implemented: never read. See docs/prompts/000.00.02.feedback - fixes from identified bugs and tests.md #3.",
+                    "type": "boolean"
+                },
+                "replayable": {
+                    "description": "If true, a completed stage can be entered again, and starts afresh. Defaults to false.",
                     "type": "boolean"
                 },
                 "sequential": {

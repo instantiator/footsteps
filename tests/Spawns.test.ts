@@ -77,4 +77,12 @@ describe("despawn", () => {
     expect(other.isConnected).toBe(false);
     expect(root.querySelector("#authored")).not.toBeNull();
   });
+
+  it("removes the copy holding an element the selector matches, and leaves an element in no copy", () => {
+    const root = sceneWith(`${LANE}<template id="t"><div><p class="part"></p></div></template><p class="part"></p>`);
+    const copy = spawn(SCOPE, { spawn: "#t", into: "#lane" }, AT)!;
+    despawn(SCOPE, ".part");
+    expect(copy.isConnected).toBe(false);
+    expect(root.querySelectorAll(".part")).toHaveLength(1);
+  });
 });

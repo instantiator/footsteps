@@ -4,11 +4,13 @@ import {
   evaluateGameExpression,
   type ExpressionContext,
 } from "../src/components/core/logic/GameExpressionUtils";
+import { DEFAULT_FLOOR_SIZE, floorScale } from "../src/components/camera/FloorSize";
 
 const context = (overrides: Partial<ExpressionContext> = {}): ExpressionContext => ({
   state: { score: 3, position: 1, popping: false },
   data: { target: 3, nested: { x: 1 } },
   game: { stages: [{ completion: "completed" }] },
+  scale: floorScale(DEFAULT_FLOOR_SIZE),
   event: { id: "", interaction: "", player: 0 },
   ...overrides,
 });

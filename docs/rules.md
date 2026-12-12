@@ -39,6 +39,7 @@ more. [Game data](game-data.md#rules) explains how they behave.
 | `raised`             | When a `raise` action raises the event, in any shown scene.                                                                              | [Named actions](game-data.md#named-actions-and-raised-events)                    |
 | `video` and `passes` | Each time the video's position goes from before `passes` seconds to at or after it.                                                      | [Video triggers](videos.md#triggers)                                             |
 | `qr`                 | As QR codes appear, disappear, cover an element or come near one, or stop.                                                               | [QR triggers](#qr-triggers)                                                      |
+| `outOfBounds`        | When a 2.5D item `target` matches goes outside an area, once per element.                                                                | [Out of bounds trigger](special-effects.md#out-of-bounds-trigger)                |
 
 ### Interactions
 
@@ -118,6 +119,7 @@ act on `players`, which [player tracking](player-tracking.md#choosing-players) e
 | `quake`            | Shakes elements.                                      | [Quake](special-effects.md#quake)                                 |
 | `item-fall`        | Drops elements off the screen.                        | [Item fall](special-effects.md#item-fall)                         |
 | `item-move`        | Moves elements between two positions.                 | [Item move](special-effects.md#item-move)                         |
+| `item-slide`       | Slides 2.5D elements across, into or up the scene.    | [Item slide](special-effects.md#item-slide)                       |
 | `item-spin-away`   | Spins elements away.                                  | [Item spin away](special-effects.md#item-spin-away)               |
 | `highlight`        | Steps elements through filters, shadows and outlines. | [Highlight](special-effects.md#highlight)                         |
 | `player-fall`      | Drops players, into a floor or a pit.                 | [Falling](special-effects.md#falling)                             |
@@ -150,7 +152,7 @@ be waited for. `parallel` runs them together. Both nest, and take `delayMs` and 
 ## Expressions
 
 `if`, `when`, `set`, `answer`, and the times (`every`, `after`, `delayMs`, `durationMs`) can be
-[filtrex](filtrex.md) expressions over `state`, `data`, `game` and `event`. See also
+[filtrex](filtrex.md) expressions over `state`, `data`, `game`, `event` and `scale`. See also
 [expressions](game-data.md#expressions).
 
 ## Checks

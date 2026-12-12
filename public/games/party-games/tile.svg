@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Party games' tile: a 90s party-cup look, teal brush swooshes and purple squiggles on white -->
+  <defs>
+    <filter id="brush" x="-10%" y="-30%" width="120%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="7"/>
+    </filter>
+  </defs>
+  <rect width="300" height="300" fill="#fbfaf7"/>
+  <g fill="none" stroke-linecap="round" filter="url(#brush)">
+    <path d="M -20 120 C 40 60, 110 70, 160 105 S 260 150, 320 90" stroke="#1fb5ad" stroke-width="44" opacity="0.92"/>
+    <path d="M 10 245 C 70 205, 150 215, 210 240 S 290 260, 330 225" stroke="#1fb5ad" stroke-width="26" opacity="0.85"/>
+  </g>
+  <g fill="none" stroke="#4b2a7b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -10 150 q 18 -26 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0"/>
+    <path d="M 30 40 q 12 -18 24 0 t 24 0 t 24 0"/>
+    <path d="M 180 200 q 12 -18 24 0 t 24 0 t 24 0 t 24 0"/>
+  </g>
+</svg>

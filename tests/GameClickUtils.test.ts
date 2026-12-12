@@ -35,6 +35,21 @@ describe("enterStage", () => {
     expect(enterStage(withStage1({ completion: "completed" }), "stage-1")).toBeUndefined();
   });
 
+  it("enters a completed stage of a replayable game afresh, with its challenges unsolved", () => {
+    const completed = withStage1({
+      completion: "completed",
+      challengeStates: onStagesOverview.stages[0].challengeStates.map((c) => ({ ...c, succeeded: true })),
+    });
+    const replayable = {
+      ...completed,
+      gameData: { ...completed.gameData, config: { sequential: true, autoAdvanceStages: false, replayable: true } },
+    };
+    const entered = enterStage(replayable, "stage-1");
+    expect(entered?.current.stageId).toBe("stage-1");
+    expect(entered?.stages[0].completion).not.toBe("completed");
+    expect(entered?.stages[0].challengeStates.every(({ succeeded }) => !succeeded)).toBe(true);
+  });
+
   it("throws for a stage the game doesn't have", () => {
     expect(() => enterStage(onStagesOverview, "stage-missing")).toThrow("stage-missing");
   });

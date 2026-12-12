@@ -84,14 +84,15 @@ describe("resolveTargets", () => {
 });
 
 describe("warnIfTrappingFloorItems", () => {
-  it("warns about a chosen wrapper holding floor items, and not about anything else", () => {
+  it("warns about a chosen wrapper holding floor items, and not about anything else, nor about sliding one", () => {
     page('<div id="wrapper"><div data-floor-y="40"></div></div>');
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const [wrapper] = roots(B)[0].querySelectorAll("#wrapper");
-    warnIfTrappingFloorItems([wrapper], undefined, "rule");
-    warnIfTrappingFloorItems([document.body.querySelector("#p1")!], "#p1", "rule");
+    warnIfTrappingFloorItems([wrapper], "item-move", undefined, "rule");
+    warnIfTrappingFloorItems([document.body.querySelector("#p1")!], "item-move", "#p1", "rule");
+    warnIfTrappingFloorItems([wrapper], "item-slide", "#wrapper", "rule");
     expect(warn).not.toHaveBeenCalled();
-    warnIfTrappingFloorItems([wrapper], "#wrapper", "rule");
+    warnIfTrappingFloorItems([wrapper], "item-move", "#wrapper", "rule");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('rule: "#wrapper" holds floor items'));
   });
 });

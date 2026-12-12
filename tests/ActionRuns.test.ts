@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDelayedAction, endAction, fireRules, MAX_EVENT_CHAIN } from "../src/components/core/logic/ActionRuns";
 import { startSceneRuns } from "../src/components/core/logic/GameStateUtils";
+import { DEFAULT_FLOOR_SIZE, floorScale } from "../src/components/camera/FloorSize";
 import { NO_EVENT, type RuleEnvironment, type RuleEvent } from "../src/components/core/logic/RuleActions";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
@@ -284,5 +285,17 @@ describe("video and resource actions", () => {
       [{ load: "film", name: "loading" }, true],
       [{ pause: "#film" }, false],
     ]);
+  });
+});
+
+describe("expressions", () => {
+  it("read the environment's person-scale sizes as scale, and the default floor's without them", () => {
+    const rules: GameRule[] = [{ on: { start: true }, do: [{ set: { n: "scale.chest" } }] }];
+    const chestOf = (state: GameState) => Number(state.sceneStates[SCOPE]?.n);
+    const scale = { ...floorScale(DEFAULT_FLOOR_SIZE), chest: 42 };
+    expect(
+      chestOf(fireRules({ ...env, scale }, playing(rules), SCOPE, (t) => ("start" in t ? NO_EVENT : undefined))),
+    ).toBe(42);
+    expect(chestOf(start(playing(rules)))).toBe(floorScale(DEFAULT_FLOOR_SIZE).chest);
   });
 });

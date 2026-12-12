@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickTitle } from "./fixtures/titleClick";
 import { DEFAULT_CORNERS } from "../../src/components/camera/FloorGeometry";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
@@ -51,7 +52,7 @@ test("plays with the camera chosen on the landing page, and opens no camera with
 
   await page.getByRole("button", { name: "New game" }).click();
   await expect(page).toHaveURL(/\/play$/);
-  await page.locator("#magic-trifle-title").click({ force: true }); // the title has no camera; the overview does
+  await clickTitle(page); // the title has no camera; the overview does
   const lastAsked = () =>
     page.evaluate(() => {
       const video = window.__fakeCamera.constraints.at(-1)?.video;

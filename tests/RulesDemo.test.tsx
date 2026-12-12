@@ -39,11 +39,11 @@ const inline = (source: GameSceneTemplateSourceData | undefined): GameSceneTempl
     : source;
 
 /**
- * The committed rules demo, with its templates inlined. It is played with the camera off (`noCamera`), as jsdom has
+ * A committed game (the rules demo unless named), with its templates inlined. It is played with the camera off (`noCamera`), as jsdom has
  * none: scenes use their fallback modes, and the rules the camera can fire don't depend on it.
  */
-const demo = (change: (game: GameData) => void): GameData => {
-  const game = resolveNamedResets(structuredClone((localRepository as GameRepository).games["rules-demo"]));
+const demo = (change: (game: GameData) => void, gameId = "rules-demo"): GameData => {
+  const game = resolveNamedResets(structuredClone((localRepository as GameRepository).games[gameId]));
   change(game);
   const withResets = (scene: GameResetScene | GameSceneBase): (GameResetScene | GameSceneBase)[] => {
     const reset = resetSceneOf(scene);
@@ -110,6 +110,23 @@ describe("rules demo, played by camera", () => {
     await waitFor(() => expect($("#demo-title")).not.toBeNull());
     fireEvent.click($("#demo-title")!);
     await waitFor(() => expect($("#candle-left")).not.toBeNull());
+  };
+
+  /** Starts Party games, and stands on its overview's Start, which leads to its stage tiles. */
+  const startParty = async () => {
+    render(
+      <GameProviders
+        repository={{ games: { "party-games": demo(() => {}, "party-games") } }}
+        gameId="party-games"
+        config={NO_CAMERA}
+      >
+        <Game />
+      </GameProviders>,
+    );
+    await waitFor(() => expect($("#reset-start")).not.toBeNull());
+    touch("#reset-start", "foot-enter");
+    await wait(3000);
+    await waitFor(() => expect($("#stage-link-rings")).not.toBeNull());
   };
 
   it("lights a candle when a hand is over its tip", async () => {
@@ -272,8 +289,8 @@ describe("rules demo, played by camera", () => {
   });
 
   it("collects a ring a hand touches, and brings the next one", async () => {
-    await start();
-    touch("#stage-link-rings", "hand-enter");
+    await startParty();
+    touch("#stage-link-rings", "foot-enter");
     await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
     touch("#reset-start", "foot-enter");
     await wait(3000);
@@ -301,6 +318,37 @@ describe("rules demo, played by camera", () => {
     expect($(".rings-scroll")).toHaveTextContent("Collected 1 ring");
     expect($("#ring-gone-1")).not.toBeNull();
   });
+
+  it("slides shapes down the rails, scores a touched one and removes it, and shows the score after 60 s", async () => {
+    await startParty();
+    touch("#stage-link-sliding-things", "foot-enter");
+    await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+    touch("#reset-start", "foot-enter");
+    await wait(3000);
+    // In short steps, so each tick's rules can set the next
+    for (let passed = 0; passed < 2000; passed += 250) await wait(250);
+    await waitFor(() => expect($(".slide-shape")).not.toBeNull());
+    expect($(".rings-scroll")).toHaveTextContent("Hit 0 shapes");
+
+    // Its copy slides towards the front, from far down its rail
+    const shape = $(".slide-shape")!;
+    const depth = () => Number(shape.getAttribute("data-floor-y"));
+    const first = depth();
+    expect(first).toBeLessThan(0);
+    await waitFor(() => expect(depth()).toBeGreaterThan(first));
+    expect($(`#${shape.id.replace("slide-shape-", "slide-shadow-")}`)!.getAttribute("data-floor-y")).toBe(
+      shape.getAttribute("data-floor-y"),
+    );
+
+    touch(`#${shape.id}`, "any-enter");
+    await waitFor(() => expect($(".rings-scroll")).toHaveTextContent("Hit 1 shape"));
+    await waitFor(() => expect(shape.isConnected).toBe(false));
+
+    // At least the minute, a tick at a time, however late each tick re-arms
+    for (let passed = 0; $("#sliding-final") === null && passed < 120_000; passed += 500) await wait(500);
+    expect($("#sliding-final")).toHaveTextContent("1");
+    expect($(".slide")).toBeNull();
+  }, 20_000);
 
   it("a hand touching a floating item fires it, and a foot on a tile fires its rule", async () => {
     await start();
@@ -623,5 +671,16 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
     moveTo(LAVA);
     moveTo(SECTION(1)); // where the first section was, now lava
     await waitFor(() => expect($(".bridge-glow")).not.toBeNull());
+  });
+});
+
+describe("party games", () => {
+  it("plays both stages in smoke at 0.6, by camera or else mouse-feet", () => {
+    const { stages } = (localRepository as GameRepository).games["party-games"];
+    expect(stages.map(({ id }) => id)).toEqual(["rings", "sliding-things"]);
+    for (const scene of stages.flatMap(({ challenges }) => challenges.flatMap(({ scenes }) => scenes))) {
+      expect(scene.weather).toEqual([{ type: "smoke", intensity: 0.6 }]);
+      expect(scene.avatar).toEqual({ mode: "camera", fallback: "mouse-feet" });
+    }
   });
 });
