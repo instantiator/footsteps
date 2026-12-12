@@ -49,7 +49,7 @@ describe("Home", () => {
     renderHome();
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveTextContent(
-      "Footsteps is an open source product, released under the MIT license. Source code at: instantiator/footsteps.",
+      "Footsteps is released under the MIT license. Source code at: instantiator/footsteps.",
     );
     expect(screen.getByRole("link", { name: "MIT license" })).toHaveAttribute(
       "href",

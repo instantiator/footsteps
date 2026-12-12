@@ -66,8 +66,7 @@ export default function Home() {
         />
       </GameRepositoryProvider>
       <footer className="home-footer">
-        Footsteps is an open source product, released under the{" "}
-        <a href={`${REPOSITORY}/blob/main/LICENSE`}>MIT license</a>. Source code at:{" "}
+        Footsteps is released under the <a href={`${REPOSITORY}/blob/main/LICENSE`}>MIT license</a>. Source code at:{" "}
         <a href={REPOSITORY}>instantiator/footsteps</a>.
         <AppConfigProvider>
           <BasePath />
