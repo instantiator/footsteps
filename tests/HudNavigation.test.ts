@@ -28,27 +28,44 @@ describe("sceneOptions", () => {
     expect(labels(blank())).toEqual([
       "Title: Test Game",
       "Overview: Test Game",
-      "Stage: 1",
-      "    Challenge: 1.1",
-      "    Challenge: 1.2",
-      "(🔒 Stage: 2)",
-      "(    🔒 Challenge: 2.1)",
-      "(🔒 Stage: 3)",
-      "(    🔒 Challenge: 3.1)",
+      "Stage 1",
+      "    Challenge 1.1",
+      "    Challenge 1.2",
+      "(🔒 Stage 2)",
+      "(    🔒 Challenge 2.1)",
+      "(🔒 Stage 3)",
+      "(    🔒 Challenge 3.1)",
     ]);
   });
 
   it("marks completed stages and challenges, which can still be picked to reset them", () => {
     const solved = completeChallenge(enterStage(blank(), "one")!, "one", "a");
-    expect(labels(solved).slice(2, 5)).toEqual(["Stage: 1", "    ✓ Challenge: 1.1", "    Challenge: 1.2"]);
+    expect(labels(solved).slice(2, 5)).toEqual(["Stage 1", "    ✓ Challenge 1.1", "    Challenge 1.2"]);
     const done = completeChallenge(solved, "one", "b");
-    expect(labels(done)[2]).toBe("✓ Stage: 1");
-    expect(labels(done)[5]).toBe("Stage: 2");
+    expect(labels(done)[2]).toBe("✓ Stage 1");
+    expect(labels(done)[5]).toBe("Stage 2");
+  });
+
+  it("names stages and challenges by their labels, where they have them", () => {
+    const labelled = game(
+      ["game-overview-stages"],
+      [
+        {
+          ...stage("rings", [{ ...challenge("collect"), label: "Ring collection" }, challenge("more")]),
+          label: "Rings",
+        },
+      ],
+    );
+    expect(labels(createBlankGameState(labelled)).slice(1)).toEqual([
+      "Stage 1: Rings",
+      "    Challenge 1.1: Ring collection",
+      "    Challenge 1.2",
+    ]);
   });
 
   it("leaves out the overviews a game doesn't have", () => {
     const state = createBlankGameState(game(["game-overview-stages"], [stage("one", [challenge("a")])]));
-    expect(labels(state)).toEqual(["Overview: Test Game", "Stage: 1", "    Challenge: 1.1"]);
+    expect(labels(state)).toEqual(["Overview: Test Game", "Stage 1", "    Challenge 1.1"]);
   });
 });
 

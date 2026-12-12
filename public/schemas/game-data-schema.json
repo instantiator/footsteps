@@ -241,6 +241,10 @@
                     "description": "Unique id for this challenge, used when submitting and checking answers.",
                     "type": "string"
                 },
+                "label": {
+                    "description": "A very short name for the challenge, eg. \"Ring collection\", shown in the HUD's scene list. Optional.",
+                    "type": "string"
+                },
                 "scenes": {
                     "description": "Scenes for this challenge, chosen by purpose: title, in progress, and completed.",
                     "items": {
@@ -2743,6 +2747,10 @@
                 },
                 "id": {
                     "description": "Unique id for this stage, referenced by `enterStage` actions in scene rules.",
+                    "type": "string"
+                },
+                "label": {
+                    "description": "A very short name for the stage, eg. \"Ring collection\", shown in the HUD's scene list. Optional.",
                     "type": "string"
                 },
                 "scenes": {

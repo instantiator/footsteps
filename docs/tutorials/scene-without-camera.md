@@ -25,9 +25,11 @@ will complete it instead.
 ```json [public/games/rules-demo.json]
 {
   "id": "lamps",
+  "label": "Lamps",
   "challenges": [
     {
       "id": "light-the-lamps",
+      "label": "Light the lamps",
       "solution": { "answers": [] },
       "scenes": [
         {

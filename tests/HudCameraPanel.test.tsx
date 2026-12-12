@@ -26,7 +26,13 @@ const renderPanel = () =>
   render(
     <MemoryRouter initialEntries={["/game/hud-game/play"]}>
       <GameDataContext.Provider
-        value={{ gameData: simpleGameData, gameId: "hud-game", resources: {}, expressions: new Map() }}
+        value={{
+          gameData: simpleGameData,
+          gameId: "hud-game",
+          gameBase: undefined,
+          resources: {},
+          expressions: new Map(),
+        }}
       >
         <HudCameraPanel />
         <Routes>

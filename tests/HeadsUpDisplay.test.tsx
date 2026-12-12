@@ -218,11 +218,11 @@ describe("HeadsUpDisplay scenes", () => {
   it("goes to a stage, a challenge, and back to the title, asking first, and closes the menu", () => {
     const confirm = confirming();
     render(<Harness initial={titleState} />);
-    pick("Stage: 1", "Go to scene");
-    expect(confirm).toHaveBeenCalledWith("Go to Stage: 1?");
+    pick("Stage 1", "Go to scene");
+    expect(confirm).toHaveBeenCalledWith("Go to Stage 1?");
     expect(current().stageId).toBe("stage-1");
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
-    pick("Challenge: 1.1", "Go to scene");
+    pick("Challenge 1.1", "Go to scene");
     expect(JSON.parse(screen.getByTestId("focus").textContent!)).toEqual({
       stageId: "stage-1",
       challengeId: "stage-1-challenge-1",
@@ -234,7 +234,7 @@ describe("HeadsUpDisplay scenes", () => {
   it("won't pick a locked stage", () => {
     render(<Harness initial={titleState} />);
     openMenu();
-    expect(screen.getByRole("option", { name: "🔒 Stage: 2" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeDisabled();
   });
 
   it("resets only a scene with something solved, which it can't go to", () => {
@@ -248,7 +248,7 @@ describe("HeadsUpDisplay scenes", () => {
       target: { value: within(select).getByRole<HTMLOptionElement>("option", { name: "Title: Simple Game" }).value },
     });
     expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
-    pick("✓ Challenge: 1.1", "Reset");
+    pick("✓ Challenge 1.1", "Reset");
     expect(JSON.parse(screen.getByTestId("stages").textContent!)[0][0]).toBe(false);
   });
 
@@ -569,10 +569,10 @@ describe("HeadsUpDisplay pop-out", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
     const popped = within(win.document.body);
     const select = popped.getByRole("combobox", { name: "Pick a scene" });
-    const option = within(select).getByRole<HTMLOptionElement>("option", { name: "Stage: 1" });
+    const option = within(select).getByRole<HTMLOptionElement>("option", { name: "Stage 1" });
     fireEvent.change(select, { target: { value: option.value } });
     fireEvent.click(popped.getByRole("button", { name: "Go to scene" }));
-    expect(asked).toHaveBeenCalledWith("Go to Stage: 1?");
+    expect(asked).toHaveBeenCalledWith("Go to Stage 1?");
     expect(current().stageId).toBe("stage-1");
   });
 

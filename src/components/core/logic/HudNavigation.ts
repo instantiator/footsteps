@@ -46,13 +46,18 @@ export interface SceneOption {
 /** Indents a challenge under its stage; a select can't style its options, so no-break spaces do it. */
 const INDENT = "    ";
 
+/** A stage or challenge's number, and its label if it has one, eg. "Stage 1: Ring collection". */
+const named = (kind: string, number: string, label: string | undefined): string =>
+  `${kind} ${number}${label ? `: ${label}` : ""}`;
+
 /** Marks a completed entry, and a locked one. */
 const mark = (completed: boolean, locked: boolean): string => (completed ? "✓ " : locked ? "🔒 " : "");
 
 /**
  * The game's scenes, in order: its title and stages overview (if it has them), then each stage followed by its
  * challenges. Completed entries are marked and can still be picked, to reset them; locked ones can't be picked.
- * Stages and challenges have no names of their own, so they are numbered, eg. "Stage: 2" and "Challenge: 2.1".
+ * Stages and challenges are numbered, with their labels if they have them, eg. "Stage 2: Ring collection" and
+ * "Challenge 2.1".
  */
 export const sceneOptions = (state: GameState): SceneOption[] => {
   const { title, scenes } = state.gameData;
@@ -65,13 +70,13 @@ export const sceneOptions = (state: GameState): SceneOption[] => {
   state.stages.forEach(({ stage, completion, availability, challengeStates }, s) => {
     const locked = availability === "locked";
     options.push({
-      label: `${mark(completion === "completed", locked)}Stage: ${s + 1}`,
+      label: `${mark(completion === "completed", locked)}${named("Stage", `${s + 1}`, stage.label)}`,
       disabled: locked,
       target: { kind: "stage", stageId: stage.id },
     });
     challengeStates.forEach(({ challenge, succeeded }, c) =>
       options.push({
-        label: `${INDENT}${mark(succeeded, locked)}Challenge: ${s + 1}.${c + 1}`,
+        label: `${INDENT}${mark(succeeded, locked)}${named("Challenge", `${s + 1}.${c + 1}`, challenge.label)}`,
         disabled: locked,
         target: { kind: "challenge", stageId: stage.id, challengeId: challenge.id },
       }),

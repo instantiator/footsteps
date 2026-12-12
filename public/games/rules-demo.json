@@ -225,9 +225,11 @@
   "stages": [
     {
       "id": "balloons",
+      "label": "Balloons",
       "challenges": [
         {
           "id": "pop-balloons",
+          "label": "Pop balloons",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -284,9 +286,11 @@
     },
     {
       "id": "pits",
+      "label": "Pits",
       "challenges": [
         {
           "id": "cross-the-floor",
+          "label": "Cross the floor",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -354,9 +358,11 @@
     },
     {
       "id": "depth",
+      "label": "Depth",
       "challenges": [
         {
           "id": "walk-around-intro",
+          "label": "Walk intro",
           "solution": { "answers": ["walk"] },
           "scenes": [
             {
@@ -380,6 +386,7 @@
         },
         {
           "id": "walk-around",
+          "label": "Walk around",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -428,9 +435,11 @@
     },
     {
       "id": "effects",
+      "label": "Effects",
       "challenges": [
         {
           "id": "try-effects",
+          "label": "Try effects",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -596,9 +605,11 @@
     },
     {
       "id": "bridge-across-lava",
+      "label": "Lava bridge",
       "challenges": [
         {
           "id": "cross-the-bridge",
+          "label": "Cross the bridge",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -794,9 +805,11 @@
     },
     {
       "id": "warm-up",
+      "label": "Warm-up",
       "challenges": [
         {
           "id": "warm-up-run",
+          "label": "Warm-up run",
           "solution": {
             "answers": []
           },
@@ -1000,9 +1013,11 @@
     },
     {
       "id": "long-run",
+      "label": "Long run",
       "challenges": [
         {
           "id": "long-run-run",
+          "label": "Long run",
           "solution": {
             "answers": []
           },
@@ -1206,9 +1221,11 @@
     },
     {
       "id": "lamps",
+      "label": "Lamps",
       "challenges": [
         {
           "id": "light-the-lamps",
+          "label": "Light the lamps",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1266,9 +1283,11 @@
     },
     {
       "id": "riddle",
+      "label": "Riddle",
       "challenges": [
         {
           "id": "answer-the-riddle",
+          "label": "Answer the riddle",
           "solution": { "answers": ["keyboard", "a keyboard"] },
           "scenes": [
             {
@@ -1291,9 +1310,11 @@
     },
     {
       "id": "doors",
+      "label": "Doors",
       "challenges": [
         {
           "id": "pick-a-door",
+          "label": "Pick a door",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1341,10 +1362,12 @@
     },
     {
       "id": "videos",
+      "label": "Videos",
       "transition": { "type": "fade", "colour": "black" },
       "challenges": [
         {
           "id": "spaceship",
+          "label": "Spaceship",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1396,6 +1419,7 @@
         },
         {
           "id": "npc",
+          "label": "NPC",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1441,6 +1465,7 @@
         },
         {
           "id": "cutscene",
+          "label": "Cutscene",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1463,6 +1488,7 @@
         },
         {
           "id": "cutscene-camera",
+          "label": "Cutscene with camera",
           "solution": { "answers": [] },
           "scenes": [
             {
@@ -1487,9 +1513,11 @@
     },
     {
       "id": "qr",
+      "label": "QR codes",
       "challenges": [
         {
           "id": "read-codes",
+          "label": "Read codes",
           "solution": { "answers": ["sesame"] },
           "scenes": [
             {
@@ -1533,9 +1561,11 @@
     },
     {
       "id": "weather",
+      "label": "Weather",
       "challenges": [
         {
           "id": "weather-cycle",
+          "label": "Weather cycle",
           "solution": { "answers": [] },
           "scenes": [
             {
