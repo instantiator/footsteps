@@ -3,7 +3,7 @@ import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
-import type { GameRepository } from "../src/entities/GameRepository";
+import { isGameReference, type GameRepository } from "../src/entities/GameRepository.ts";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks.ts";
 import { resolveNamedResets, unknownResetNames } from "../src/components/core/logic/NamedResets.ts";
 
@@ -415,6 +415,7 @@ export async function checkRepository(repository: GameRepository, options: Check
   const result: CheckResult = { problems: [], warnings: [], checked: { files: 0, urls: 0, names: 0 } };
 
   for (const [id, game] of Object.entries(repository.games)) {
+    if (isGameReference(game)) continue;
     const gameResult = await checkOne(game, `games.${id}`);
     result.problems.push(...gameResult.problems);
     result.warnings.push(...gameResult.warnings);

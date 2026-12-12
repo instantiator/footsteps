@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { openCameraGame } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
-import { patchRepository } from "./fixtures/patchRepository";
+import { patchGame } from "./fixtures/patchRepository";
 
 test("eases the game viewport into the camera's shape, then fades the overview in", async ({ page }) => {
   await page.context().grantPermissions(["camera"]);
   await installFakeCamera(page);
   // A 2D scene takes the camera's shape; the game is 2.5D, which takes its floor's
-  await patchRepository(page, (repository) => {
-    repository.games["magic-trifle"].modules = { ...repository.games["magic-trifle"].modules, scene: "2D" };
+  await patchGame(page, "magic-trifle", (game) => {
+    game.modules = { ...game.modules, scene: "2D" };
   });
   await page.goto("/game/magic-trifle/play");
 

@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test";
 import { DEFAULT_CORNERS, type Corners } from "../../../src/components/camera/FloorGeometry";
 import type { GameSceneMode } from "../../../src/entities/data/scenes/GameSceneData";
-import type { GameRepository } from "../../../src/entities/GameRepository";
 import type { GameData } from "../../../src/entities/data/GameData";
 import { installCameraDrawCounter } from "./cameraDraws";
 import { installFakeCamera } from "./fakeCamera";
+import { patchGame } from "./patchRepository";
 
 /** How long the vision model may take to download, start, and draw its first frames. */
 export const MODEL_TIMEOUT = 120_000;
@@ -46,12 +46,9 @@ export const seedCalibration = async (page: Page, corners: Corners = DEFAULT_COR
   );
 };
 
-/** Intercepts the repository and switches camera mode on, with the options the test needs. */
-const patchRepository = async (page: Page, options: CameraGameOptions): Promise<void> => {
-  await page.route("**/game-repository.json", async (route) => {
-    const response = await route.fetch();
-    const repository = (await response.json()) as GameRepository;
-    const game = repository.games[GAME_ID];
+/** Intercepts the game and switches camera mode on, with the options the test needs. */
+const patchCameraGame = async (page: Page, options: CameraGameOptions): Promise<void> => {
+  await patchGame(page, GAME_ID, (game) => {
     game.modules = { ...game.modules, avatar: { mode: "camera", fallback: "mouse", preview: options.preview ?? true } };
     if (options.sceneMode) game.modules.scene = options.sceneMode;
 
@@ -73,7 +70,6 @@ const patchRepository = async (page: Page, options: CameraGameOptions): Promise<
     }
 
     options.change?.(game);
-    await route.fulfill({ response, json: repository });
   });
 };
 
@@ -83,7 +79,7 @@ export const openCameraGame = async (page: Page, options: CameraGameOptions = {}
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFakeCamera(page, options.photos, options.cameraSize, options.timeCode);
   await installCameraDrawCounter(page);
-  await patchRepository(page, options);
+  await patchCameraGame(page, options);
   await seedCalibration(page); // the game is 2.5D unless a test says otherwise, so a granted camera needs a floor
   await page.goto(`/game/${GAME_ID}/play${options.query ?? ""}`);
 };

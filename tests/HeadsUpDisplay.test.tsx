@@ -22,7 +22,13 @@ import { smallGame } from "./data/SmallGame";
 const InGame = ({ gameState, children }: { gameState: GameState; children: ReactNode }) => (
   <MemoryRouter initialEntries={["/game/hud-game/play"]}>
     <GameDataContext.Provider
-      value={{ gameData: gameState.gameData, gameId: "hud-game", resources: {}, expressions: new Map() }}
+      value={{
+        gameData: gameState.gameData,
+        gameId: "hud-game",
+        gameBase: undefined,
+        resources: {},
+        expressions: new Map(),
+      }}
     >
       {children}
       <Routes>

@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { format, resolveConfig } from "prettier";
 import type { GameData } from "../src/entities/data/GameData";
-import type { GameRepository } from "../src/entities/GameRepository";
+import { isGameReference, type GameRepository } from "../src/entities/GameRepository.ts";
 import { cachedResourceNames } from "../src/components/core/logic/NamedResets.ts";
 import { resolveTargetOnDisk } from "./resource-checks.ts";
 
@@ -50,7 +50,8 @@ async function updateRepository(file: string, siteRoot: string): Promise<number>
   const repository = JSON.parse(await readFile(file, "utf8")) as GameRepository;
   const roots = { siteRoot, repositoryRoot: dirname(resolve(file)) };
   let changed = 0;
-  for (const [id, game] of Object.entries(repository.games)) changed += await updateGame(id, game, roots);
+  for (const [id, game] of Object.entries(repository.games))
+    if (!isGameReference(game)) changed += await updateGame(id, game, roots);
   if (changed > 0) await writeJson(file, repository);
   return changed;
 }

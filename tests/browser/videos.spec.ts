@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import type { GameTransitionType } from "../../src/entities/data/scenes/GameTransitionData";
 import { standOnStart } from "./fixtures/resetStart";
-import { patchRepository } from "./fixtures/patchRepository";
+import { patchGame } from "./fixtures/patchRepository";
 
 /**
  * The rules demo's Videos stage, with the test's changes, played by mouse-feet (no camera). Motion is reduced unless
@@ -14,8 +14,8 @@ const openVideos = async (
   motion = false,
 ) => {
   if (!motion) await page.emulateMedia({ reducedMotion: "reduce" });
-  await patchRepository(page, (repository) => {
-    change(repository.games["rules-demo"].stages.find(({ id }) => id === "videos")!);
+  await patchGame(page, "rules-demo", (game) => {
+    change(game.stages.find(({ id }) => id === "videos")!);
   });
   await page.goto("/game/rules-demo/play?noCamera=true");
   await page.locator("#demo-title").click();

@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import localRepository from "../public/game-repository.json";
+import { localGames } from "./helpers/LocalGames";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameRule, GameSceneMode } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameEffect } from "../src/entities/data/scenes/GameEffectData";
-import type { GameRepository } from "../src/entities/GameRepository";
 import { challenge, game, stage } from "./data/GameBuilders";
 
 const ON_CAMERA: GameSceneAvatarData = { mode: "camera", fallback: "mouse" };
@@ -425,7 +424,7 @@ describe("the camera when the game loads", () => {
   });
 
   it("doesn't fault any game in the local repository", () => {
-    for (const data of Object.values((localRepository as GameRepository).games)) {
+    for (const data of Object.values(localGames())) {
       expect(() => compileGameRules(data)).not.toThrow();
     }
   });

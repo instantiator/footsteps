@@ -59,7 +59,9 @@ const setup = (checksummed: string[] = []) => {
     ),
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <GameDataContext.Provider value={{ gameData, gameId: "g", resources: URLS, expressions: new Map() }}>
+    <GameDataContext.Provider
+      value={{ gameData, gameId: "g", gameBase: undefined, resources: URLS, expressions: new Map() }}
+    >
       <ResourceCacheContext.Provider value={cache}>{children}</ResourceCacheContext.Provider>
     </GameDataContext.Provider>
   );

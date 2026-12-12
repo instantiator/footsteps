@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile.ts";
 import type { GameData } from "../src/entities/data/GameData";
-import type { GameRepository } from "../src/entities/GameRepository";
+import { isGameReference, type GameRepository } from "../src/entities/GameRepository.ts";
 import {
   checkGame,
   checkRepository,
@@ -161,7 +161,9 @@ async function main(): Promise<number> {
   const data = await readJson(args.file);
   const games =
     args.mode === "repository"
-      ? Object.entries(isData(data, isRepository, args.file).games).map(([id, game]) => ({ game, path: `games.${id}` }))
+      ? Object.entries(isData(data, isRepository, args.file).games).flatMap(([id, game]) =>
+          isGameReference(game) ? [] : [{ game, path: `games.${id}` }],
+        )
       : [{ game: isData(data, isGame, args.file), path: "game" }];
   const checked =
     args.mode === "repository"

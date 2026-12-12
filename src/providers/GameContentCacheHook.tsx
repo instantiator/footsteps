@@ -3,19 +3,21 @@ import type { GameSceneTemplateSourceData } from "../entities/data/scenes/GameSc
 import type { GameSource } from "../entities/GameSource";
 import { getBaseURL, isDefined, resolveRelativeURL } from "../util/ObjectUtils";
 import { GameContentCacheContext } from "./GameContentCacheContext";
+import { GameDataContext } from "./GameDataContext";
 import { GameRepositoryContext } from "./GameRepositoryContext";
 
 /**
- * Resolves a "local" or "relative" template source to an absolute URL for the given repository:
- * local sources resolve against the site, relative ones against the repository's own location.
+ * Resolves a "local" or "relative" template source to an absolute URL: local sources resolve against the site,
+ * relative ones against the directory of the JSON file the game is in.
  * @throws if the repository type can't host that kind of source
  */
 export const resolveTemplateURL = (
   sourceType: "local" | "relative",
   templateSource: string,
   repositorySource: GameSource,
+  gameBase: string | undefined,
 ): string => {
-  if (sourceType === "relative") return resolveRelativeURL(templateSource, repositorySource, "template sources");
+  if (sourceType === "relative") return resolveRelativeURL(templateSource, gameBase, "template sources");
   switch (repositorySource.type) {
     case "LocalRepository":
       return new URL(templateSource, getBaseURL()).toString();
@@ -36,6 +38,7 @@ const fetchTemplateText = async (url: string): Promise<string> => {
 /** Loads scene templates, fetching each URL once and sharing the result. */
 export default function useContentCache() {
   const { source: repositorySource } = useContext(GameRepositoryContext);
+  const { gameBase } = useContext(GameDataContext);
   const { templates } = useContext(GameContentCacheContext);
 
   const getTemplate = useCallback(
@@ -46,7 +49,7 @@ export default function useContentCache() {
       const url =
         template.sourceType === "url"
           ? template.templateSource!
-          : resolveTemplateURL(template.sourceType, template.templateSource!, repositorySource);
+          : resolveTemplateURL(template.sourceType, template.templateSource!, repositorySource, gameBase);
       let text = templates.get(url);
       if (!isDefined(text)) {
         text = fetchTemplateText(url);
@@ -55,7 +58,7 @@ export default function useContentCache() {
       }
       return { ...template, content: await text };
     },
-    [templates, repositorySource],
+    [templates, repositorySource, gameBase],
   );
 
   return {

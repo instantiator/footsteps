@@ -7,11 +7,22 @@ import type { GameSource } from "../src/entities/GameSource";
 import { GameRepositoryContext } from "../src/providers/GameRepositoryContext";
 import { simpleGameData } from "./data/SampleGameState";
 
-/** Renders a tile for the game, with the given repository source. */
-const renderTile = (gameData: GameData, source: GameSource, gameId = "simple-game") =>
+/** Renders a tile for the game, with the given repository source and the directory its relative targets resolve against. */
+const renderTile = (gameData: GameData, source: GameSource, gameBase?: string, gameId = "simple-game") =>
   render(
     <MemoryRouter>
-      <GameRepositoryContext.Provider value={{ source, repository: { ready: true, games: { [gameId]: gameData } } }}>
+      <GameRepositoryContext.Provider
+        value={{
+          source,
+          repository: {
+            ready: true,
+            loading: false,
+            games: { [gameId]: gameData },
+            gameBases: { [gameId]: gameBase },
+            gameErrors: {},
+          },
+        }}
+      >
         <GameTile gameId={gameId} gameData={gameData} />
       </GameRepositoryContext.Provider>
     </MemoryRouter>,
@@ -53,10 +64,23 @@ describe("GameTile", () => {
       resources: { poster: { type: "relative", target: "poster.png" } },
       tileGraphic: "poster",
     };
-    renderTile(game, { type: "RawRepository", repository: { games: {} } });
+    renderTile(game, { type: "RawRepository", repository: { games: {} } }, undefined);
 
     expect(screen.getByRole("link", { name: "Play Simple Game" }).style.backgroundImage).toBe("");
     expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it("resolves a relative tile graphic against the game's own directory", () => {
+    const game: GameData = {
+      ...simpleGameData,
+      resources: { poster: { type: "relative", target: "poster.png" } },
+      tileGraphic: "poster",
+    };
+    renderTile(game, localSource, "https://example.com/games/simple/");
+
+    expect(screen.getByRole("link", { name: "Play Simple Game" }).style.backgroundImage).toContain(
+      "https://example.com/games/simple/poster.png",
+    );
   });
 
   it("has no background when the game names no tile graphic", () => {

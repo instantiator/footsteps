@@ -14,7 +14,7 @@ import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
 import { standOnStart } from "./fixtures/resetStart";
-import { patchRepository } from "./fixtures/patchRepository";
+import { patchGame } from "./fixtures/patchRepository";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -28,10 +28,9 @@ const VIEW: FloorView = {
  * hold the room back, or reset it again and again.
  */
 const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData) => {
-  await patchRepository(page, (repository) => {
-    const game = repository.games["rules-demo"];
+  await patchGame(page, "rules-demo", (game) => {
     if (spectators) game.modules = { ...game.modules, spectators };
-    const scene = repository.games["rules-demo"].stages
+    const scene = game.stages
       .find((stage) => stage.id === "depth")!
       .challenges.find((challenge) => challenge.id === "walk-around")!.scenes[0];
     delete scene.resetScene;
@@ -550,8 +549,8 @@ test("lifts the mouse's feet over a shadow through a drag, and lands them where 
 test("a floor area catches the pointer only where it is drawn, not as its plain box before it is placed", async ({
   page,
 }) => {
-  await patchRepository(page, (repository) => {
-    repository.games["rules-demo"].resetScenes!.start.component.rules = [
+  await patchGame(page, "rules-demo", (game) => {
+    game.resetScenes!.start.component.rules = [
       { on: { interact: ["mouse-enter"], target: "#reset-start" }, do: [{ set: { ready: "true" } }] },
     ];
   });
