@@ -31,10 +31,13 @@ vi.mock("../src/components/core/layout/GameLayersLayout", async (importOriginal)
   };
 });
 
-/** A template file's source, inlined, as a raw repository has no location to resolve relative files from. */
+/**
+ * A template file's source, inlined, as a raw repository has no location to resolve relative files from. The site's
+ * games are in public/games, so their relative sources resolve there.
+ */
 const inline = (source: GameSceneTemplateSourceData | undefined): GameSceneTemplateSourceData | undefined =>
   source?.sourceType === "relative"
-    ? { sourceType: "embedded", content: readFileSync(`public/${source.templateSource}`, "utf8") }
+    ? { sourceType: "embedded", content: readFileSync(`public/games/${source.templateSource}`, "utf8") }
     : source;
 
 /**

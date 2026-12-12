@@ -39,7 +39,7 @@ will complete it instead.
 …
             "foregroundTemplate": {
               "sourceType": "relative",
-              "templateSource": "games/rules-demo/demo-no-camera/lamps.html"
+              "templateSource": "rules-demo/demo-no-camera/lamps.html"
             },
             "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
 ```

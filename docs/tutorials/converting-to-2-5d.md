@@ -89,7 +89,7 @@ The surfaces are a background template, and the scene's background style is now 
 ```json [public/games/magic-trifle.json]
 "backgroundTemplate": {
   "sourceType": "relative",
-  "templateSource": "games/magic-trifle/overview/background.html"
+  "templateSource": "magic-trifle/overview/background.html"
 },
 "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
 "backgroundStyle": { "background": "black" },

@@ -69,7 +69,7 @@
         "type": "template",
         "foregroundTemplate": {
           "sourceType": "relative",
-          "templateSource": "games/magic-trifle/title/foreground.html"
+          "templateSource": "magic-trifle/title/foreground.html"
         },
         "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
         "backgroundTemplate": {
@@ -91,12 +91,12 @@
         "type": "template",
         "foregroundTemplate": {
           "sourceType": "relative",
-          "templateSource": "games/magic-trifle/overview/foreground.html"
+          "templateSource": "magic-trifle/overview/foreground.html"
         },
         "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
         "backgroundTemplate": {
           "sourceType": "relative",
-          "templateSource": "games/magic-trifle/overview/background.html"
+          "templateSource": "magic-trifle/overview/background.html"
         },
         "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
         "backgroundStyle": { "background": "black" },
@@ -174,12 +174,12 @@
             "type": "template",
             "foregroundTemplate": {
               "sourceType": "relative",
-              "templateSource": "games/magic-trifle/overview/foreground.html"
+              "templateSource": "magic-trifle/overview/foreground.html"
             },
             "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
             "backgroundTemplate": {
               "sourceType": "relative",
-              "templateSource": "games/magic-trifle/overview/background.html"
+              "templateSource": "magic-trifle/overview/background.html"
             },
             "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
             "backgroundStyle": { "background": "black" },

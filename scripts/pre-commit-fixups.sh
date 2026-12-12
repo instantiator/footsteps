@@ -1,6 +1,5 @@
 #!/bin/bash
-# Run by dev-qual's pre-commit hook after the fast gate. Merges the game files
-# into public/game-repository.json when they are staged, runs the project's own
+# Run by dev-qual's pre-commit hook after the fast gate. Runs the project's own
 # checks (scripts/pre-commit-checks.sh), then regenerates the API docs and the
 # JSON schemas, licence report and webcams doc when their sources are staged, and stages the
 # result with the commit.
@@ -9,15 +8,9 @@
 set -e
 set -o pipefail
 
-STAGED="$(git diff --cached --name-only)"
-
-# Before the checks, so they validate the games as committed
-if grep -qE '^(public/games/[^/]+\.json|scripts/merge-games\.ts)$' <<<"$STAGED"; then
-  node scripts/merge-games.ts >/dev/null
-  git add public/game-repository.json
-fi
-
 bash scripts/pre-commit-checks.sh
+
+STAGED="$(git diff --cached --name-only)"
 
 if grep -qE '^(src/|typedoc\.json$|package\.json$)' <<<"$STAGED"; then
   npm run --silent docs:api
