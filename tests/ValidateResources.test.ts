@@ -391,6 +391,84 @@ describe("checkRepository", () => {
     expect(result.checked.files).toBe(2);
   });
 
+  describe("with referenced games", () => {
+    const reference = (target: string) => ({ type: "relative" as const, target });
+
+    it("checks a relative reference's game, resolving its own relative targets beside its file", async () => {
+      const game = gameWith({
+        resources: {
+          beside: { type: "relative", target: "one/pic.png" },
+          missing: { type: "relative", target: "one/missing.png" },
+        },
+      });
+      const options = {
+        ...optionsWith(["/repo/games/one.json", "/repo/games/one/pic.png"]),
+        loadGame: async () => game,
+      };
+
+      const result = await checkRepository({ games: { one: reference("games/one.json") } }, options);
+
+      expect(result.problems).toEqual([
+        {
+          path: "games.one (games/one.json).resources.missing.target",
+          message: "file not found: /repo/games/one/missing.png",
+        },
+      ]);
+      expect(result.checked.files).toBe(3);
+    });
+
+    it("fails a reference to a file that isn't there", async () => {
+      const result = await checkRepository({ games: { one: reference("games/one.json") } }, optionsWith());
+      expect(result.problems).toEqual([{ path: "games.one.target", message: "file not found: /repo/games/one.json" }]);
+    });
+
+    it("fails a referenced file that can't be read as a game, saying why", async () => {
+      const options = { ...optionsWith(["/repo/games/one.json"]), loadGame: async () => "invalid: no stages" };
+      const result = await checkRepository({ games: { one: reference("games/one.json") } }, options);
+      expect(result.problems).toEqual([
+        { path: "games.one.target", message: "/repo/games/one.json: invalid: no stages" },
+      ]);
+    });
+
+    it("reports a referenced game's whole-game problems at the game", async () => {
+      const options = {
+        ...optionsWith(["/repo/games/one.json"]),
+        loadGame: async () => gameWith({}),
+        gameProblems: () => ["won't load: broken rule"],
+      };
+      const result = await checkRepository({ games: { one: reference("games/one.json") } }, options);
+      expect(result.problems).toEqual([{ path: "games.one (games/one.json)", message: "won't load: broken rule" }]);
+    });
+
+    describe("by url", () => {
+      const url = { one: { type: "url" as const, target: "https://example.com/games/one.json" } };
+
+      it("only checks that it answers, and not at all when URL checks are skipped", async () => {
+        const options = optionsWith([], OK, true);
+        expect((await checkRepository({ games: url }, options)).problems).toEqual([]);
+        expect(options.requested).toEqual([]);
+
+        const checked = optionsWith();
+        expect((await checkRepository({ games: url }, checked)).problems).toEqual([]);
+        expect(checked.requested).toEqual(["https://example.com/games/one.json"]);
+      });
+
+      it("fails one that answers with an error, and warns of one that can't be reached", async () => {
+        const failing = optionsWith([], async () => ({ ok: false, status: 404, statusText: "Not Found" }));
+        expect((await checkRepository({ games: url }, failing)).problems).toEqual([
+          { path: "games.one.target", message: "https://example.com/games/one.json returned 404 Not Found" },
+        ]);
+
+        const offline = optionsWith([], async () => Promise.reject(new Error("offline")));
+        const result = await checkRepository({ games: url }, offline);
+        expect(result.problems).toEqual([]);
+        expect(result.warnings).toEqual([
+          { path: "games.one.target", message: expect.stringContaining("could not be reached (offline)") },
+        ]);
+      });
+    });
+  });
+
   it("requests a URL shared by two games only once", async () => {
     const font = { type: "url" as const, target: "https://example.com/font.css" };
     const repository: GameRepository = {

@@ -3,16 +3,16 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile.ts";
 import type { GameData } from "../src/entities/data/GameData";
-import { isGameReference, type GameRepository } from "../src/entities/GameRepository.ts";
+import type { GameRepository } from "../src/entities/GameRepository";
 import {
   checkGame,
   checkRepository,
   type CheckOptions,
   type CheckResult,
   type FileExists,
-  type ResourceProblem,
   type UrlRequest,
 } from "./resource-checks.ts";
+import { schemaProblems } from "./validate-schema.ts";
 
 // The rule compile is the app's own code, so the script needs scripts/resolve-ts.ts to import it
 const USAGE = `Usage:
@@ -34,9 +34,9 @@ const isMode = (value: string | undefined): value is Mode => value === "game" ||
 
 /**
  * Parses the options after the mode and file. `local` targets resolve against the site root;
- * `relative` ones against the repository's own directory, or the site root for a standalone game.
+ * `relative` ones against the directory of the file the game is in.
  */
-function parseOptions(args: string[], mode: Mode, file: string): Omit<Args, "mode" | "file"> {
+function parseOptions(args: string[], file: string): Omit<Args, "mode" | "file"> {
   let siteRoot: string | undefined;
   let repositoryRoot: string | undefined;
   let skipUrls = false;
@@ -56,10 +56,9 @@ function parseOptions(args: string[], mode: Mode, file: string): Omit<Args, "mod
   }
 
   const resolvedSiteRoot = resolve(siteRoot ?? "public");
-  const defaultRepositoryRoot = mode === "repository" ? dirname(resolve(file)) : resolvedSiteRoot;
   return {
     siteRoot: resolvedSiteRoot,
-    repositoryRoot: resolve(repositoryRoot ?? defaultRepositoryRoot),
+    repositoryRoot: resolve(repositoryRoot ?? dirname(resolve(file))),
     skipUrls,
   };
 }
@@ -69,7 +68,7 @@ function parseArgs(argv: string[]): Args {
   const [mode, file, ...rest] = argv;
   if (!isMode(mode)) throw new Error("expected a mode: game or repository");
   if (file === undefined) throw new Error("expected the path to a data file");
-  return { mode, file, ...parseOptions(rest, mode, file) };
+  return { mode, file, ...parseOptions(rest, file) };
 }
 
 /** Reads and parses a JSON data file. */
@@ -114,13 +113,29 @@ const request: UrlRequest = async (url) => {
 };
 
 /** The rule compile's error for a game that wouldn't load, as the game finds it when it loads. */
-const ruleProblems = (game: GameData, path: string): ResourceProblem[] => {
+const ruleProblems = (game: GameData): string[] => {
   try {
     compileGameRules(game);
     return [];
   } catch (error) {
-    return [{ path, message: `won't load: ${error instanceof Error ? error.message : String(error)}` }];
+    return [`won't load: ${error instanceof Error ? error.message : String(error)}`];
   }
+};
+
+/** The schema a referenced game's file must match. */
+const GAME_SCHEMA = "public/schemas/game-data-schema.json";
+
+/** Reads a referenced game's file, returning the game, or why it can't be one: bad JSON, or the schema's errors. */
+const loadGame = async (path: string): Promise<GameData | string> => {
+  let data: unknown;
+  try {
+    data = JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    return `could not parse: ${error instanceof Error ? error.message : String(error)}`;
+  }
+  const invalid = await schemaProblems(GAME_SCHEMA, data);
+  if (invalid !== undefined) return invalid;
+  return isGame(data) ? data : "is not a game";
 };
 
 /** "1 problem", "2 problems". */
@@ -156,20 +171,15 @@ async function main(): Promise<number> {
       createHash("sha256")
         .update(await readFile(path))
         .digest("hex"),
+    loadGame,
+    gameProblems: ruleProblems,
   };
 
   const data = await readJson(args.file);
-  const games =
-    args.mode === "repository"
-      ? Object.entries(isData(data, isRepository, args.file).games).flatMap(([id, game]) =>
-          isGameReference(game) ? [] : [{ game, path: `games.${id}` }],
-        )
-      : [{ game: isData(data, isGame, args.file), path: "game" }];
   const checked =
     args.mode === "repository"
       ? await checkRepository(isData(data, isRepository, args.file), options)
       : await checkGame(isData(data, isGame, args.file), options);
-  checked.problems.push(...games.flatMap(({ game, path }) => ruleProblems(game, path)));
 
   report(checked, options);
   return checked.problems.length === 0 ? 0 : 1;
