@@ -77,7 +77,9 @@ the checks it does not replace.
 
 ## Sample games
 
-Every game in the local repository, `public/game-repository.json`, is prerendered at its own URL:
+Every game in the local repository, `public/game-repository.json`, is prerendered at its own URL. That file is generated
+from one file per game, `public/games/<id>.json`, by `node scripts/merge-games.ts`, which `npm run dev`, `build`, `lint`, `preview` and `test` run first:
+edit the game files, not the repository.
 
 | Game           | Landing page                              | Play page                                      | Game data URL                                  |
 | -------------- | ----------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |

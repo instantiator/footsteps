@@ -6,7 +6,7 @@ and rewards rules can trigger. It follows the **Demo scenes** game's "Light the 
 and finishes with its scroll.
 
 Start from [your first game](your-first-game.md), which builds the rest of this game. Every snippet here is quoted
-from `public/game-repository.json` and `public/games/rules-demo/demo-no-camera/`.
+from `public/games/rules-demo.json` and `public/games/rules-demo/demo-no-camera/`.
 
 ## The `mouse` avatar
 
@@ -22,7 +22,7 @@ can be focused with Tab and clicked with Enter or Space.
 Start with a challenge whose `challenge-in-progress` scene is a template. Its solution has no answers, because a rule
 will complete it instead.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "id": "lamps",
   "challenges": [
@@ -84,7 +84,7 @@ Clicking them does nothing yet.
 A scene's **state** is a set of values that its rules change and its templates show
 ([state](../game-data.md#state)). The lamps scene starts with every lamp off:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "initialState": { "lamp1": false, "lamp2": false, "lamp3": false, "done": false },
 "resetStateOnShow": true,
 ```
@@ -101,7 +101,7 @@ changes, the template is patched in place rather than redrawn, so the CSS transi
 A rule has a trigger (`on`), an optional condition (`if`), and actions (`do`)
 ([rules](../game-data.md#rules)). Each lamp's rule toggles its value, and plays a sound:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": "click", "target": "#lamp-1" },
   "if": "not state.done",
@@ -122,7 +122,7 @@ A rule has a trigger (`on`), an optional condition (`if`), and actions (`do`)
 A `when` rule fires when its expression turns true, after any change of state:
 
 <!-- prettier-ignore -->
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "when": "state.lamp1 and state.lamp2 and state.lamp3" },
   "do": [
@@ -177,7 +177,7 @@ Three doors, one right. The template is like the lamps', with a message that cha
 
 A wrong door sets `wrong`, and shakes with the `quake` [effect](../special-effects.md#quake):
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "initialState": { "wrong": false },
 "resetStateOnShow": true,
 "rules": [
@@ -194,7 +194,7 @@ A wrong door sets `wrong`, and shakes with the `quake` [effect](../special-effec
 
 The green door completes the challenge at once, with fireworks:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": "click", "target": "#door-2" },
   "do": [
@@ -214,7 +214,7 @@ The riddle stage, from [your first game](your-first-game.md#step-5-stages-and-a-
 `scroll` component shows pages of text, and `showInput` puts an answer box on a page. The answer is checked against
 the challenge's `solution` as the player types.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 { "text": "What am I?", "showInput": true, "label": "Your answer" }
 ```
 

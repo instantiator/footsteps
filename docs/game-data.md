@@ -280,7 +280,7 @@ player sees and how the settings behave in practice.
 
 Every component can keep its own **state**, and change it, or act on the game, with **rules**. Rules are data:
 templates only render the state, and no game script ever runs. The `rules-demo` game in
-`public/game-repository.json` (templates in `public/games/rules-demo/`) is a working example of everything here.
+`public/games/rules-demo.json` (templates in `public/games/rules-demo/`) is a working example of everything here.
 
 ```json
 "component": {

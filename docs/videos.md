@@ -123,7 +123,7 @@ Video files are large, so a game downloads them ahead of time. A scene lists wha
 
 From the moment a game's landing page opens, every resource any scene lists that has a checksum downloads in the background, in scene order. Each scene's resources are given to its templates as blob URLs (`{{resources.name}}` still works), which stay the same while the scene shows, and are let go two scene changes later. A scene change waits until its required resources are in, and goes ahead the moment they are.
 
-**Checksums.** A resource with a `sha256` is kept on disk (in the browser's Cache API) between visits, and downloaded again when its checksum changes. One without is held only in memory: it downloads when a scene that requires it shows, and is let go once no scene on screen lists it, so a later scene downloads it again (usually from the browser's HTTP cache). A cached resource without a checksum isn't downloaded ahead; its scene uses its URL. Run `npm run checksums` after adding or changing a listed file: it writes the checksum of every local or relative resource a scene lists. The validator fails a checksum that doesn't match its file.
+**Checksums.** A resource with a `sha256` is kept on disk (in the browser's Cache API) between visits, and downloaded again when its checksum changes. One without is held only in memory: it downloads when a scene that requires it shows, and is let go once no scene on screen lists it, so a later scene downloads it again (usually from the browser's HTTP cache). A cached resource without a checksum isn't downloaded ahead; its scene uses its URL. Run `npm run checksums` after adding or changing a listed file: it writes the checksum of every local or relative resource a scene lists into the game files in `public/games/`. The validator fails a checksum that doesn't match its file.
 
 ```json
 "resources": {
@@ -187,10 +187,33 @@ ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt:stream_tags=al
 `scripts/video-alpha.sh` makes a transparent video from any file ffmpeg reads, writing `<stem>.webm`, `<stem>.mov` (on macOS only, as only it can encode HEVC with transparency; elsewhere Safari shows the poster) and a `<stem>.webp` poster.
 
 - **Green or blue screen:** `scripts/video-alpha.sh in.mp4 out/npc --key green` keys out the colour with ffmpeg's `chromakey`, the same every time, on every OS. `--key <hex>` keys any flat colour.
-- **Any other background:** `--matte rembg` (the default) removes it frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. Install it in a virtual environment with a Python that onnxruntime supports (3.10 to 3.13 at the time of writing): `python3.13 -m venv .venv && . .venv/bin/activate && pip install "rembg[cpu,cli]"` (on Windows, `.venv\Scripts\activate`). It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
-- **People, more steadily:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. It is a Python project rather than a command: run it to get a transparent video, then use `--keep-alpha`, or set `RVM_COMMAND` to a command taking `<in> <out>` and use `--matte rvm`. It is GPL-3.0, which applies to the tool, not to videos made with it.
+- **Any other background:** `--matte rembg` (the default) removes it frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
+- **People, more steadily:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. Use `--matte rvm`; the script fetches the model through torch hub (cached in `~/.cache/torch/hub`) and runs it on the CPU. It is GPL-3.0, which applies to the tool, not to videos made with it.
 - **Other tools:** [BackgroundRemover](https://github.com/nadermx/backgroundremover) (video in, video out), and hosted or desktop options such as Replicate's RVM, Runway, CapCut or DaVinci Resolve's Magic Mask.
 
 Claude (Opus, Sonnet or Haiku) can read pictures but can't make them, so it can't remove a background itself.
 
 Check the result over a bright colour before using it, eg. with ffmpeg's `overlay` on a magenta background, and credit the source in the game's `credits`, with its licence. A ShareAlike licence applies to your edited clip too.
+
+### Installing rembg and RVM
+
+Both are Python tools. They need Python 3.10 to 3.13, the versions their libraries (onnxruntime, torch) supported at the time of writing, installed in a virtual environment: a folder holding its own Python and packages, so they can't clash with anything else on your computer. Set it up once:
+
+```sh
+brew install python@3.13                     # macOS; elsewhere, install 3.13 from python.org
+python3.13 -m venv ~/.venvs/video-alpha      # make the virtual environment
+source ~/.venvs/video-alpha/bin/activate     # switch this terminal to it
+pip install "rembg[cpu,cli]"                 # for --matte rembg (keep the quotes)
+pip install torch torchvision av pims tqdm   # for --matte rvm
+```
+
+Then, in each new terminal, activate it before running the script:
+
+```sh
+source ~/.venvs/video-alpha/bin/activate
+scripts/video-alpha.sh in.mp4 out/npc --matte rvm
+```
+
+On Windows, activate with `~/.venvs/video-alpha/Scripts/activate` instead. Run `deactivate` to switch the terminal back.
+
+If `pip` fails with "bad interpreter" or "externally-managed-environment", the virtual environment isn't active: run the `source` line again.

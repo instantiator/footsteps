@@ -3,7 +3,7 @@
 In a 2.5D scene, the game is fitted to the floor of the room. Things stand on the floor and shrink as they go further
 back, players walk in front of them and behind them, and walls, hills and sky fill the screen around the floor. This
 tutorial builds a room to walk around, then a bridge over a floor of lava. It follows the **Demo scenes**
-game's "Walk around" and "Bridge across lava" stages; every snippet is quoted from `public/game-repository.json` and
+game's "Walk around" and "Bridge across lava" stages; every snippet is quoted from `public/games/rules-demo.json` and
 `public/games/rules-demo/`.
 
 Start from [your first game](your-first-game.md) and [a scene without a camera](scene-without-camera.md).
@@ -33,7 +33,7 @@ You never place anything in screen pixels. Instead you use **floor coordinates**
 The game's scenes are 2.5D, and the walk-around challenge plays with the camera, or, without one, with the mouse as
 the player's feet:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "modules": {
   "scene": "2.5D",
   "avatar": { "mode": "mouse" },
@@ -121,7 +121,7 @@ The tiles are see-through, so a camera player's room shows through them:
 The spring is a target for a rule. Feet only count on a floor area where it's drawn
 ([standing on a floor area](../game-data.md#floor-surfaces)):
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": ["foot-enter"], "target": "#depth-spring" },
   "if": "not state.sprung",
@@ -209,7 +209,7 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
 
 The near post lights while the player stands on its mat:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": ["foot-enter"], "target": "#depth-near-mat" },
   "do": [{ "set": { "lit": "true" } }]
@@ -243,7 +243,7 @@ cover the floor for the mouse.
 The "Done" button completes the challenge on a click. Scrolls and dialogs sit in front of the players too: the stage
 opens with a scroll that introduces the room, as a challenge of its own before the walk-around.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "id": "walk-around-intro",
 "solution": { "answers": ["walk"] },
 ```
@@ -264,7 +264,7 @@ front-left cell lit up:
 
 The game defines it once, by name, and each stage asks for it:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "resetScenes": {
   "start": {
     "showOn": "every-show",
@@ -307,7 +307,7 @@ wall behind it is layered gradients, with no pictures:
 A foot on the lava warns the player, with `player-static`, a red glow in the template, and a `highlight` on the
 player. Stepping back on the bridge ends it, but 2 s on the lava (`holdMs`) makes the player fall, and starts again:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": ["foot-enter"], "target": "#lava", "threshold": 0.05 },
   "if": "not state.warning and not state.falling",
@@ -325,7 +325,7 @@ Stepping onto the next section sets where the player is, and the section behind 
 and is then hidden (`visibility: hidden`), so it stops covering the lava. The area and its SVG ignore the pointer, and
 only the paths' painted shapes catch it, so the lava shows through everywhere else:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": ["foot-enter"], "target": "#bridge-2", "threshold": 0.05 },
   "if": "state.on == 1",

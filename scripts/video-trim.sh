@@ -6,7 +6,7 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/video-trim.sh <in> <out.mp4> <start> <seconds>
 
-Cuts <seconds> from <start> (seconds or HH:MM:SS), scales to 640 wide and
+Keeps <seconds> starting at <start> (seconds or HH:MM:SS), scales to 640 wide and
 encodes H.264 (+ AAC 96k when the source has audio) with +faststart.
 USAGE
 }

@@ -1,0 +1,684 @@
+{
+  "$schema": "../schemas/game-data-schema.json",
+  "id": "party-games",
+  "title": "Party games",
+  "promoted": true,
+  "description": "A bundle of quick, easy, fast-paced games to play with friends.",
+  "tileGraphic": "tile",
+  "modules": {
+    "scene": "2.5D",
+    "avatar": {
+      "mode": "mouse"
+    },
+    "spectators": {
+      "show": "shown",
+      "look": {
+        "opacity": 0.3,
+        "filter": "grayscale(calc(var(--spectator-strength) * 100%))"
+      },
+      "fade": {
+        "to": 30
+      }
+    }
+  },
+  "config": { "sequential": false, "autoAdvanceStages": false, "replayable": true },
+  "stylesheets": ["demo-css", "party-css"],
+  "resetScenes": {
+    "start": {
+      "showOn": "every-show",
+      "scene": "2.5D",
+      "avatar": { "mode": "camera", "fallback": "mouse-feet" },
+      "component": {
+        "type": "template",
+        "data": {},
+        "initialState": { "ready": false, "count": 3 },
+        "rules": [
+          {
+            "on": { "interact": ["foot-enter", "mouse-enter"], "target": "#reset-start", "threshold": 0.05 },
+            "if": "not state.ready",
+            "do": [{ "set": { "ready": "true" } }, { "sound": "chime" }]
+          },
+          {
+            "on": { "every": 1000 },
+            "if": "state.ready and state.count > 0",
+            "do": [{ "set": { "count": "state.count - 1" } }, { "sound": "tick" }]
+          },
+          { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
+        ],
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "games/rules-demo/reset.html" },
+        "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+      }
+    }
+  },
+  "resources": {
+    "demo-css": {
+      "type": "local",
+      "target": "games/rules-demo/rules-demo.css"
+    },
+    "party-css": {
+      "type": "local",
+      "target": "games/party-games/party-games.css"
+    },
+    "chime": {
+      "type": "local",
+      "target": "games/rules-demo/chime.wav"
+    },
+    "tick": {
+      "type": "local",
+      "target": "games/rules-demo/tick.wav"
+    },
+    "pop": {
+      "type": "local",
+      "target": "games/rules-demo/pop.wav"
+    },
+    "fanfare": {
+      "type": "local",
+      "target": "games/rules-demo/fanfare.wav"
+    },
+    "tile": {
+      "type": "local",
+      "target": "games/party-games/tile.svg"
+    }
+  },
+  "scenes": [
+    {
+      "purpose": "game-overview-stages",
+      "scene": "2.5D",
+      "avatar": {
+        "mode": "camera",
+        "fallback": "mouse-feet"
+      },
+      "resetScene": "start",
+      "component": {
+        "type": "template",
+        "data": {
+          "names": {
+            "rings": "Ring collection",
+            "sliding-things": "Sliding things hero"
+          },
+          "tiles": {
+            "rings": "12 4 44 30",
+            "sliding-things": "56 4 88 30"
+          }
+        },
+        "rules": [
+          {
+            "on": {
+              "interact": ["click"],
+              "target": "#stage-link-rings"
+            },
+            "do": [
+              {
+                "enterStage": "rings"
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": ["foot-enter"],
+              "target": "#stage-link-rings",
+              "threshold": 0.5,
+              "holdMs": 1000
+            },
+            "do": [
+              {
+                "enterStage": "rings"
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": ["click"],
+              "target": "#stage-link-sliding-things"
+            },
+            "do": [
+              {
+                "enterStage": "sliding-things"
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": ["foot-enter"],
+              "target": "#stage-link-sliding-things",
+              "threshold": 0.5,
+              "holdMs": 1000
+            },
+            "do": [
+              {
+                "enterStage": "sliding-things"
+              }
+            ]
+          }
+        ],
+        "backgroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "games/party-games/stages.html"
+        },
+        "backgroundTemplateStyle": {
+          "width": "100%",
+          "height": "100%"
+        }
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "rings",
+      "challenges": [
+        {
+          "id": "collect-rings",
+          "solution": {
+            "answers": []
+          },
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "weather": [{ "type": "smoke", "intensity": 0.6 }],
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "spectators": {
+                "resetOnReturn": true
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "initialState": {
+                  "t": 30,
+                  "score": 0,
+                  "index": 0,
+                  "x": 60,
+                  "y": 30,
+                  "left": 52,
+                  "back": 22,
+                  "right": 68,
+                  "front": 38,
+                  "goneIndex": 0,
+                  "goneX": 0,
+                  "goneY": 0,
+                  "one": false,
+                  "waiting": false,
+                  "done": false
+                },
+                "resetStateOnShow": true,
+                "rules": [
+                  {
+                    "on": {
+                      "interact": ["foot-enter"],
+                      "target": ".ring-near",
+                      "threshold": 0.05
+                    },
+                    "if": "not state.done",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "score": "state.score + 1",
+                              "one": "state.score == 0",
+                              "goneIndex": "state.index + 1",
+                              "goneX": "state.x",
+                              "goneY": "state.y",
+                              "waiting": "true",
+                              "index": "state.index + 1",
+                              "x": "round(random(10, 90))",
+                              "y": "round(random(10, 65))"
+                            }
+                          },
+                          {
+                            "set": {
+                              "left": "state.x - 8",
+                              "right": "state.x + 8",
+                              "back": "state.y - 8",
+                              "front": "state.y + 8"
+                            }
+                          },
+                          {
+                            "parallel": [
+                              {
+                                "effect": "item-spin-away",
+                                "target": ".ring-gone",
+                                "durationMs": 1500,
+                                "opacity": 0,
+                                "zoom": 1.2,
+                                "rotations": 1
+                              },
+                              {
+                                "reward": {
+                                  "animation": "stars",
+                                  "particleCount": 20
+                                },
+                                "players": "triggering"
+                              },
+                              {
+                                "sound": "chime"
+                              },
+                              {
+                                "set": {
+                                  "waiting": "false"
+                                },
+                                "delayMs": 800
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": ["hand-enter"],
+                      "target": ".ring",
+                      "threshold": 0.05
+                    },
+                    "if": "not state.done",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "score": "state.score + 1",
+                              "one": "state.score == 0",
+                              "goneIndex": "state.index + 1",
+                              "goneX": "state.x",
+                              "goneY": "state.y",
+                              "waiting": "true",
+                              "index": "state.index + 1",
+                              "x": "round(random(10, 90))",
+                              "y": "round(random(10, 65))"
+                            }
+                          },
+                          {
+                            "set": {
+                              "left": "state.x - 8",
+                              "right": "state.x + 8",
+                              "back": "state.y - 8",
+                              "front": "state.y + 8"
+                            }
+                          },
+                          {
+                            "parallel": [
+                              {
+                                "effect": "item-spin-away",
+                                "target": ".ring-gone",
+                                "durationMs": 1500,
+                                "opacity": 0,
+                                "zoom": 1.2,
+                                "rotations": 1
+                              },
+                              {
+                                "reward": {
+                                  "animation": "stars",
+                                  "particleCount": 20
+                                },
+                                "players": "triggering"
+                              },
+                              {
+                                "sound": "chime"
+                              },
+                              {
+                                "set": {
+                                  "waiting": "false"
+                                },
+                                "delayMs": 800
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 1000
+                    },
+                    "if": "not state.done and state.t > 0",
+                    "do": [
+                      {
+                        "set": {
+                          "t": "state.t - 1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.t <= 0 and not state.done"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "done": "true"
+                        }
+                      },
+                      {
+                        "sound": "fanfare"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.done and state.score > 0"
+                    },
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "coins",
+                          "particleCount": 30
+                        },
+                        "target": "#rings-final"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 2000
+                    },
+                    "if": "state.done and state.score > 0",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "coins",
+                          "particleCount": 30
+                        },
+                        "target": "#rings-final"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.done",
+                      "forMs": 10000
+                    },
+                    "do": [
+                      {
+                        "completeChallenge": true
+                      }
+                    ]
+                  }
+                ],
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "games/party-games/rings.html"
+                },
+                "backgroundTemplateStyle": {
+                  "width": "100%",
+                  "height": "100%"
+                }
+              },
+              "resetScene": "start"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sliding-things",
+      "challenges": [
+        {
+          "id": "hit-the-shapes",
+          "solution": {
+            "answers": []
+          },
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "weather": [{ "type": "smoke", "intensity": 0.6 }],
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "spectators": {
+                "resetOnReturn": true
+              },
+              "component": {
+                "type": "template",
+                "data": {
+                  "rails": [
+                    {
+                      "left": 11.5,
+                      "right": 13.5
+                    },
+                    {
+                      "left": 36.5,
+                      "right": 38.5
+                    },
+                    {
+                      "left": 61.5,
+                      "right": 63.5
+                    },
+                    {
+                      "left": 86.5,
+                      "right": 88.5
+                    }
+                  ],
+                  "startY": -150,
+                  "reach": 30,
+                  "baseMs": 5000,
+                  "minMs": 2500,
+                  "speedUp": 50,
+                  "baseGapMs": 1500,
+                  "minGapMs": 600,
+                  "gapSpeedUp": 15
+                },
+                "initialState": {
+                  "t": 60,
+                  "score": 0,
+                  "one": false,
+                  "done": false,
+                  "n": 0,
+                  "rail": 0,
+                  "x": 12.5,
+                  "shape": 0,
+                  "hue": 0
+                },
+                "resetStateOnShow": true,
+                "rules": [
+                  {
+                    "on": {
+                      "every": "max(data.minGapMs, data.baseGapMs - (60 - state.t) * data.gapSpeedUp)"
+                    },
+                    "if": "not state.done",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "n": "state.n + 1",
+                              "rail": "floor(random(0, 4))",
+                              "shape": "floor(random(0, 6))",
+                              "hue": "round(random(0, 360))"
+                            }
+                          },
+                          {
+                            "set": {
+                              "x": "12.5 + state.rail * 25"
+                            }
+                          },
+                          {
+                            "spawn": "#slide-item",
+                            "into": "#slide-lane",
+                            "name": "shape"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "actionEnd": "shape"
+                    },
+                    "do": [
+                      {
+                        "effect": "item-slide",
+                        "target": "event",
+                        "to": { "y": 130 },
+                        "durationMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "outOfBounds": { "front": 115 },
+                      "target": ".slide"
+                    },
+                    "do": [
+                      {
+                        "despawn": "event"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": ["any-enter"],
+                      "target": ".slide-shape",
+                      "threshold": 0.01
+                    },
+                    "if": "not state.done",
+                    "do": [
+                      {
+                        "set": {
+                          "score": "state.score + 1",
+                          "one": "state.score == 0"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks",
+                          "particleCount": 24
+                        },
+                        "target": "event"
+                      },
+                      {
+                        "sound": "pop"
+                      },
+                      {
+                        "despawn": "event",
+                        "delayMs": 100
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": ["foot-enter"],
+                      "target": ".slide-shadow",
+                      "threshold": 0.01
+                    },
+                    "if": "not state.done",
+                    "do": [
+                      {
+                        "set": {
+                          "score": "state.score + 1",
+                          "one": "state.score == 0"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks",
+                          "particleCount": 24
+                        },
+                        "target": "event"
+                      },
+                      {
+                        "sound": "pop"
+                      },
+                      {
+                        "despawn": "event",
+                        "delayMs": 100
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 1000
+                    },
+                    "if": "not state.done and state.t > 0",
+                    "do": [
+                      {
+                        "set": {
+                          "t": "state.t - 1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.t <= 0 and not state.done"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "done": "true"
+                        }
+                      },
+                      {
+                        "despawn": ".slide"
+                      },
+                      {
+                        "sound": "fanfare"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.done and state.score > 0"
+                    },
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "coins",
+                          "particleCount": 30
+                        },
+                        "target": "#sliding-final"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 2000
+                    },
+                    "if": "state.done and state.score > 0",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "coins",
+                          "particleCount": 30
+                        },
+                        "target": "#sliding-final"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "state.done",
+                      "forMs": 10000
+                    },
+                    "do": [
+                      {
+                        "completeChallenge": true
+                      }
+                    ]
+                  }
+                ],
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "games/party-games/sliding.html"
+                },
+                "backgroundTemplateStyle": {
+                  "width": "100%",
+                  "height": "100%"
+                }
+              },
+              "resetScene": "start"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gameContainerStyle": { "fontFamily": "system-ui, sans-serif" }
+}

@@ -16,7 +16,7 @@ A game repository is a JSON file holding one or more games. Its type is `GameRep
 | `games`                     | yes       | `GameId` → `GameData`. The key is the game's id in its URLs: `/game/<id>` for the landing page and `/game/<id>/play` to play. Each game is described in [Game data](game-data.md). |
 | `ready`, `loading`, `error` | no        | Set at runtime by `GameRepositoryProvider` while the file loads. A repository being loaded is `LOADING_REPOSITORY`, and a failed one is `FAILED_REPOSITORY` plus `error`.          |
 
-`public/game-repository.json` is the site's own repository. Every game in it is prerendered at `/game/<id>`, `/game/<id>/play`, and `/game/<id>/json`.
+`public/game-repository.json` is the site's own repository. It is generated: each game lives in its own file, `public/games/<id>.json`, and `scripts/merge-games.ts` merges them, keyed by file name, whenever dev, build, lint, preview or test starts, and when a commit stages a game file. Edit the game files; the merge overwrites the repository file. Every game in it is prerendered at `/game/<id>`, `/game/<id>/play`, and `/game/<id>/json`.
 
 ## Sources
 

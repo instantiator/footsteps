@@ -10,7 +10,8 @@ editor. You don't need to know how Footsteps works inside.
 
 ## How a game fits together
 
-A game is one entry in a **game repository**, a JSON file. The site's own repository is `public/game-repository.json`.
+A game is one entry in a **game repository**, a JSON file. The site's own repository is `public/game-repository.json`,
+built from one file per game in `public/games/<id>.json`: edit those, as the build overwrites the repository file.
 A game has:
 
 - some **overview scenes**: the screens shown when no stage is open, such as a title and a list of stages;

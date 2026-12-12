@@ -218,7 +218,7 @@ and `role="button"` and `tabindex="0"` so keyboard players can reach it too.
 
 A rule in the scene's data reacts to the click. This one is from the Demo scenes game's lamps:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": "click", "target": "#lamp-1" },
   "if": "not state.done",
@@ -252,7 +252,7 @@ renderer, the mouse is the player's feet.
 A `foot-enter` rule reacts to standing on it. The demo's "Bridge across lava" stage uses `foot-enter` on each section of
 a bridge, and on the lava:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": { "interact": ["foot-enter"], "target": "#lava", "threshold": 0.05 },
   "if": "not state.warning and not state.falling",
