@@ -2642,7 +2642,7 @@
                         "on": {
                           "interact": ["any-enter"],
                           "target": ".slide-shape",
-                          "threshold": 0.05
+                          "threshold": 0.01
                         },
                         "if": "not state.done",
                         "do": [
