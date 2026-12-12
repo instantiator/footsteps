@@ -1,7 +1,7 @@
 import type { GameOverviewScenePurpose } from "../../../entities/data/scenes/GameSceneData";
 import type { GameState } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
-import { getStageState, withoutFocus } from "./GameStateUtils";
+import { getStageState, resetChallenge, withoutFocus } from "./GameStateUtils";
 import { calcOverviewScene } from "./RenderDataUtils";
 
 /** The order in which the overview scenes are normally shown. */
@@ -17,7 +17,8 @@ export const leaveTitleScreen = (state: GameState): GameState | undefined => {
 };
 
 /**
- * Enters the given stage, unless it is locked or already completed.
+ * Enters the given stage, unless it is locked, or already completed in a game that isn't `replayable`. A completed
+ * stage of a replayable game starts again: its challenges are reset, so it completes anew.
  * @returns the new state, or undefined if the stage can't be entered
  * @throws if the game has no such stage
  */
@@ -26,10 +27,14 @@ export const enterStage = (state: GameState, stageId: string): GameState | undef
   if (!isDefined(stageState)) {
     throw new Error("Stage state not found for stage id: " + stageId);
   }
-  if (stageState.completion === "completed" || stageState.availability === "locked") {
+  const completed = stageState.completion === "completed";
+  if ((completed && state.gameData.config?.replayable !== true) || stageState.availability === "locked") {
     return undefined;
   }
-  return withoutFocus({ ...state, current: { ...state.current, stageId } });
+  const fresh = completed
+    ? stageState.challengeStates.reduce((reset, { challenge }) => resetChallenge(reset, stageId, challenge.id), state)
+    : state;
+  return withoutFocus({ ...fresh, current: { ...fresh.current, stageId } });
 };
 
 /**

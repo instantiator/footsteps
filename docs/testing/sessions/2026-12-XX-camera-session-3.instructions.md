@@ -277,7 +277,7 @@ which of QR and Aztec reads further, and whether `native` beats `zxing` on this 
 The sliding shapes haven't been played by camera. Shapes ride at chest height, so in camera mode one should line up
 with the player's own chest in the picture as it reaches their depth.
 
-1. Play the demo's **Sliding things hero** stage. Stand mid-floor on one rail, and let shapes come to you. Touch them
+1. Play Party games' **Sliding things hero** stage, and note how its smoke (0.6) looks; then Ring collection's. Stand mid-floor on one rail, and let shapes come to you. Touch them
    with a hand, then with your body, then step on a shadow.
 2. Try touching a shape well before it reaches your depth (a stride in front of you), and well after it has passed.
 3. Note whether a touch ever scores twice, and how the speed feels at the start and in the last 15 s.

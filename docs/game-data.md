@@ -10,7 +10,7 @@ GameData
 ├── tileGraphic?                       resource name of the tile's background image (see Landing tile)
 ├── promoted?                          listed before other games on the home page (default false)
 ├── gameContainerStyle                 applied to the game's outer container
-├── config?                            { sequential, autoAdvanceStages }
+├── config?                            { sequential, autoAdvanceStages, replayable? }
 ├── modules?                           { scene?, avatar? }: how scenes are laid out, and what stands in for the player
 ├── resources?                         name → { type, target }        (see Resources)
 ├── resetScenes?                       name → reset scene, shared by name (see Reset scenes)
@@ -33,6 +33,7 @@ GameData
 
 - **`config.sequential`** (default `true`) unlocks only the first stage at the start. Each completed challenge then unlocks the first stage that isn't complete. With `false`, every stage starts unlocked.
 - **`config.autoAdvanceStages`** decides what happens when a stage is complete. With `true`, the game goes straight to the next incomplete stage. Otherwise it returns to the `game-overview-stages` scene if it has one, and goes straight on if it doesn't.
+- **`config.replayable`** (default `false`) lets a completed stage be entered again. It starts afresh: its challenges are reset, so it is incomplete until it is completed again. Party games uses it, so players can replay any game.
 - **`solution`**: an answer matches if it equals any of the `answers` after the optional case and whitespace normalisation. All three normalisations default to `true`.
 
 ## Scenes
@@ -226,8 +227,9 @@ element holds (colour, images, text) is drawn in perspective.
 Nanny's Magic Trifle's stepping stones cross a river that runs across the screen, with its far bank and a forest just
 beyond, and the sky behind. Its title has a blurred copy of its picture as a screen background. The demo's "Walk
 around" stage has a tiled floor (with a spring in it), low walls, hills across the screen, and the sky. Its "Avoid the
-pits" and "Bridge across lava" stages lay their pits and bridge sections on the floor, "Ring collection" floats
-rings above theirs, and "Sliding things hero" slides shapes down rails from the horizon with `item-slide`.
+pits" and "Bridge across lava" stages lay their pits and bridge sections on the floor. Party games' "Ring
+collection" floats rings above theirs, and its "Sliding things hero" slides shapes down rails from the horizon with
+`item-slide`, removing each once it passes the front with an `outOfBounds` rule.
 
 **`avatar`** is what stands in for the player:
 

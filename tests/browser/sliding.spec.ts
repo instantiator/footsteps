@@ -10,8 +10,7 @@ const drawn = (page: Page, selector: string) =>
 /** Opens the stage, skipping its start, with the mouse's feet parked in the bottom right corner, off every rail. */
 const openStage = async (page: Page) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/game/rules-demo/play?noCamera=true&skipResets=true");
-  await page.locator("#demo-title").click();
+  await page.goto("/game/party-games/play?noCamera=true&skipResets=true");
   await page.locator("#stage-link-sliding-things").click();
   await page.mouse.move(1275, 715);
   await expect(page.locator(".slide-shape").first()).toBeAttached({ timeout: 15_000 });

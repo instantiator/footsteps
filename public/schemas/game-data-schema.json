@@ -3308,6 +3308,10 @@
                     "description": "Whether to move on to the next stage automatically on completion.\nNot yet implemented: never read. See docs/prompts/000.00.02.feedback - fixes from identified bugs and tests.md #3.",
                     "type": "boolean"
                 },
+                "replayable": {
+                    "description": "If true, a completed stage can be entered again, and starts afresh. Defaults to false.",
+                    "type": "boolean"
+                },
                 "sequential": {
                     "description": "If true (the default when `config` is omitted), each stage unlocks only after the previous one is completed.",
                     "type": "boolean"

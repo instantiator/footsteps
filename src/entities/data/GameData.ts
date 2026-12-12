@@ -97,6 +97,8 @@ export interface GameData {
      * Not yet implemented: never read. See docs/prompts/000.00.02.feedback - fixes from identified bugs and tests.md #3.
      */
     autoAdvanceStages: boolean;
+    /** If true, a completed stage can be entered again, and starts afresh. Defaults to false. */
+    replayable?: boolean;
   };
   /** CSS applied to the element containing the whole game, e.g. fonts, colours and sizing. */
   gameContainerStyle: CSSProperties;

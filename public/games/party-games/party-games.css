@@ -1,0 +1,311 @@
+/* Party games: Ring collection and Sliding things hero. Their floor, `.rings-floor`, is in rules-demo.css */
+
+/* Ring collection: dark grey about its floor */
+.rings-dark {
+  background: #3b3b3b;
+}
+/* Where the player starts, and where no ring appears */
+.rings-start {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 3cqh;
+}
+
+/* Floating rings and their shadows are scenery: only the shadow's floor area, and the ring itself, are touched */
+.ring,
+.ring-gone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--metre) * 0.4);
+  height: calc(var(--metre) * 0.4);
+}
+/* A new ring and its shadow fade in */
+.ring,
+.ring-near {
+  animation: ring-appear 0.6s ease-out;
+}
+@keyframes ring-appear {
+  from {
+    opacity: 0;
+  }
+}
+.ring-bob {
+  width: 100%;
+  height: 100%;
+  animation: ring-bob 2.4s ease-in-out infinite alternate;
+}
+/* A gold ring seen face on, with an occasional glint across it */
+.ring-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(#ffc800, #8a5a00);
+  mask: radial-gradient(circle, transparent 28%, #000 29%);
+}
+.ring .ring-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 25%, #fff 0, transparent 22%);
+  opacity: 0;
+  animation: ring-sparkle 6s ease-in-out infinite;
+}
+/* The shadow is on the floor, so the floor's perspective makes the circle an ellipse */
+.ring-near {
+  background: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.55) 25%, transparent 62%);
+}
+@keyframes ring-bob {
+  from {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: translateY(4%);
+  }
+}
+@keyframes ring-sparkle {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 1;
+  }
+}
+
+.rings-scroll {
+  position: absolute;
+  inset: 3cqh 0 auto;
+  margin: 0 auto;
+  width: 40cqw;
+  padding: 1.5cqh 0;
+  border-radius: 1.5cqh;
+  background: #f9cb9c;
+  color: #1d1d1d;
+  font-size: 3.5cqh;
+  border: 0.3cqh solid #b8895a;
+  pointer-events: none;
+}
+.rings-timer {
+  position: absolute;
+  right: 4cqw;
+  bottom: 4cqh;
+  margin: 0;
+  width: 14cqw;
+  padding: 1cqh 0;
+  background: rgba(20, 20, 50, 0.6);
+  border: 0.5cqh solid rgba(255, 255, 255, 0.6);
+  font-size: 7cqh;
+  font-weight: bold;
+  pointer-events: none;
+}
+/* The final score, large and central */
+.rings-final {
+  position: absolute;
+  inset: 25cqh 0 auto;
+  margin: 0;
+  font-size: 40cqh;
+  font-weight: bold;
+  color: #ffc800;
+  text-shadow: 0 0 2cqh #000;
+  pointer-events: none;
+}
+
+/* Sliding things hero: shapes slide down four rails from the horizon, over the ring collection's floor */
+.sliding-sky {
+  background: linear-gradient(#5a5a5a, #2e2e2e 60%);
+}
+/* Pale, glowing symbols drift to and fro across the sky, each on its own slow curve */
+.sliding-symbol {
+  position: absolute;
+  font-size: 12cqh;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 3cqh rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: sliding-drift 24s ease-in-out infinite alternate;
+}
+.sliding-moon {
+  left: 8cqw;
+  top: 8cqh;
+}
+.sliding-heart {
+  left: 58cqw;
+  top: 4cqh;
+  animation-duration: 31s;
+  animation-direction: alternate-reverse;
+}
+.sliding-sun {
+  left: 80cqw;
+  top: 24cqh;
+  animation-duration: 27s;
+}
+@keyframes sliding-drift {
+  25% {
+    translate: 6cqw 4cqh;
+  }
+  50% {
+    translate: 12cqw 0;
+  }
+  75% {
+    translate: 6cqw -4cqh;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sliding-symbol {
+    animation: none;
+  }
+}
+/* A steel rail: lit along its middle, and gone by the horizon */
+.sliding-rail {
+  background: linear-gradient(90deg, #5c5c5c, #c9c9c9 50%, #5c5c5c);
+  mask: linear-gradient(transparent, #000 90%);
+}
+/* A copy only holds its shape and shadow, which floor placement draws */
+.slide {
+  display: contents;
+}
+.slide-shape,
+.slide-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: ring-appear 0.8s ease-out;
+}
+/* Each shape is lit from the top left, in its own colour */
+.slide-shape {
+  width: calc(var(--metre) * 0.45);
+  height: calc(var(--metre) * 0.45);
+  background: radial-gradient(
+    circle at 35% 30%,
+    hsl(var(--hue) 90% 85%),
+    hsl(var(--hue) 80% 55%) 45%,
+    hsl(var(--hue) 70% 32%)
+  );
+}
+.slide-shape-0 {
+  clip-path: circle(50%);
+}
+.slide-shape-1 {
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-shape-2 {
+  clip-path: polygon(
+    50% 0%,
+    64% 17%,
+    85% 15%,
+    83% 36%,
+    100% 50%,
+    83% 64%,
+    85% 85%,
+    64% 83%,
+    50% 100%,
+    36% 83%,
+    15% 85%,
+    17% 64%,
+    0% 50%,
+    17% 36%,
+    15% 15%,
+    36% 17%
+  );
+}
+.slide-shape-3 {
+  clip-path: polygon(50% 5%, 95% 90%, 5% 90%);
+}
+.slide-shape-4 {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.slide-shape-5 {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+/* The shadow is a low, wide card on the floor beneath the shape */
+.slide-shadow {
+  width: calc(var(--metre) * 0.6);
+  height: calc(var(--metre) * 0.15);
+  background: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.6), transparent);
+}
+/* The time left, in a pale box at the bottom right */
+.sliding-timer {
+  position: absolute;
+  right: 4cqw;
+  bottom: 4cqh;
+  margin: 0;
+  width: 16cqw;
+  padding: 1cqh 0;
+  border-radius: 1.5cqh;
+  background: #d9ead3;
+  border: 0.3cqh solid #93c47d;
+  color: #111;
+  font-size: 7cqh;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+/* The overview: a Memphis-style room, with confetti shapes on pink, and a terrazzo floor outlined in black */
+.party-backdrop {
+  background:
+    radial-gradient(circle at 12% 22%, #111 0 1.2cqh, transparent 1.3cqh),
+    radial-gradient(circle at 82% 14%, #ffd400 0 4cqh, transparent 4.1cqh),
+    radial-gradient(circle at 64% 30%, #111 0 0.8cqh, transparent 0.9cqh),
+    conic-gradient(from 157deg at 50% 0, #1fb5ad 0 46deg, transparent 0) 8% 30% / 14cqw 22cqh no-repeat,
+    conic-gradient(from 337deg at 50% 100%, #4b2a7b 0 46deg, transparent 0) 30% 18% / 6cqw 9cqh no-repeat,
+    repeating-linear-gradient(-45deg, transparent 0 1.6cqh, #4b2a7b 1.6cqh 2.2cqh) 88% 34% / 10cqw 8cqh no-repeat,
+    radial-gradient(#111 18%, transparent 20%) 0 0 / 3cqh 3cqh,
+    #ff8fb8;
+}
+.party-floor {
+  background:
+    radial-gradient(circle at 20% 30%, #ff5c8a 0 3%, transparent 3.5%),
+    radial-gradient(circle at 70% 60%, #1fb5ad 0 2.5%, transparent 3%),
+    radial-gradient(circle at 45% 85%, #ffd400 0 2%, transparent 2.5%),
+    radial-gradient(circle at 85% 20%, #4b2a7b 0 2%, transparent 2.5%),
+    #f4efe6;
+  background-size: 25% 25%;
+  outline: 1.2cqw solid #111;
+}
+.party-title {
+  position: absolute;
+  top: 4cqh;
+  width: 100%;
+  margin: 0;
+  color: #111;
+  font-size: 9cqh;
+  letter-spacing: 0.1em;
+  text-shadow: 0.6cqh 0.6cqh 0 #ffd400;
+}
+.party-hint {
+  position: absolute;
+  bottom: 2cqh;
+  width: 100%;
+  margin: 0;
+  color: #111;
+  font-size: 3.5cqh;
+  font-weight: bold;
+}
+
+/* A stage's tile on the floor, in a block colour with a hard black edge; one that's done is struck through */
+.party-tile {
+  display: grid;
+  place-items: center;
+  border: 1.5cqw solid #111;
+  color: #111;
+  font-size: 16cqw;
+  font-weight: bold;
+  line-height: 1.1;
+  text-align: center;
+}
+.party-tile-0 {
+  background: repeating-linear-gradient(45deg, #ffd400 0 8cqw, #ffe766 8cqw 16cqw);
+}
+.party-tile-1 {
+  background: repeating-linear-gradient(-45deg, #1fb5ad 0 8cqw, #6fd6d0 8cqw 16cqw);
+}
+.party-tile.completed {
+  filter: saturate(0.4);
+}

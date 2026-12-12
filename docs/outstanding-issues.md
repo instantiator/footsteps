@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 37** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 38** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -190,6 +190,14 @@ validator finds nothing wrong with any of them, and the docs quote them exactly.
 **Act when:** `FloorSurfaces.ts`, `FloorSurfacePlacement.ts` or `FloorPlacement.ts` change how something is drawn, or
 a sample changes. Then run `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh sample-screenshots` and look at the
 pictures.
+
+## Party games' smoke is untuned
+
+Ring collection and Sliding things hero both start smoke at 0.6, picked before anyone has seen it by camera. It may
+hide the floor's grid, the rails or the shapes, or slow the frame rate.
+
+**Act when:** camera session 3 (step 19b) has looked at both stages. Then change `weather[0].intensity` in each stage's
+scene, or drop it, from what the session saw.
 
 ## Spawned items only come at random
 

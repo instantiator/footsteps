@@ -32,6 +32,7 @@ site's Content Security Policy.
 | `state` | This scene's own state, starting from `initialState`.                                                                                                                                                                          |
 | `data`  | The scene component's `data`, as authored.                                                                                                                                                                                     |
 | `game`  | A read-only snapshot of the game's progress: its stages, their challenges, what is showing, [how many players there are](player-tracking.md#counting-players), and [where they stand](player-tracking.md#where-players-stand). |
+| `scale` | Person-scale sizes in floor units, as templates' `{{scale}}`: `scale.chest`, `scale.person`, `scale.metre` and so on. See [floor values](special-effects.md#floor-values).                                                     |
 | `event` | For element triggers: the matched element's `id` (empty if it has none), and the `interaction`. `player` is the [number of the player](player-tracking.md#player-numbers) who fired the rule, or 0.                            |
 
 ## Syntax

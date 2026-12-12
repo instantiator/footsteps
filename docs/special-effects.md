@@ -89,7 +89,7 @@ A fallen item stays off-screen during the scene's fade as its scene closes, rath
 | `quake`                                                | Allowed        | `cycleMs`                                    |
 | `item-fall`                                            | Allowed        | `cycleMs`, then it starts again from the top |
 | `item-move`                                            | Allowed        | `cycleMs`, then it starts again from `start` |
-| `item-slide`                                           | Error on load  | It must have an end, to reach its depth      |
+| `item-slide`                                           | Error on load  | It must have an end, to reach its place      |
 | `item-spin-away`                                       | Allowed        | `cycleMs`, then it starts again from rest    |
 | `highlight`                                            | Allowed        | The length of its `sequence`                 |
 | `player-static`                                        | Allowed        | Doesn't loop: it holds                       |
@@ -227,25 +227,51 @@ A position is one of:
 
 ### Item slide
 
-Slides a 2.5D element along the floor at a steady speed, towards the camera or away from it, by rewriting the
-`data-floor-y` of the element and of every [floor-placed item](game-data.md#floor-placed-items) inside it. They move
-together, keeping their distances, so a shape and its shadow stay together. Floor placement draws them where they now
-stand each frame: they grow as they come closer and sort among players by depth. The camera checks a player's depth
-(`data-floor-thickness`) at the depth the item has reached.
+Slides a 2.5D element through the scene, on any of its axes: across (`x`), into the scene (`y`) and up from the
+floor (`z`). It rewrites the floor attributes (`data-floor-x`, `data-floor-y`, `data-floor-height`) of the element
+and of every [floor-placed item](game-data.md#floor-placed-items) inside it. They move together, keeping their
+distances, so a shape and its shadow stay together; an item with no value on an axis stays as it is on that axis, so
+a shadow stays on the floor as its shape rises. Floor placement draws them where they now stand each frame: they grow
+as they come closer and sort among players by depth. The camera checks a player's depth (`data-floor-thickness`) at
+the depth the item has reached.
 
 ```json
-{ "effect": "item-slide", "target": "event", "to": 115, "durationMs": "max(2000, 5000 - state.score * 50)" }
+{ "effect": "item-slide", "target": "event", "to": { "y": 130 }, "durationMs": "max(2000, 5000 - state.score * 50)" }
 ```
 
-| Property     | Type   | Default  | Meaning                                                                                                                           |
-| ------------ | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `to`         | number | required | The `data-floor-y` it ends at. Depths behind the floor are negative, and approach the horizon; past 100 is in front of the floor. |
-| `durationMs` | time   | `1000`   | How long the slide takes. It can't be `"indefinite"`.                                                                             |
+```json
+{ "effect": "item-slide", "target": "#bird", "to": { "x": "right-wall", "z": "scale.chest" }, "easing": "ease-in-out" }
+```
 
-It ends, firing `effectEnd`, when it reaches `to`, and the element stays there. It stops quietly, firing nothing, when
-`stop` ends it or the element leaves the page (eg. a `despawn`). It runs even for players who prefer reduced motion.
-It takes no `easing` or `cycleMs`. An element with no `data-floor-y`, in it or on it, logs a warning and ends at once.
-Sliding a wrapper doesn't trap its floor items, so it logs no warning about sorting among players.
+| Property     | Type                          | Default  | Meaning                                                                                                                                                                                                   |
+| ------------ | ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `to`         | `{ x?, y?, z? }` floor values | required | Where it ends, on at least one axis: see [floor values](#floor-values). Below 0 on `y` is behind the floor, towards the horizon; past 100 is in front of it.                                              |
+| `durationMs` | time                          | `1000`   | How long the slide takes. It can't be `"indefinite"`.                                                                                                                                                     |
+| `easing`     | CSS easing                    | `linear` | How it speeds up and slows down: `ease-in`, `cubic-bezier()`, `steps()`, or any curve as points with `linear()`, eg. `linear(0, 0.1 50%, 1)`. A JavaScript function can't be given, as game data is JSON. |
+
+It ends, firing `effectEnd` (and `actionEnd` if named), when it reaches `to`, and the element stays there; in a
+[series](game-data.md#series-and-parallel-groups) the next action waits for it. It stops quietly, firing nothing,
+when `stop` ends it or the element leaves the page (eg. a `despawn`). It runs even for players who prefer reduced
+motion. An axis with no floor attribute on the element or in it logs a warning and doesn't move; if no axis can move,
+it ends at once. Sliding a wrapper doesn't trap its floor items, so it logs no warning about sorting among players.
+To remove an item once it has gone far enough, follow it with an [out of bounds trigger](#out-of-bounds-trigger).
+
+#### Floor values
+
+A floor value is one coordinate, in floor units: `x` is 0–100 across the floor from its left, `y` is 0 at its back
+and 100 at its front, and `z` is the height, as `data-floor-height` is.
+
+| Form       | Example                                             | Meaning                                                                                                   |
+| ---------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| number     | `115`                                               | That coordinate.                                                                                          |
+| keyword    | `"horizon"`                                         | A place in the scene: see below.                                                                          |
+| expression | `"scale.chest + 5"`                                 | A [filtrex](filtrex.md) expression, worked out as the rule fires. It can read `scale`, eg. `scale.chest`. |
+| offset     | `{ "by": -10 }`, `{ "from": "rear-wall", "by": 5 }` | An amount (a number or an expression) from where the item is, or from a keyword.                          |
+
+The keywords for `x` are `left` (0), `right` (100), `left-wall` and `right-wall`; for `y`, `back` (0), `front` (100),
+`rear-wall` and `horizon`. Walls and the horizon are where the scene's [surfaces](templating.2.5D.md) stand. `z` has
+no keywords: use a number or an expression over `scale`. A keyword on the wrong axis is an error on load; a keyword
+naming a wall the scene lacks logs an error, and that axis doesn't move.
 
 ### Item spin away
 
@@ -359,6 +385,24 @@ suits following any effect of a kind, eg. removing each spawned obstacle as its 
 - **When it doesn't fire:** if the effect was ended early by `stop`, or by its scene closing or resetting, or if its element has been [despawned](game-data.md#spawn-and-despawn). An `"indefinite"` effect has no end.
 - **Reduced motion:** it still fires, as the effect has jumped to its end.
 - **Player effects:** `game.players.removed` has already changed by the time `player-fall` and `player-spin-away` fire this. `player-freeze` and `player-unfreeze` fire it at once.
+
+## Out of bounds trigger
+
+Fires when a 2.5D item goes outside an area, eg. as a slide takes it past the front of the floor, so it can be
+removed.
+
+```json
+{ "on": { "outOfBounds": { "front": 115 }, "target": ".slide" }, "do": [{ "despawn": "event" }] }
+```
+
+| Property      | Type                                              | Default  | Meaning                                                                                                                                                                                                            |
+| ------------- | ------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `outOfBounds` | `{ left?, right?, rear?, front?, top?, bottom? }` | required | The area, by at least one side. Each side is a [floor value](#floor-values) on its axis (`left`, `right`: x; `rear`, `front`: y; `top`, `bottom`: height); an offset needs a `from`. A side left out is unbounded. |
+| `target`      | CSS selector                                      | required | The elements to watch.                                                                                                                                                                                             |
+
+- **How often:** once per element, the first frame it is outside, with `event.id` as its id. A side's expression is worked out each frame, so it can follow the scene's state.
+- **What it measures:** each axis on the element, or, for a wrapper with no floor attributes of its own, on its first floor item with a value on that axis. An element with no value on an axis is never outside on it.
+- **Where:** only elements in shown scenes, while the rule's scene shows.
 
 ## Player effects
 

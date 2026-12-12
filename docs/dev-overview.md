@@ -83,14 +83,19 @@ Every game in the local repository, `public/game-repository.json`, is prerendere
 | -------------- | ----------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
 | `magic-trifle` | <http://localhost:5173/game/magic-trifle> | <http://localhost:5173/game/magic-trifle/play> | <http://localhost:5173/game/magic-trifle/json> |
 | `rules-demo`   | <http://localhost:5173/game/rules-demo>   | <http://localhost:5173/game/rules-demo/play>   | <http://localhost:5173/game/rules-demo/json>   |
+| `party-games`  | <http://localhost:5173/game/party-games>  | <http://localhost:5173/game/party-games/play>  | <http://localhost:5173/game/party-games/json>  |
 
 - **`magic-trifle`** (Nanny's Magic Trifle): a rhyming Christmas treasure hunt in seven stages, played by mouse in
   2D, with dialogs, scrolls, typed answers and music. Its stages overview turns the camera on (falling back to the
   mouse). Its stage 3 shows two challenges side by side.
 - **`rules-demo`** (Demo scenes): a demonstration of 2.5D scenes, rules and state, by camera or by mouse without one.
   Its stages are balloons, pits, depth (walk around), effects, bridge across lava, jump and duck (warm-up and long
-  run), lamps, riddle, doors, rings, sliding things hero, videos, QR codes and weather; the lamps, riddle and doors are 2D and played by mouse. Its stages
+  run), lamps, riddle, doors, videos, QR codes and weather; the lamps, riddle and doors are 2D and played by mouse. Its stages
   overview has two candles whose state is saved (`saveState`).
+- **`party-games`** (Party games, promoted): Ring collection and Sliding things hero, 2.5D, by camera or else
+  mouse-feet, each in smoke at 0.6. Its overview is a 2.5D Memphis-style room, behind the shared Start reset, with a
+  tile at the back of the floor for each stage: stand on one for a second to play it. It shares the demo's reset scene, sounds and
+  stylesheet (`games/rules-demo/`), with its own templates and `party-games.css`.
 
 ## Scene renderer
 
