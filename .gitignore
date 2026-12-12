@@ -28,6 +28,7 @@ dist-ssr
 # aislop rewrites these on every scan / hook run
 .aislop/baseline.json
 .aislop/session.jsonl
+.aislop/history.jsonl
 
 # React Router generated route types
 .react-router/
