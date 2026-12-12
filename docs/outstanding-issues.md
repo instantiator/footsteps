@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 36** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 37** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -30,6 +30,8 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
 - QR and Aztec codes: reading distance, angles, a phone's screen, the demo's QR triggers (exits too), the fps cost,
   and the browser's own reader against zxing;
+- the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can
+  score twice, and the speed knobs;
 - debug recordings in Safari, with `recordingModelFrames`;
 - device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 
@@ -188,6 +190,14 @@ validator finds nothing wrong with any of them, and the docs quote them exactly.
 **Act when:** `FloorSurfaces.ts`, `FloorSurfacePlacement.ts` or `FloorPlacement.ts` change how something is drawn, or
 a sample changes. Then run `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh sample-screenshots` and look at the
 pictures.
+
+## Spawned items only come at random
+
+The sliding things hero picks each shape's rail, shape and colour at random, on a gap that shortens with time. There's
+no way to give a set sequence, eg. to put shapes on a song's beats.
+
+**Act when:** a scene is to be set to music, or needs the same run every time. Then add a sequence to the stage's data
+(times and rails), read by an index in state, which needs expressions to index arrays, or a `spawn` that takes a list.
 
 ## A reward's end is capped at 2.5 s
 

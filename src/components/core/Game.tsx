@@ -47,6 +47,7 @@ import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import type { OnQrCodes } from "./QrRulesHook";
+import { resolveEventTarget } from "./logic/RuleActions";
 import { resolveQr } from "./logic/QrSettings";
 import { shownWeather } from "./logic/WeatherSettings";
 import WakeLockNotice from "./WakeLockNotice";
@@ -142,7 +143,7 @@ const rewardsFor = (
   { shownScopes, playerEffects }: { shownScopes: SceneScope[]; playerEffects: PlayerEffects },
   waitForPlacement: boolean,
 ): ShownReward[] | undefined => {
-  const selector = "reward" in effect ? effect.target : undefined;
+  const selector = "reward" in effect ? resolveEventTarget(effect.target, event, "reward.target") : undefined;
   const choice = "reward" in effect ? effect.players : undefined;
   const players = isDefined(choice) ? playerEffects.wrappersOf(choice, event) : [];
   const elements = isDefined(choice)

@@ -302,6 +302,37 @@ describe("rules demo, played by camera", () => {
     expect($("#ring-gone-1")).not.toBeNull();
   });
 
+  it("slides shapes down the rails, scores a touched one and removes it, and shows the score after 60 s", async () => {
+    await start();
+    touch("#stage-link-sliding-things", "hand-enter");
+    await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
+    touch("#reset-start", "foot-enter");
+    await wait(3000);
+    // In short steps, so each tick's rules can set the next
+    for (let passed = 0; passed < 2000; passed += 250) await wait(250);
+    await waitFor(() => expect($(".slide-shape")).not.toBeNull());
+    expect($(".rings-scroll")).toHaveTextContent("Hit 0 shapes");
+
+    // Its copy slides towards the front, from far down its rail
+    const shape = $(".slide-shape")!;
+    const depth = () => Number(shape.getAttribute("data-floor-y"));
+    const first = depth();
+    expect(first).toBeLessThan(0);
+    await waitFor(() => expect(depth()).toBeGreaterThan(first));
+    expect($(`#${shape.id.replace("slide-shape-", "slide-shadow-")}`)!.getAttribute("data-floor-y")).toBe(
+      shape.getAttribute("data-floor-y"),
+    );
+
+    touch(`#${shape.id}`, "any-enter");
+    await waitFor(() => expect($(".rings-scroll")).toHaveTextContent("Hit 1 shape"));
+    await waitFor(() => expect(shape.isConnected).toBe(false));
+
+    // At least the minute, a tick at a time, however late each tick re-arms
+    for (let passed = 0; $("#sliding-final") === null && passed < 120_000; passed += 500) await wait(500);
+    expect($("#sliding-final")).toHaveTextContent("1");
+    expect($(".slide")).toBeNull();
+  }, 20_000);
+
   it("a hand touching a floating item fires it, and a foot on a tile fires its rule", async () => {
     await start();
     touch("#stage-link-effects", "hand-enter");

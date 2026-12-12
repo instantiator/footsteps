@@ -599,6 +599,29 @@ describe("Game sounds and reward", () => {
         ]);
       });
 
+      it("starts from the element its rule fired for, with the target event", async () => {
+        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+          return this.classList.contains("copy") ? new DOMRect(100, 200, 10, 20) : new DOMRect(0, 0, 10, 10);
+        });
+        const data = withEffects([{ spawn: "#t", into: "#lane", name: "made" }]);
+        data.scenes[0].component.foregroundTemplate = {
+          sourceType: "embedded",
+          content: '<div id="lane"></div><template id="t"><i class="copy"></i></template>',
+        };
+        data.scenes[0].component.rules!.push({
+          on: { actionEnd: "made" },
+          do: [{ reward: { animation: "stars" }, target: "event" }],
+        });
+        const { container } = render(
+          <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+            <Game />
+          </GameProviders>,
+        );
+        await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
+        const burst = container.querySelector<HTMLElement>('[id^="reward-burst-"]')!;
+        expect([burst.style.position, burst.style.left, burst.style.top]).toEqual(["fixed", "105px", "210px"]);
+      });
+
       it("starts from the middle of the game if the element has gone", async () => {
         const { container } = renderTargeted("#nothing");
         await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(1));

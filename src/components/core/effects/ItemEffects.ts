@@ -4,12 +4,14 @@ import type {
   GameHighlightStep,
   GameItemFallEffect,
   GameItemMoveEffect,
+  GameItemSlideEffect,
   GameItemSpinAwayEffect,
   GameQuakeEffect,
   Resolved,
 } from "../../../entities/data/scenes/GameEffectData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { easingFunction } from "./EasingProbe";
+import { startSlide } from "./ItemSlide";
 import { SCENE_FRAME_CLASS, centreOnScreen, sceneDistance, sceneRect, type ScreenPoint } from "./EffectTargets";
 import { offscreenDistance, spinAwayKeyframes, spinAwayPath } from "./SpinAway";
 
@@ -331,6 +333,17 @@ export class ItemEffects {
     }
   }
 
+  /** Slides the elements along the floor, on its own clock, as the Web Animations API can't change attributes. */
+  slide(effect: Resolved<GameItemSlideEffect>, elements: Element[], run: EffectRun): void {
+    const durationMs = typeof effect.durationMs === "number" ? effect.durationMs : 1000;
+    for (const element of elements) {
+      this.cancel(element, "item-slide");
+      const slide = startSlide(element, effect.to, durationMs, () => run.onEnd(element));
+      if (slide === undefined) run.onEnd(element);
+      else this.track({ element, name: "item-slide" }, { onfinish: null, persist: () => undefined, ...slide }, run);
+    }
+  }
+
   /**
    * Knocks the elements off the scene, turning as they go, about the origin their placement gives them (their centre,
    * unless floor placement anchors them). They fade with `filter`, as it adds to any filter they have, where `opacity`
@@ -397,14 +410,19 @@ export class ItemEffects {
     options: KeyframeAnimationOptions,
     run: EffectRun,
   ): EffectAnimation {
-    this.cancel(element, name);
     const animation = element.animate(keyframes, { composite: "add", ...options });
     animation.onfinish = () => run.onEnd(element);
+    this.track({ element, name }, animation, run);
+    return animation;
+  }
+
+  /** Keeps an element's effect, so it can be stopped, finished or replaced, in place of any of the same name. */
+  private track({ element, name }: EffectOn, animation: EffectAnimation, run: EffectRun): void {
+    this.cancel(element, name);
     if (isDefined(run.onCancel)) this.cancelled.set(animation, () => run.onCancel?.(element));
     const effects = this.running.get(element) ?? new Map<string, EffectAnimation>();
     effects.set(name, animation);
     this.running.set(element, effects);
-    return animation;
   }
 
   /** Ends an effect on an element, if it is running one. That doesn't count as it finishing. */

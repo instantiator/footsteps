@@ -134,15 +134,15 @@ See [floor surfaces](game-data.md#floor-surfaces).
 Any element with `data-floor-y` is a floor item: stood on a floor spot, in perspective, and scaled with distance. Size it as it
 would appear at the front edge. See [floor-placed items](game-data.md#floor-placed-items).
 
-| Attribute                 | Meaning                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `data-floor-y`            | How far forward it stands: 0 at the back edge, 100 at the front. Its presence makes the element a floor item. |
-| `data-floor-x`            | Where across the floor, 0 at the left, 100 at the right. Default: where the layout puts it.                   |
-| `data-floor-height`       | How high its anchor sits above the floor, in floor units. Default 0.                                          |
-| `data-floor-anchor`       | The point on it that stands on the spot, in `transform-origin` syntax. Default `center bottom`.               |
-| `data-floor-thickness`    | The band of floor y a camera player must stand in for their interactions with it to count.                    |
-| `data-floor-rotate`       | Turns it about its upright axis, in degrees. Default 0, facing the front; 90 faces the left edge.             |
-| `data-floor-player-sized` | Draws it at the players' scale, as calibration sets it: for person-sized items such as doors.                 |
+| Attribute                 | Meaning                                                                                                                                                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-floor-y`            | How far forward it stands: 0 at the back edge, 100 at the front. Its presence makes the element a floor item. Below 0 is behind the floor, towards the horizon (the floor background reaches -1000); past 100 is in front of it. [`item-slide`](special-effects.md#item-slide) moves it. |
+| `data-floor-x`            | Where across the floor, 0 at the left, 100 at the right. Default: where the layout puts it.                                                                                                                                                                                              |
+| `data-floor-height`       | How high its anchor sits above the floor, in floor units. Default 0.                                                                                                                                                                                                                     |
+| `data-floor-anchor`       | The point on it that stands on the spot, in `transform-origin` syntax. Default `center bottom`.                                                                                                                                                                                          |
+| `data-floor-thickness`    | The band of floor y a camera player must stand in for their interactions with it to count.                                                                                                                                                                                               |
+| `data-floor-rotate`       | Turns it about its upright axis, in degrees. Default 0, facing the front; 90 faces the left edge.                                                                                                                                                                                        |
+| `data-floor-player-sized` | Draws it at the players' scale, as calibration sets it: for person-sized items such as doors.                                                                                                                                                                                            |
 
 `data-floor-height` also fixes a wall's or background's height, as above. In a 2D scene these attributes do nothing and
 the validator warns; `data-depth`, which came before them, fails validation.

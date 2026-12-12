@@ -272,6 +272,21 @@ at 100% on A4.
 completes the challenge; the phone's code reads; and the fps stays within about 10% of the Videos stage's. Record
 which of QR and Aztec reads further, and whether `native` beats `zxing` on this machine.
 
+## 19b. Sliding things hero
+
+The sliding shapes haven't been played by camera. Shapes ride at chest height, so in camera mode one should line up
+with the player's own chest in the picture as it reaches their depth.
+
+1. Play the demo's **Sliding things hero** stage. Stand mid-floor on one rail, and let shapes come to you. Touch them
+   with a hand, then with your body, then step on a shadow.
+2. Try touching a shape well before it reaches your depth (a stride in front of you), and well after it has passed.
+3. Note whether a touch ever scores twice, and how the speed feels at the start and in the last 15 s.
+
+**Passes when:** shapes are reachable at chest height and score when touched at about your depth, but not a stride
+away; each touch scores once, with sparks and a pop; and the last 15 s are hard but possible. Tune `data.reach`,
+`startY` and the speed knobs (`baseMs`, `minMs`, `speedUp`, `baseGapMs`, `minGapMs`, `gapSpeedUp`) in the stage's data
+from what you find.
+
 ## 20. Recording in Safari
 
 The issue: _debug recordings are unproven in Safari_.

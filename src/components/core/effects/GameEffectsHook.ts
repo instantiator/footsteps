@@ -63,6 +63,7 @@ const runEffect = (effects: ItemEffects, effect: ResolvedEffect, elements: Eleme
   if (effect.effect === "quake") effects.quake(effect, elements, run);
   else if (effect.effect === "item-fall") effects.fall(effect, elements, run);
   else if (effect.effect === "item-move") effects.move(effect, elements, run);
+  else if (effect.effect === "item-slide") effects.slide(effect, elements, run);
   else if (effect.effect === "item-spin-away") effects.spinAway(effect, elements, run);
   else if (effect.effect === "highlight") effects.highlight(effect, elements, run);
   else if (effect.effect === "stop") effects.stop(elements, effect.stop);
@@ -222,7 +223,7 @@ const startOnElements = (
     const found = !needsElements || (elements.length > 0 && placed);
     const ready = targetsPlayers(selector) || (isOnScreen(scope, run) && found);
     if (!ready) return false;
-    warnIfTrappingFloorItems(elements, selector, where);
+    warnIfTrappingFloorItems(elements, effect.effect, selector, where);
     noteAffectedPlayers(elements, scope, players);
     const find = (other: string) => resolveTargets(scope, other, shownScopes)[0];
     runEffect(effects, effect, elements, { reducedMotion, safeMotion, find, onEnd, onCancel });

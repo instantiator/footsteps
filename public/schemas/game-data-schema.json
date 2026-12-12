@@ -43,6 +43,9 @@
                     "$ref": "#/definitions/GameItemMoveEffect"
                 },
                 {
+                    "$ref": "#/definitions/GameItemSlideEffect"
+                },
+                {
                     "$ref": "#/definitions/GameHighlightEffect"
                 },
                 {
@@ -838,6 +841,47 @@
             "required": [
                 "effect",
                 "end"
+            ],
+            "type": "object"
+        },
+        "GameItemSlideEffect": {
+            "description": "Slides elements along the floor in 2.5D, towards or away from the camera, at a steady speed: moves their\n`data-floor-y`, and that of every floor item in them, so they grow, shrink and sort by depth as they go, and players\nreach them where they are drawn. It always runs (even for players who prefer reduced motion), as it is how an item\nmoves, not a flourish, and it needs a `durationMs` that ends.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "durationMs": {
+                    "description": "How long it runs.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "effect": {
+                    "const": "item-slide",
+                    "description": "Which effect this is.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "target": {
+                    "description": "CSS selector for the elements. Defaults to every item in the shown scenes.",
+                    "type": "string"
+                },
+                "to": {
+                    "description": "The floor depth (`data-floor-y`) the element ends at. Floor items in it keep their distance from it.",
+                    "type": "number"
+                }
+            },
+            "required": [
+                "effect",
+                "to"
             ],
             "type": "object"
         },

@@ -118,6 +118,7 @@ act on `players`, which [player tracking](player-tracking.md#choosing-players) e
 | `quake`            | Shakes elements.                                      | [Quake](special-effects.md#quake)                                 |
 | `item-fall`        | Drops elements off the screen.                        | [Item fall](special-effects.md#item-fall)                         |
 | `item-move`        | Moves elements between two positions.                 | [Item move](special-effects.md#item-move)                         |
+| `item-slide`       | Slides 2.5D elements along the floor, in depth.       | [Item slide](special-effects.md#item-slide)                       |
 | `item-spin-away`   | Spins elements away.                                  | [Item spin away](special-effects.md#item-spin-away)               |
 | `highlight`        | Steps elements through filters, shadows and outlines. | [Highlight](special-effects.md#highlight)                         |
 | `player-fall`      | Drops players, into a floor or a pit.                 | [Falling](special-effects.md#falling)                             |

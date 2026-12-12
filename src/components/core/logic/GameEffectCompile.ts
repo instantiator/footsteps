@@ -22,6 +22,9 @@ type Problem = string | undefined;
 /** The effects that must run to their end, so can't be stopped or last for ever. */
 const MUST_FINISH = ["player-fall", "player-spin-away"];
 
+/** The effects that can be stopped, but must have an end, as they move something somewhere. */
+const MUST_END = ["item-slide"];
+
 /** The effects that change a player for good, so have nothing running to stop, and nothing to loop. */
 const ONE_WAY = ["player-invisible", "player-visible", "player-restore"];
 
@@ -102,6 +105,10 @@ const moveProblem = ({ start, end }: Extract<GameEffect, { effect: "item-move" }
   return firstProblem(positionProblem(start, "start"), positionProblem(end, "end"));
 };
 
+/** Why an item slide can't happen. */
+const slideProblem = ({ to }: Extract<GameEffect, { effect: "item-slide" }>): Problem =>
+  typeof to === "number" && Number.isFinite(to) ? undefined : "item-slide needs a number to slide to";
+
 /** Why a spin away can't happen. */
 const spinProblem = ({
   angle,
@@ -123,17 +130,14 @@ const staticProblem = ({
   return firstProblem(fractionProblem(proportion, "proportion"), timeProblem(easeMs, "easeMs"));
 };
 
-/** Why an effect that moves an item can't move this target. */
-const movesPlayerProblem = ({
-  effect,
-  target,
-}: Extract<GameEffect, { effect: "item-fall" | "item-move" | "item-spin-away" }>): Problem => {
-  if (!targetsPlayers(target)) return undefined;
+/** Why an effect that moves an item can't move this target: undefined for any other effect. */
+const movesPlayerProblem = ({ effect, target }: { effect: string; target?: string }): Problem => {
+  if (!effect.startsWith("item-") || !targetsPlayers(target)) return undefined;
   if (effect === "item-fall")
     return "item-fall would move a player's image while they stayed active; use player-fall instead";
   if (effect === "item-spin-away")
     return "item-spin-away would move a player's image while they stayed active; use player-spin-away instead";
-  return "item-move would move a player's image away from where they are really interacting";
+  return `${effect} would move a player's image away from where they are really interacting`;
 };
 
 /** Why `stop` can't stop what it names. */
@@ -148,14 +152,13 @@ const ownProblem = (effect: GameEffect): Problem => {
   switch (effect.effect) {
     case "highlight":
       return highlightProblem(effect);
-    case "item-fall":
-      return movesPlayerProblem(effect);
     case "item-move":
-      return moveProblem(effect) ?? movesPlayerProblem(effect);
+      return moveProblem(effect);
+    case "item-slide":
+      return slideProblem(effect);
     case "player-spin-away":
-      return spinProblem(effect);
     case "item-spin-away":
-      return spinProblem(effect) ?? movesPlayerProblem(effect);
+      return spinProblem(effect);
     case "player-static":
       return staticProblem(effect);
     case "stop":
@@ -175,7 +178,7 @@ export const effectProblem = (effect: GameEffect): Problem => {
     ...effect,
   };
   if (!GAME_EFFECT_NAMES.includes(effect.effect)) return `there is no effect "${String(effect.effect)}"`;
-  if (durationMs === "indefinite" && [...MUST_FINISH, ...ONE_WAY].includes(effect.effect)) {
+  if (durationMs === "indefinite" && [...MUST_FINISH, ...MUST_END, ...ONE_WAY].includes(effect.effect)) {
     return `durationMs can't be "indefinite" on ${effect.effect}, as it must finish`;
   }
   return firstProblem(
@@ -184,6 +187,7 @@ export const effectProblem = (effect: GameEffect): Problem => {
     easingProblem(easing, "easing"),
     selectorProblem(target, "target"),
     ownProblem(effect),
+    movesPlayerProblem(effect),
   );
 };
 
