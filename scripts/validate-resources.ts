@@ -4,14 +4,8 @@ import { dirname, resolve } from "node:path";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile.ts";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameRepository } from "../src/entities/GameRepository";
-import {
-  checkGame,
-  checkRepository,
-  type CheckOptions,
-  type CheckResult,
-  type FileExists,
-  type UrlRequest,
-} from "./resource-checks.ts";
+import { checkGame, type CheckOptions, type CheckResult, type FileExists, type UrlRequest } from "./resource-checks.ts";
+import { checkRepository } from "./repository-checks.ts";
 import { schemaProblems } from "./validate-schema.ts";
 
 // The rule compile is the app's own code, so the script needs scripts/resolve-ts.ts to import it

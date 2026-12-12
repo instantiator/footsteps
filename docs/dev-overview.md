@@ -77,9 +77,9 @@ the checks it does not replace.
 
 ## Sample games
 
-Every game in the local repository, `public/game-repository.json`, is prerendered at its own URL. That file is generated
-from one file per game, `public/games/<id>.json`, by `node scripts/merge-games.ts`, which `npm run dev`, `build`, `lint`, `preview` and `test` run first:
-edit the game files, not the repository.
+Every game in the local repository, `public/game-repository.json`, is prerendered at its own URL. The repository
+references one file per game, `public/games/<id>.json`, which the app fetches when a page loads
+([game repository data](game-repository-data.md)).
 
 | Game           | Landing page                              | Play page                                      | Game data URL                                  |
 | -------------- | ----------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
@@ -174,9 +174,9 @@ flowchart LR
 
 ### Validate data
 
-Both scripts check a data file against its JSON schema, then check that everything it names can load:
+Both scripts check a data file against its JSON schema, then check that everything it names can load. A repository's referenced games are followed to their files, each checked against the game schema; a game referenced by `url` is only checked for answering:
 
-- every `resources` target and scene template source: `local` paths under the site root (`public/`), `relative` paths beside the repository, and `url`s with an HTTP request (10 second timeout);
+- every `resources` target and scene template source: `local` paths under the site root (`public/`), `relative` paths beside the file the game is in, and `url`s with an HTTP request (10 second timeout);
 - every resource name used by `sounds`, `stylesheets`, a dialog's `imageResource` and page `media` is defined in `resources`;
 - the game's rules compile, as the game checks them when it loads (`GameRuleCompile.ts`): expressions, effects, and how challenges shown together are set up. The script imports the app's code, whose imports leave off `.ts`, so the shell scripts load `scripts/resolve-ts.ts` with `node --import` to add it.
 
@@ -190,4 +190,4 @@ Problems are printed with the field's JSON path and the resolved file or URL, an
 ./validate-game.sh path/to/some-game.json
 ```
 
-A standalone game has no repository file, so its `relative` targets resolve against the site root too; pass `--repository-root <dir>` to resolve them elsewhere. `npm run validate` checks the site's own repository, and `npm test` runs it first, so the pre-push hook and CI block on invalid data. At pre-commit, `scripts/pre-commit-checks.sh` runs the validator's unit tests (blocking) and the data check with `--skip-urls` (advisory).
+A standalone game's `relative` targets resolve beside its own file, as they do when a repository references it; pass `--repository-root <dir>` to resolve them elsewhere. `npm run validate` checks the site's own repository, and `npm test` runs it first, so the pre-push hook and CI block on invalid data. At pre-commit, `scripts/pre-commit-checks.sh` runs the validator's unit tests (blocking) and the data check with `--skip-urls` (advisory).

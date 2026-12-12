@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  checkGame,
-  checkRepository,
-  resolveTargetOnDisk,
-  type CheckOptions,
-  type UrlRequest,
-} from "../scripts/resource-checks.ts";
+import { checkGame, resolveTargetOnDisk, type CheckOptions, type UrlRequest } from "../scripts/resource-checks.ts";
+import { checkRepository } from "../scripts/repository-checks.ts";
 import type { GameData, GameResourceDefinitions } from "../src/entities/data/GameData";
 import type { GameSceneComponentData, GameOverviewScene } from "../src/entities/data/scenes/GameSceneData";
 import type { GameRepository } from "../src/entities/GameRepository";
