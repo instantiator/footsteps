@@ -2672,7 +2672,7 @@
                         "on": {
                           "interact": ["foot-enter"],
                           "target": ".slide-shadow",
-                          "threshold": 0.05
+                          "threshold": 0.01
                         },
                         "if": "not state.done",
                         "do": [
