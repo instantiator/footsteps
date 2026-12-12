@@ -180,8 +180,8 @@
 }
 /* Each shape is lit from the top left, in its own colour */
 .slide-shape {
-  width: calc(var(--metre) * 0.45);
-  height: calc(var(--metre) * 0.45);
+  width: calc(var(--metre) * 0.36);
+  height: calc(var(--metre) * 0.36);
   background: radial-gradient(
     circle at 35% 30%,
     hsl(var(--hue) 90% 85%),
