@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clickTitle } from "./fixtures/titleClick";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import { installReactCommitCounter } from "./fixtures/reactCommits";
@@ -140,7 +141,7 @@ test("turns a dialog's page when a camera player holds a hand over its arrow, an
 
 test("draws a challenge's scroll, paper and text, in front of the players", async ({ page }) => {
   await openCameraGame(page, { cameraOnChallenges: true });
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await clickTitle(page);
   const stageLink = page.locator("#stages-link-stage-1");
   await expect(stageLink).toBeVisible();
   await stageLink.click({ force: true });
@@ -205,7 +206,7 @@ test("plays on by clicks when the camera is busy", async ({ page }) => {
   });
   await page.reload();
 
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await clickTitle(page);
   const stageLink = page.locator("#stages-link-stage-1");
   await expect(stageLink).toBeVisible();
   await expect(page.locator("#character-camera-layer")).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickTitle } from "./fixtures/titleClick";
 import { openCameraGame } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { patchRepository } from "./fixtures/patchRepository";
@@ -32,7 +33,7 @@ test("eases the game viewport into the camera's shape, then fades the overview i
 
   // The title has no camera; the stepping-stones overview turns it on
   const containerRatio = await ratioOf();
-  await title.click({ force: true });
+  await clickTitle(page);
 
   // The viewport takes the container's shape first, then eases towards the camera's over two seconds
   await expect(viewport).toHaveClass(/gameViewportReshaping/);
@@ -81,7 +82,7 @@ test("fits a 2.5D scene's box to the floor, cropping the camera, and its element
   page,
 }) => {
   await openCameraGame(page, { sceneMode: "2.5D" });
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await clickTitle(page);
   const firstStage = page.locator("#stages-link-stage-1");
   await expect(firstStage).toBeVisible();
   await expect(page.locator("#character-canvas-container canvas").first()).toBeAttached();

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clickTitle } from "./fixtures/titleClick";
 import {
   cropPlacement,
   DEFAULT_CORNERS,
@@ -402,7 +403,7 @@ test("lays Nanny's Magic Trifle's river on the floor, in the overview and in a s
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/game/magic-trifle/play");
-  await page.locator("#magic-trifle-title").click({ force: true });
+  await clickTitle(page);
   await expect(page.locator("#stages-link-stage-1")).toBeVisible();
 
   // The far bank stands on the floor's back edge, across the whole screen, with the forest just behind it, higher up
@@ -453,7 +454,7 @@ for (const screen of [
     const allCovered = Array<boolean>(9).fill(true);
     await page.goto("/game/magic-trifle/play");
     await expect.poll(() => screenCovered(page)).toEqual(allCovered);
-    await page.locator("#magic-trifle-title").click({ force: true });
+    await clickTitle(page);
     await expect(page.locator("#stages-link-stage-1")).toBeVisible();
     await expect.poll(() => screenCovered(page)).toEqual(allCovered);
 
