@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
+import { localGame } from "./helpers/LocalGames";
 import { describe, expect, it } from "vitest";
 import { gameQrCodes, gameUsesQr } from "../src/components/core/logic/GameQrCodes";
 import type { GameData } from "../src/entities/data/GameData";
-import type { GameRepository } from "../src/entities/GameRepository";
 import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
 import type { GameQrData } from "../src/entities/data/scenes/GameQrData";
 import { challenge, game, stage } from "./data/GameBuilders";
@@ -31,8 +30,7 @@ describe("gameQrCodes", () => {
   });
 
   it("finds the rules demo's codes", () => {
-    const repository = JSON.parse(readFileSync("public/game-repository.json", "utf8")) as GameRepository;
-    expect(gameQrCodes(repository.games["rules-demo"])).toEqual(["hello", "lamp", "door", "sesame"]);
+    expect(gameQrCodes(localGame("rules-demo"))).toEqual(["hello", "lamp", "door", "sesame"]);
   });
 });
 

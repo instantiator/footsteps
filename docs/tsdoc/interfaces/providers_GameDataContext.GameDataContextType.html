@@ -14,7 +14,7 @@
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>The requested game, once loaded.</p>
 </div></section>
-<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">GameDataContextType</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#expressions">expressions</a><span class="tsd-signature-symbol">:</span> <a href="../types/components_core_logic_RuleActions.GameExpressions.html" class="tsd-signature-type tsd-kind-type-alias">GameExpressions</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#gamedata">gameData</a><span class="tsd-signature-symbol">:</span> <a href="entities_data_GameData.GameData.html" class="tsd-signature-type tsd-kind-interface">GameData</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#gameid">gameId</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#resources">resources</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">GameDataContextType</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#expressions">expressions</a><span class="tsd-signature-symbol">:</span> <a href="../types/components_core_logic_RuleActions.GameExpressions.html" class="tsd-signature-type tsd-kind-type-alias">GameExpressions</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#gamebase">gameBase</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#gamedata">gameData</a><span class="tsd-signature-symbol">:</span> <a href="entities_data_GameData.GameData.html" class="tsd-signature-type tsd-kind-interface">GameData</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#gameid">gameId</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#resources">resources</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
 <li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L6">providers/GameDataContext.tsx:6</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
@@ -25,6 +25,7 @@
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-index-list"><a href="#expressions" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>expressions</span></a>
+<a href="#gamebase" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Base</span></a>
 <a href="#gamedata" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Data</span></a>
 <a href="#gameid" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Id</span></a>
 <a href="#resources" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>resources</span></a>
@@ -38,7 +39,14 @@
 <div class="tsd-comment tsd-typography"><p>Every expression in the game's rules, compiled.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L14">providers/GameDataContext.tsx:14</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L16">providers/GameDataContext.tsx:16</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="gamebase"><span>game<wbr/>Base</span><a href="#gamebase" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">gameBase</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></div>
+<div class="tsd-comment tsd-typography"><p>The directory URL the game's <code>relative</code> targets resolve against; undefined when it has none.</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L12">providers/GameDataContext.tsx:12</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="gamedata"><span>game<wbr/>Data</span><a href="#gamedata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">gameData</span><span class="tsd-signature-symbol">:</span> <a href="entities_data_GameData.GameData.html" class="tsd-signature-type tsd-kind-interface">GameData</a></div>
@@ -59,7 +67,7 @@
 <div class="tsd-comment tsd-typography"><p>The game's resource URLs, resolved to absolute URLs by resource name.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L12">providers/GameDataContext.tsx:12</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/providers/GameDataContext.tsx#L14">providers/GameDataContext.tsx:14</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -76,7 +84,7 @@
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#expressions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>expressions</span></a><a href="#gamedata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Data</span></a><a href="#gameid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Id</span></a><a href="#resources"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>resources</span></a></div></details></div></details></div>
+<div><a href="#expressions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>expressions</span></a><a href="#gamebase"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Base</span></a><a href="#gamedata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Data</span></a><a href="#gameid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>game<wbr/>Id</span></a><a href="#resources"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>resources</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../index.html">Footsteps API</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

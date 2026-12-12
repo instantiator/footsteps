@@ -3,7 +3,6 @@ import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
-import type { GameRepository } from "../src/entities/GameRepository";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks.ts";
 import { resolveNamedResets, unknownResetNames } from "../src/components/core/logic/NamedResets.ts";
 
@@ -63,6 +62,13 @@ export interface CheckOptions {
   readText?: (path: string) => Promise<string>;
   /** Hashes a file that exists (SHA-256, hex), to check a resource's `sha256`; without it, checksums aren't checked. */
   hashFile?: (path: string) => Promise<string>;
+  /**
+   * Reads a referenced game's file that exists, returning the game or what is wrong with it (bad JSON, the schema);
+   * without it, a reference is only checked for its file.
+   */
+  loadGame?: (path: string) => Promise<GameData | string>;
+  /** Finds what would stop a game loading that the reference checks can't see, such as rules that don't compile. */
+  gameProblems?: (game: GameData) => string[];
 }
 
 /** A target resolved to a path on disk, or the reason it cannot be. */
@@ -275,7 +281,7 @@ function collectReferences(game: GameData): GameReferences {
 }
 
 /** Why a URL target can't be requested, or undefined when it is a usable http(s) URL. */
-function urlProblem(target: string): string | undefined {
+export function urlProblem(target: string): string | undefined {
   let url: URL;
   try {
     url = new URL(target);
@@ -330,13 +336,30 @@ async function checksumProblem(
 }
 
 /** What checking a URL found: a problem that fails validation, or a warning that doesn't. */
-interface UrlResult {
+export interface UrlResult {
   problem?: string;
   warning?: string;
 }
 
+// A host that answers with an error is a problem; one that can't be reached may only be offline, so it warns
+export async function requestUrl(target: string, options: CheckOptions): Promise<UrlResult> {
+  try {
+    const response = await options.request(target);
+    if (response.ok) return {};
+    const statusText = hasContent(response.statusText) ? ` ${response.statusText}` : "";
+    return { problem: `${target} returned ${response.status}${statusText}` };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { warning: `${target} could not be reached (${reason}); the game loads it at play time` };
+  }
+}
+
+/** What would stop the whole game loading, located at the game itself. */
+const wholeGameProblems = (game: GameData, prefix: string, options: CheckOptions): ResourceProblem[] =>
+  (options.gameProblems?.(game) ?? []).map((message) => ({ path: prefix === "" ? "game" : prefix, message }));
+
 /** Builds a check function that shares file and URL results, so each is only examined once. */
-function createChecker(options: CheckOptions) {
+export function createChecker(options: CheckOptions) {
   const fileProblems = new Map<string, string | undefined>();
   const urlResults = new Map<string, UrlResult>();
 
@@ -350,23 +373,10 @@ function createChecker(options: CheckOptions) {
     return fileProblems.get(resolved.path);
   };
 
-  // A host that answers with an error is a problem; one that can't be reached may only be offline, so it warns
-  const requestUrl = async (target: string): Promise<UrlResult> => {
-    try {
-      const response = await options.request(target);
-      if (response.ok) return {};
-      const statusText = hasContent(response.statusText) ? ` ${response.statusText}` : "";
-      return { problem: `${target} returned ${response.status}${statusText}` };
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      return { warning: `${target} could not be reached (${reason}); the game loads it at play time` };
-    }
-  };
-
   const checkUrl = async (target: string): Promise<UrlResult> => {
     const invalid = urlProblem(target);
     if (isDefined(invalid) || options.skipUrls) return { problem: invalid };
-    if (!urlResults.has(target)) urlResults.set(target, await requestUrl(target));
+    if (!urlResults.has(target)) urlResults.set(target, await requestUrl(target, options));
     return urlResults.get(target)!;
   };
 
@@ -398,7 +408,8 @@ function createChecker(options: CheckOptions) {
     }
 
     const { problems: textProblems, warnings } = await checkTemplates(templates, prefix, { options, checkFile });
-    return { problems: [...found, ...textProblems], warnings: [...urlWarnings, ...warnings], checked };
+    const gameProblems = wholeGameProblems(authored, prefix, options);
+    return { problems: [...found, ...textProblems, ...gameProblems], warnings: [...urlWarnings, ...warnings], checked };
   };
 
   return checkOne;
@@ -407,21 +418,4 @@ function createChecker(options: CheckOptions) {
 /** Checks one game's resource paths, template sources and resource names. */
 export async function checkGame(game: GameData, options: CheckOptions): Promise<CheckResult> {
   return createChecker(options)(game, "");
-}
-
-/** Checks every game in a repository, prefixing each path with its game id. */
-export async function checkRepository(repository: GameRepository, options: CheckOptions): Promise<CheckResult> {
-  const checkOne = createChecker(options);
-  const result: CheckResult = { problems: [], warnings: [], checked: { files: 0, urls: 0, names: 0 } };
-
-  for (const [id, game] of Object.entries(repository.games)) {
-    const gameResult = await checkOne(game, `games.${id}`);
-    result.problems.push(...gameResult.problems);
-    result.warnings.push(...gameResult.warnings);
-    result.checked.files += gameResult.checked.files;
-    result.checked.urls += gameResult.checked.urls;
-    result.checked.names += gameResult.checked.names;
-  }
-
-  return result;
 }

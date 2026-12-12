@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { standOnStart } from "./fixtures/resetStart";
-import { patchRepository } from "./fixtures/patchRepository";
+import { patchGame } from "./fixtures/patchRepository";
 
 /** The 2D runner, one of the demo game's stages, played by mouse (its fallback) with the camera left off. */
 const GAME_ID = "rules-demo";
@@ -11,8 +11,7 @@ const GAME_ID = "rules-demo";
  * (`mouse-feet`), and the snowballs hit feet too.
  */
 const openWarmUp = async (page: Page, target?: number, { feet = false } = {}) => {
-  await patchRepository(page, (repository) => {
-    const game = repository.games[GAME_ID];
+  await patchGame(page, GAME_ID, (game) => {
     const [scene] = game.stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
     if (target !== undefined) scene.component.data.target = target;
     if (feet) {
@@ -51,8 +50,8 @@ const laneSpot = async (page: Page, lane: keyof typeof LANES, nudge = 0) => {
  * obstacle for a moment, so it only counts as popped once it has stayed gone.
  */
 const firstInLaneCostsALife = async (page: Page, lane: keyof typeof LANES, moving: boolean) => {
-  await patchRepository(page, (repository) => {
-    const [scene] = repository.games[GAME_ID].stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
+  await patchGame(page, GAME_ID, (game) => {
+    const [scene] = game.stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
     scene.component.data.target = 100;
   });
   await page.goto(`/game/${GAME_ID}/play?noCamera=true`);

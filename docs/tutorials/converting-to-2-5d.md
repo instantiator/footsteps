@@ -18,7 +18,7 @@ modes](../game-data.md#scene-and-avatar-modes)). Magic Trifle changed the whole 
   "scene": "2D",
 ```
 
-```json [public/game-repository.json]
+```json [public/games/magic-trifle.json]
 "modules": {
   "scene": "2.5D",
 ```
@@ -86,10 +86,10 @@ wall, the forest just behind it, and the sky.
 
 The surfaces are a background template, and the scene's background style is now plain:
 
-```json [public/game-repository.json]
+```json [public/games/magic-trifle.json]
 "backgroundTemplate": {
   "sourceType": "relative",
-  "templateSource": "games/magic-trifle/overview/background.html"
+  "templateSource": "magic-trifle/overview/background.html"
 },
 "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
 "backgroundStyle": { "background": "black" },

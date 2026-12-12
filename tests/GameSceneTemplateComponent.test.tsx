@@ -7,18 +7,30 @@ import { TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/c
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameSource } from "../src/entities/GameSource";
 import GameContentCacheProvider from "../src/providers/GameContentCacheProvider";
+import { GameDataContext } from "../src/providers/GameDataContext";
 import { GameRepositoryContext } from "../src/providers/GameRepositoryContext";
 import { LOADING_REPOSITORY } from "../src/entities/GameRepository";
 import { getBaseURL } from "../src/util/ObjectUtils";
 import { server } from "./mocks/server";
 import { trackPointer } from "../src/util/PointerPosition";
+import { simpleGameData } from "./data/SampleGameState";
 
 const localSource: GameSource = { type: "LocalRepository", path: "game-repository.json" };
 
-/** Gives the component the content cache and repository source it needs to fetch templates. */
+/** Gives the component the content cache, repository source and game location it needs to fetch templates. */
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <GameRepositoryContext.Provider value={{ source: localSource, repository: LOADING_REPOSITORY }}>
-    <GameContentCacheProvider>{children}</GameContentCacheProvider>
+    <GameDataContext.Provider
+      value={{
+        gameData: simpleGameData,
+        gameId: "simple-game",
+        gameBase: new URL("games/simple/", getBaseURL()).toString(),
+        resources: {},
+        expressions: new Map(),
+      }}
+    >
+      <GameContentCacheProvider>{children}</GameContentCacheProvider>
+    </GameDataContext.Provider>
   </GameRepositoryContext.Provider>
 );
 
@@ -83,6 +95,18 @@ describe("GameSceneTemplateComponent", () => {
       { wrapper: Wrapper },
     );
     expect(await screen.findByRole("img", { hidden: true })).toHaveAttribute("src", "local.png");
+  });
+
+  it("fetches a relative template from beside the game's own file", async () => {
+    server.use(http.get("/games/simple/beside.html", () => HttpResponse.text("<p>beside the game</p>")));
+    render(
+      <GameSceneTemplateComponent
+        templateSource={{ sourceType: "relative", templateSource: "beside.html" }}
+        templateData={{}}
+      />,
+      { wrapper: Wrapper },
+    );
+    expect(await screen.findByText("beside the game")).toBeInTheDocument();
   });
 
   it("renders string container style values as Handlebars templates over the data", async () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import localRepository from "../public/game-repository.json";
+import { localGame, localGames } from "./helpers/LocalGames";
 import {
   applyShowResets,
   applyDelayedAction,
@@ -17,7 +17,6 @@ import { startSceneRuns } from "../src/components/core/logic/GameStateUtils";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameAction, GameRule } from "../src/entities/data/scenes/GameSceneData";
-import type { GameRepository } from "../src/entities/GameRepository";
 import { challenge, game, stage } from "./data/GameBuilders";
 
 /** A game whose stages overview, and the challenge in its only stage, have the given rules. */
@@ -202,7 +201,7 @@ describe("compileGameRules", () => {
   });
 
   it("compiles the rules of every game in the local repository", () => {
-    for (const [id, data] of Object.entries((localRepository as GameRepository).games)) {
+    for (const [id, data] of Object.entries(localGames())) {
       expect(() => compileGameRules(data), id).not.toThrow();
     }
   });
@@ -477,9 +476,7 @@ describe("rule engine", () => {
 
     it("spawns Jump and duck's obstacles of a random kind, and sends each across at a speed from the score", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.25);
-      const [run] = (localRepository as GameRepository).games["rules-demo"].stages.find(
-        (stage) => stage.id === "warm-up",
-      )!.challenges[0].scenes;
+      const [run] = localGame("rules-demo").stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
       const state = playing(run.component.rules!, { ...run.component.initialState, score: 10 });
       Object.assign(state.stages[0].stage.challenges[0].scenes[0].component, { data: run.component.data });
       const spawned = fireRules(env, state, SCOPE, (trigger) =>

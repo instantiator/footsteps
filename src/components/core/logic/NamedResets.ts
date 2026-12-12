@@ -1,5 +1,5 @@
 import type { GameData } from "../../../entities/data/GameData";
-import type { GameRepository } from "../../../entities/GameRepository";
+import type { LoadedGameRepository } from "../../../entities/GameRepository";
 import type { GameResetScene, GameSceneBase } from "../../../entities/data/scenes/GameSceneData";
 
 /** A scene's reset scene, once names are resolved; a name left over is unknown, and has none. */
@@ -32,7 +32,7 @@ export const resolveNamedResets = (game: GameData): GameData => {
 };
 
 /** A repository with each game's named reset scenes resolved. */
-export const resolveRepositoryResets = (repository: GameRepository): GameRepository => ({
+export const resolveRepositoryResets = (repository: LoadedGameRepository): LoadedGameRepository => ({
   ...repository,
   games: Object.fromEntries(Object.entries(repository.games).map(([id, game]) => [id, resolveNamedResets(game)])),
 });

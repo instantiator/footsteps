@@ -17,7 +17,13 @@ const setup = (look: Partial<ResolvedFeet> = {}, floor: typeof FLOOR | undefined
   const drawRef: { current: DrawFeet | null } = { current: null };
   const { container } = render(
     <GameDataContext.Provider
-      value={{ gameData: simpleGameData, gameId: "feet", resources: { boots: "/boots.png" }, expressions: new Map() }}
+      value={{
+        gameData: simpleGameData,
+        gameId: "feet",
+        gameBase: undefined,
+        resources: { boots: "/boots.png" },
+        expressions: new Map(),
+      }}
     >
       <div data-testid="box">
         <MouseFeetAvatar look={{ ...FEET_DEFAULTS, ...look }} floor={floor} drawRef={drawRef} />

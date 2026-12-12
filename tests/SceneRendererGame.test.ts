@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Ajv } from "ajv";
 import { describe, expect, it } from "vitest";
-import { checkRepository } from "../scripts/resource-checks.ts";
+import { checkRepository } from "../scripts/repository-checks.ts";
 import { STARTER_SCENE, parseSceneRules, sceneRendererRepository } from "../src/pages/SceneRendererGame";
 
 const schema = JSON.parse(readFileSync("public/schemas/game-repository-schema.json", "utf8"));

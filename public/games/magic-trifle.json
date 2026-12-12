@@ -1,0 +1,467 @@
+{
+  "$schema": "../schemas/game-data-schema.json",
+  "id": "magic-trifle",
+  "title": "Nanny's Magic Trifle",
+  "description": "A rhyming Christmas treasure hunt through the house: follow the clues from room to room to find Nanny's magic trifle.",
+  "tileGraphic": "title-background",
+  "promoted": true,
+  "modules": {
+    "scene": "2.5D",
+    "avatar": {
+      "mode": "mouse"
+    }
+  },
+  "config": {
+    "sequential": true,
+    "autoAdvanceStages": false
+  },
+  "credits": [
+    { "text": "Bubble text created with Font generator", "url": "https://www.textstudio.com/" },
+    {
+      "text": "DynaPuff by The DynaPuff Project Authors (SIL Open Font License 1.1)",
+      "url": "https://github.com/googlefonts/dynapuff"
+    },
+    { "text": "Magical Christmas by Paul Yudin", "url": "https://uppbeat.io/track/paul-yudin/magical-christmas" },
+    { "text": "Elves Workshop by Simon Folwar", "url": "https://uppbeat.io/track/simon-folwar/elves-workshop" },
+    {
+      "text": "Arrival of a Princess by Aaron Paul Low",
+      "url": "https://uppbeat.io/t/aaron-paul-low/arrival-of-a-princess"
+    },
+    {
+      "text": "Magic Sound Effect by AnnaBaX01Q (Creative Commons 0 license)",
+      "url": "https://freesound.org/s/813273/"
+    }
+  ],
+  "stylesheets": ["font-dynapuff"],
+  "sounds": {
+    "openingMusicResource": "music-opening",
+    "closingMusicResource": "music-closing",
+    "stageOpenedSoundResource": "sfx-stage-opened",
+    "stageCompletedSoundResource": "sfx-stage-completed"
+  },
+  "reward": { "animation": "fireworks", "particleCount": 200 },
+  "resources": {
+    "font-dynapuff": { "type": "local", "target": "games/magic-trifle/fonts/dynapuff.css" },
+    "music-opening": { "type": "local", "target": "games/magic-trifle/music-1.mp3" },
+    "music-closing": { "type": "local", "target": "games/magic-trifle/music-2.mp3" },
+    "sfx-stage-completed": { "type": "local", "target": "games/magic-trifle/win-sound.mp3" },
+    "sfx-stage-opened": { "type": "local", "target": "games/magic-trifle/magical-event.m4a" },
+    "title-background": { "type": "local", "target": "games/magic-trifle/title/background.png" },
+    "title-foreground": { "type": "local", "target": "games/magic-trifle/title/foreground.png" },
+    "river-water": { "type": "local", "target": "games/magic-trifle/overview/river.png" },
+    "river-bank": { "type": "local", "target": "games/magic-trifle/overview/bank.png" },
+    "river-forest": { "type": "local", "target": "games/magic-trifle/overview/forest.png" },
+    "river-sky": { "type": "local", "target": "games/magic-trifle/overview/sky.png" },
+    "stepping-stone": { "type": "local", "target": "games/magic-trifle/overview/stepping-stone.png" },
+    "star": { "type": "local", "target": "games/magic-trifle/overview/star-2.gif" },
+    "bells": { "type": "local", "target": "games/magic-trifle/bells.mp3" },
+    "tape-still": { "type": "local", "target": "games/magic-trifle/tape-still.png" },
+    "tape-motion": { "type": "local", "target": "games/magic-trifle/tape-motion.gif" },
+    "end-music": { "type": "local", "target": "games/magic-trifle/arrival-of-a-princess.mp3" },
+    "end-magic-still": { "type": "local", "target": "games/magic-trifle/magic-explosion-2.webp" },
+    "end-magic-motion": { "type": "local", "target": "games/magic-trifle/magic-explosion-2.webp" },
+    "piano-keyboard-key": { "type": "local", "target": "games/magic-trifle/piano-keyboard-key.png" }
+  },
+  "scenes": [
+    {
+      "purpose": "game-overview-title",
+      "component": {
+        "type": "template",
+        "foregroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "magic-trifle/title/foreground.html"
+        },
+        "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"screen-background\" style=\"background: url('{{resources.title-background}}') center / cover; filter: blur(24px) brightness(0.5);\"></div>"
+        },
+        "backgroundStyle": {
+          "background": "black",
+          "backgroundImage": "url('{{resources.title-background}}')",
+          "backgroundSize": "cover",
+          "backgroundPosition": "center"
+        },
+        "data": {}
+      }
+    },
+    {
+      "purpose": "game-overview-stages",
+      "component": {
+        "type": "template",
+        "foregroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "magic-trifle/overview/foreground.html"
+        },
+        "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
+        "backgroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "magic-trifle/overview/background.html"
+        },
+        "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
+        "backgroundStyle": { "background": "black" },
+        "data": {},
+        "rules": [
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-1",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-1" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-2",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-2" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-3",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-3" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-4",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-4" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-5",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-5" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-6",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-6" }]
+          },
+          {
+            "on": {
+              "interact": ["click", "hand-enter", "jump"],
+              "target": "#stages-link-stage-7",
+              "threshold": 0.5
+            },
+            "do": [{ "enterStage": "stage-7" }]
+          }
+        ]
+      },
+      "avatar": { "mode": "camera", "fallback": "mouse" }
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "scenes": [
+        {
+          "purpose": "shared",
+          "avatar": { "mode": "mouse" },
+          "component": {
+            "type": "template",
+            "foregroundTemplate": {
+              "sourceType": "relative",
+              "templateSource": "magic-trifle/overview/foreground.html"
+            },
+            "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
+            "backgroundTemplate": {
+              "sourceType": "relative",
+              "templateSource": "magic-trifle/overview/background.html"
+            },
+            "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
+            "backgroundStyle": { "background": "black" },
+            "data": {}
+          }
+        }
+      ],
+      "challenges": [
+        {
+          "id": "stage-1-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "Didi the Duck wants to help you, it’s true,\nShe knows one of the ingredients, too!\nShe’s hiding inside a cold little box,\nGood luck, clever friends, undoing the locks!"
+                  },
+                  {
+                    "text": "The code to the lock is easy to find\nWhat’s the smallest number that comes to mind?",
+                    "showInput": true,
+                    "label": "What ingredient does Didi know?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["LOVE"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "showOverview": true,
+      "challenges": [
+        {
+          "id": "stage-2-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "Split into teams with a leader to turn to!\nAvery's team one, and Eden's team two\nSo Ernie's team three\nwith the twins, you see!\nFollow directions, and stick to the plan\nStand on the cross to find the scroll, it's a counting game, so count what you can.\nNOW GO TO YOUR ROOM!"
+                  },
+                  {
+                    "text": "You've counted them up, and found the sum,\ncongratulations, the puzzle's half-done!\nLook for a poster to give you a key,\nand transform your numbers into A-B-Cs"
+                  },
+                  {
+                    "text": "There's 3 different letters, so what did you find?\nIt's a word we need, with those letters combined!",
+                    "showInput": true,
+                    "label": "What's the second ingredient?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["JOY"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "showOverview": true,
+      "challengeChunking": 2,
+      "challenges": [
+        {
+          "id": "stage-3-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "scene": "2D",
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "Into the hall, you need to go\nTo where the shoes are on show.\nFind a sock that's big and red\nPull out a clue, and use your head!"
+                  },
+                  {
+                    "text": "Some of the squares are specially highlighted\nWhen you figure this out, Nanny's delighted!\nIt's half the ingredient to go on our list\nSo tell us now, the magic ingredient we've missed!",
+                    "showInput": true,
+                    "label": "What's the first half of ingredient 3?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["RAIN"]
+          }
+        },
+        {
+          "id": "stage-3-challenge-2",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "scene": "2D",
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "The page you found has a secret key\nYou'll need it to unlock the next part, you see!\nEach number's disguised, and you'll need to find three\nTo get this ingredient for Nanny's recipe."
+                  },
+                  {
+                    "text": "On the bookshelf where many tales stand\nFind a book about Alice in Wonderland\nWith the secret code, the book opens wide\nWhat's special about the mystery inside?",
+                    "showInput": true,
+                    "label": "What's the second half of ingredient 3?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["BOW"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "showOverview": true,
+      "challenges": [
+        {
+          "id": "stage-4-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "showInput": true,
+                    "text": "A tiny piano hides down low,\nListen close - it has something to show.\nA colourful picture is part of it too,\nJoin all the clues and the answer will come to you!",
+                    "label": "What magic ingredient can you hear?",
+                    "media": {
+                      "type": "audio",
+                      "resource": "bells",
+                      "stillImageResource": "piano-keyboard-key",
+                      "motionImageResource": "piano-keyboard-key"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["BELLS"]
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "stage-5",
+      "showOverview": true,
+      "challenges": [
+        {
+          "id": "stage-5-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "Search the Christmas tree, high and low\nThree little watches are hiding - go slow!\nFind all three watches and bring them back here\nThe big hand will make the secret clear"
+                  },
+                  {
+                    "text": "Look around to help you do better\nand turn those numbers into letters!\nIt's the fifth magic ingredient that we need to make\nNanny's trifle, so tell us now, for goodness' sake!",
+                    "showInput": true,
+                    "label": "What's the fifth ingredient?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["WISHES"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-6",
+      "showOverview": true,
+      "challenges": [
+        {
+          "id": "stage-6-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "Auntie Laura's got a secret cipher\nTo help unlock the box beside her..."
+                  },
+                  {
+                    "text": "Three symbols will open the locks\nSo you can get at what's in the box!\nEden, Avery, Ernest are a winning combination\nor Vicki, Morgan, Harriet...\nor Ashley, Nanny, Rich...\nIt's not just my imagination!\n(☂️ = 8)",
+                    "showInput": true,
+                    "label": "What's in the box?"
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["STARS"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-7",
+      "showOverview": true,
+      "challenges": [
+        {
+          "id": "stage-7-challenge-1",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "mouse" },
+              "component": {
+                "type": "scroll",
+                "data": {},
+                "contents": [
+                  {
+                    "text": "In the playroom, look around\nA wooden box can soon be found.\nOn the front, a Christmas tree\nThat's the box that unlocks, with your new key!\n(Bring it back to me...)"
+                  },
+                  {
+                    "text": "You've found the last part, now don't delay!\nReveal the recipe and save the day!"
+                  },
+                  {
+                    "text": "Nanny's Magic Trifle recipe\nSpin a rainbow\nJump with joy\nRing the bells\nSprinkle with stars\nStir with love\nMake a wish\nMagic trifle... appear!"
+                  },
+                  {
+                    "text": "One more time!\nSpin a rainbow\nJump with joy\nRing the bells\nSprinkle with stars\nStir with love\nMake a wish\nMagic trifle... appear!"
+                  },
+                  {
+                    "text": "Spin a rainbow\nJump with joy\nRing the bells\nSprinkle with stars\nStir with love\nMake a wish\nMagic trifle... appear!",
+                    "media": {
+                      "type": "audio",
+                      "resource": "end-music",
+                      "stillImageResource": "end-magic-still",
+                      "motionImageResource": "end-magic-motion"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": ["END"]
+          }
+        }
+      ]
+    }
+  ],
+  "gameContainerStyle": {
+    "fontFamily": "\"DynaPuff\", Avenir, Helvetica, Arial, sans-serif",
+    "backgroundColor": "#222222",
+    "borderRadius": "20px",
+    "boxShadow": "rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px"
+  }
+}

@@ -8,6 +8,8 @@ export interface GameDataContextType {
   gameData: GameData;
   /** The game's id in the repository. */
   gameId: GameId;
+  /** The directory URL the game's `relative` targets resolve against; undefined when it has none. */
+  gameBase: string | undefined;
   /** The game's resource URLs, resolved to absolute URLs by resource name. */
   resources: Record<string, string>;
   /** Every expression in the game's rules, compiled. */

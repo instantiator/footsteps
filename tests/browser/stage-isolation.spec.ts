@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
+import { localGame } from "../helpers/LocalGames";
 import { expect, test } from "@playwright/test";
-import type { GameRepository } from "../../src/entities/GameRepository";
 
 /** The demo game, whose stages each draw their own scene with nothing of the overview behind them. */
 const GAME_ID = "rules-demo";
 
-const repository = JSON.parse(readFileSync("public/game-repository.json", "utf8")) as GameRepository;
-const stageIds = repository.games[GAME_ID].stages.map((stage) => stage.id);
+const stageIds = localGame(GAME_ID).stages.map((stage) => stage.id);
 
 for (const stageId of stageIds) {
   test(`shows nothing of the overview behind the ${stageId} stage`, async ({ page }) => {

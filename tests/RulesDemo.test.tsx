@@ -2,7 +2,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import localRepository from "../public/game-repository.json";
+import { localGame } from "./helpers/LocalGames";
 import type { CameraInteraction } from "../src/components/camera/PlayerMonitor";
 import Game from "../src/components/core/Game";
 import { resetSceneOf, resolveNamedResets } from "../src/components/core/logic/NamedResets";
@@ -11,7 +11,6 @@ import type { AppConfig } from "../src/config/AppConfig";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase, GameResetScene } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
-import type { GameRepository } from "../src/entities/GameRepository";
 import GameProviders from "./helpers/GameProviders";
 import { stubMediaPlayback } from "./helpers/media";
 
@@ -32,10 +31,13 @@ vi.mock("../src/components/core/layout/GameLayersLayout", async (importOriginal)
   };
 });
 
-/** A template file's source, inlined, as a raw repository has no location to resolve relative files from. */
+/**
+ * A template file's source, inlined, as a raw repository has no location to resolve relative files from. The site's
+ * games are in public/games, so their relative sources resolve there.
+ */
 const inline = (source: GameSceneTemplateSourceData | undefined): GameSceneTemplateSourceData | undefined =>
   source?.sourceType === "relative"
-    ? { sourceType: "embedded", content: readFileSync(`public/${source.templateSource}`, "utf8") }
+    ? { sourceType: "embedded", content: readFileSync(`public/games/${source.templateSource}`, "utf8") }
     : source;
 
 /**
@@ -43,7 +45,7 @@ const inline = (source: GameSceneTemplateSourceData | undefined): GameSceneTempl
  * none: scenes use their fallback modes, and the rules the camera can fire don't depend on it.
  */
 const demo = (change: (game: GameData) => void, gameId = "rules-demo"): GameData => {
-  const game = resolveNamedResets(structuredClone((localRepository as GameRepository).games[gameId]));
+  const game = resolveNamedResets(localGame(gameId));
   change(game);
   const withResets = (scene: GameResetScene | GameSceneBase): (GameResetScene | GameSceneBase)[] => {
     const reset = resetSceneOf(scene);
@@ -676,7 +678,7 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
 
 describe("party games", () => {
   it("plays both stages in smoke at 0.6, by camera or else mouse-feet", () => {
-    const { stages } = (localRepository as GameRepository).games["party-games"];
+    const { stages } = localGame("party-games");
     expect(stages.map(({ id }) => id)).toEqual(["rings", "sliding-things"]);
     for (const scene of stages.flatMap(({ challenges }) => challenges.flatMap(({ scenes }) => scenes))) {
       expect(scene.weather).toEqual([{ type: "smoke", intensity: 0.6 }]);

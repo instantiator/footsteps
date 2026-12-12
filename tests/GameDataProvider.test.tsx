@@ -55,6 +55,16 @@ describe("GameDataProvider", () => {
     expect(game.title).toBe("Nanny's Magic Trifle");
   });
 
+  it("says why, in place of the loading view, when the game's own file couldn't be loaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    server.use(
+      http.get("/refs.json", () => HttpResponse.json({ games: { gone: { type: "relative", target: "gone.json" } } })),
+    );
+    renderProvider({ type: "LocalRepository", path: "refs.json" }, "gone");
+    expect(await screen.findByText(/^Couldn't load this game: 404/)).toBeInTheDocument();
+    expect(screen.queryByText("loading")).toBeNull();
+  });
+
   it("shows the loading view for an id the repository does not have", () => {
     renderProvider(rawSource({ real: gameWith() }), "unknown");
     expect(screen.getByText("loading")).toBeInTheDocument();

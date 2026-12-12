@@ -35,6 +35,29 @@ describe("LocalListing", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("says which referenced games couldn't be loaded, below the tiles of those that could", () => {
+    render(
+      <MemoryRouter>
+        <GameRepositoryContext.Provider
+          value={{
+            source: { type: "LocalRepository", path: "x.json" },
+            repository: {
+              ready: true,
+              loading: false,
+              games: { "simple-game": simpleGameData },
+              gameBases: { "simple-game": undefined },
+              gameErrors: { missing: "404 Not Found" },
+            },
+          }}
+        >
+          <LocalListing />
+        </GameRepositoryContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Play Simple Game" })).toBeInTheDocument();
+    expect(screen.getByText("Couldn't load missing: 404 Not Found")).toBeInTheDocument();
+  });
+
   it("lists each game of a ready repository as a tile linking to play it", () => {
     const otherGame = { ...simpleGameData, title: "Other Game", description: "Another game for tests." };
     render(

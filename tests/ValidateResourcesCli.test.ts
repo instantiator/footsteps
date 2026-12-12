@@ -86,17 +86,71 @@ describe("validate-resources CLI", () => {
     });
   });
 
-  it("passes a standalone game, resolving relative targets against the site root", () => {
+  it("passes a standalone game, resolving relative targets against the game's own directory", () => {
     withTempDir((dir) => {
       const site = join(dir, "site");
-      writeFixture(join(site, "games", "pic.png"), "image");
-      const game = join(dir, "game.json");
-      writeFixture(game, gameWith({ resources: { pic: { type: "relative", target: "games/pic.png" } } }));
+      writeFixture(join(dir, "games", "pic.png"), "image");
+      const game = join(dir, "games", "game.json");
+      writeFixture(game, gameWith({ resources: { pic: { type: "relative", target: "pic.png" } } }));
 
       const result = runCli(["game", game, "--site-root", site]);
 
       expect(result.status).toBe(0);
       expect(result.stdout).toContain("0 problems found");
+    });
+  });
+
+  it("follows a relative reference to its game, checking the game's files beside it", () => {
+    withTempDir((dir) => {
+      const site = join(dir, "site");
+      writeFixture(join(dir, "public", "games", "one", "pic.png"), "image");
+      writeFixture(
+        join(dir, "public", "games", "one.json"),
+        gameWith({ resources: { pic: { type: "relative", target: "one/pic.png" } } }),
+      );
+      const repository = join(dir, "public", "game-repository.json");
+      writeFixture(repository, { games: { one: { type: "relative", target: "games/one.json" } } });
+
+      const result = runCli(["repository", repository, "--site-root", site, "--skip-urls"]);
+
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain("0 problems found (examined 2 file targets");
+    });
+  });
+
+  it("fails a referenced game that doesn't match the game schema, naming its file", () => {
+    withTempDir((dir) => {
+      const site = join(dir, "site");
+      const gameFile = join(dir, "public", "games", "one.json");
+      writeFixture(gameFile, { title: "No stages", stages: "none" });
+      const repository = join(dir, "public", "game-repository.json");
+      writeFixture(repository, { games: { one: { type: "relative", target: "games/one.json" } } });
+
+      const result = runCli(["repository", repository, "--site-root", site, "--skip-urls"]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(`games.one.target: ${gameFile}: invalid:`);
+    });
+  });
+
+  it("fails a referenced game whose rules don't compile", () => {
+    withTempDir((dir) => {
+      const site = join(dir, "site");
+      const broken = gameWith({});
+      broken.scenes = [
+        {
+          purpose: "game-overview-title",
+          component: { type: "template", data: {}, rules: [{ on: { every: 1000 }, if: "1 +", do: [] }] },
+        },
+      ];
+      writeFixture(join(dir, "public", "games", "one.json"), broken);
+      const repository = join(dir, "public", "game-repository.json");
+      writeFixture(repository, { games: { one: { type: "relative", target: "games/one.json" } } });
+
+      const result = runCli(["repository", repository, "--site-root", site, "--skip-urls"]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("games.one (games/one.json): won't load:");
     });
   });
 

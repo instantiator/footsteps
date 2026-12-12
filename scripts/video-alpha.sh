@@ -15,9 +15,19 @@ Usage: scripts/video-alpha.sh <in> <out-stem> [options]
   -h, --help              Show this help.
 
 <in> is any file ffmpeg reads, or an image-sequence pattern such as frames/%04d.png.
-rembg:  pip install "rembg[cpu,cli]"   (matting is per frame; edges may shimmer)
-rvm:    Robust Video Matting is a Python repo, not a CLI. Set RVM_COMMAND to a
-        command that takes "<in> <out.mov-or-webm-with-alpha>" and run again.
+rembg mattes each frame alone, so edges may shimmer; rvm remembers earlier
+frames, so its edges are steadier (it fetches its model on first use).
+
+Both need Python 3.10 to 3.13 in a virtual environment. Set one up once:
+  brew install python@3.13          # macOS; elsewhere see python.org
+  python3.13 -m venv ~/.venvs/video-alpha
+  source ~/.venvs/video-alpha/bin/activate
+  pip install "rembg[cpu,cli]"                   # for --matte rembg
+  pip install torch torchvision av pims tqdm     # for --matte rvm
+Then, in each new terminal, before running this script:
+  source ~/.venvs/video-alpha/bin/activate
+On Windows, activate with ~/.venvs/video-alpha/Scripts/activate instead.
+
 Needs ffmpeg: brew install ffmpeg | apt install ffmpeg | winget install ffmpeg
 USAGE
 }
@@ -54,8 +64,10 @@ fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate \
   -of default=nw=1:nk=1 "$in")
 has_audio=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$in" | head -n1)
 
-# Builds the intermediate: lossless PNG frames with alpha in $tmp/alpha.
+# Builds the intermediate: lossless PNG frames with alpha in $tmp/alpha, named
+# $pattern from $first (RVM numbers its frames differently from ffmpeg).
 mkdir "$tmp/alpha"
+pattern=%05d.png first=1
 if [[ $keep -eq 1 ]]; then
   # ffmpeg's native vp9 decoder drops alpha, so decode WebM with libvpx-vp9.
   decoder=()
@@ -75,13 +87,20 @@ elif [[ -n $key ]]; then
   [[ -z $despill ]] || filter+=",despill=type=${despill}"
   ffmpeg -y -v error -i "$in" -vf "$filter,format=rgba" "$tmp/alpha/%05d.png"
 elif [[ $matte == rvm ]]; then
-  [[ -n ${RVM_COMMAND:-} ]] || die "RVM is a Python repo (https://github.com/PeterL1n/RobustVideoMatting), not a CLI.
-Run it on your clip to get an RGBA video, or set RVM_COMMAND to a command taking '<in> <out>' that writes one."
-  # shellcheck disable=SC2086
-  $RVM_COMMAND "$in" "$tmp/rvm.mov"
-  ffmpeg -y -v error -i "$tmp/rvm.mov" -pix_fmt rgba "$tmp/alpha/%05d.png"
+  python3 -c 'import torch, torchvision, av, pims, tqdm' 2>/dev/null ||
+    die 'rvm needs torch: activate your venv, or see --help to set one up'
+  mkdir "$tmp/frames"
+  ffmpeg -y -v error -i "$in" "$tmp/frames/%05d.png"
+  # ponytail: runs on CPU; move the model to cuda/mps if clips get long.
+  python3 - "$tmp/frames" "$tmp/alpha" <<'PY'
+import sys, torch
+model = torch.hub.load("PeterL1n/RobustVideoMatting", "mobilenetv3", trust_repo=True)
+convert = torch.hub.load("PeterL1n/RobustVideoMatting", "converter", trust_repo=True)
+convert(model, input_source=sys.argv[1], output_type="png_sequence", output_composition=sys.argv[2])
+PY
+  pattern=%04d.png first=0
 elif [[ $matte == rembg ]]; then
-  command -v rembg >/dev/null || die 'rembg is required: pip install "rembg[cpu,cli]"'
+  command -v rembg >/dev/null || die 'rembg is required: activate your venv, or see --help to set one up'
   mkdir "$tmp/frames"
   ffmpeg -y -v error -i "$in" "$tmp/frames/%05d.png"
   rembg_args=(p)
@@ -98,7 +117,9 @@ if [[ -n $has_audio && -f $in ]]; then
   audio=(-i "$in")
   audio_args=(-map 0:v -map 1:a -c:a libopus -shortest)
 fi
-frames=(-framerate "$fps" -i "$tmp/alpha/%05d.png")
+frames=(-framerate "$fps" -start_number "$first" -i "$tmp/alpha/$pattern")
+# shellcheck disable=SC2059 # $pattern is the frame-name format.
+poster=$(printf "$tmp/alpha/$pattern" "$first")
 
 ffmpeg -y -v error "${frames[@]}" ${audio[@]+"${audio[@]}"} ${audio_args[@]+"${audio_args[@]}"} \
   -c:v libvpx-vp9 -pix_fmt yuva420p -auto-alt-ref 0 -crf 35 -b:v 0 "$stem.webm"
@@ -112,9 +133,9 @@ fi
 
 # Poster: not every ffmpeg build has the webp encoder, so fall back to cwebp.
 if grep -q libwebp <<<"$(ffmpeg -hide_banner -encoders 2>/dev/null)"; then
-  ffmpeg -y -v error -i "$tmp/alpha/00001.png" -frames:v 1 "$stem.webp"
+  ffmpeg -y -v error -i "$poster" -frames:v 1 "$stem.webp"
 elif command -v cwebp >/dev/null; then
-  cwebp -quiet "$tmp/alpha/00001.png" -o "$stem.webp"
+  cwebp -quiet "$poster" -o "$stem.webp"
 else
   die "No webp encoder: install cwebp (brew install webp | apt install webp) or an ffmpeg with libwebp"
 fi

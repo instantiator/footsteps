@@ -2058,6 +2058,39 @@
             ],
             "type": "object"
         },
+        "GameReference": {
+            "description": "A game kept in its own JSON file, which a repository points to. Its `relative` resources and templates resolve\nagainst that file's directory.",
+            "properties": {
+                "target": {
+                    "description": "Where the game's JSON file is.",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "`relative` to the repository file's directory, or an absolute `url`.",
+                    "enum": [
+                        "relative",
+                        "url"
+                    ],
+                    "type": "string"
+                }
+            },
+            "required": [
+                "target",
+                "type"
+            ],
+            "type": "object"
+        },
+        "GameRepositoryEntry": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/GameData"
+                },
+                {
+                    "$ref": "#/definitions/GameReference"
+                }
+            ],
+            "description": "A repository's entry for one game: the game itself, or where to fetch it from."
+        },
         "GameResetChallengeAction": {
             "description": "Clears this scene's challenge, and the state of its scenes. Challenge scenes only.",
             "properties": {
@@ -3435,24 +3468,12 @@
     },
     "description": "A collection of games, keyed by id. This is the top level of a game repository JSON file.",
     "properties": {
-        "error": {
-            "description": "Runtime-only message, set by the provider if loading failed. Not authored.",
-            "type": "string"
-        },
         "games": {
             "additionalProperties": {
-                "$ref": "#/definitions/GameData"
+                "$ref": "#/definitions/GameRepositoryEntry"
             },
-            "description": "The games in this repository, keyed by {@link GameId}.",
+            "description": "The games in this repository, keyed by {@link GameId}: each written out inline, or referenced.",
             "type": "object"
-        },
-        "loading": {
-            "description": "Runtime-only flag, set by the provider while the repository is being fetched. Not authored.",
-            "type": "boolean"
-        },
-        "ready": {
-            "description": "Runtime-only flag, set by the provider once loading has succeeded. Not authored.",
-            "type": "boolean"
         }
     },
     "required": [

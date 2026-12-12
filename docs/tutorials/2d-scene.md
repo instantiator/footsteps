@@ -4,14 +4,14 @@ This tutorial builds a runner played with the camera: snowballs roll along the g
 and the player jumps and ducks to keep clear of them until the score is reached. It covers the camera avatar and its
 mouse fallback, how players are drawn between a scene's background and foreground, spawning copies of a template,
 body-part interactions, timers, effects that move things, a series of actions, and a countdown before each run. It follows the "Warm-up" stage of the **Demo scenes** game's
-Jump and duck; every snippet is quoted from `public/game-repository.json` and `public/games/rules-demo/jump-and-duck/`.
+Jump and duck; every snippet is quoted from `public/games/rules-demo.json` and `public/games/rules-demo/jump-and-duck/`.
 
 Start from [your first game](your-first-game.md) and [a scene without a camera](scene-without-camera.md), which
 cover the game's structure, rules and state. [Camera mode](../camera-mode.md) explains what the camera does.
 
 ## Step 1: the camera, with the mouse as a fallback
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "scene": "2D",
 "avatar": { "mode": "camera", "fallback": "mouse", "preview": false },
 ```
@@ -91,7 +91,7 @@ yet: they're off the screen.
 
 The scene's `data` holds the numbers the rules use, so they're easy to tune. Its state holds the score and lives.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "data": {
   "target": 15,
   "baseMs": 4000,
@@ -113,7 +113,7 @@ An `every` rule adds an obstacle every second or two. `random(0, 1) < 0.5` picks
 [`spawn`](../game-data.md#spawn-and-despawn) adds a copy of the template to `#jd-lanes`. As the `set` comes first in
 the rule, the copy is rendered with it.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "every": "random(900, 2200)"
@@ -143,7 +143,7 @@ As each copy arrives, an `item-move` [effect](../special-effects.md#item-move) s
 copy is to 120% of the scene's width to the left, at its own height
 ([coordinates](../special-effects.md#coordinate-system)).
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "actionEnd": "obstacle"
@@ -168,7 +168,7 @@ copy is to 120% of the scene's width to the left, at its own height
 
 When an obstacle reaches the far side, an `effectEnd` rule removes it with `despawn`:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "effectEnd": "item-move",
@@ -193,7 +193,7 @@ A camera player interacts with an element when part of their silhouette covers i
 player's body; a bat when it touches their head. So the player jumps to let snowballs pass beneath them, and ducks
 under bats.
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "interact": ["body-enter", "mouse-enter"],
@@ -241,7 +241,7 @@ with their head, hands and feet marked, so you can see what the camera thinks is
 
 An `every` rule adds a point a second while the run lasts:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "every": 1000
@@ -262,7 +262,7 @@ Two `when` rules end the run. Reaching the target stops the obstacles with the `
 Then a [series](../game-data.md#series-and-parallel-groups) plays the fanfare and fireworks together, and once both
 have finished, completes the challenge:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "when": "state.score >= data.target and not state.over"
@@ -298,7 +298,7 @@ have finished, completes the challenge:
 
 Running out of lives does the same, but after a pause for its message, resets the challenge for another go:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 {
   "on": {
     "when": "state.lives <= 0 and not state.over"
@@ -316,14 +316,14 @@ A **reset scene** shows in place of its scene until one of its rules finishes it
 ([reset scenes](../game-data.md#reset-scenes)). Until then, the run's rules and timers wait. Both runs use the demo's
 shared **grid reset**, named in the game's `resetScenes` and asked for by name:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "resetScene": "start"
 ```
 
 It has `"showOn": "every-show"`, so it comes back each time the run starts, including after `resetChallenge`. The player
 stands on Start (or puts the mouse on it), and the reset counts down from 3 with a tick each second before finishing:
 
-```json [public/game-repository.json]
+```json [public/games/rules-demo.json]
 "on": { "every": 1000 },
 "if": "state.ready and state.count > 0",
 "do": [{ "set": { "count": "state.count - 1" } }, { "sound": "tick" }]

@@ -1,8 +1,7 @@
 import { compileGameRules } from "../components/core/logic/GameRuleCompile";
-import type { GameId } from "../entities/data/GameData";
+import type { GameData, GameId } from "../entities/data/GameData";
 import type { GameRule } from "../entities/data/scenes/GameSceneData";
 import type { GameWeatherData } from "../entities/data/scenes/GameWeatherData";
-import type { GameRepository } from "../entities/GameRepository";
 import courtyard from "../../docs/tutorials/samples/courtyard.html?raw";
 
 /** The renderer's one game. */
@@ -27,6 +26,12 @@ interface SceneOptions extends SceneRules {
   weather?: GameWeatherData[];
 }
 
+/** A repository whose games are all written out inline, as the renderer's always is. */
+export interface InlineGameRepository {
+  /** The games, keyed by id. */
+  games: Record<GameId, GameData>;
+}
+
 /**
  * A repository of one 2.5D game whose opening scene is the given template, with any rules and starting state, played
  * with the mouse as feet (or the camera, if asked). A game always opens on an overview scene, so the template is the
@@ -35,7 +40,7 @@ interface SceneOptions extends SceneRules {
 export const sceneRendererRepository = (
   html: string,
   { rules, initialState, camera = false, weather }: SceneOptions = {},
-): GameRepository => ({
+): InlineGameRepository => ({
   games: {
     [SCENE_RENDERER_GAME_ID]: {
       title: "Scene renderer",

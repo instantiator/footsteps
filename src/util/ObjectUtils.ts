@@ -1,5 +1,3 @@
-import type { GameSource } from "../entities/GameSource";
-
 /** Type guard: true unless the value is undefined or null. */
 export function isDefined<T>(value: T | undefined | null): value is T {
   return value !== undefined && value !== null;
@@ -44,18 +42,12 @@ export function getBaseURL(): URL {
 }
 
 /**
- * Resolves a target relative to where the repository lives: the repository's own directory
- * for a remote one, or the site for a local one.
+ * Resolves a target relative to the JSON file its game is in.
+ * @param gameBase that file's directory URL, or undefined for a game with no location (in a raw repository)
  * @param kind what the target is, for the error message (e.g. "template sources")
- * @throws for a raw repository, which has no location to resolve against
+ * @throws for a game with no location to resolve against
  */
-export function resolveRelativeURL(target: string, repositorySource: GameSource, kind: string): string {
-  switch (repositorySource.type) {
-    case "RemoteRepository":
-      return new URL(target, getDirectoryURL(repositorySource.src)).toString();
-    case "LocalRepository":
-      return new URL(target, getBaseURL()).toString();
-    case "RawRepository":
-      throw new Error(`Raw repository does not support relative ${kind}`);
-  }
+export function resolveRelativeURL(target: string, gameBase: string | undefined, kind: string): string {
+  if (gameBase === undefined) throw new Error(`Raw repository does not support relative ${kind}`);
+  return new URL(target, gameBase).toString();
 }

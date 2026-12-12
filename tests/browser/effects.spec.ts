@@ -4,7 +4,7 @@ import type { GameRule } from "../../src/entities/data/scenes/GameSceneData";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
-import { patchRepository } from "./fixtures/patchRepository";
+import { patchGame } from "./fixtures/patchRepository";
 
 /** Items for an effect to act on, and buttons for the rules to fire on. */
 const ITEMS = `
@@ -32,8 +32,7 @@ const openWith = async (
   change: (game: GameData) => void = () => {},
   { camera = false } = {},
 ) => {
-  await patchRepository(page, (repository) => {
-    const game = repository.games["rules-demo"];
+  await patchGame(page, "rules-demo", (game) => {
     const stage = game.stages.find(({ id }) => id === "balloons")!;
     const [scene] = stage.challenges[0].scenes;
     delete scene.resetScene;
@@ -437,8 +436,8 @@ test("the demo's effects stage removes a player, says who, and starts again once
   await seedCalibration(page);
   // Without the Start reset, which a fake player can't be relied on to stand on, and with the pit under the whole
   // floor, so the player walks into it, as far as the camera can tell
-  await patchRepository(page, (repository) => {
-    const stage = repository.games["rules-demo"].stages.find(({ id }) => id === "effects")!;
+  await patchGame(page, "rules-demo", (game) => {
+    const stage = game.stages.find(({ id }) => id === "effects")!;
     delete stage.challenges[0].scenes[0].resetScene;
   });
   await page.route("**/games/rules-demo/effects.html", async (route) => {

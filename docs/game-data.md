@@ -1,6 +1,6 @@
 # Game data
 
-A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON inside a [game repository](game-repository-data.md). Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, that its resource files, templates and resource names can load, and that its [rules](#rules-and-state) compile, as the game checks them when it loads.
+A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as JSON in its own file that a [game repository](game-repository-data.md) references, or inline in the repository. Its JSON schema, generated from the types, is `public/schemas/game-data-schema.json`. Check a game with `./validate-game.sh path/to/game.json`, which validates its schema, that its resource files, templates and resource names can load, and that its [rules](#rules-and-state) compile, as the game checks them when it loads.
 
 ## Structure
 
@@ -280,7 +280,7 @@ player sees and how the settings behave in practice.
 
 Every component can keep its own **state**, and change it, or act on the game, with **rules**. Rules are data:
 templates only render the state, and no game script ever runs. The `rules-demo` game in
-`public/game-repository.json` (templates in `public/games/rules-demo/`) is a working example of everything here.
+`public/games/rules-demo.json` (templates in `public/games/rules-demo/`) is a working example of everything here.
 
 ```json
 "component": {
@@ -330,7 +330,7 @@ a countdown before balloons fall. Until then, the scene's own rules, timers and 
       { "on": { "every": 1000 }, "do": [{ "set": { "count": "state.count - 1" } }] },
       { "on": { "after": 3000 }, "do": [{ "finishReset": true }] }
     ],
-    "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/my-game/countdown.html" }
+    "foregroundTemplate": { "sourceType": "relative", "templateSource": "my-game/countdown.html" }
   }
 }
 ```
@@ -647,11 +647,11 @@ A **`scroll`** is a dialog on the app's own old-paper image, with margins set to
 
 `resources` names the files a game uses. Each one is `{ type, target }`. `GameDataProvider` resolves each to an absolute URL when the game loads, and the landing page resolves a game's `tileGraphic` the same way (`resolveResources` in `src/util/ResourceUtils.ts`):
 
-| `type`     | `target` is resolved against                                                                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local`    | This site's base URL (`import.meta.env.BASE_URL`)                                                                                                                                 |
-| `relative` | The repository's location: its directory for a remote repository, or the site for a local one. Raw repositories can't use it ([details](game-repository-data.md#relative-paths)). |
-| `url`      | Nothing: it must already be an absolute URL                                                                                                                                       |
+| `type`     | `target` is resolved against                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `local`    | This site's base URL (`import.meta.env.BASE_URL`)                                                                                                                                                     |
+| `relative` | The directory of the JSON file the game is in: its own file, or the repository for a game written inline. Games in a raw repository can't use it ([details](game-repository-data.md#relative-paths)). |
+| `url`      | Nothing: it must already be an absolute URL                                                                                                                                                           |
 
 If a resource can't be resolved, the game's loading state becomes `resource-error`. Media fields such as `media.resource` and `stillImageResource` refer to resources by name. Templates see all of them as `resources`, for example `{{resources.star}}`.
 
@@ -753,7 +753,7 @@ The magic-trifle stages overview (`public/games/magic-trifle/overview/foreground
     "type": "template",
     "foregroundTemplate": {
       "sourceType": "relative",
-      "templateSource": "games/magic-trifle/overview/foreground.html"
+      "templateSource": "magic-trifle/overview/foreground.html"
     },
     "backgroundStyle": { "backgroundImage": "url('{{resources.blank-river}}')" },
     "data": {},

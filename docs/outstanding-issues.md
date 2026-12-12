@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 38** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 40** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -339,3 +339,20 @@ The Weather stage's indicator is template content, which sits under the weather 
 Ticking a type or moving an intensity slider rebuilds the scene, and fades the weather in again, as a rule edit does.
 
 **Act when:** designers find it disruptive. Then debounce the picks as the text editors are.
+
+## Games referenced by URL are only checked for answering
+
+`./validate-repository.sh` follows a `relative` reference to its game and checks the game fully (schema, resources,
+rules). A `url` reference is only requested, to check that it answers, and is skipped with `--skip-urls`.
+
+**Act when:** the first game is referenced by URL. Then fetch it in `checkReference` (`scripts/resource-checks.ts`) and
+run the schema and game checks on it, treating its `relative` targets as URLs beside it.
+
+## Checksums reflow the file they write
+
+`npm run checksums` writes a changed game back through Prettier from compact JSON, so any object that fits on one line
+is collapsed. The site's game files are laid out by hand, so the first checksum change would also reflow the rest of
+that game's file.
+
+**Act when:** `npm run checksums` changes a game file and its diff shows more than the `sha256` lines. Then write the
+checksums into the file's text in place, rather than re-serialising the whole game.
