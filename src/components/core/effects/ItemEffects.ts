@@ -338,7 +338,7 @@ export class ItemEffects {
     const durationMs = typeof effect.durationMs === "number" ? effect.durationMs : 1000;
     for (const element of elements) {
       this.cancel(element, "item-slide");
-      const slide = startSlide(element, effect.to, durationMs, () => run.onEnd(element));
+      const slide = startSlide(element, effect.to, { durationMs, easing: effect.easing }, () => run.onEnd(element));
       if (slide === undefined) run.onEnd(element);
       else this.track({ element, name: "item-slide" }, { onfinish: null, persist: () => undefined, ...slide }, run);
     }

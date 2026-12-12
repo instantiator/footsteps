@@ -24,6 +24,7 @@ import {
   effectProblem,
   needsPlayerProblem,
   rewardProblem,
+  slideSources,
   unfireableRuleProblem,
 } from "./GameEffectCompile";
 import { avatarOver, declaredChoice } from "./AvatarModeUtils";
@@ -297,7 +298,7 @@ const actionSources = (
   }
   if ("despawn" in action) checkSelector(action.despawn, `${where}.despawn`);
   checkVideoSelector(action, where);
-  const times = timeSources(action, where);
+  const times = [...timeSources(action, where), ...slideSources(action, where)];
   if ("set" in action)
     return [
       ...times,

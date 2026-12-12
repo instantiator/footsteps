@@ -703,6 +703,84 @@
             ],
             "type": "object"
         },
+        "GameFloorOffset": {
+            "description": "An amount from the item's own value, or from a named place.",
+            "properties": {
+                "by": {
+                    "description": "How far, in floor units: a number, or an expression.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "from": {
+                    "description": "The place to measure from. Defaults to where the item is.",
+                    "enum": [
+                        "back",
+                        "front",
+                        "horizon",
+                        "left",
+                        "left-wall",
+                        "rear-wall",
+                        "right",
+                        "right-wall"
+                    ],
+                    "type": "string"
+                }
+            },
+            "required": [
+                "by"
+            ],
+            "type": "object"
+        },
+        "GameFloorPlace": {
+            "description": "Where a floor item goes, on any of its axes: across (x), into the scene (y), and up from the floor (z).",
+            "properties": {
+                "x": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-x`: 0–100 from the floor's left."
+                },
+                "y": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-y`: 0 at the floor's back, 100 at its front; negative towards the horizon."
+                },
+                "z": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/definitions/GameFloorOffset"
+                        },
+                        {
+                            "type": [
+                                "string",
+                                "number"
+                            ]
+                        }
+                    ],
+                    "description": "`data-floor-height`: how high above the floor."
+                }
+            },
+            "type": "object"
+        },
         "GameHighlightEffect": {
             "description": "Plays a series of styles on elements, which then return to their own styles.",
             "properties": {
@@ -975,7 +1053,7 @@
             "type": "object"
         },
         "GameItemSlideEffect": {
-            "description": "Slides elements along the floor in 2.5D, towards or away from the camera, at a steady speed: moves their\n`data-floor-y`, and that of every floor item in them, so they grow, shrink and sort by depth as they go, and players\nreach them where they are drawn. It always runs (even for players who prefer reduced motion), as it is how an item\nmoves, not a flourish, and it needs a `durationMs` that ends.",
+            "description": "Slides elements through a 2.5D scene: moves their floor attributes, and those of every floor item in them, so they\ngrow, shrink and sort by depth as they go, and players reach them where they are drawn. It always runs (even for\nplayers who prefer reduced motion), as it is how an item moves, not a flourish, and it needs a `durationMs` that\nends.",
             "properties": {
                 "delayMs": {
                     "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
@@ -991,6 +1069,10 @@
                         "number"
                     ]
                 },
+                "easing": {
+                    "description": "A CSS easing function: how it speeds up and slows down.",
+                    "type": "string"
+                },
                 "effect": {
                     "const": "item-slide",
                     "description": "Which effect this is.",
@@ -1005,8 +1087,8 @@
                     "type": "string"
                 },
                 "to": {
-                    "description": "The floor depth (`data-floor-y`) the element ends at. Floor items in it keep their distance from it.",
-                    "type": "number"
+                    "$ref": "#/definitions/GameFloorPlace",
+                    "description": "Where the element ends, on one or more axes. Floor items in it keep their distance from it."
                 }
             },
             "required": [

@@ -1,16 +1,22 @@
-/** The floor depth attribute an item slide moves. */
-const FLOOR_Y = "data-floor-y";
+import type { GameFloorPlace } from "../../../entities/data/scenes/GameEffectData";
+import { floorValue, type FloorAxis } from "../layout/FloorValues";
+import { wallsIn } from "../weather/WeatherExtent";
+import { easingFunction } from "./EasingProbe";
 
-/**
- * Where each floor item an element holds (the element first, if it is one) is at some point through a slide: the
- * element goes steadily from where it is to `to`, and the others keep their distance from it.
- * @param starts each item's `data-floor-y` as the slide starts
- * @param progress how far through the slide (0–1)
- */
-export const slidDepths = (starts: number[], to: number, progress: number): number[] => {
-  const by = (to - starts[0]) * Math.min(Math.max(progress, 0), 1);
-  return starts.map((start) => start + by);
-};
+/** The floor attribute an item slide moves on each axis. */
+const ATTRIBUTES: Record<FloorAxis, string> = { x: "data-floor-x", y: "data-floor-y", z: "data-floor-height" };
+
+/** One axis of a slide: the items with a value on it, where each starts, and how far they all go. */
+interface AxisSlide {
+  attribute: string;
+  items: Element[];
+  starts: number[];
+  by: number;
+}
+
+/** Where items that start at `starts` are when a slide moving them all `by` is `progress` (eased, 0–1) through. */
+export const slidValues = (starts: number[], by: number, progress: number): number[] =>
+  starts.map((start) => start + by * progress);
 
 /** A slide under way, which effects can stop or take to its end. */
 export interface Slide {
@@ -20,29 +26,63 @@ export interface Slide {
   finish: () => void;
 }
 
+/** How a slide runs. */
+export interface SlideTiming {
+  /** How long it takes. */
+  durationMs: number;
+  /** A CSS easing; linear if not given. */
+  easing?: string;
+}
+
 /**
- * Starts sliding an element's floor items to a depth, rewriting their `data-floor-y` each frame. It stops, without
- * ending, if the element leaves the page.
- * @param onEnd called as it reaches the depth
- * @returns the slide, or undefined (after a warning) if the element holds no floor items
+ * How one axis of a slide moves an element's floor items: the element (or its first item with a value on the axis)
+ * goes to the place, and the others keep their distance from it. Items with no value on the axis stay as they are.
+ * @returns the axis's slide, or undefined (after logging) if no item has a value on it or the place isn't in the scene
  */
-export const startSlide = (element: Element, to: number, durationMs: number, onEnd: () => void): Slide | undefined => {
-  const items = [element, ...element.querySelectorAll(`[${FLOOR_Y}]`)].filter((item) => item.hasAttribute(FLOOR_Y));
-  const starts = items.map((item) => Number(item.getAttribute(FLOOR_Y)));
+const axisSlide = (element: Element, axis: FloorAxis, place: GameFloorPlace): AxisSlide | undefined => {
+  const attribute = ATTRIBUTES[axis];
+  const items = [element, ...element.querySelectorAll(`[${attribute}]`)].filter((item) => item.hasAttribute(attribute));
+  const starts = items.map((item) => Number(item.getAttribute(attribute)));
   if (items.length === 0 || starts.some((start) => !Number.isFinite(start))) {
-    console.warn(`item-slide: #${element.id} has no data-floor-y to slide`);
+    console.warn(`item-slide: #${element.id} has no ${attribute} to slide`);
     return undefined;
   }
+  const walls = wallsIn(element.closest("#game-viewport") ?? element.ownerDocument.body);
+  const to = floorValue(place[axis] ?? starts[0], { current: starts[0], walls }, `item-slide.to.${axis}`);
+  return to === undefined ? undefined : { attribute, items, starts, by: to - starts[0] };
+};
+
+/**
+ * Starts sliding an element's floor items to a place, rewriting their floor attributes each frame. It stops, without
+ * ending, if the element leaves the page.
+ * @param onEnd called as it reaches the place
+ * @returns the slide, or undefined (after a warning) if no axis can slide
+ */
+export const startSlide = (
+  element: Element,
+  place: GameFloorPlace,
+  { durationMs, easing }: SlideTiming,
+  onEnd: () => void,
+): Slide | undefined => {
+  const axes = (Object.keys(place) as FloorAxis[])
+    .map((axis) => axisSlide(element, axis, place))
+    .filter((axis) => axis !== undefined);
+  if (axes.length === 0) return undefined;
+  const eased = easing === undefined ? (progress: number) => progress : easingFunction(easing);
   // ponytail: one animation frame loop per sliding element; share one loop if scenes slide dozens at once
   const begin = performance.now();
   let frame = 0;
-  const place = (progress: number) =>
-    slidDepths(starts, to, progress).forEach((y, index) => items[index].setAttribute(FLOOR_Y, String(y)));
+  const moveTo = (progress: number) =>
+    axes.forEach(({ attribute, items, starts, by }) =>
+      slidValues(starts, by, eased(progress)).forEach((value, index) =>
+        items[index].setAttribute(attribute, String(value)),
+      ),
+    );
   const slide: Slide = {
     cancel: () => cancelAnimationFrame(frame),
     finish: () => {
       cancelAnimationFrame(frame);
-      place(1);
+      moveTo(1);
       onEnd();
     },
   };
@@ -51,7 +91,7 @@ export const startSlide = (element: Element, to: number, durationMs: number, onE
     const progress = durationMs > 0 ? (performance.now() - begin) / durationMs : 1;
     if (progress >= 1) slide.finish();
     else {
-      place(progress);
+      moveTo(progress);
       frame = requestAnimationFrame(step);
     }
   };

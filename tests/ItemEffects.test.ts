@@ -9,7 +9,7 @@ import {
   quakeSteps,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
-import { slidDepths } from "../src/components/core/effects/ItemSlide";
+import { slidValues } from "../src/components/core/effects/ItemSlide";
 
 const SCENE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
 
@@ -412,7 +412,7 @@ describe("ItemEffects", () => {
     it("moves every floor item an element holds steadily to the depth, together, then ends", () => {
       const holder = copy();
       const ended = run();
-      new ItemEffects().slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [holder], ended);
+      new ItemEffects().slide({ effect: "item-slide", to: { y: 100 }, durationMs: 1000 }, [holder], ended);
       vi.advanceTimersByTime(500);
       const [shape, shadow] = depths(holder);
       expect(shape).toBeCloseTo(0, -1);
@@ -426,7 +426,7 @@ describe("ItemEffects", () => {
     it("runs for players who prefer reduced motion, as it is how the item moves", () => {
       const holder = copy();
       new ItemEffects().slide(
-        { effect: "item-slide", to: 100, durationMs: 1000 },
+        { effect: "item-slide", to: { y: 100 }, durationMs: 1000 },
         [holder],
         run({ reducedMotion: true }),
       );
@@ -439,7 +439,7 @@ describe("ItemEffects", () => {
       const [stopped, removed] = [copy(), copy()];
       const effects = new ItemEffects();
       const ended = run({ onCancel: vi.fn() });
-      effects.slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [stopped, removed], ended);
+      effects.slide({ effect: "item-slide", to: { y: 100 }, durationMs: 1000 }, [stopped, removed], ended);
       vi.advanceTimersByTime(300);
       effects.stop([stopped], "item-slide");
       removed.remove();
@@ -450,21 +450,72 @@ describe("ItemEffects", () => {
       expect(ended.onEnd).not.toHaveBeenCalled();
     });
 
+    it("slides across and up too, to places in the scene, leaving items with no value on an axis where they are", () => {
+      const holder = element();
+      holder.innerHTML =
+        '<i class="shape" data-floor-x="10" data-floor-y="0" data-floor-height="40"></i><i class="shadow" data-floor-x="10" data-floor-y="0"></i>';
+      new ItemEffects().slide(
+        { effect: "item-slide", to: { x: "right", y: { by: 20 }, z: 10 }, durationMs: 1000 },
+        [holder],
+        run(),
+      );
+      vi.advanceTimersByTime(1100);
+      const [shape, shadow] = holder.querySelectorAll("i");
+      expect([shape, shadow].map((item) => item.getAttribute("data-floor-x"))).toEqual(["100", "100"]);
+      expect([shape, shadow].map((item) => item.getAttribute("data-floor-y"))).toEqual(["20", "20"]);
+      expect([shape.getAttribute("data-floor-height"), shadow.hasAttribute("data-floor-height")]).toEqual([
+        "10",
+        false,
+      ]);
+    });
+
+    it("follows its easing through the slide", () => {
+      const easing = vi.fn((progress: number) => progress * progress);
+      vi.stubGlobal(
+        "KeyframeEffect",
+        class {
+          time = 0;
+          getComputedTiming = () => ({ progress: easing(this.time / 1000) });
+        },
+      );
+      vi.stubGlobal(
+        "Animation",
+        class {
+          effect: { time: number };
+          constructor(effect: { time: number }) {
+            this.effect = effect;
+          }
+          set currentTime(ms: number) {
+            this.effect.time = ms;
+          }
+        },
+      );
+      const holder = copy();
+      new ItemEffects().slide(
+        { effect: "item-slide", to: { y: 100 }, easing: "ease-in", durationMs: 1000 },
+        [holder],
+        run(),
+      );
+      vi.advanceTimersByTime(500);
+      vi.unstubAllGlobals();
+      expect(depths(holder)[0]).toBeCloseTo(-50, -1);
+    });
+
     it("ends at once, with a warning, on an element with no floor depth", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
       const ended = run();
       const bare = element();
-      new ItemEffects().slide({ effect: "item-slide", to: 100, durationMs: 1000 }, [bare], ended);
+      new ItemEffects().slide({ effect: "item-slide", to: { y: 100 }, durationMs: 1000 }, [bare], ended);
       expect(ended.onEnd).toHaveBeenCalledExactlyOnceWith(bare);
       expect(warn).toHaveBeenCalledOnce();
     });
   });
 });
 
-describe("slidDepths", () => {
-  it("keeps each item's distance from the first, and goes no further than the ends", () => {
-    expect(slidDepths([-100, -90], 100, 0.5)).toEqual([0, 10]);
-    expect(slidDepths([-100, -90], 100, 2)).toEqual([100, 110]);
-    expect(slidDepths([-100, -90], 100, -1)).toEqual([-100, -90]);
+describe("slidValues", () => {
+  it("moves each item by the same amount, so they keep their distance", () => {
+    expect(slidValues([-100, -90], 200, 0.5)).toEqual([0, 10]);
+    expect(slidValues([-100, -90], 200, 1)).toEqual([100, 110]);
+    expect(slidValues([10], 20, 0)).toEqual([10]);
   });
 });

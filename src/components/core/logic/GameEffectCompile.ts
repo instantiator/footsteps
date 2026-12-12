@@ -13,6 +13,7 @@ import {
   type GameHighlightStep,
 } from "../../../entities/data/scenes/GameEffectData";
 import { isDefined } from "../../../util/ObjectUtils";
+import { floorValueSources } from "../layout/FloorValues";
 import { canModeFire } from "./AvatarModeUtils";
 import { triggerInteractions } from "./GameRuleUtils";
 
@@ -106,8 +107,13 @@ const moveProblem = ({ start, end }: Extract<GameEffect, { effect: "item-move" }
 };
 
 /** Why an item slide can't happen. */
-const slideProblem = ({ to }: Extract<GameEffect, { effect: "item-slide" }>): Problem =>
-  typeof to === "number" && Number.isFinite(to) ? undefined : "item-slide needs a number to slide to";
+const slideProblem = ({ to }: Extract<GameEffect, { effect: "item-slide" }>): Problem => {
+  if (typeof to !== "object" || to === null) return "item-slide needs a place to slide to";
+  if (!["x", "y", "z"].some((axis) => axis in to)) return "item-slide needs to slide on at least one of x, y and z";
+  return Object.values(to).some((value) => typeof value === "number" && !Number.isFinite(value))
+    ? "item-slide's place must be finite"
+    : undefined;
+};
 
 /** Why a spin away can't happen. */
 const spinProblem = ({
@@ -243,4 +249,11 @@ export const checkEffectEnd = ({ effectEnd }: GameEffectEndTrigger, where: strin
   if (effectEnd === "stop" || !GAME_EFFECT_NAMES.some((name) => name === effectEnd)) {
     throw new Error(`${where}.effectEnd: there is no effect "${effectEnd}" to end`);
   }
+};
+
+/** The expressions in where an item slide goes, for compiling as the game loads, checking its keywords' axes. */
+export const slideSources = (action: GameAction, where: string): [string, string][] => {
+  if (!("effect" in action) || action.effect !== "item-slide" || typeof action.to !== "object") return [];
+  const { to } = action;
+  return floorValueSources((["x", "y", "z"] as const).map((axis) => [axis, to[axis], `${where}.to.${axis}`]));
 };

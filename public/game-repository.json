@@ -2178,7 +2178,7 @@
                           {
                             "effect": "item-slide",
                             "target": "event",
-                            "to": 115,
+                            "to": { "y": 115 },
                             "durationMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
                           }
                         ]

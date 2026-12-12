@@ -1,6 +1,8 @@
 import _ from "lodash";
 import type { GameId } from "../../../entities/data/GameData";
-import type { GameEffect, ResolvedEffect } from "../../../entities/data/scenes/GameEffectData";
+import { DEFAULT_FLOOR_SIZE, floorScale, type FloorScale } from "../../camera/FloorSize";
+import type { GameEffect, GameItemSlideEffect, ResolvedEffect } from "../../../entities/data/scenes/GameEffectData";
+import { withExpressionsWorkedOut } from "../layout/FloorValues";
 import type {
   GameAction,
   GameDespawnAction,
@@ -43,6 +45,8 @@ export interface RuleEnvironment {
   gameId: GameId;
   /** The game's compiled expressions, by source. */
   expressions: GameExpressions;
+  /** Person-scale sizes for expressions' `scale`; the default floor's unless given. */
+  scale?: FloorScale;
   /** Whether rules that fire are logged in the session, for a debug recording; off unless recording. */
   logRules?: boolean;
 }
@@ -63,6 +67,9 @@ export interface RuleRun {
   event: RuleEvent;
 }
 
+/** The person-scale sizes of the default floor, for rules given none. */
+const DEFAULT_SCALE = floorScale(DEFAULT_FLOOR_SIZE);
+
 /** The target that means the element the rule fired for, by its `event.id`. */
 export const EVENT_TARGET = "event";
 
@@ -72,6 +79,7 @@ export const evaluate = ({ env, scene, event }: RuleRun, state: GameState, sourc
     state: getSceneState(state, scene.scope, scene.component),
     data: scene.component.data,
     game: toGameSnapshot(env.gameId, state),
+    scale: env.scale ?? DEFAULT_SCALE,
     event,
   };
   return evaluateGameExpression(env.expressions.get(source) ?? compileGameExpression(source, where), context, where);
@@ -128,6 +136,20 @@ const withEventTarget = (run: RuleRun, effect: ResolvedEffect, where: string): R
   return isDefined(target) ? { ...effect, target } : undefined;
 };
 
+/** A slide with the expressions of where it goes worked out now; undefined (after logging) if one can't be. */
+const withPlaceWorkedOut = (
+  run: RuleRun,
+  state: GameState,
+  slide: GameItemSlideEffect,
+  where: string,
+): GameItemSlideEffect | undefined => {
+  const axes = Object.entries(slide.to).map(([axis, value]) => {
+    const at = `${where}.to.${axis}`;
+    return [axis, withExpressionsWorkedOut(value, (source) => evaluate(run, state, source, at), at)];
+  });
+  return axes.every(([, value]) => isDefined(value)) ? { ...slide, to: Object.fromEntries(axes) } : undefined;
+};
+
 /** An effect with its times and target worked out now; undefined (after logging) if one can't be. */
 const resolveEffect = (
   run: RuleRun,
@@ -142,7 +164,8 @@ const resolveEffect = (
       : timeOf(run, state, durationMs, `${where}.durationMs`);
   const cycle = cycleMs === undefined ? undefined : timeOf(run, state, cycleMs, `${where}.cycleMs`);
   if ((isDefined(durationMs) && !isDefined(duration)) || (isDefined(cycleMs) && !isDefined(cycle))) return undefined;
-  return withEventTarget(run, { ...effect, durationMs: duration, cycleMs: cycle }, where);
+  const resolved = effect.effect === "item-slide" ? withPlaceWorkedOut(run, state, effect, where) : effect;
+  return resolved && withEventTarget(run, { ...resolved, durationMs: duration, cycleMs: cycle }, where);
 };
 
 /** Sets the scene's state keys to their expressions' values, all worked out from the state before the action. */

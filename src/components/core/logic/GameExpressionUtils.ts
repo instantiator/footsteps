@@ -1,4 +1,5 @@
 import { compileExpression } from "filtrex";
+import type { FloorScale } from "../../camera/FloorSize";
 
 /** What a game expression can see. */
 export interface ExpressionContext {
@@ -8,6 +9,8 @@ export interface ExpressionContext {
   data: Record<string, unknown>;
   /** A read-only view of the game's progress. */
   game: unknown;
+  /** Person-scale sizes in floor units, as templates' `{{scale}}`: `scale.chest` is chest height. */
+  scale: FloorScale;
   /** The element an element trigger matched; empty strings otherwise. */
   event: {
     /** The matched element's `id`, or empty if it has none. */

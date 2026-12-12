@@ -14,24 +14,24 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="startslide"><span class="tsd-kind-call-signature">startSlide</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">element</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Element</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">to</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">durationMs</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">onEnd</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_core_effects_ItemSlide.Slide.html" class="tsd-signature-type tsd-kind-interface">Slide</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><a href="#startslide" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="startslide"><span class="tsd-kind-call-signature">startSlide</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">element</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Element</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">place</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/entities_data_scenes_GameEffectData.GameFloorPlace.html" class="tsd-signature-type tsd-kind-interface">GameFloorPlace</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">__namedParameters</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_core_effects_ItemSlide.SlideTiming.html" class="tsd-signature-type tsd-kind-interface">SlideTiming</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">onEnd</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/components_core_effects_ItemSlide.Slide.html" class="tsd-signature-type tsd-kind-interface">Slide</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><a href="#startslide" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Starts sliding an element's floor items to a depth, rewriting their <code>data-floor-y</code> each frame. It stops, without
+<div class="tsd-comment tsd-typography"><p>Starts sliding an element's floor items to a place, rewriting their floor attributes each frame. It stops, without
 ending, if the element leaves the page.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
 <li><span><span class="tsd-kind-parameter">element</span>: <span class="tsd-signature-type">Element</span></span></li>
-<li><span><span class="tsd-kind-parameter">to</span>: <span class="tsd-signature-type">number</span></span></li>
-<li><span><span class="tsd-kind-parameter">durationMs</span>: <span class="tsd-signature-type">number</span></span></li>
+<li><span><span class="tsd-kind-parameter">place</span>: <a href="../interfaces/entities_data_scenes_GameEffectData.GameFloorPlace.html" class="tsd-signature-type tsd-kind-interface">GameFloorPlace</a></span></li>
+<li><span><span class="tsd-kind-parameter">__namedParameters</span>: <a href="../interfaces/components_core_effects_ItemSlide.SlideTiming.html" class="tsd-signature-type tsd-kind-interface">SlideTiming</a></span></li>
 <li><span><span class="tsd-kind-parameter">onEnd</span>: <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></span>
-<div class="tsd-comment tsd-typography"><p>called as it reaches the depth</p>
+<div class="tsd-comment tsd-typography"><p>called as it reaches the place</p>
 </div></li></ul></div>
-<h4 class="tsd-returns-title">Returns <a href="../interfaces/components_core_effects_ItemSlide.Slide.html" class="tsd-signature-type tsd-kind-interface">Slide</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></h4><p>the slide, or undefined (after a warning) if the element holds no floor items</p>
+<h4 class="tsd-returns-title">Returns <a href="../interfaces/components_core_effects_ItemSlide.Slide.html" class="tsd-signature-type tsd-kind-interface">Slide</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></h4><p>the slide, or undefined (after a warning) if no axis can slide</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/effects/ItemSlide.ts#L29">components/core/effects/ItemSlide.ts:29</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/instantiator/footsteps/blob/main/src/components/core/effects/ItemSlide.ts#L61">components/core/effects/ItemSlide.ts:61</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

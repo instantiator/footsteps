@@ -518,6 +518,36 @@ describe("Game sounds and reward", () => {
       expect(animated).toEqual(["a", "b"]);
     });
 
+    it("waits for a slide in a series, and follows a named slide's end with the element it moved", async () => {
+      const data = withEffects([
+        {
+          series: [
+            { effect: "item-slide", target: "#a", to: { y: 50 }, durationMs: 50, name: "glide" },
+            { set: { done: "true" } },
+          ],
+        },
+      ]);
+      data.scenes[0].component.rules!.push({ on: { actionEnd: "glide" }, do: [{ set: { glided: "event.id" } }] });
+      data.scenes[0].component.foregroundTemplate = {
+        sourceType: "embedded",
+        content: '<p id="a" data-floor-y="0"></p>',
+      };
+      function Done() {
+        const { gameState } = useGameState();
+        const { done, glided } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
+        return <output data-testid="done">{`${String(glided)} ${String(done)}`}</output>;
+      }
+      render(
+        <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+          <Game />
+          <Done />
+        </GameProviders>,
+      );
+      expect(screen.getByTestId("done")).toHaveTextContent("undefined undefined");
+      await vi.waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("a true"));
+      expect(document.getElementById("a")).toHaveAttribute("data-floor-y", "50");
+    });
+
     describe("named, so rules follow their end", () => {
       /** The stages overview's state, as the rules following the sound and reward set it. */
       function Ended() {

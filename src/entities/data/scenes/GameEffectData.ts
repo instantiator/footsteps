@@ -1,4 +1,4 @@
-import type { GameActionBase, GameTime } from "./GameSceneData";
+import type { GameActionBase, GameExpressionSource, GameTime } from "./GameSceneData";
 
 /**
  * How long an effect runs: milliseconds (a number, or an expression worked out as the effect starts), or
@@ -82,17 +82,54 @@ export interface GameItemMoveEffect extends GameItemEffectBase {
   end: GameEffectPosition;
 }
 
+/** Places on the floor that floor values can name: its edges, the scene's walls, and the horizon. */
+export const GAME_FLOOR_KEYWORDS = {
+  /** Across: the floor's left and right edges, and the side walls. */
+  x: ["left", "right", "left-wall", "right-wall"],
+  /** Into the scene: the floor's back and front edges, the rear wall, and the horizon. */
+  y: ["back", "front", "rear-wall", "horizon"],
+  /** Up: none; give heights as numbers or expressions over `scale`. */
+  z: [],
+} as const;
+
+/** A named place on the floor; see {@link GAME_FLOOR_KEYWORDS} for which axis each belongs to. */
+export type GameFloorKeyword = (typeof GAME_FLOOR_KEYWORDS)["x" | "y"][number];
+
+/** An amount from the item's own value, or from a named place. */
+export interface GameFloorOffset {
+  /** The place to measure from. Defaults to where the item is. */
+  from?: GameFloorKeyword;
+  /** How far, in floor units: a number, or an expression. */
+  by: number | GameExpressionSource;
+}
+
 /**
- * Slides elements along the floor in 2.5D, towards or away from the camera, at a steady speed: moves their
- * `data-floor-y`, and that of every floor item in them, so they grow, shrink and sort by depth as they go, and players
- * reach them where they are drawn. It always runs (even for players who prefer reduced motion), as it is how an item
- * moves, not a flourish, and it needs a `durationMs` that ends.
+ * One coordinate in a 2.5D scene, in floor units: a number, a {@link GameFloorKeyword}, an expression (which can read
+ * `scale`, eg. `scale.chest`), or an offset. See floor values in `docs/special-effects.md`.
  */
-export interface GameItemSlideEffect extends Omit<GameItemEffectBase, "cycleMs" | "easing"> {
+export type GameFloorValue = number | GameExpressionSource | GameFloorOffset;
+
+/** Where a floor item goes, on any of its axes: across (x), into the scene (y), and up from the floor (z). */
+export interface GameFloorPlace {
+  /** `data-floor-x`: 0–100 from the floor's left. */
+  x?: GameFloorValue;
+  /** `data-floor-y`: 0 at the floor's back, 100 at its front; negative towards the horizon. */
+  y?: GameFloorValue;
+  /** `data-floor-height`: how high above the floor. */
+  z?: GameFloorValue;
+}
+
+/**
+ * Slides elements through a 2.5D scene: moves their floor attributes, and those of every floor item in them, so they
+ * grow, shrink and sort by depth as they go, and players reach them where they are drawn. It always runs (even for
+ * players who prefer reduced motion), as it is how an item moves, not a flourish, and it needs a `durationMs` that
+ * ends.
+ */
+export interface GameItemSlideEffect extends Omit<GameItemEffectBase, "cycleMs"> {
   /** Which effect this is. */
   effect: "item-slide";
-  /** The floor depth (`data-floor-y`) the element ends at. Floor items in it keep their distance from it. */
-  to: number;
+  /** Where the element ends, on one or more axes. Floor items in it keep their distance from it. */
+  to: GameFloorPlace;
 }
 
 /** One step of a highlight. */
