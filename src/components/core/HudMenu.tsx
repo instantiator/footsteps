@@ -9,7 +9,7 @@ import { useGameState } from "../../providers/GameStateHook";
 import { canReset, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
 import { usePhotosensitive } from "./Photosensitivity";
 import { PlayTestContext, type PlayTest } from "./PlayTestContext";
-import { confirmed, hudControlStyle } from "./HudStyles";
+import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
 
 /** One group of the menu's controls, boxed as in the mock-up. */
 const panelStyle = {
@@ -110,7 +110,7 @@ function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
     <Panel label="Scenes">
       <select
         aria-label="Pick a scene"
-        style={hudControlStyle}
+        style={hudSelectStyle}
         value={picked ? index : ""}
         disabled={!picked}
         onChange={(event) => setChosen(Number(event.target.value))}

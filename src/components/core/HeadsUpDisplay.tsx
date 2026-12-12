@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { useRecorder } from "../../debug/RecorderContext";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
 import HudMenu, { type KeywordEntry } from "./HudMenu";
+import { usePopout } from "./HudPopout";
 import { confirmed, hudControlStyle } from "./HudStyles";
 import { closeStep } from "./logic/HudNavigation";
 
@@ -21,6 +23,24 @@ interface HeadsUpDisplayProps {
   /** Takes a keyword typed in the menu; no keyword entry without it. */
   onKeyword?: (keyword: string) => void;
 }
+
+/** Corners pointing out, to go full screen, or in, to come back from it. */
+const FullscreenIcon = ({ exit }: { exit: boolean }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width="0.8em"
+    height="0.8em"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d={exit ? "M6 1v5H1M10 1v5h5M15 10h-5v5M1 10h5v5" : "M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"} />
+  </svg>
+);
+
+/** The menu's panels in the pop-out window, filling it. */
+const popoutMenuStyle = { display: "flex", flexDirection: "column", gap: 8, padding: 10, color: "#111" } as const;
 
 /** The keyword as it is typed: dark letters with a light glow, centred near the top, over the game. */
 const typingStyle = {
@@ -145,16 +165,71 @@ function RecordButtons() {
   );
 }
 
+/** Props for {@link MenuBar}. */
+interface MenuBarProps extends HeadsUpDisplayProps {
+  /** The keyword entry, which the menu shows wherever it is. */
+  keyword: KeywordEntry | undefined;
+}
+
 /**
- * The HUD: the menu toggle top left, opening the menu below it; and top right, recording while debugging, the
- * fullscreen toggle, and Close, which steps back from the challenge, stage or game showing after asking.
+ * The menu toggle, opening the menu below it, and the pop-out, which moves the menu to a window of its own; the
+ * buttons hide while it's popped out, and come back when that window closes.
+ */
+function MenuBar({ keyword, ...props }: MenuBarProps) {
+  const { gameData } = useGameData();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const popout = usePopout(`${gameData.title}: menu`);
+  return (
+    <>
+      {popout.root &&
+        createPortal(
+          <div style={popoutMenuStyle}>
+            <HudMenu {...props} keyword={keyword} onDone={() => {}} />
+          </div>,
+          popout.root,
+        )}
+      {/* Hidden, not removed, while the menu is popped out, so the HUD layer can still measure it */}
+      <div id="hud-left" style={{ ...barStyle, left: 10, display: popout.root ? "none" : "flex" }}>
+        <button
+          style={iconStyle}
+          aria-label="Menu"
+          title={menuOpen ? "Close the menu" : "Open the menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="hud-menu"
+        >
+          ☰
+        </button>
+        <button
+          style={iconStyle}
+          aria-label="Pop out"
+          title="Open the menu in a window of its own, eg. on a second screen"
+          onClick={() => {
+            setMenuOpen(false);
+            popout.open();
+          }}
+        >
+          ⧉
+        </button>
+        {menuOpen && !popout.root && (
+          <div id="hud-menu" style={menuStyle}>
+            <HudMenu {...props} keyword={keyword} onDone={() => setMenuOpen(false)} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The HUD: the menu bar top left; top right, recording while debugging, the fullscreen toggle, and Close, which
+ * steps back from the challenge, stage or game showing after asking; and the keyword as it's typed, over the game.
  */
 export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
   const { isFullscreen, toggle: toggleFullscreen, isFallback } = useFullscreen();
   const { gameState, setGameState } = useGameState();
   const { gameId } = useGameData();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
   const keyword = useKeywordEntry(props.onKeyword);
   const close = () => {
     const { question, next } = closeStep(gameState);
@@ -169,22 +244,7 @@ export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
           {keyword.text}
         </output>
       )}
-      <div id="hud-left" style={{ ...barStyle, left: 10 }}>
-        <button
-          style={iconStyle}
-          aria-label="Menu"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-controls="hud-menu"
-        >
-          ☰
-        </button>
-        {menuOpen && (
-          <div id="hud-menu" style={menuStyle}>
-            <HudMenu {...props} keyword={keyword} onDone={() => setMenuOpen(false)} />
-          </div>
-        )}
-      </div>
+      <MenuBar {...props} keyword={keyword} />
       <div id="hud-right" style={{ ...barStyle, right: 10 }}>
         {props.debug && <RecordButtons />}
         <button
@@ -192,11 +252,16 @@ export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
           aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
           onClick={toggleFullscreen}
           aria-pressed={isFullscreen}
-          title={isFallback ? FILL_VIEWPORT_HINT : undefined}
+          title={isFallback ? FILL_VIEWPORT_HINT : isFullscreen ? "Exit full screen" : "Full screen"}
         >
-          ⛶
+          <FullscreenIcon exit={isFullscreen} />
         </button>
-        <button style={iconStyle} aria-label="Close" onClick={close}>
+        <button
+          style={iconStyle}
+          aria-label="Close"
+          title={closeStep(gameState).question.replace("?", "")}
+          onClick={close}
+        >
           ✕
         </button>
       </div>

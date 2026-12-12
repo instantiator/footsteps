@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { loadCameraChoice, saveCameraChoice } from "../camera/CameraChoice";
 import { listCameras } from "../landing/useCameraPicker";
 import { useGameData } from "../../providers/GameDataHook";
-import { confirmed, hudControlStyle } from "./HudStyles";
+import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
 
 /**
  * The camera to play with, and Recalibrate. Select saves the camera chosen and reloads the game, which keeps its
@@ -37,7 +37,7 @@ export default function HudCameraPanel() {
     <>
       <select
         aria-label="Selected camera"
-        style={hudControlStyle}
+        style={hudSelectStyle}
         value={deviceId}
         onChange={(event) => setDeviceId(event.target.value)}
       >

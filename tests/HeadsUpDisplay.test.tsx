@@ -142,6 +142,14 @@ describe("HeadsUpDisplay", () => {
     expect(screen.getByTestId("route")).toHaveTextContent("/game/hud-game");
   });
 
+  it("gives every icon button a tooltip saying what it does", () => {
+    render(<Harness initial={stageState} />);
+    const icons = [...document.querySelectorAll("#hud-left > button, #hud-right > button")];
+    expect(icons.length).toBeGreaterThanOrEqual(4);
+    icons.forEach((icon) => expect(icon.getAttribute("title")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("title", "Close this stage");
+  });
+
   it("stays put when the close is cancelled", () => {
     confirming(false);
     render(<Harness initial={stageState} />);
@@ -490,5 +498,90 @@ describe("play-test settings", () => {
       motionGain: DEFAULT_APP_CONFIG.motionGain,
     });
     expect(screen.getByLabelText("Player scale")).toHaveValue(0.5);
+  });
+});
+
+describe("HeadsUpDisplay pop-out", () => {
+  /** A real window to stand in for the pop-out: an iframe's, whose `closed` the test sets and `close` records. */
+  const fakeWindow = () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const win = frame.contentWindow!;
+    const state = { closed: false };
+    Object.defineProperty(win, "closed", { configurable: true, get: () => state.closed });
+    const close = vi.spyOn(win, "close").mockImplementation(() => {
+      state.closed = true;
+    });
+    return { win, close, state };
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelectorAll("iframe").forEach((frame) => frame.remove());
+  });
+
+  it("keeps the menu in the game, and says so, when the browser blocks the window", () => {
+    vi.spyOn(window, "open").mockReturnValue(null);
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    expect(alert).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+  });
+
+  it("moves the menu to the window once it opens, hiding the buttons until it closes", () => {
+    const { win } = fakeWindow();
+    vi.spyOn(window, "open").mockReturnValue(win);
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+
+    const popped = within(win.document.body);
+    expect(popped.getByRole("combobox", { name: "Pick a scene" })).toBeInTheDocument();
+    expect(win.document.title).toBe("Simple Game: menu");
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Pick a scene" })).toBeNull();
+
+    act(() => win.dispatchEvent(new Event("pagehide")));
+    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    expect(popped.queryByRole("combobox", { name: "Pick a scene" })).toBeNull();
+  });
+
+  it("brings the buttons back once the window is found closed", () => {
+    vi.useFakeTimers();
+    try {
+      const { win, state } = fakeWindow();
+      vi.spyOn(window, "open").mockReturnValue(win);
+      render(<Harness initial={titleState} />);
+      fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+      state.closed = true;
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drives the game from the window, asking there", () => {
+    const { win } = fakeWindow();
+    const asked = vi.spyOn(win, "confirm").mockReturnValue(true);
+    vi.spyOn(win.document, "hasFocus").mockReturnValue(true);
+    vi.spyOn(window, "open").mockReturnValue(win);
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    const popped = within(win.document.body);
+    const select = popped.getByRole("combobox", { name: "Pick a scene" });
+    const option = within(select).getByRole<HTMLOptionElement>("option", { name: "Stage: 1" });
+    fireEvent.change(select, { target: { value: option.value } });
+    fireEvent.click(popped.getByRole("button", { name: "Go to scene" }));
+    expect(asked).toHaveBeenCalledWith("Go to Stage: 1?");
+    expect(current().stageId).toBe("stage-1");
+  });
+
+  it("closes the window with the game", () => {
+    const { win, close } = fakeWindow();
+    vi.spyOn(window, "open").mockReturnValue(win);
+    const { unmount } = render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    unmount();
+    expect(close).toHaveBeenCalled();
   });
 });

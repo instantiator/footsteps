@@ -196,7 +196,8 @@ export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword
       const bar = right.getBoundingClientRect();
       parent.style.setProperty("--hud-height", `${bar.bottom - box.top}px`);
       parent.style.setProperty("--hud-width", `${box.right - bar.left}px`);
-      parent.style.setProperty("--hud-left", `${left.getBoundingClientRect().right - box.left}px`);
+      // A hidden bar (the menu popped out) has an empty box at the page's corner, so takes no room
+      parent.style.setProperty("--hud-left", `${Math.max(0, left.getBoundingClientRect().right - box.left)}px`);
     };
     const resizes = new ResizeObserver(measure);
     resizes.observe(left);
