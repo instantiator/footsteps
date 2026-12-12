@@ -244,6 +244,22 @@ describe("HeadsUpDisplay scenes", () => {
     expect(JSON.parse(screen.getByTestId("stages").textContent!)[0][0]).toBe(false);
   });
 
+  it("offers no camera in a game that doesn't use one", () => {
+    render(<Harness initial={titleState} />);
+    openMenu();
+    expect(screen.queryByRole("group", { name: "Camera" })).toBeNull();
+  });
+
+  it("offers the camera in a game that uses one", () => {
+    const cameraGame = {
+      ...simpleGameData,
+      modules: { ...simpleGameData.modules, avatar: { mode: "camera" as const } },
+    };
+    render(<Harness initial={createBlankGameState(cameraGame)} />);
+    openMenu();
+    expect(screen.getByRole("group", { name: "Camera" })).toBeInTheDocument();
+  });
+
   it("returns to the catalogue or the landing page, after asking", () => {
     confirming();
     render(<Harness initial={titleState} />);

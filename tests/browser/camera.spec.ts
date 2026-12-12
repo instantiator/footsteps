@@ -322,3 +322,16 @@ test("brings an overview scene's dialog in front of the players while it shows",
   const zIndex = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).zIndex);
   expect(Number(await zIndex("#overview-foreground-container"))).toBeGreaterThan(Number(await zIndex(".depthStack")));
 });
+
+test("switches camera from the HUD by saving the choice and reloading the game where it was", async ({ page }) => {
+  await openCameraGame(page);
+  await clickTitle(page);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("combobox", { name: "Selected camera" })).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
+  const reloaded = page.waitForEvent("load");
+  await page.getByRole("button", { name: "Select" }).click();
+  await reloaded;
+  await expect(page).toHaveURL(/\/play$/);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+});

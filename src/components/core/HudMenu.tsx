@@ -1,7 +1,10 @@
 import { useContext, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
+import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
+import HudCameraPanel from "./HudCameraPanel";
+import { gameCameraRequirement } from "./logic/GamePermissionUtils";
 import { useGameState } from "../../providers/GameStateHook";
 import { canReset, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
 import { usePhotosensitive } from "./Photosensitivity";
@@ -242,17 +245,24 @@ function LeavePanel() {
 }
 
 /**
- * The menu's panels, top to bottom: a keyword to answer with, the scenes to go to or reset, the switches, the play-test factors, Reset settings
+ * The menu's panels, top to bottom: a keyword to answer with, the scenes to go to or reset, the switches, the play-test factors, the camera (in a game that uses one), Reset settings
  * (play-test settings and debug, back to what the game started with), and the ways out of the game.
  */
 export default function HudMenu({ debug, onToggleDebug, onDone, keyword }: HudMenuProps) {
   const playTest = useContext(PlayTestContext);
+  const { gameData } = useGameData();
+  const camera = !useAppConfig().noCamera && gameCameraRequirement(gameData) !== false;
   return (
     <>
       {keyword && <KeywordPanel {...keyword} />}
       <ScenePanel onDone={onDone} />
       <SwitchesPanel debug={debug} onToggleDebug={onToggleDebug} />
       {playTest && <FactorsPanel playTest={playTest} />}
+      {camera && (
+        <Panel label="Camera">
+          <HudCameraPanel />
+        </Panel>
+      )}
       {playTest && (
         <button style={hudControlStyle} onClick={() => confirmed("Reset the settings?") && playTest.reset()}>
           Reset settings
