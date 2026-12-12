@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { enterStage } from "../src/components/core/logic/GameClickUtils";
 import { completeChallenge } from "../src/components/core/logic/GameStateUtils";
-import { goTo, goToOptions, resetOptions, resetTo } from "../src/components/core/logic/HudNavigation";
+import {
+  answerShown,
+  canReset,
+  closeStep,
+  goTo,
+  resetTo,
+  sceneOptions,
+} from "../src/components/core/logic/HudNavigation";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import { challenge, game, stage } from "./data/GameBuilders";
 
@@ -13,41 +20,35 @@ const data = game(
 const blank = () => createBlankGameState(data);
 
 /** The labels and whether each can be picked, as `label` or `(label)` for a disabled one. */
-const labels = (state: GameState) => goToOptions(state).map(({ label, disabled }) => (disabled ? `(${label})` : label));
+const labels = (state: GameState) =>
+  sceneOptions(state).map(({ label, disabled }) => (disabled ? `(${label})` : label));
 
-describe("goToOptions", () => {
-  it("lists the catalogue, the game, its overviews, then each stage followed by its challenges, indented", () => {
+describe("sceneOptions", () => {
+  it("lists the game's overviews, then each stage followed by its challenges, indented", () => {
     expect(labels(blank())).toEqual([
-      "Catalogue (all games)",
-      "Game: Test Game",
       "Title: Test Game",
       "Overview: Test Game",
       "Stage: 1",
-      "    Challenge: 1.1",
-      "    Challenge: 1.2",
+      "    Challenge: 1.1",
+      "    Challenge: 1.2",
       "(🔒 Stage: 2)",
-      "(    🔒 Challenge: 2.1)",
+      "(    🔒 Challenge: 2.1)",
       "(🔒 Stage: 3)",
-      "(    🔒 Challenge: 3.1)",
+      "(    🔒 Challenge: 3.1)",
     ]);
   });
 
-  it("marks completed stages and challenges, and makes them unpickable", () => {
+  it("marks completed stages and challenges, which can still be picked to reset them", () => {
     const solved = completeChallenge(enterStage(blank(), "one")!, "one", "a");
-    expect(labels(solved).slice(4, 7)).toEqual(["Stage: 1", "(    ✓ Challenge: 1.1)", "    Challenge: 1.2"]);
+    expect(labels(solved).slice(2, 5)).toEqual(["Stage: 1", "    ✓ Challenge: 1.1", "    Challenge: 1.2"]);
     const done = completeChallenge(solved, "one", "b");
-    expect(labels(done)[4]).toBe("(✓ Stage: 1)");
-    expect(labels(done)[7]).toBe("Stage: 2");
+    expect(labels(done)[2]).toBe("✓ Stage: 1");
+    expect(labels(done)[5]).toBe("Stage: 2");
   });
 
   it("leaves out the overviews a game doesn't have", () => {
     const state = createBlankGameState(game(["game-overview-stages"], [stage("one", [challenge("a")])]));
-    expect(labels(state).slice(0, 4)).toEqual([
-      "Catalogue (all games)",
-      "Game: Test Game",
-      "Overview: Test Game",
-      "Stage: 1",
-    ]);
+    expect(labels(state)).toEqual(["Overview: Test Game", "Stage: 1", "    Challenge: 1.1"]);
   });
 });
 
@@ -67,26 +68,76 @@ describe("goTo", () => {
     expect(focused.session.focusedChallenge).toEqual({ stageId: "one", challengeId: "b" });
   });
 
-  it("can't reach a locked stage, or anywhere outside the game", () => {
+  it("can't reach a locked stage, or a solved challenge", () => {
     expect(goTo(blank(), { kind: "stage", stageId: "two" })).toBeUndefined();
-    expect(goTo(blank(), { kind: "catalogue" })).toBeUndefined();
+    const solved = completeChallenge(blank(), "one", "a");
+    expect(goTo(solved, { kind: "challenge", stageId: "one", challengeId: "a" })).toBeUndefined();
   });
 });
 
-describe("resetOptions and resetTo", () => {
-  it("lists each solved challenge, and makes it playable again", () => {
-    const solved = completeChallenge(enterStage(blank(), "one")!, "one", "a");
-    const options = resetOptions(solved);
-    expect(options.map(({ label }) => label)).toEqual(["✓ Challenge: 1.1"]);
+describe("canReset and resetTo", () => {
+  const a = { kind: "challenge", stageId: "one", challengeId: "a" } as const;
+  const one = { kind: "stage", stageId: "one" } as const;
 
-    const reset = resetTo(solved, options[0].target);
+  it("resets a solved challenge, and nothing before it is solved", () => {
+    expect(canReset(blank(), a)).toBe(false);
+    expect(canReset(blank(), one)).toBe(false);
+    const solved = completeChallenge(enterStage(blank(), "one")!, "one", "a");
+    expect(canReset(solved, a)).toBe(true);
+    const reset = resetTo(solved, a);
     expect(reset.stages[0].challengeStates[0].succeeded).toBe(false);
-    expect(reset.stages[0].completion).toBe("ready");
-    expect(resetOptions(reset)).toEqual([]);
-    expect(labels(reset)[5]).toBe("    Challenge: 1.1");
+    expect(canReset(reset, a)).toBe(false);
   });
 
-  it("lists nothing before anything is solved", () => {
-    expect(resetOptions(blank())).toEqual([]);
+  it("resets every solved challenge in a stage, but not the overviews", () => {
+    const done = completeChallenge(completeChallenge(blank(), "one", "a"), "one", "b");
+    expect(canReset(done, one)).toBe(true);
+    expect(canReset(done, { kind: "overview" })).toBe(false);
+    const reset = resetTo(done, one);
+    expect(reset.stages[0].challengeStates.map(({ succeeded }) => succeeded)).toEqual([false, false]);
+    expect(reset.stages[0].completion).toBe("ready");
+  });
+});
+
+describe("answerShown", () => {
+  /** A game whose second challenge takes another answer. */
+  const answered = game(
+    ["game-overview-stages"],
+    [stage("one", [challenge("a"), { ...challenge("b"), solution: { answers: ["OTHER"] } }])],
+  );
+
+  it("answers the challenge on screen, solving it when the keyword is right", () => {
+    const open = enterStage(createBlankGameState(answered), "one")!;
+    expect(answerShown(open, "nope")).toBe(open);
+    expect(answerShown(open, "OTHER")).toBe(open);
+    const solved = answerShown(open, "ANSWER");
+    expect(solved.stages[0].challengeStates.map(({ succeeded }) => succeeded)).toEqual([true, false]);
+  });
+
+  it("answers nothing with no stage open", () => {
+    const state = createBlankGameState(answered);
+    expect(answerShown(state, "A")).toBe(state);
+  });
+});
+
+describe("closeStep", () => {
+  it("closes a challenge picked in a stage of several back to its stage", () => {
+    const focused = goTo(blank(), { kind: "challenge", stageId: "one", challengeId: "b" })!;
+    const step = closeStep(focused);
+    expect(step.question).toBe("Close this challenge?");
+    expect(step.next!.current.stageId).toBe("one");
+    expect(step.next!.session.focusedChallenge).toBeNull();
+  });
+
+  it("closes a stage, or a challenge alone in its stage, back to the overview", () => {
+    const open = enterStage(blank(), "one")!;
+    expect(closeStep(open)).toMatchObject({ question: "Close this stage?", next: { current: { stageId: null } } });
+    const lone = createBlankGameState(game(["game-overview-stages"], [stage("one", [challenge("a")])]));
+    const focused = goTo(lone, { kind: "challenge", stageId: "one", challengeId: "a" })!;
+    expect(closeStep(focused)).toMatchObject({ question: "Close this stage?", next: { current: { stageId: null } } });
+  });
+
+  it("leaves the overview for the game's landing page", () => {
+    expect(closeStep(blank())).toEqual({ question: "Close this game?" });
   });
 });

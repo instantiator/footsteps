@@ -158,5 +158,5 @@ test("keeps the reduce flashing setting across a reload", async ({ page }) => {
 
   await page.getByRole("button", { name: "New game" }).click();
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("button", { name: "Reduce flashing: on" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("checkbox", { name: "Reduce flashing" })).toBeChecked();
 });

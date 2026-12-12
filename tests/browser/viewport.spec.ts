@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { clickTitle } from "./fixtures/titleClick";
+import { expectStageOpen } from "./fixtures/hudClose";
 import { openCameraGame } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { patchGame } from "./fixtures/patchRepository";
@@ -101,5 +102,5 @@ test("fits a 2.5D scene's box to the floor, cropping the camera, and its element
 
   // The stage links float, so a plain click never sees them as stable
   await firstStage.click({ force: true });
-  await expect(page.getByRole("button", { name: "Close challenge" })).toBeVisible();
+  await expectStageOpen(page);
 });

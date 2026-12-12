@@ -80,6 +80,8 @@ interface GameLayersLayoutProps {
   debug?: boolean;
   /** Switches the debug aids on or off, from the HUD. */
   onToggleDebug?: () => void;
+  /** Takes a keyword typed in the HUD, as an answer and a QR code read; no keyword entry without it. */
+  onKeyword?: (keyword: string) => void;
   /** The rules the camera can fire, for the scenes shown now. */
   cameraRules?: CameraRuleTarget[];
   /** Called when a player interacts with an element a camera rule watches. */
@@ -628,7 +630,7 @@ export default function GameLayersLayout({
         {...input}
       />
       {scene.loading && <LoadingBar progress={loading?.progress} />}
-      <HudLayerWrapper zIndex={10} debug={debug} onToggleDebug={onToggleDebug} />
+      <HudLayerWrapper zIndex={10} debug={debug} onToggleDebug={onToggleDebug} onKeyword={rules.onKeyword} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { clickTitle } from "./fixtures/titleClick";
+import { expectStageOpen } from "./fixtures/hudClose";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 import { installReactCommitCounter } from "./fixtures/reactCommits";
@@ -44,10 +45,10 @@ const hudAndPreview = (page: Page) =>
   page.evaluate(() => {
     const bottom = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().bottom ?? 0;
     const top = document.querySelector("#character-camera-layer")!.getBoundingClientRect().top;
-    return { hudBottom: Math.max(bottom("#hud-layer-container"), bottom("#hud-menu")), previewTop: top };
+    return { hudBottom: bottom("#hud-right"), previewTop: top };
   });
 
-test("keeps the preview below the HUD, and below its menu while that's open", async ({ page }) => {
+test("keeps the preview below the HUD's top-right bar, and its menu clear of it on the left", async ({ page }) => {
   await openCameraGame(page);
   await expect(preview(page)).toBeVisible();
 
@@ -59,12 +60,8 @@ test("keeps the preview below the HUD, and below its menu while that's open", as
     .toBe(true);
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.locator("#hud-menu")).toBeVisible();
-  await expect
-    .poll(async () => {
-      const at = await hudAndPreview(page);
-      return at.previewTop > at.hudBottom;
-    })
-    .toBe(true);
+  const menuRight = await page.locator("#hud-menu").evaluate((menu) => menu.getBoundingClientRect().right);
+  expect(menuRight).toBeLessThan(await preview(page).evaluate((element) => element.getBoundingClientRect().left));
 });
 
 test("keeps the silhouette loop running when debug changes the mask type", async ({ page }) => {
@@ -79,7 +76,7 @@ test("keeps the silhouette loop running when debug changes the mask type", async
 
   // Switch the debug aids on from the HUD, as a developer would while the camera runs
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Debug on" }).click();
+  await page.getByRole("checkbox", { name: "Debug mode" }).click();
 
   await expect(page.locator("#debug-overlay-container")).toBeVisible();
   await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(before);
@@ -112,7 +109,8 @@ test("stops the camera on a camera-off scene, and reacquires it on return", asyn
   await expect(page.locator("#character-canvas-container")).toHaveCount(0);
   await expect.poll(() => trackState(page, 0), { timeout: MODEL_TIMEOUT }).toBe("ended");
 
-  await page.getByRole("button", { name: "Close challenge" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Close" }).click();
 
   await expect(characterLayer(page)).toBeAttached();
   await expect.poll(() => streamCount(page), { timeout: MODEL_TIMEOUT }).toBe(2);
@@ -212,7 +210,7 @@ test("plays on by clicks when the camera is busy", async ({ page }) => {
   await expect(page.locator("#character-camera-layer")).toHaveCount(0);
   await stageLink.click({ force: true });
 
-  await expect(page.getByRole("button", { name: "Close challenge" })).toBeVisible();
+  await expectStageOpen(page);
 });
 
 /** How many of the silhouette canvas's pixels are partly see-through, as feathered edges are. */
