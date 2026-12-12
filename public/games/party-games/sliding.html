@@ -5,16 +5,18 @@
   <span class="sliding-symbol sliding-heart">♥&#xFE0E;</span>
   <span class="sliding-symbol sliding-sun">☀&#xFE0E;</span>
   <div class="rings-floor" data-floor-area="0 0 100 100"></div>
-  <!-- Four rails run from the front of the floor back to the horizon, fading as they go -->
-  {{#each data.rails}}<div class="sliding-rail" data-floor-area="{{this.left}} -1000 {{this.right}} 115"></div>{{/each}}
+  <!-- Four rails run from the front of the floor back to where shapes appear, fading as they go -->
+  {{#each data.rails}}<div class="sliding-rail" data-floor-area="{{this.left}} {{@root.data.startY}} {{this.right}} 115"></div>{{/each}}
   <div class="rings-start" data-floor-area="0 80 20 100">Start</div>
   <div id="slide-lane"></div>
-  <!-- Each shape is a fresh copy, far down its rail, with a shadow on the floor beneath it; item-slide carries both to
-       the front together. Their ids come from a counter, so a hit names this copy's shape -->
+  <!-- Each shape is a fresh copy at the far end of its rail, waist high (below the camera, so it shows below the horizon),
+       with a shadow on the floor beneath it; item-slide carries both to the front together. Each is reachable within
+       data.reach of its depth: wide enough that a moving shape is in reach for several camera frames. Their ids come
+       from a counter, so a hit names this copy's shape -->
   <template id="slide-item">
     <div id="slide-{{state.n}}" class="slide">
       <div id="slide-shadow-{{state.n}}" class="slide-shadow" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-thickness="{{data.reach}}"></div>
-      <div id="slide-shape-{{state.n}}" class="slide-shape slide-shape-{{state.shape}}" style="--hue: {{state.hue}}" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-height="{{scale.chest}}" data-floor-thickness="{{data.reach}}"></div>
+      <div id="slide-shape-{{state.n}}" class="slide-shape slide-shape-{{state.shape}}" style="--hue: {{state.hue}}" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-height="{{scale.waist}}" data-floor-thickness="{{data.reach}}"></div>
     </div>
   </template>
   <p class="rings-scroll">Hit {{state.score}} {{#if state.one}}shape{{else}}shapes{{/if}}</p>

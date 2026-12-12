@@ -228,8 +228,8 @@ Nanny's Magic Trifle's stepping stones cross a river that runs across the screen
 beyond, and the sky behind. Its title has a blurred copy of its picture as a screen background. The demo's "Walk
 around" stage has a tiled floor (with a spring in it), low walls, hills across the screen, and the sky. Its "Avoid the
 pits" and "Bridge across lava" stages lay their pits and bridge sections on the floor. Party games' "Ring
-collection" floats rings above theirs, and its "Sliding things hero" slides shapes down rails from the horizon with
-`item-slide`, removing each once it passes the front with an `outOfBounds` rule.
+collection" floats rings above theirs, and its "Sliding things hero" slides waist-high shapes down rails towards the
+player with `item-slide`, removing each once it passes the front with an `outOfBounds` rule.
 
 **`avatar`** is what stands in for the player:
 

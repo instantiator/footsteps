@@ -2562,10 +2562,10 @@
                           "right": 88.5
                         }
                       ],
-                      "startY": -300,
-                      "reach": 12,
+                      "startY": -150,
+                      "reach": 30,
                       "baseMs": 5000,
-                      "minMs": 2000,
+                      "minMs": 2500,
                       "speedUp": 50,
                       "baseGapMs": 1500,
                       "minGapMs": 600,
