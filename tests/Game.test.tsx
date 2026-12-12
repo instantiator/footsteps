@@ -548,6 +548,33 @@ describe("Game sounds and reward", () => {
       expect(document.getElementById("a")).toHaveAttribute("data-floor-y", "50");
     });
 
+    it("fires an outOfBounds rule once, for the element, as a slide takes it past the area's front", async () => {
+      const data = withEffects([{ effect: "item-slide", target: "#a", to: { y: 120 }, durationMs: 100 }]);
+      data.scenes[0].component.rules!.push({
+        on: { outOfBounds: { front: "data.edge" }, target: ".item" },
+        do: [{ set: { out: "event.id", times: "state.times + 1" } }],
+      });
+      Object.assign(data.scenes[0].component, { data: { edge: 100 }, initialState: { times: 0 } });
+      data.scenes[0].component.foregroundTemplate = {
+        sourceType: "embedded",
+        content: '<p id="a" class="item" data-floor-y="0"></p><p id="b" class="item" data-floor-y="50"></p>',
+      };
+      function Out() {
+        const { gameState } = useGameState();
+        const { out, times } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
+        return <output data-testid="out">{`${String(out)} ${String(times)}`}</output>;
+      }
+      render(
+        <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
+          <Game />
+          <Out />
+        </GameProviders>,
+      );
+      await vi.waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("a 1"));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByTestId("out")).toHaveTextContent("a 1");
+    });
+
     describe("named, so rules follow their end", () => {
       /** The stages overview's state, as the rules following the sound and reward set it. */
       function Ended() {

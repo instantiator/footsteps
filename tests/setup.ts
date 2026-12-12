@@ -3,6 +3,27 @@ import { beforeAll, beforeEach, afterEach, afterAll } from "vitest";
 import { server } from "./mocks/server";
 import { setReducedMotion } from "./helpers/motion";
 
+/** A probed easing's effect in jsdom, which has no Web Animations timing: its progress is linear. */
+class LinearKeyframeEffect {
+  time = 0;
+  getComputedTiming = () => ({ progress: this.time / 1000 });
+}
+
+/** An animation that only moves its effect's time, for easings probed in jsdom. */
+class TimeOnlyAnimation {
+  effect: LinearKeyframeEffect;
+  constructor(effect: LinearKeyframeEffect) {
+    this.effect = effect;
+  }
+  set currentTime(ms: number) {
+    this.effect.time = ms;
+  }
+}
+
+if (!("KeyframeEffect" in globalThis)) {
+  Object.assign(globalThis, { KeyframeEffect: LinearKeyframeEffect, Animation: TimeOnlyAnimation });
+}
+
 beforeAll(() => server.listen());
 beforeEach(() => {
   setReducedMotion(true);

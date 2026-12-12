@@ -27,6 +27,7 @@ import {
   slideSources,
   unfireableRuleProblem,
 } from "./GameEffectCompile";
+import { boundsSources } from "../layout/FloorValues";
 import { avatarOver, declaredChoice } from "./AvatarModeUtils";
 import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } from "./GameRuleUtils";
 import { renamedKeyProblems } from "./RenamedKeys";
@@ -216,7 +217,7 @@ const triggerSources = (trigger: GameTrigger, where: string): [string, string][]
   checkTrigger(trigger, where);
   if ("target" in trigger) {
     if (isDefined(trigger.target)) checkSelector(trigger.target, `${where}.target`);
-    return [];
+    return "outOfBounds" in trigger ? boundsSources(trigger.outOfBounds, `${where}.outOfBounds`) : [];
   }
   if ("when" in trigger) return whenSources(trigger, where);
   const duration = "every" in trigger ? trigger.every : "after" in trigger ? trigger.after : undefined;

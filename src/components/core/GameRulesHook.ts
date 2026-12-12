@@ -404,7 +404,7 @@ export function useGameRules(debug = false): GameRules {
   useWhenRules(env, gameState, setGameState, fire);
   useDelayedActions(env, gameState, setGameState);
   useSceneVideos(debug, { setGameState, stateRef, fire });
-  const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd });
+  const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd, env });
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
   const onSceneEvent = useCallback(

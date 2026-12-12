@@ -1,4 +1,5 @@
 /** What makes a scene's rules fire: interactions, animations, effects, expressions, time, named events, videos and QR codes. */
+import type { GameFloorValue } from "./GameEffectData";
 import type { GameQrTrigger } from "./GameQrData";
 import type { GameExpressionSource, GameInteraction } from "./GameSceneData";
 import type { GameVideoPassesTrigger } from "./GameVideoData";
@@ -116,6 +117,33 @@ export interface GameRaisedTrigger {
   raised: string;
 }
 
+/** An area of a 2.5D scene, side by side; a side left out is unbounded. See floor values in `docs/special-effects.md`. */
+export interface GameFloorBounds {
+  /** The least x (across). */
+  left?: GameFloorValue;
+  /** The most x. */
+  right?: GameFloorValue;
+  /** The least y (furthest back). */
+  rear?: GameFloorValue;
+  /** The most y (nearest the front). */
+  front?: GameFloorValue;
+  /** The most height (`data-floor-height`). */
+  top?: GameFloorValue;
+  /** The least height. */
+  bottom?: GameFloorValue;
+}
+
+/**
+ * A 2.5D item going outside an area: fires once for each element, the first frame it is outside, with `event` as that
+ * element. Each axis is measured on the element, or on its first floor item with a value on that axis.
+ */
+export interface GameOutOfBoundsTrigger {
+  /** The area. */
+  outOfBounds: GameFloorBounds;
+  /** CSS selector for the elements to watch, eg. `.slide`. */
+  target: string;
+}
+
 /** What makes a rule fire. */
 export type GameTrigger =
   | GameInteractTrigger
@@ -129,5 +157,6 @@ export type GameTrigger =
   | GameActionStartTrigger
   | GameActionEndTrigger
   | GameRaisedTrigger
+  | GameOutOfBoundsTrigger
   | GameVideoPassesTrigger
   | GameQrTrigger;

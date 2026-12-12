@@ -20,7 +20,7 @@ import type { SceneScope, GameState, QueuedVisualEffect } from "../../../entitie
 import { useQueueDrain } from "../QueueDrainHook";
 import { targetsPlayers } from "../logic/GameEffectCompile";
 import type { EndedWith } from "../logic/ActionRuns";
-import type { fireRules, RuleEvent } from "../logic/GameRuleUtils";
+import type { fireRules, RuleEnvironment, RuleEvent } from "../logic/GameRuleUtils";
 import { sceneRun } from "../logic/GameStateUtils";
 import { getSceneSlots, getShownScenes } from "../logic/RenderDataUtils";
 import { sceneRoots } from "../logic/TemplateUtils";
@@ -33,6 +33,7 @@ import type { PlayerRegistry } from "../../camera/PlayerRegistry";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import { readSafeMotion } from "../Photosensitivity";
+import { useOutOfBounds } from "./OutOfBoundsHook";
 
 /** How long an effect waits for its scene's elements to appear, before saying they haven't. */
 const TARGET_WAIT_MS = 5000;
@@ -49,6 +50,8 @@ interface GameEffectsContext {
   players: PlayerRegistry;
   /** Reports that a running action has ended, with the element it ended on, if any. */
   onActionEnd: (actionId: number, ended?: EndedWith) => void;
+  /** The rules' environment, for working out the areas `outOfBounds` rules watch items move out of. */
+  env: RuleEnvironment;
 }
 
 /** The effect's target, for those that have one. */
@@ -317,8 +320,9 @@ export const startOnPlayers = (
 /** Plays the effects rules have queued, on the elements or players each one targets. */
 export function useGameEffects(
   gameState: GameState,
-  { stateRef, setGameState, fire, players, onActionEnd }: GameEffectsContext,
+  { stateRef, setGameState, fire, players, onActionEnd, env }: GameEffectsContext,
 ) {
+  useOutOfBounds(env, gameState, { stateRef, fire });
   const [{ effects, playerEffects }] = useState(() => {
     const items = new ItemEffects();
     return { effects: items, playerEffects: new PlayerEffects(items, players) };

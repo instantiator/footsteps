@@ -92,3 +92,34 @@ export const floorValueSources = (values: [FloorAxis, GameFloorValue | undefined
     if (isKeyword(value.by)) throw new Error(`${where}.by: an offset needs an amount, not a place`);
     return [[value.by, `${where}.by`]];
   });
+
+/** A side of an area. */
+export type BoundSide = "left" | "right" | "rear" | "front" | "top" | "bottom";
+
+/** The axis each side of an area bounds. */
+export const BOUND_AXES: Record<BoundSide, FloorAxis> = {
+  left: "x",
+  right: "x",
+  rear: "y",
+  front: "y",
+  top: "z",
+  bottom: "z",
+};
+
+/**
+ * The expressions in an area's sides, for compiling as the game loads.
+ * @throws naming `where` if it has no sides, a keyword on the wrong axis, or an offset with nothing to be from
+ */
+export const boundsSources = (
+  bounds: Partial<Record<BoundSide, GameFloorValue>>,
+  where: string,
+): [string, string][] => {
+  const sides = (Object.keys(BOUND_AXES) as BoundSide[]).filter((side) => bounds[side] !== undefined);
+  if (sides.length === 0) throw new Error(`${where}: an area needs at least one side`);
+  const fromNowhere = sides.find((side) => {
+    const value = bounds[side];
+    return typeof value === "object" && value.from === undefined;
+  });
+  if (fromNowhere !== undefined) throw new Error(`${where}.${fromNowhere}: an offset needs a place to be from`);
+  return floorValueSources(sides.map((side) => [BOUND_AXES[side], bounds[side], `${where}.${side}`]));
+};
