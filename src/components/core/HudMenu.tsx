@@ -13,6 +13,8 @@ import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
 
 /** One group of the menu's controls, boxed as in the mock-up. */
 const panelStyle = {
+  margin: 0,
+  minWidth: 0,
   border: "1px solid #0003",
   borderRadius: 8,
   padding: 8,
@@ -29,9 +31,9 @@ const checkStyle = { ...hudControlStyle, display: "flex", alignItems: "center", 
 
 /** A boxed group of controls. */
 const Panel = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div role="group" aria-label={label} style={panelStyle}>
+  <fieldset aria-label={label} style={panelStyle}>
     {children}
-  </div>
+  </fieldset>
 );
 
 /** Props for {@link HudMenu}. */

@@ -268,7 +268,9 @@ for (const screen of [
   });
 }
 
-test("pins the debug readouts to the screen's corner, not the enlarged camera image's", async ({ page }) => {
+test("pins the debug readouts to the screen's top, beside the HUD's menu bar, not the enlarged camera image's corner", async ({
+  page,
+}) => {
   // A floor in the middle of the picture, so its crop enlarges the image well past the screen
   const corners = {
     backLeft: { x: 0.35, y: 0.45 },
@@ -285,24 +287,31 @@ test("pins the debug readouts to the screen's corner, not the enlarged camera im
       viewport: rect("#game-viewport"),
       stats: rect("output.vision-stats"),
       people: rect("output.vision-people"),
+      menuBar: rect("#hud-left"),
     };
   });
   expect(boxes.image.left).toBeLessThan(boxes.viewport.left - 10);
   for (const readout of [boxes.stats, boxes.people]) {
-    expect(readout.left).toBeCloseTo(boxes.viewport.left, 0);
+    expect(readout.left).toBeGreaterThan(boxes.menuBar.right);
+    expect(readout.left).toBeLessThan(boxes.menuBar.right + 20);
     expect(readout.top).toBeGreaterThanOrEqual(boxes.viewport.top - 1);
     expect(readout.top).toBeLessThan(boxes.viewport.bottom);
   }
 });
 
-test("runs the frame readout along the top on one line, left of the HUD", async ({ page }) => {
+test("runs the frame readout along the top on one line, between the HUD's bars", async ({ page }) => {
   await openWalkAround(page, { query: "?debug=true" });
   const stats = page.locator("output.vision-stats");
   await expect(stats).toBeAttached({ timeout: MODEL_TIMEOUT });
-  const [readout, hud] = await Promise.all([stats.boundingBox(), page.locator("#hud-layer-container").boundingBox()]);
+  const [readout, left, right] = await Promise.all([
+    stats.boundingBox(),
+    page.locator("#hud-left").boundingBox(),
+    page.locator("#hud-right").boundingBox(),
+  ]);
   const lineHeight = await stats.evaluate((element) => parseFloat(getComputedStyle(element).lineHeight) || 20);
   expect(readout!.height).toBeLessThan(lineHeight * 1.8);
-  expect(readout!.x + readout!.width).toBeLessThanOrEqual(hud!.x + 1);
+  expect(readout!.x).toBeGreaterThanOrEqual(left!.x + left!.width);
+  expect(readout!.x + readout!.width).toBeLessThanOrEqual(right!.x + 1);
 });
 
 test("lists each person when debugging: player or spectator, where they stand, and how far off the floor", async ({
