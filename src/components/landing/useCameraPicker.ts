@@ -4,7 +4,7 @@ import { getCameraStream, stopTracks } from "../camera/CameraSupport";
 import { cameraOptionsFor, type CameraOption } from "../camera/Webcams";
 
 /** The cameras the browser lists, which it only names once the camera permission is granted. */
-const listCameras = async (): Promise<MediaDeviceInfo[]> =>
+export const listCameras = async (): Promise<MediaDeviceInfo[]> =>
   (await navigator.mediaDevices.enumerateDevices()).filter(({ kind }) => kind === "videoinput");
 
 /** The camera a stream is really using. */

@@ -1,272 +1,106 @@
-import { useContext, useState } from "react";
-import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
-import { PlayTestContext, type PlayTest, type PlayTestSettings } from "./PlayTestContext";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
+import { useRecorder } from "../../debug/RecorderContext";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
-import { usePhotosensitive } from "./Photosensitivity";
+import HudMenu, { type KeywordEntry } from "./HudMenu";
+import { usePopout } from "./HudPopout";
+import { confirmed, hudControlStyle } from "./HudStyles";
+import { closeStep } from "./logic/HudNavigation";
 
 /** Where the browser has no fullscreen, what the button does instead, and how to get the real thing. */
 const FILL_VIEWPORT_HINT =
   "This browser can't go full screen, so the game fills the window instead. To play without the browser's bars, add this page to your Home Screen and open it from there.";
-import { withoutFocus } from "./logic/GameStateUtils";
-import {
-  goTo,
-  goToOptions,
-  resetOptions,
-  resetTo,
-  type ChallengeRef,
-  type GoToTarget,
-  type HudOption,
-} from "./logic/HudNavigation";
-import { getRenderMode } from "./logic/RenderDataUtils";
-import { useRecorder } from "../../debug/RecorderContext";
-
-/**
- * The HUD buttons' shared look: small and snug, so they take little of the game's space, and in the app's font
- * rather than the game's.
- */
-const buttonStyle = { margin: 0, padding: 5, fontSize: "0.75em", fontFamily: "var(--app-font)", lineHeight: "normal" };
 
 /** Props for {@link HeadsUpDisplay}. */
 interface HeadsUpDisplayProps {
   /** Whether the debug aids are showing. */
   debug: boolean;
-  /** Switches the debug aids on or off; no button without it. */
+  /** Switches the debug aids on or off; no checkbox without it. */
   onToggleDebug?: () => void;
+  /** Takes a keyword typed in the menu; no keyword entry without it. */
+  onKeyword?: (keyword: string) => void;
 }
 
-/** The HUD's panel: a frosted strip along the top right, its controls in a row that wraps on narrow screens. */
-const panelStyle = {
-  background: "#ffffff22",
-  backdropFilter: "blur(4px)",
-  padding: "10px",
-  borderBottomLeftRadius: "10px",
-  display: "flex",
-  flexFlow: "row wrap",
-  justifyContent: "flex-end",
-  alignItems: "center",
-  gap: "5px",
-} as const;
+/** Corners pointing out, to go full screen, or in, to come back from it. */
+const FullscreenIcon = ({ exit }: { exit: boolean }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width="0.8em"
+    height="0.8em"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <path d={exit ? "M6 1v5H1M10 1v5h5M15 10h-5v5M1 10h5v5" : "M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"} />
+  </svg>
+);
 
-/** "Close challenge" while a stage is open, and "To title" when the game has a title screen that isn't showing. */
-function LeaveButtons() {
-  const { gameState, setGameState } = useGameState();
-  const showCloseChallengeButton = getRenderMode(gameState) === "stage";
-  const showTitleReturnButton =
-    gameState.current.overviewScene !== "game-overview-title" &&
-    gameState.gameData.scenes.some((d) => d.purpose === "game-overview-title");
-  const show = (current: Partial<typeof gameState.current>) =>
-    setGameState(withoutFocus({ ...gameState, current: { ...gameState.current, ...current } }));
-  return (
-    <>
-      {showCloseChallengeButton && (
-        <button style={buttonStyle} onClick={() => show({ stageId: null })}>
-          Close challenge
-        </button>
-      )}
-      {showTitleReturnButton && (
-        <button style={buttonStyle} onClick={() => show({ overviewScene: "game-overview-title", stageId: null })}>
-          To title
-        </button>
-      )}
-    </>
-  );
-}
+/** The menu's panels in the pop-out window, filling it. */
+const popoutMenuStyle = { display: "flex", flexDirection: "column", gap: 8, padding: 10, color: "#111" } as const;
 
-/** Props for {@link HudPicker}. */
-interface HudPickerProps<T> {
-  /** Names the list, for screen readers and tests. */
-  label: string;
-  /** What the list offers. */
-  options: HudOption<T>[];
-  /** The button's text. */
-  action: string;
-  /** Called with the picked entry's target. */
-  onPick: (target: T) => void;
-}
-
-/** A list and a button that acts on the picked entry; both are disabled while nothing can be picked. */
-function HudPicker<T>({ label, options, action, onPick }: HudPickerProps<T>) {
-  const [chosen, setChosen] = useState(0);
-  // Keep a pick that is still allowed, else take the first that is, as entries complete and unlock
-  const index = options[chosen]?.disabled === false ? chosen : options.findIndex((option) => !option.disabled);
-  const none = index < 0;
-  return (
-    <span style={{ display: "inline-flex", gap: 2 }}>
-      <select
-        aria-label={label}
-        style={buttonStyle}
-        value={none ? "" : index}
-        disabled={none}
-        onChange={(event) => setChosen(Number(event.target.value))}
-      >
-        {none && <option value="">Nothing to {action.toLowerCase()}</option>}
-        {options.map((option, i) => (
-          <option key={i} value={i} disabled={option.disabled}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <button style={buttonStyle} disabled={none} onClick={() => onPick(options[index].target)}>
-        {action}
-      </button>
-    </span>
-  );
-}
-
-/** The menu's panel, hung below the HUD's row so it covers nothing until opened. */
-const menuStyle = {
-  ...panelStyle,
-  position: "absolute",
-  top: "100%",
+/** The keyword as it is typed: dark letters with a light glow, centred near the top, over the game. */
+const typingStyle = {
+  position: "fixed",
+  top: "12vh",
+  left: 0,
   right: 0,
-  flexDirection: "column",
-  alignItems: "stretch",
-  borderRadius: "0 0 0 10px",
+  textAlign: "center",
+  fontSize: "10vh",
+  fontWeight: "bold",
+  fontFamily: "var(--app-font)",
+  color: "#111",
+  textShadow: "0 0 0.15em #fff, 0 0 0.3em #fff, 0 0 0.5em #fff",
+  pointerEvents: "none",
+  zIndex: 1,
 } as const;
 
-/** A play-test factor as the tester types it; it applies as soon as it is a number in its range. */
-function PlayTestFactor({
-  playTest,
-  label,
-  range,
-  setting,
-}: {
-  playTest: PlayTest;
-  label: string;
-  range: NumberRange;
-  setting: "playerScale" | "motionGain";
-}) {
-  const [text, setText] = useState(String(playTest.settings[setting]));
-  const apply = (typed: string) => {
-    setText(typed);
-    const value = Number(typed);
-    if (typed.trim() !== "" && value >= range.min && value <= range.max) playTest.change({ [setting]: value });
+/** The keyword entry's state, which outlives the menu so the typing can show while the menu is closed or popped out. */
+function useKeywordEntry(onKeyword: HeadsUpDisplayProps["onKeyword"]): KeywordEntry | undefined {
+  const [text, setText] = useState("");
+  const [showTyping, setShowTyping] = useState(true);
+  if (!onKeyword) return undefined;
+  const submit = () => {
+    if (text.trim() !== "") onKeyword(text.trim());
+    setText("");
   };
-  return (
-    <label style={{ ...buttonStyle, display: "flex", justifyContent: "space-between", gap: 6, color: "#fff" }}>
-      {label}
-      <input
-        type="number"
-        inputMode="decimal"
-        min={range.min}
-        max={range.max}
-        step="0.05"
-        value={text}
-        aria-invalid={Number(text) < range.min || Number(text) > range.max || text.trim() === ""}
-        style={{ ...buttonStyle, width: "5em" }}
-        onChange={(event) => apply(event.target.value)}
-      />
-    </label>
-  );
+  return { text, setText, showTyping, setShowTyping, submit };
 }
 
-/**
- * Skipping reset scenes, and player size and motion gain, to try a game quickly and at different scales during a
- * play-test, and a reset of them and the debug aids to what the game started with. Fields start again from the
- * settings after a reset.
- */
-function PlayTestFields({ onDone }: { onDone: () => void }) {
-  const playTest = useContext(PlayTestContext);
-  if (!playTest) return null;
-  const factor = (
-    setting: keyof Pick<PlayTestSettings, "playerScale" | "motionGain">,
-    label: string,
-    range: NumberRange,
-  ) => (
-    <PlayTestFactor
-      key={`${setting}-${playTest.resets}`}
-      playTest={playTest}
-      label={label}
-      range={range}
-      setting={setting}
-    />
-  );
-  const { skipResets } = playTest.settings;
-  return (
-    <>
-      <button
-        style={buttonStyle}
-        aria-pressed={skipResets}
-        onClick={() => {
-          playTest.change({ skipResets: !skipResets });
-          onDone();
-        }}
-      >
-        {skipResets ? "Skip resets off" : "Skip resets on"}
-      </button>
-      {factor("playerScale", "Player size", PLAYER_SCALE_RANGE)}
-      {factor("motionGain", "Motion gain", MOTION_GAIN_RANGE)}
-      <button
-        style={buttonStyle}
-        onClick={() => {
-          playTest.reset();
-          onDone();
-        }}
-      >
-        Reset play-test settings
-      </button>
-    </>
-  );
-}
+/** A bar of icon buttons in a corner, on a semi-transparent white background. */
+const barStyle = {
+  position: "absolute",
+  top: 10,
+  display: "flex",
+  alignItems: "center",
+  gap: 6,
+  padding: 6,
+  background: "#ffffffaa",
+  borderRadius: 10,
+} as const;
 
-/** Props for {@link HudMenu}. */
-interface HudMenuProps extends HeadsUpDisplayProps {
-  /** Closes the menu, after any of its actions. */
-  onDone: () => void;
-}
+/** An icon button: a glyph, large enough to hit from a step back. */
+const iconStyle = { ...hudControlStyle, fontSize: "1.6em", width: "1.8em", height: "1.8em", padding: 0 } as const;
 
-/**
- * The menu's contents: Go to anywhere in the game (or out to the catalogue or its landing page), Reset a solved
- * challenge, switch the debug aids, and change the player's size and motion gain for a play-test.
- */
-function HudMenu({ debug, onToggleDebug, onDone }: HudMenuProps) {
-  const { gameState, setGameState } = useGameState();
-  const { gameId } = useGameData();
-  const navigate = useNavigate();
-  const [photosensitive, setPhotosensitive] = usePhotosensitive();
-  const go = (target: GoToTarget) => {
-    if (target.kind === "catalogue") navigate("/");
-    else if (target.kind === "game") navigate(`/game/${gameId}`);
-    else setGameState((state) => goTo(state, target) ?? state);
-    onDone();
-  };
-  const reset = (target: ChallengeRef) => {
-    setGameState((state) => resetTo(state, target));
-    onDone();
-  };
-  return (
-    <div id="hud-menu" style={menuStyle}>
-      <HudPicker label="Go to" options={goToOptions(gameState)} action="Go" onPick={go} />
-      <HudPicker label="Reset" options={resetOptions(gameState)} action="Reset" onPick={reset} />
-      {onToggleDebug && (
-        <button
-          style={buttonStyle}
-          onClick={() => {
-            onToggleDebug();
-            onDone();
-          }}
-          aria-pressed={debug}
-        >
-          {debug ? "Debug off" : "Debug on"}
-        </button>
-      )}
-      <button
-        style={buttonStyle}
-        onClick={() => {
-          setPhotosensitive(!photosensitive);
-          onDone();
-        }}
-        aria-pressed={photosensitive}
-      >
-        {photosensitive ? "Reduce flashing: on" : "Reduce flashing: off"}
-      </button>
-      <PlayTestFields onDone={onDone} />
-    </div>
-  );
-}
+/** The menu's panels, hung below the burger bar on a semi-transparent white background. */
+const menuStyle = {
+  position: "absolute",
+  top: "calc(100% + 8px)",
+  left: 0,
+  width: "20em",
+  maxHeight: "80vh",
+  overflowY: "auto",
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
+  padding: 10,
+  background: "#ffffffcc",
+  borderRadius: 12,
+  color: "#111",
+} as const;
 
 /** A recording's length as minutes and seconds, eg. "0:07". */
 const minutesAndSeconds = (ms: number): string => {
@@ -300,7 +134,7 @@ function RecordButtons() {
     <>
       {state === "counting" && (
         <>
-          <output style={{ ...buttonStyle, color: "#e00", fontWeight: "bold" }}>Recording in {secondsLeft}…</output>
+          <output style={{ ...hudControlStyle, color: "#e00", fontWeight: "bold" }}>Recording in {secondsLeft}…</output>
           <output className="recording-countdown" aria-hidden="true" style={countdownStyle}>
             {secondsLeft}
           </output>
@@ -309,21 +143,21 @@ function RecordButtons() {
       {state === "recording" || state === "counting" ? (
         <>
           {state === "recording" && (
-            <output style={{ ...buttonStyle, color: "#e00", fontWeight: "bold" }}>
+            <output style={{ ...hudControlStyle, color: "#e00", fontWeight: "bold" }}>
               ● Recording {minutesAndSeconds(elapsedMs)}
             </output>
           )}
-          <button style={buttonStyle} onClick={() => void recorder.stop()}>
+          <button style={hudControlStyle} onClick={() => void recorder.stop()}>
             Stop
           </button>
         </>
       ) : (
-        <button style={buttonStyle} onClick={() => void recorder.record()} disabled={!canRecord}>
+        <button style={hudControlStyle} onClick={() => void recorder.record()} disabled={!canRecord}>
           Record
         </button>
       )}
       {state === "held" && (
-        <button style={buttonStyle} onClick={() => void recorder.download()}>
+        <button style={hudControlStyle} onClick={() => void recorder.download()}>
           Download
         </button>
       )}
@@ -331,34 +165,106 @@ function RecordButtons() {
   );
 }
 
+/** Props for {@link MenuBar}. */
+interface MenuBarProps extends HeadsUpDisplayProps {
+  /** The keyword entry, which the menu shows wherever it is. */
+  keyword: KeywordEntry | undefined;
+}
+
 /**
- * The HUD: a Menu (Go to, Reset and the debug aids), recording while debugging, buttons to leave the current challenge or return to the title
- * screen when either applies, and the fullscreen toggle.
+ * The menu toggle, opening the menu below it, and the pop-out, which moves the menu to a window of its own; the
+ * buttons hide while it's popped out, and come back when that window closes.
+ */
+function MenuBar({ keyword, ...props }: MenuBarProps) {
+  const { gameData } = useGameData();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const popout = usePopout(`${gameData.title}: menu`);
+  return (
+    <>
+      {popout.root &&
+        createPortal(
+          <div style={popoutMenuStyle}>
+            <HudMenu {...props} keyword={keyword} onDone={() => {}} />
+          </div>,
+          popout.root,
+        )}
+      {/* Hidden, not removed, while the menu is popped out, so the HUD layer can still measure it */}
+      <div id="hud-left" style={{ ...barStyle, left: 10, display: popout.root ? "none" : "flex" }}>
+        <button
+          style={iconStyle}
+          aria-label="Menu"
+          title={menuOpen ? "Close the menu" : "Open the menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="hud-menu"
+        >
+          ☰
+        </button>
+        <button
+          style={iconStyle}
+          aria-label="Pop out"
+          title="Open the menu in a window of its own, eg. on a second screen"
+          onClick={() => {
+            setMenuOpen(false);
+            popout.open();
+          }}
+        >
+          ⧉
+        </button>
+        {menuOpen && !popout.root && (
+          <div id="hud-menu" style={menuStyle}>
+            <HudMenu {...props} keyword={keyword} onDone={() => setMenuOpen(false)} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The HUD: the menu bar top left; top right, recording while debugging, the fullscreen toggle, and Close, which
+ * steps back from the challenge, stage or game showing after asking; and the keyword as it's typed, over the game.
  */
 export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
   const { isFullscreen, toggle: toggleFullscreen, isFallback } = useFullscreen();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { gameState, setGameState } = useGameState();
+  const { gameId } = useGameData();
+  const navigate = useNavigate();
+  const keyword = useKeywordEntry(props.onKeyword);
+  const close = () => {
+    const { question, next } = closeStep(gameState);
+    if (!confirmed(question)) return;
+    if (next) setGameState(next);
+    else navigate(`/game/${gameId}`);
+  };
   return (
-    <div style={{ ...panelStyle, position: "relative" }}>
-      <button
-        style={buttonStyle}
-        onClick={() => setMenuOpen((open) => !open)}
-        aria-expanded={menuOpen}
-        aria-controls="hud-menu"
-      >
-        Menu
-      </button>
-      {menuOpen && <HudMenu {...props} onDone={() => setMenuOpen(false)} />}
-      {props.debug && <RecordButtons />}
-      <LeaveButtons />
-      <button
-        style={buttonStyle}
-        onClick={toggleFullscreen}
-        aria-pressed={isFullscreen}
-        title={isFallback ? FILL_VIEWPORT_HINT : undefined}
-      >
-        {isFullscreen ? "Exit full screen" : "Full screen"}
-      </button>
-    </div>
+    <>
+      {keyword?.showTyping && keyword.text !== "" && (
+        <output className="hud-typing" style={typingStyle}>
+          {keyword.text}
+        </output>
+      )}
+      <MenuBar {...props} keyword={keyword} />
+      <div id="hud-right" style={{ ...barStyle, right: 10 }}>
+        {props.debug && <RecordButtons />}
+        <button
+          style={iconStyle}
+          aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+          onClick={toggleFullscreen}
+          aria-pressed={isFullscreen}
+          title={isFallback ? FILL_VIEWPORT_HINT : isFullscreen ? "Exit full screen" : "Full screen"}
+        >
+          <FullscreenIcon exit={isFullscreen} />
+        </button>
+        <button
+          style={iconStyle}
+          aria-label="Close"
+          title={closeStep(gameState).question.replace("?", "")}
+          onClick={close}
+        >
+          ✕
+        </button>
+      </div>
+    </>
   );
 }

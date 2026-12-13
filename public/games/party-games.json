@@ -165,9 +165,11 @@
   "stages": [
     {
       "id": "rings",
+      "label": "Ring collection",
       "challenges": [
         {
           "id": "collect-rings",
+          "label": "Ring collection",
           "solution": {
             "answers": []
           },
@@ -417,9 +419,11 @@
     },
     {
       "id": "sliding-things",
+      "label": "Sliding things",
       "challenges": [
         {
           "id": "hit-the-shapes",
+          "label": "Hit the shapes",
           "solution": {
             "answers": []
           },

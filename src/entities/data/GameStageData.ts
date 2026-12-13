@@ -13,6 +13,9 @@ export interface GameStageData {
   /** Unique id for this stage, referenced by `enterStage` actions in scene rules. */
   id: GameStageId;
 
+  /** A very short name for the stage, eg. "Ring collection", shown in the HUD's scene list. Optional. */
+  label?: string;
+
   /** Scenes shown behind this stage's challenges (purpose `shared`). Optional. */
   scenes?: GameStageScene[];
 

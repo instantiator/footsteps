@@ -166,28 +166,45 @@ the browser is offline (`LandingNotices`).
 
 ## The HUD
 
-The HUD sits at the top right of every game, over the scenes, kept small so it covers little of them: **Menu**,
-**Close challenge** (while a stage is open), **To title** (when the game has a title screen that isn't showing), and
-**Full screen**. Where the browser has no fullscreen (iPhone Safari), Full screen makes the game fill the visible
-window instead, and its tooltip suggests adding the page to the Home Screen, which opens it without the browser's
-bars. Menu opens a panel below it, which closes again after any of its actions:
+The HUD has a bar in each top corner, on a semi-transparent white background. Every icon has a tooltip.
 
-| Control                          | What it does                                                                                                                                                                                                                                                    |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Go to** and **Go**             | Goes to the catalogue of games, the game's landing page, its title screen and stages overview (if it has them), or any stage or challenge. Completed (✓) and locked (🔒) stages and challenges can't be picked.                                                 |
-| **Reset** and **Reset**          | Lists each solved challenge (✓), and makes the picked one playable again. Disabled while nothing is solved.                                                                                                                                                     |
-| **Debug on / Debug off**         | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                                                                |
-| **Reduce flashing: on / off**    | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                             |
-| **Player size**, **Motion gain** | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved. |
-| **Skip resets on / off**         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                       |
-| **Reset play-test settings**     | Returns the debug aids, skip resets, player size and motion gain to what the game started with.                                                                                                                                                                 |
+- **Top left:** **☰** opens the menu below it, and **⧉** pops the menu out to a window of its own (see below).
+- **Top right:** **Record** while [debugging](camera-mode.md#recording), **full screen** (corners out; corners in to
+  come back), and **✕ Close**. Where the browser has no fullscreen (iPhone Safari), full screen makes the game fill
+  the visible window instead, and its tooltip suggests adding the page to the Home Screen.
 
-Stages and challenges have no names of their own in game data, so Go to numbers them: `Stage: 2`, and under it
-`Challenge: 2.1`. Going to a challenge opens its stage showing that challenge (with any shown alongside it, if the
-stage shows several at once), even if earlier ones are unsolved. Once those are solved, or the stage closes, the stage
-goes back to showing its challenges in order. Resetting a challenge is the same as a rule's `resetChallenge`: it is
-unsolved again, its stage's completion follows, and its scenes and reset scenes start afresh. A stage it unlocked stays
-unlocked.
+**Close** steps back one level, after asking (eg. "Close this challenge?"): a challenge picked in a stage of several
+back to its stage, a stage (or a challenge alone in its stage) back to the overview, and the overview out to the game's
+landing page.
+
+The menu's panels, top to bottom:
+
+| Control                                                 | What it does                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enter keyword**, **Submit**                           | Answers each challenge on screen with the keyword, and shows it as a QR code for a moment, so [QR rules](rules.md#qr-triggers) fire as for a code the camera reads. For a damaged code, a word the players shout, or players with no keyboard.                                   |
+| **Show typing**                                         | On at first: the keyword shows as it is typed, in dark letters with a light glow, centred near the top of the game, so players can spell a word out.                                                                                                                             |
+| **Pick a scene**, **Reset**, **Go to scene**            | Lists the title screen and stages overview (if the game has them), then each stage and its challenges. Go to scene opens the picked one; Reset makes a completed (✓) stage or challenge playable again. Locked (🔒) entries can't be picked. Both ask first, and close the menu. |
+| **Debug mode**                                          | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                                                                                 |
+| **Reduce flashing**                                     | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                                              |
+| **Skip resets**                                         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                                        |
+| **Player scale**, **Motion gain**                       | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved.                  |
+| **Selected camera**, **Select**, **Recalibrate**        | In a game that uses the camera. Select saves the camera picked and reloads the game, which keeps its progress and uses that camera's calibration. Recalibrate opens the calibration page, whose Save and close (or Close) comes back to the game.                                |
+| **Reset settings**                                      | Returns the debug aids, skip resets, player scale and motion gain to what the game started with, after asking.                                                                                                                                                                   |
+| **Return to games catalog**, **Return to landing page** | Leave the game, after asking.                                                                                                                                                                                                                                                    |
+
+Stages and challenges are listed by number, with their [`label`](game-data.md#structure) if they have one:
+`Stage 2: Ring collection`, and under it `Challenge 2.1`. Going to a challenge opens its stage showing that challenge
+(with any shown alongside it, if the stage shows several at once), even if earlier ones are unsolved. Once those are
+solved, or the stage closes, the stage goes back to showing its challenges in order. Resetting a challenge is the same
+as a rule's `resetChallenge`: it is unsolved again, its stage's completion follows, and its scenes and reset scenes
+start afresh. A stage it unlocked stays unlocked.
+
+### The pop-out menu
+
+**⧉** opens the menu in a window of its own, so a games master can run the game from a second screen. The browser
+may ask to allow pop-ups first; if it blocks the window, the menu stays where it was. Once the window has opened, ☰
+and ⧉ hide in the game; they come back when the window is closed. The window closes with the game, so a camera switch
+(which reloads the game) closes it too. Questions the menu asks show in the window it was used from.
 
 ## Where the code lives
 
@@ -213,6 +230,8 @@ unlocked.
 | `src/components/core/ErrorPage.tsx`                | The friendly error page, and `ErrorDetails.ts` the details it shows                  |
 | `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                          |
 | `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                              |
-| `src/components/core/HeadsUpDisplay.tsx`           | The HUD's controls                                                                   |
-| `src/components/core/logic/HudNavigation.ts`       | What Go to and Reset offer, and where each entry leads                               |
+| `src/components/core/HeadsUpDisplay.tsx`           | The HUD's bars, Close, and the menu inline or popped out                             |
+| `src/components/core/HudMenu.tsx`                  | The menu's panels                                                                    |
+| `src/components/core/HudPopout.ts`                 | The pop-out window                                                                   |
+| `src/components/core/logic/HudNavigation.ts`       | The scene list, Go to scene, Reset, Close's steps, and keywords                      |
 | `src/components/core/BatteryWarning.tsx`           | Low-battery banner on every page                                                     |

@@ -16,7 +16,6 @@ import { AppConfigContext } from "../src/providers/AppConfigContext";
 import useAppConfig from "../src/providers/AppConfigHook";
 import { FakeVideo } from "./data/FakeVideo";
 import { simpleGameData } from "./data/SampleGameState";
-import { smallGame } from "./data/SmallGame";
 
 /** The router and loaded game the HUD runs in; the route shows where Go to navigated. */
 const InGame = ({ gameState, children }: { gameState: GameState; children: ReactNode }) => (
@@ -101,6 +100,9 @@ const mockFullscreen = () => {
   return { requestFullscreen, exitFullscreen };
 };
 
+/** Answers the HUD's confirmations: yes, unless told otherwise. */
+const confirming = (answer = true) => vi.spyOn(window, "confirm").mockReturnValue(answer);
+
 describe("HeadsUpDisplay", () => {
   afterEach(() => {
     fullscreenElement = null;
@@ -111,33 +113,48 @@ describe("HeadsUpDisplay", () => {
     vi.restoreAllMocks();
   });
 
-  it("offers nothing on the title screen with no stage open", () => {
-    render(<Harness initial={titleState} />);
-    expect(screen.queryByRole("button", { name: "Close challenge" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "To title" })).toBeNull();
-  });
-
-  it("closes the open stage, leaving the overview showing", () => {
+  it("closes a stage back to the overview, after asking", () => {
+    const confirm = confirming();
     render(<Harness initial={stageState} />);
-    fireEvent.click(screen.getByRole("button", { name: "Close challenge" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(confirm).toHaveBeenCalledWith("Close this stage?");
     expect(current()).toEqual({ stageId: null, overviewScene: "game-overview-stages" });
   });
 
-  it("returns to the title screen, closing any open stage", () => {
-    render(<Harness initial={stageState} />);
-    fireEvent.click(screen.getByRole("button", { name: "To title" }));
-    expect(current()).toEqual({ stageId: null, overviewScene: "game-overview-title" });
+  it("closes a challenge picked in a stage of several back to its stage", () => {
+    confirming();
+    const focused: GameState = {
+      ...titleState,
+      current: { stageId: "stage-2", overviewScene: "game-overview-stages" },
+      session: { ...titleState.session, focusedChallenge: { stageId: "stage-2", challengeId: "stage-2-challenge-2" } },
+    };
+    render(<Harness initial={focused} />);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(current().stageId).toBe("stage-2");
+    expect(screen.getByTestId("focus")).toHaveTextContent("null");
   });
 
-  it("offers only the way back to the title from the stages overview", () => {
+  it("closes the overview out to the game's landing page", () => {
+    const confirm = confirming();
     render(<Harness initial={overviewState} />);
-    expect(screen.getByRole("button", { name: "To title" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Close challenge" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(confirm).toHaveBeenCalledWith("Close this game?");
+    expect(screen.getByTestId("route")).toHaveTextContent("/game/hud-game");
   });
 
-  it("does not offer 'To title' in a game with no title scene", () => {
-    render(<Harness initial={createBlankGameState(smallGame)} />);
-    expect(screen.queryByRole("button", { name: "To title" })).toBeNull();
+  it("gives every icon button a tooltip saying what it does", () => {
+    render(<Harness initial={stageState} />);
+    const icons = [...document.querySelectorAll("#hud-left > button, #hud-right > button")];
+    expect(icons.length).toBeGreaterThanOrEqual(4);
+    icons.forEach((icon) => expect(icon.getAttribute("title")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("title", "Close this stage");
+  });
+
+  it("stays put when the close is cancelled", () => {
+    confirming(false);
+    render(<Harness initial={stageState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(current().stageId).toBe("stage-1");
   });
 
   it("offers the fullscreen toggle on the title screen, where no other button applies", () => {
@@ -186,70 +203,126 @@ const openMenu = () => {
   if (menu.getAttribute("aria-expanded") !== "true") fireEvent.click(menu);
 };
 
-describe("HeadsUpDisplay Go to and Reset", () => {
-  /** Picks an entry by its label, and presses the list's button. */
-  const pick = (list: string, label: string, button: string) => {
+describe("HeadsUpDisplay scenes", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Picks a scene by its label, and presses a button. */
+  const pick = (label: string, button: string) => {
     openMenu();
-    const select = screen.getByRole("combobox", { name: list });
+    const select = screen.getByRole("combobox", { name: "Pick a scene" });
     const option = within(select).getByRole<HTMLOptionElement>("option", { name: label });
     fireEvent.change(select, { target: { value: option.value } });
     fireEvent.click(screen.getByRole("button", { name: button }));
   };
 
-  it("goes to the catalogue and the game's landing page", () => {
+  it("goes to a stage, a challenge, and back to the title, asking first, and closes the menu", () => {
+    const confirm = confirming();
     render(<Harness initial={titleState} />);
-    pick("Go to", "Catalogue (all games)", "Go");
-    expect(screen.getByTestId("route")).toHaveTextContent(/^\/$/);
-    pick("Go to", "Game: Simple Game", "Go");
-    expect(screen.getByTestId("route")).toHaveTextContent("/game/hud-game");
-  });
-
-  it("goes to a stage, a challenge, and back to the title", () => {
-    render(<Harness initial={overviewState} />);
-    pick("Go to", "Stage: 1", "Go");
+    pick("Stage 1", "Go to scene");
+    expect(confirm).toHaveBeenCalledWith("Go to Stage 1?");
     expect(current().stageId).toBe("stage-1");
-    pick("Go to", "Challenge: 1.1", "Go");
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    pick("Challenge 1.1", "Go to scene");
     expect(JSON.parse(screen.getByTestId("focus").textContent!)).toEqual({
       stageId: "stage-1",
-      challengeId: simpleGameData.stages[0].challenges[0].id,
+      challengeId: "stage-1-challenge-1",
     });
-    pick("Go to", "Title: Simple Game", "Go");
+    pick("Title: Simple Game", "Go to scene");
     expect(current()).toEqual({ stageId: null, overviewScene: "game-overview-title" });
-    expect(screen.getByTestId("focus")).toHaveTextContent("null");
-  });
-
-  it("keeps them in a menu, which closes after an action", () => {
-    render(<Harness initial={overviewState} />);
-    expect(screen.queryByRole("combobox", { name: "Go to" })).toBeNull();
-    pick("Go to", "Stage: 1", "Go");
-    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("combobox", { name: "Go to" })).toBeNull();
   });
 
   it("won't pick a locked stage", () => {
     render(<Harness initial={titleState} />);
     openMenu();
-    expect(screen.getByRole("option", { name: "🔒 Stage: 2" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeDisabled();
   });
 
-  it("offers nothing to reset until a challenge is solved, then resets it", () => {
+  it("resets only a scene with something solved, which it can't go to", () => {
+    confirming();
     const stageId = simpleGameData.stages[0].id;
     const challengeId = simpleGameData.stages[0].challenges[0].id;
-    const { unmount } = render(<Harness initial={titleState} />);
-    openMenu();
-    expect(screen.getByRole("combobox", { name: "Reset" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
-    unmount();
-
     render(<Harness initial={completeChallenge(titleState, stageId, challengeId)} />);
-    pick("Reset", "✓ Challenge: 1.1", "Reset");
-    expect(JSON.parse(screen.getByTestId("stages").textContent!)[0][0]).toBe(false);
     openMenu();
+    const select = screen.getByRole("combobox", { name: "Pick a scene" });
+    fireEvent.change(select, {
+      target: { value: within(select).getByRole<HTMLOptionElement>("option", { name: "Title: Simple Game" }).value },
+    });
     expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    pick("✓ Challenge 1.1", "Reset");
+    expect(JSON.parse(screen.getByTestId("stages").textContent!)[0][0]).toBe(false);
+  });
+
+  it("offers no camera in a game that doesn't use one", () => {
+    render(<Harness initial={titleState} />);
+    openMenu();
+    expect(screen.queryByRole("group", { name: "Camera" })).toBeNull();
+  });
+
+  it("offers the camera in a game that uses one", () => {
+    const cameraGame = {
+      ...simpleGameData,
+      modules: { ...simpleGameData.modules, avatar: { mode: "camera" as const } },
+    };
+    render(<Harness initial={createBlankGameState(cameraGame)} />);
+    openMenu();
+    expect(screen.getByRole("group", { name: "Camera" })).toBeInTheDocument();
+  });
+
+  it("returns to the catalogue or the landing page, after asking", () => {
+    confirming();
+    render(<Harness initial={titleState} />);
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Return to games catalog" }));
+    expect(screen.getByTestId("route")).toHaveTextContent(/^\/$/);
+    fireEvent.click(screen.getByRole("button", { name: "Return to landing page" }));
+    expect(screen.getByTestId("route")).toHaveTextContent("/game/hud-game");
   });
 });
 
-describe("HeadsUpDisplay debug button, in the menu", () => {
+describe("HeadsUpDisplay keyword", () => {
+  const renderHud = (onKeyword?: (keyword: string) => void) =>
+    render(
+      <InGame gameState={titleState}>
+        <GameStateContext.Provider value={{ gameState: titleState, setGameState: () => {} }}>
+          <HeadsUpDisplay debug={false} onKeyword={onKeyword} />
+        </GameStateContext.Provider>
+      </InGame>,
+    );
+  const typing = () => document.querySelector("output.hud-typing");
+
+  it("submits the keyword typed, trimmed, and clears the box", () => {
+    const onKeyword = vi.fn();
+    renderHud(onKeyword);
+    openMenu();
+    const box = screen.getByRole("textbox", { name: "Keyword" });
+    expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
+    fireEvent.change(box, { target: { value: " frost " } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(onKeyword).toHaveBeenCalledWith("frost");
+    expect(box).toHaveValue("");
+  });
+
+  it("shows the typing over the game while Show typing is checked, as it is at first, even with the menu closed", () => {
+    renderHud(() => {});
+    openMenu();
+    expect(screen.getByRole("checkbox", { name: "Show typing" })).toBeChecked();
+    fireEvent.change(screen.getByRole("textbox", { name: "Keyword" }), { target: { value: "SNOW" } });
+    expect(typing()).toHaveTextContent("SNOW");
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(typing()).toHaveTextContent("SNOW");
+    openMenu();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show typing" }));
+    expect(typing()).toBeNull();
+  });
+
+  it("offers no keyword entry without somewhere to send it", () => {
+    renderHud();
+    openMenu();
+    expect(screen.queryByRole("textbox", { name: "Keyword" })).toBeNull();
+  });
+});
+
+describe("HeadsUpDisplay debug checkbox, in the menu", () => {
   /** The HUD over the title screen, with the debug aids as given. */
   const renderHud = (debug: boolean, onToggleDebug?: () => void) =>
     render(
@@ -260,22 +333,33 @@ describe("HeadsUpDisplay debug button, in the menu", () => {
       </InGame>,
     );
 
-  it("offers to switch the debug aids on while they are off, and off while they are on", () => {
-    const { unmount } = renderHud(false, () => {});
+  it("shows whether the debug aids are on, and switches them", () => {
+    const onToggleDebug = vi.fn();
+    const { unmount } = renderHud(false, onToggleDebug);
     openMenu();
-    expect(screen.getByRole("button", { name: "Debug on" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("checkbox", { name: "Debug mode" })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Debug mode" }));
+    expect(onToggleDebug).toHaveBeenCalledOnce();
     unmount();
     renderHud(true, () => {});
     openMenu();
-    expect(screen.getByRole("button", { name: "Debug off" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("checkbox", { name: "Debug mode" })).toBeChecked();
   });
 
-  it("switches them when pressed", () => {
-    const onToggleDebug = vi.fn();
-    renderHud(false, onToggleDebug);
+  it("offers no debug checkbox without a way to switch it", () => {
+    renderHud(false);
     openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Debug on" }));
-    expect(onToggleDebug).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("checkbox", { name: "Debug mode" })).toBeNull();
+  });
+
+  it("switches reduced flashing", () => {
+    renderHud(false);
+    openMenu();
+    const flashing = screen.getByRole("checkbox", { name: "Reduce flashing" });
+    const was = (flashing as HTMLInputElement).checked;
+    fireEvent.click(flashing);
+    expect(screen.getByRole("checkbox", { name: "Reduce flashing" })).toHaveProperty("checked", !was);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Reduce flashing" }));
   });
 
   it("shows no frame rate, which the vision stats readout shows instead", () => {
@@ -340,6 +424,8 @@ describe("HeadsUpDisplay recording, while debugging", () => {
 });
 
 describe("play-test settings", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   /** What the game beneath the HUD sees: the settings in force through the app config. */
   const Probe = () => {
     const { debug, playerScale, motionGain } = useAppConfig();
@@ -374,11 +460,11 @@ describe("play-test settings", () => {
   const config = () => JSON.parse(screen.getByTestId("config").textContent!) as Record<string, unknown>;
   const skipping = () => screen.getByTestId("skipping").textContent === "true";
 
-  it("changes player size and motion gain for the game at once, refusing values out of range", () => {
+  it("changes player scale and motion gain for the game at once, refusing values out of range", () => {
     renderPlayTest();
     openMenu();
-    expect(screen.getByLabelText("Player size")).toHaveValue(0.5);
-    fireEvent.change(screen.getByLabelText("Player size"), { target: { value: "0.8" } });
+    expect(screen.getByLabelText("Player scale")).toHaveValue(0.5);
+    fireEvent.change(screen.getByLabelText("Player scale"), { target: { value: "0.8" } });
     fireEvent.change(screen.getByLabelText("Motion gain"), { target: { value: "2" } });
     expect(config()).toMatchObject({ playerScale: 0.8, motionGain: 2 });
     fireEvent.change(screen.getByLabelText("Motion gain"), { target: { value: "9" } });
@@ -389,28 +475,113 @@ describe("play-test settings", () => {
   it("switches skipping reset scenes for the game, and resets it with the rest", () => {
     renderPlayTest();
     openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Skip resets on" }));
+    confirming();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Skip resets" }));
     expect(skipping()).toBe(true);
-    openMenu();
-    expect(screen.getByRole("button", { name: "Skip resets off" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Reset play-test settings" }));
+    expect(screen.getByRole("checkbox", { name: "Skip resets" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
     expect(skipping()).toBe(false);
   });
 
-  it("resets debug, player size and motion gain to what the game started with", () => {
+  it("resets debug, player scale and motion gain to what the game started with, after asking", () => {
+    const confirm = confirming();
     renderPlayTest();
     openMenu();
-    fireEvent.change(screen.getByLabelText("Player size"), { target: { value: "1.5" } });
-    fireEvent.click(screen.getByRole("button", { name: "Debug on" }));
+    fireEvent.change(screen.getByLabelText("Player scale"), { target: { value: "1.5" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Debug mode" }));
     expect(config()).toMatchObject({ debug: true, playerScale: 1.5 });
-    openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Reset play-test settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
+    expect(confirm).toHaveBeenCalledWith("Reset the settings?");
     expect(config()).toEqual({
       debug: DEFAULT_APP_CONFIG.debug,
       playerScale: 0.5,
       motionGain: DEFAULT_APP_CONFIG.motionGain,
     });
-    openMenu();
-    expect(screen.getByLabelText("Player size")).toHaveValue(0.5);
+    expect(screen.getByLabelText("Player scale")).toHaveValue(0.5);
+  });
+});
+
+describe("HeadsUpDisplay pop-out", () => {
+  /** A real window to stand in for the pop-out: an iframe's, whose `closed` the test sets and `close` records. */
+  const fakeWindow = () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const win = frame.contentWindow!;
+    const state = { closed: false };
+    Object.defineProperty(win, "closed", { configurable: true, get: () => state.closed });
+    const close = vi.spyOn(win, "close").mockImplementation(() => {
+      state.closed = true;
+    });
+    return { win, close, state };
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelectorAll("iframe").forEach((frame) => frame.remove());
+  });
+
+  it("keeps the menu in the game, and says so, when the browser blocks the window", () => {
+    vi.spyOn(window, "open").mockReturnValue(null);
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    expect(alert).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+  });
+
+  it("moves the menu to the window once it opens, hiding the buttons until it closes", () => {
+    const { win } = fakeWindow();
+    vi.spyOn(window, "open").mockReturnValue(win);
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+
+    const popped = within(win.document.body);
+    expect(popped.getByRole("combobox", { name: "Pick a scene" })).toBeInTheDocument();
+    expect(win.document.title).toBe("Simple Game: menu");
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Pick a scene" })).toBeNull();
+
+    act(() => win.dispatchEvent(new Event("pagehide")));
+    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    expect(popped.queryByRole("combobox", { name: "Pick a scene" })).toBeNull();
+  });
+
+  it("brings the buttons back once the window is found closed", () => {
+    vi.useFakeTimers();
+    try {
+      const { win, state } = fakeWindow();
+      vi.spyOn(window, "open").mockReturnValue(win);
+      render(<Harness initial={titleState} />);
+      fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+      state.closed = true;
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drives the game from the window, asking there", () => {
+    const { win } = fakeWindow();
+    const asked = vi.spyOn(win, "confirm").mockReturnValue(true);
+    vi.spyOn(win.document, "hasFocus").mockReturnValue(true);
+    vi.spyOn(window, "open").mockReturnValue(win);
+    render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    const popped = within(win.document.body);
+    const select = popped.getByRole("combobox", { name: "Pick a scene" });
+    const option = within(select).getByRole<HTMLOptionElement>("option", { name: "Stage 1" });
+    fireEvent.change(select, { target: { value: option.value } });
+    fireEvent.click(popped.getByRole("button", { name: "Go to scene" }));
+    expect(asked).toHaveBeenCalledWith("Go to Stage 1?");
+    expect(current().stageId).toBe("stage-1");
+  });
+
+  it("closes the window with the game", () => {
+    const { win, close } = fakeWindow();
+    vi.spyOn(window, "open").mockReturnValue(win);
+    const { unmount } = render(<Harness initial={titleState} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pop out" }));
+    unmount();
+    expect(close).toHaveBeenCalled();
   });
 });

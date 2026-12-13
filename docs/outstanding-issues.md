@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 40** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 43** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -356,3 +356,26 @@ that game's file.
 
 **Act when:** `npm run checksums` changes a game file and its diff shows more than the `sha256` lines. Then write the
 checksums into the file's text in place, rather than re-serialising the whole game.
+
+## The HUD asks with the browser's own dialogs
+
+Close, Go to scene, Reset and the other leaving actions ask with `window.confirm`, not the popover in the 005.00
+mock-up. They are plain, but they work in the pop-out window too (`askingWindow` in `HudPopout.ts`).
+
+**Act when:** a confirmation is hard to read or answer on the TV or the games master's screen. Then replace `confirmed`
+in `HudStyles.ts` with a popover rendered in the window that asked.
+
+## A camera switch closes the pop-out menu
+
+Switching camera reloads the game page, which closes the pop-out (it is a portal of the game's own React tree). The
+games master presses ⧉ again.
+
+**Act when:** a games master finds reopening it a nuisance in play. Then make the pop-out its own route, driving the
+game over a `BroadcastChannel`, so it survives reloads.
+
+## Native dropdowns may drop the challenge indent
+
+The scene list indents challenges with no-break spaces, but macOS's native dropdown menu showed them flush with their
+stages in the first screenshots.
+
+**Act when:** the user finds the list hard to scan. Then prefix challenges with a visible marker (eg. "↳") instead.

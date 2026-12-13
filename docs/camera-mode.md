@@ -284,7 +284,7 @@ enlarges, so they work unchanged.
   It can be hidden with `preview: false`.
 - **The game's artwork** behind them, and a challenge's foreground in front of them, or around them if its items are
   [on the floor](#sorting-players-among-floor-items) of a 2.5D scene.
-- **The HUD** in the top-right: **Menu**, "Close challenge", "To title", and the fullscreen button ([the HUD](game-play.md#the-hud)).
+- **The HUD** in the top corners: the menu and its pop-out on the left; full screen and Close on the right ([the HUD](game-play.md#the-hud)).
 
 An ordinary scene change plays the new scene's [transition](videos.md#scene-transitions): by default a 2s fade
 through white, covering the old scene, swapping under the cover, then uncovering the new one. It waits first, with
@@ -606,7 +606,7 @@ counts as new, so give an `id` to elements whose interactions should carry over.
 
 ## Debugging
 
-In the HUD's **Menu**, **Debug on** switches the debug aids on, and **Debug off** off again. They start off, unless the URL
+In the HUD's menu, **Debug mode** switches the debug aids on and off. They start off, unless the URL
 has `?debug=true` (the [`debug` setting](configuration.md)). In camera mode they:
 
 - tint each player differently, and draw [spectators](player-tracking.md#spectators) like any other player;

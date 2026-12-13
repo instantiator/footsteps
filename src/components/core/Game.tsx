@@ -36,6 +36,7 @@ import { leaveTitleScreen } from "./logic/GameClickUtils";
 import { findChallengeState } from "./logic/GameDataUtils";
 import type { SceneDomEvent } from "./logic/TemplateUtils";
 import { completeChallenge, resetChallenge, validateAnswer } from "./logic/GameStateUtils";
+import { answerShown } from "./logic/HudNavigation";
 import {
   getSceneKey,
   getLayeredRenderData,
@@ -47,6 +48,7 @@ import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import type { OnQrCodes } from "./QrRulesHook";
+import type { SceneQr } from "./layout/QrScanning";
 import { resolveEventTarget } from "./logic/RuleActions";
 import { resolveQr } from "./logic/QrSettings";
 import { shownWeather } from "./logic/WeatherSettings";
@@ -412,6 +414,43 @@ const useSceneKey = (game: GameId, renderData: LayeredGameSceneRenderData): stri
   return scenes;
 };
 
+/** The game's box: the whole page, but for a thin margin, clipping what strays outside. */
+const containerStyle = { position: "absolute", inset: "5px", overflow: "hidden" } as const;
+
+/** How long a keyword typed in the HUD stays in view as a QR code, so QR rules see it come and go. */
+const KEYWORD_QR_MS = 1000;
+
+/** A keyword as a small QR code in the middle of the scene, in % of the scene box. */
+const keywordQr = (text: string, id: number): SceneQr => ({
+  id,
+  text,
+  corners: [
+    { x: 45, y: 45 },
+    { x: 55, y: 45 },
+    { x: 55, y: 55 },
+    { x: 45, y: 55 },
+  ],
+});
+
+/**
+ * Takes a keyword typed in the HUD: it answers each challenge on screen, and shows as a QR code for a moment, so QR
+ * rules fire for it as for a code the camera reads (eg. one too damaged to read).
+ */
+function useKeyword(onQrCodes: OnQrCodes): (keyword: string) => void {
+  const { setGameState } = useGameState();
+  // Below the QR sim panel's ids, which count down from -1
+  const nextId = useRef(-1_000_000);
+  return useCallback(
+    (keyword: string) => {
+      setGameState((state) => answerShown(state, keyword));
+      onQrCodes([keywordQr(keyword, nextId.current--)], performance.now(), []);
+      // ponytail: a camera scan in the meantime clears it sooner, which only ends it early
+      setTimeout(() => onQrCodes([], performance.now(), []), KEYWORD_QR_MS);
+    },
+    [setGameState, onQrCodes],
+  );
+}
+
 /**
  * The game itself: builds layered render data from the game state, and hands it to {@link GameLayersLayout}
  * along with the click handling, feedback (music, sound effects, rewards), title screen keys, and the play-test
@@ -431,6 +470,7 @@ export default function Game() {
   const rules = useGameRules(debug);
   const { onSceneEvent, playerEffects, onActionEnd } = rules;
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
+  const onKeyword = useKeyword(rules.onQrCodes);
   const layers = useMemo(
     () => createLayers(renderData, { onAnswer, onSceneEvent }),
     [renderData, onAnswer, onSceneEvent],
@@ -438,18 +478,7 @@ export default function Game() {
   const { layout, spectators } = useSceneSettings(gameState, renderData, rules.onQrCodes);
 
   return (
-    <div
-      id="game-container"
-      style={{
-        position: "absolute",
-        top: "5px",
-        left: "5px",
-        right: "5px",
-        bottom: "5px",
-        overflow: "hidden",
-        ...gameState.gameData.gameContainerStyle,
-      }}
-    >
+    <div id="game-container" style={{ ...containerStyle, ...gameState.gameData.gameContainerStyle }}>
       <GameStylesheets />
       <WakeLockNotice active={!gameState.stages.every((stage) => stage.completion === "completed")} />
       <div
@@ -465,6 +494,7 @@ export default function Game() {
             <GameLayersLayout
               debug={debug}
               onToggleDebug={playTest.toggleDebug}
+              onKeyword={onKeyword}
               gameLayers={layers}
               sceneKey={sceneKey}
               loading={loading}

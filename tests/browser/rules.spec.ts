@@ -181,7 +181,8 @@ test.describe("rules demo", () => {
 
     await page.locator("#stage-link-pits").click();
     await expect(page.locator("#reset-message")).toBeVisible();
-    await page.getByRole("button", { name: "Close challenge" }).click();
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Close" }).click();
 
     await expect(page.locator("#candle-right")).toHaveClass(/lit/);
   });
@@ -313,7 +314,8 @@ test.describe("rules demo", () => {
     await clickBalloon(page, 0);
     await expect(page.locator("#score")).toHaveText("1 / 5");
 
-    await page.getByRole("button", { name: "Close challenge" }).click();
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Close" }).click();
     await startBalloons(page);
 
     await expect(page.locator("#score")).toHaveText("0 / 5");

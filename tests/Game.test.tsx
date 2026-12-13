@@ -89,7 +89,6 @@ describe("Game", () => {
     await enterStage(1);
     expect(screen.getByRole("textbox")).toBeInTheDocument();
     expect(screen.getByText("Your answer")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Close challenge" })).toBeInTheDocument();
   });
 
   it("gives the layout a new scene key when the scene changes", async () => {
@@ -115,13 +114,27 @@ describe("Game", () => {
     expect(screen.getByRole("textbox")).toBeEnabled();
   });
 
+  it("solves the challenge on screen with a keyword typed in the HUD, and ignores a wrong one", async () => {
+    renderGame();
+    await enterStage(1);
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const keyword = screen.getByRole("textbox", { name: "Keyword" });
+    fireEvent.change(keyword, { target: { value: "rhubarb" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(screen.getByText("Question for stage-1")).toBeInTheDocument();
+    expect(keyword).toHaveValue("");
+
+    fireEvent.change(keyword, { target: { value: "Custard" } });
+    fireEvent.submit(keyword);
+    expect(screen.queryByText("Question for stage-1")).toBeNull();
+  });
+
   it("returns to the stages overview when the right answer is typed, and unlocks the next stage", async () => {
     renderGame();
     await enterStage(1);
     answer("Custard");
 
     expect(screen.queryByText("Question for stage-1")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Close challenge" })).toBeNull();
     await enterStage(2);
   });
 
@@ -149,19 +162,18 @@ describe("Game debug aids", () => {
     expect(receivedLayout.at(-1)!.debug).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    fireEvent.click(screen.getByRole("button", { name: "Debug on" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Debug mode" }));
     expect(receivedLayout.at(-1)!.debug).toBe(true);
     expect(document.querySelector("#debug-overlay-container")).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    fireEvent.click(screen.getByRole("button", { name: "Debug off" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Debug mode" }));
     expect(document.querySelector("#debug-overlay-container")).toBeNull();
   });
 
   it("starts on with debug set", async () => {
     renderWith(true);
     fireEvent.click(await screen.findByRole("button", { name: "Menu" }));
-    expect(screen.getByRole("button", { name: "Debug off" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Debug mode" })).toBeChecked();
   });
 });
 

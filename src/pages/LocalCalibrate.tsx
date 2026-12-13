@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import GameStylesheets from "../components/core/GameStylesheets";
 import CalibrationView from "../components/landing/CalibrationView";
 import { useGamePageStyle } from "../components/landing/GamePageStyle";
@@ -8,13 +8,18 @@ import { useGameData } from "../providers/GameDataHook";
 import { GameDataProvider } from "../providers/GameDataProvider";
 import GameRepositoryProvider from "../providers/GameRepositoryProvider";
 
-/** The calibration page in the game's own title, background and font. */
+/**
+ * The calibration page in the game's own title, background and font. It goes back to the game itself when opened from
+ * the game's HUD (`?back=play`), otherwise to the game's landing page.
+ */
 function GameCalibration() {
   const { gameId, gameData } = useGameData();
+  const [search] = useSearchParams();
+  const backTo = search.get("back") === "play" ? `/game/${gameId}/play` : `/game/${gameId}`;
   return (
     <>
       <GameStylesheets />
-      <CalibrationView backTo={`/game/${gameId}`} title={gameData.title} style={useGamePageStyle()} />
+      <CalibrationView backTo={backTo} title={gameData.title} style={useGamePageStyle()} />
     </>
   );
 }

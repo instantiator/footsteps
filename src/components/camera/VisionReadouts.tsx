@@ -42,13 +42,14 @@ const FrameStatsReadout = ({ stats }: { stats: FrameStats }) => (
 /**
  * Pins the readouts to the screen's top left, which is not the camera image's when a 2.5D scene enlarges the image
  * (camera session 2, G9). Percentages are of the image's box, so the screen's corner is minus its offset over its size.
- * They run along the top on one line, wrapping only where they'd reach the HUD (`--hud-width`, of the game view, a
- * size container).
+ * They run along the top on one line between the HUD's bars (`--hud-left` and `--hud-width`, of the game view, a
+ * size container), wrapping only where they'd reach the right one.
  */
 const readoutsCorner = (crop: CropPlacement | undefined): React.CSSProperties => ({
   position: "absolute",
   width: "max-content",
-  maxWidth: "calc(100cqw - var(--hud-width, 0px) - 8px)",
+  marginLeft: "calc(var(--hud-left, 0px) + 8px)",
+  maxWidth: "calc(100cqw - var(--hud-left, 0px) - var(--hud-width, 0px) - 16px)",
   left: `${(-(crop?.left ?? 0) / (crop?.width ?? 1)) * 100}%`,
   top: `${(-(crop?.top ?? 0) / (crop?.height ?? 1)) * 100}%`,
 });

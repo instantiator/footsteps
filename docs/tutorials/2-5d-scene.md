@@ -245,6 +245,7 @@ opens with a scroll that introduces the room, as a challenge of its own before t
 
 ```json [public/games/rules-demo.json]
 "id": "walk-around-intro",
+"label": "Walk intro",
 "solution": { "answers": ["walk"] },
 ```
 

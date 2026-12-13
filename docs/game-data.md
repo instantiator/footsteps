@@ -21,11 +21,13 @@ GameData
 ├── scenes: GameOverviewScene[]    the screens shown when no stage is open
 └── stages: GameStageData[]
     ├── id
+    ├── label?                         a very short name, eg. "Ring collection", for the HUD's scene list
     ├── scenes?: GameStageScene[]  a "shared" scene behind the stage's challenges
     ├── showOverview?                  show the overview behind this stage (default false)
     ├── challengeChunking?             how many challenges show at once (default 1; more than 1 must be 2D)
     └── challenges: GameChallengeData[]
         ├── id
+        ├── label?                     a very short name for the HUD's scene list
         ├── scenes: GameChallengeScene[]
         └── solution: GameChallengeSolution
             └── answers, ignoreCase, trimWhitespace, ignoreWhitespace

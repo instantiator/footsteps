@@ -166,6 +166,7 @@
   "stages": [
     {
       "id": "stage-1",
+      "label": "Didi's box",
       "scenes": [
         {
           "purpose": "shared",
@@ -190,6 +191,7 @@
       "challenges": [
         {
           "id": "stage-1-challenge-1",
+          "label": "Duck's lock",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -218,10 +220,12 @@
     },
     {
       "id": "stage-2",
+      "label": "Team counting",
       "showOverview": true,
       "challenges": [
         {
           "id": "stage-2-challenge-1",
+          "label": "Count on the cross",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -253,11 +257,13 @@
     },
     {
       "id": "stage-3",
+      "label": "Sock and book",
       "showOverview": true,
       "challengeChunking": 2,
       "challenges": [
         {
           "id": "stage-3-challenge-1",
+          "label": "Red sock",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -285,6 +291,7 @@
         },
         {
           "id": "stage-3-challenge-2",
+          "label": "Bookshelf code",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -314,10 +321,12 @@
     },
     {
       "id": "stage-4",
+      "label": "Tiny piano",
       "showOverview": true,
       "challenges": [
         {
           "id": "stage-4-challenge-1",
+          "label": "Listen",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -350,10 +359,12 @@
 
     {
       "id": "stage-5",
+      "label": "Tree watches",
       "showOverview": true,
       "challenges": [
         {
           "id": "stage-5-challenge-1",
+          "label": "Find the watches",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -382,10 +393,12 @@
     },
     {
       "id": "stage-6",
+      "label": "Auntie's cipher",
       "showOverview": true,
       "challenges": [
         {
           "id": "stage-6-challenge-1",
+          "label": "Three symbols",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -414,10 +427,12 @@
     },
     {
       "id": "stage-7",
+      "label": "Playroom box",
       "showOverview": true,
       "challenges": [
         {
           "id": "stage-7-challenge-1",
+          "label": "Reveal the recipe",
           "scenes": [
             {
               "purpose": "challenge-in-progress",

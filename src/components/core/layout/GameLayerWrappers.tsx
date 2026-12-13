@@ -52,6 +52,8 @@ export interface LayerNodeProps {
   debug?: boolean;
   /** Switches the debug aids on or off, from the HUD. */
   onToggleDebug?: () => void;
+  /** Takes a keyword typed in the HUD. */
+  onKeyword?: (keyword: string) => void;
   /** The scene components to render in the layer, one per grid column. */
   nodes?: ReactNode[];
   /** Name of the layer (overview, stage or challenges). */
@@ -176,40 +178,38 @@ export const CharacterCanvasLayerWrapper = ({
 };
 
 /**
- * Top layer, holding the {@link HeadsUpDisplay}. It shares its height with the layers beside it as `--hud-height`, so
- * the camera preview sits below it, and below its menu while that's open, and its width as `--hud-width`, so the debug
- * readouts run along the top beside it.
+ * Top layer, holding the {@link HeadsUpDisplay} across the top. It shares the bottom of its top-right bar with the layers
+ * beneath as `--hud-height`, so the camera preview sits below it; that bar's width as `--hud-width`, and the top-left
+ * bar's as `--hud-left`, so the debug readouts run along the top between them.
  */
-export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug }: LayerNodeProps) => {
+export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword }: LayerNodeProps) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const hud = ref.current;
     const parent = hud?.parentElement;
+    const left = hud?.querySelector("#hud-left");
+    const right = hud?.querySelector("#hud-right");
     // ponytail: jsdom has no ResizeObserver; the browser tests check the placement
-    if (!hud || !parent || typeof ResizeObserver === "undefined") return;
-    // The menu hangs below the HUD rather than growing it, so its bottom counts too, and it comes and goes
+    if (!hud || !parent || !left || !right || typeof ResizeObserver === "undefined") return;
     const measure = () => {
-      const menu = hud.querySelector("#hud-menu");
-      if (menu) resizes.observe(menu);
-      const bottom = Math.max(hud.getBoundingClientRect().bottom, menu?.getBoundingClientRect().bottom ?? 0);
       const box = parent.getBoundingClientRect();
-      parent.style.setProperty("--hud-height", `${bottom - box.top}px`);
-      parent.style.setProperty("--hud-width", `${box.right - hud.getBoundingClientRect().left}px`);
+      const bar = right.getBoundingClientRect();
+      parent.style.setProperty("--hud-height", `${bar.bottom - box.top}px`);
+      parent.style.setProperty("--hud-width", `${box.right - bar.left}px`);
+      // A hidden bar (the menu popped out) has an empty box at the page's corner, so takes no room
+      parent.style.setProperty("--hud-left", `${Math.max(0, left.getBoundingClientRect().right - box.left)}px`);
     };
     const resizes = new ResizeObserver(measure);
-    const changes = new MutationObserver(measure);
-    resizes.observe(hud);
-    changes.observe(hud, { childList: true, subtree: true });
+    resizes.observe(left);
+    resizes.observe(right);
     return () => {
       resizes.disconnect();
-      changes.disconnect();
-      parent.style.removeProperty("--hud-height");
-      parent.style.removeProperty("--hud-width");
+      for (const name of ["--hud-height", "--hud-width", "--hud-left"]) parent.style.removeProperty(name);
     };
   }, []);
   return (
     <div ref={ref} id="hud-layer-container" className="hudStyle childClicksOnly" style={{ ...style, zIndex: zIndex }}>
-      <HeadsUpDisplay debug={debug === true} onToggleDebug={onToggleDebug} />
+      <HeadsUpDisplay debug={debug === true} onToggleDebug={onToggleDebug} onKeyword={onKeyword} />
     </div>
   );
 };

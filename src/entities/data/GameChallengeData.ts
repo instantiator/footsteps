@@ -9,6 +9,9 @@ export interface GameChallengeData {
   /** Unique id for this challenge, used when submitting and checking answers. */
   id: GameChallengeId;
 
+  /** A very short name for the challenge, eg. "Ring collection", shown in the HUD's scene list. Optional. */
+  label?: string;
+
   /** Scenes for this challenge, chosen by purpose: title, in progress, and completed. */
   scenes: GameChallengeScene[];
 
