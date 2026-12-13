@@ -629,14 +629,14 @@ toggling it.
 
 ### Recording
 
-While debugging a game with the camera on, the HUD shows **Record**. It records the camera, and what the game made of
+While debugging a game with the camera on, the HUD's menu shows **Record** just below **Debug mode**. It records the camera, and what the game made of
 each frame it processed, so a moment that went wrong (eg. a player turning into a spectator) can be examined afterwards,
 or replayed in tests.
 
 - **Countdown:** recording starts [`recordingCountdownSeconds`](configuration.md) (5 s) after **Record**, so you can
-  walk from the laptop into place. The seconds left show large over the scene. **Stop** during the countdown calls
+  walk from the laptop into place. The seconds left show large over the scene, even with the menu closed or popped out. **Stop** during the countdown calls
   it off.
-- **Recording:** a red "● Recording" and the time show while it runs. **Stop** ends it, and it stops itself after
+- **Recording:** a red "● Recording" and the time show beside **Stop** in the menu while it runs, and a red dot, "Recording 7s" and a stop button show at the top of the game, so it can be stopped without the menu. **Stop** ends it, and it stops itself after
   [`recordingMaxSeconds`](configuration.md) (60 s), as it is meant for short clips.
 - **Downloading:** the recording is held in memory until **Download** saves it as a zip. Downloading it, starting
   another, or leaving the game discards it.

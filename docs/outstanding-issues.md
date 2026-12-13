@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 43** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 44** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -379,3 +379,11 @@ The scene list indents challenges with no-break spaces, but macOS's native dropd
 stages in the first screenshots.
 
 **Act when:** the user finds the list hard to scan. Then prefix challenges with a visible marker (eg. "↳") instead.
+
+## The screen-recording replay test can miss its last frame under load
+
+In a full browser run on 2026-12-13, `recordings.spec.ts` "records the game's screen beside the camera…" ended on
+"Frame 46 / 47", not 47, on both tries. Run alone, it passed three times in a row.
+
+**Act when:** it fails again in a full run or in CI. Then wait for the replay to report its last frame, rather than
+expecting it straight after the step to the end.

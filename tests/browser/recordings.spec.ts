@@ -63,11 +63,12 @@ test("records the camera with each frame's masks and players, timed to the video
   await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Record" }).click();
   await expect(page.locator("output.recording-countdown")).toHaveText("1"); // counts down before it records
   await expect(page.getByText(/● Recording \d/)).toBeVisible();
   await page.waitForTimeout(RECORD_MS);
-  await page.getByRole("button", { name: "Stop" }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const unzipped = readRecording(new Uint8Array(await readFile(await (await download).path())));
@@ -109,10 +110,11 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   });
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Record" }).click();
   await expect(page.getByText(/● Recording \d/)).toBeVisible();
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Stop" }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const zip = await (await download).path();
@@ -165,10 +167,11 @@ test("keeps each picture the model was given with recordingModelFrames on, and t
   });
   await expect.poll(() => page.evaluate(() => window.__cameraDraws), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Record" }).click();
   await expect(page.getByText(/● Recording \d/)).toBeVisible();
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Stop" }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   const zip = await (await download).path();

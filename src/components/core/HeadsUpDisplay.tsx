@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { useRecorder } from "../../debug/RecorderContext";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
 import HudMenu, { type KeywordEntry } from "./HudMenu";
+import { RecordingCountdown, RecordingIndicator } from "./HudRecording";
 import { usePopout } from "./HudPopout";
 import { confirmed, hudControlStyle } from "./HudStyles";
 import { closeStep } from "./logic/HudNavigation";
@@ -102,69 +102,6 @@ const menuStyle = {
   color: "#111",
 } as const;
 
-/** A recording's length as minutes and seconds, eg. "0:07". */
-const minutesAndSeconds = (ms: number): string => {
-  const seconds = Math.floor(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-};
-
-/** The seconds left before recording starts, large over the scene, so the player can read them from across the room. */
-const countdownStyle: React.CSSProperties = {
-  position: "fixed",
-  inset: 0,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  fontSize: "40vh",
-  fontWeight: "bold",
-  color: "#e00",
-  textShadow: "0 0 2vh #fff",
-  pointerEvents: "none",
-};
-
-/**
- * Record, then a countdown, then Stop, and Download once a recording is held: shown while debugging a game with a
- * camera. A red indicator shows while the camera is being recorded.
- */
-function RecordButtons() {
-  const { recorder, state, canRecord, elapsedMs, countdownLeftMs } = useRecorder();
-  if (!recorder || (!canRecord && state === "idle")) return null;
-  const secondsLeft = Math.ceil(countdownLeftMs / 1000);
-  return (
-    <>
-      {state === "counting" && (
-        <>
-          <output style={{ ...hudControlStyle, color: "#e00", fontWeight: "bold" }}>Recording in {secondsLeft}…</output>
-          <output className="recording-countdown" aria-hidden="true" style={countdownStyle}>
-            {secondsLeft}
-          </output>
-        </>
-      )}
-      {state === "recording" || state === "counting" ? (
-        <>
-          {state === "recording" && (
-            <output style={{ ...hudControlStyle, color: "#e00", fontWeight: "bold" }}>
-              ● Recording {minutesAndSeconds(elapsedMs)}
-            </output>
-          )}
-          <button style={hudControlStyle} onClick={() => void recorder.stop()}>
-            Stop
-          </button>
-        </>
-      ) : (
-        <button style={hudControlStyle} onClick={() => void recorder.record()} disabled={!canRecord}>
-          Record
-        </button>
-      )}
-      {state === "held" && (
-        <button style={hudControlStyle} onClick={() => void recorder.download()}>
-          Download
-        </button>
-      )}
-    </>
-  );
-}
-
 /** Props for {@link MenuBar}. */
 interface MenuBarProps extends HeadsUpDisplayProps {
   /** The keyword entry, which the menu shows wherever it is. */
@@ -222,8 +159,9 @@ function MenuBar({ keyword, ...props }: MenuBarProps) {
 }
 
 /**
- * The HUD: the menu bar top left; top right, recording while debugging, the fullscreen toggle, and Close, which
- * steps back from the challenge, stage or game showing after asking; and the keyword as it's typed, over the game.
+ * The HUD: the menu bar top left; top right, the fullscreen toggle and Close, which
+ * steps back from the challenge, stage or game showing after asking; and over the game, the keyword as it's typed,
+ * and while debugging, the recording countdown and indicator.
  */
 export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
   const { isFullscreen, toggle: toggleFullscreen, isFallback } = useFullscreen();
@@ -244,9 +182,10 @@ export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
           {keyword.text}
         </output>
       )}
+      {props.debug && <RecordingCountdown />}
+      {props.debug && <RecordingIndicator />}
       <MenuBar {...props} keyword={keyword} />
       <div id="hud-right" style={{ ...barStyle, right: 10 }}>
-        {props.debug && <RecordButtons />}
         <button
           style={iconStyle}
           aria-label={isFullscreen ? "Exit full screen" : "Full screen"}

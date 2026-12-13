@@ -5,8 +5,18 @@ import { listCameras } from "../landing/useCameraPicker";
 import { useGameData } from "../../providers/GameDataHook";
 import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
 
+/** The camera the game is streaming from now, or undefined while it has none. */
+const activeDeviceId = (): string | undefined => {
+  // ponytail: read from the page rather than threaded through the layout; the game's camera is the only video fed a stream
+  for (const video of document.querySelectorAll("video")) {
+    const stream = video.srcObject;
+    if (stream && "getVideoTracks" in stream) return stream.getVideoTracks()[0]?.getSettings().deviceId;
+  }
+  return undefined;
+};
+
 /**
- * The camera to play with, and Recalibrate. Select saves the camera chosen and reloads the game, which keeps its
+ * The camera to play with, the one in use marked "(active)", and Recalibrate. Select saves the camera chosen and reloads the game, which keeps its
  * progress and plays on with that camera's calibration. Recalibrate saves it too, then leaves for the calibration
  * page, which comes back to the game once saved or closed.
  */
@@ -33,6 +43,7 @@ export default function HudCameraPanel() {
     navigate(`/game/${gameId}/calibrate?back=play`);
   };
   const style = { ...hudControlStyle, flex: 1 };
+  const active = activeDeviceId();
   return (
     <>
       <select
@@ -45,6 +56,7 @@ export default function HudCameraPanel() {
         {cameras.map((camera, i) => (
           <option key={camera.deviceId} value={camera.deviceId}>
             {camera.label || `Camera ${i + 1}`}
+            {camera.deviceId === active && " (active)"}
           </option>
         ))}
       </select>

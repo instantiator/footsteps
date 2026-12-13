@@ -5,6 +5,7 @@ import { loadCameraChoice, saveCameraChoice } from "../src/components/camera/Cam
 import HudCameraPanel from "../src/components/core/HudCameraPanel";
 import { GameDataContext } from "../src/providers/GameDataContext";
 import { simpleGameData } from "./data/SampleGameState";
+import { FakeMediaStream, FakeMediaStreamTrack } from "./helpers/media";
 import { stubGetUserMedia } from "./helpers/permissions";
 
 /** A camera the browser lists. */
@@ -65,6 +66,25 @@ describe("HudCameraPanel", () => {
     renderPanel();
     await screen.findByRole("option", { name: "Laptop camera" });
     expect(screen.getByRole("combobox", { name: "Selected camera" })).toHaveValue("rear");
+  });
+
+  it("marks the camera the game is streaming from as active", async () => {
+    const video = document.createElement("video");
+    video.srcObject = new FakeMediaStream([new FakeMediaStreamTrack({ deviceId: "rear" })]);
+    document.body.append(video);
+    try {
+      renderPanel();
+      expect(await screen.findByRole("option", { name: "Rear camera (active)" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Laptop camera" })).toBeInTheDocument();
+    } finally {
+      video.remove();
+    }
+  });
+
+  it("marks none active while the game has no camera stream", async () => {
+    renderPanel();
+    await screen.findByRole("option", { name: "Laptop camera" });
+    expect(screen.queryByRole("option", { name: /\(active\)/ })).toBeNull();
   });
 
   it("saves the camera selected, keeping the mirror but not the old camera's size, after asking", async () => {
