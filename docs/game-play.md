@@ -169,9 +169,9 @@ the browser is offline (`LandingNotices`).
 The HUD has a bar in each top corner, on a semi-transparent white background. Every icon has a tooltip.
 
 - **Top left:** **☰** opens the menu below it, and **⧉** pops the menu out to a window of its own (see below).
-- **Top right:** **Record** while [debugging](camera-mode.md#recording), **full screen** (corners out; corners in to
-  come back), and **✕ Close**. Where the browser has no fullscreen (iPhone Safari), full screen makes the game fill
-  the visible window instead, and its tooltip suggests adding the page to the Home Screen.
+- **Top right:** **full screen** (corners out; corners in to come back), and **✕ Close**. Where the browser has no
+  fullscreen (iPhone Safari), full screen makes the game fill the visible window instead, and its tooltip suggests
+  adding the page to the Home Screen.
 
 **Close** steps back one level, after asking (eg. "Close this challenge?"): a challenge picked in a stage of several
 back to its stage, a stage (or a challenge alone in its stage) back to the overview, and the overview out to the game's
@@ -184,7 +184,7 @@ The menu's panels, top to bottom:
 | **Enter keyword**, **Submit**                           | Answers each challenge on screen with the keyword, and shows it as a QR code for a moment, so [QR rules](rules.md#qr-triggers) fire as for a code the camera reads. For a damaged code, a word the players shout, or players with no keyboard.                                   |
 | **Show typing**                                         | On at first: the keyword shows as it is typed, in dark letters with a light glow, centred near the top of the game, so players can spell a word out.                                                                                                                             |
 | **Pick a scene**, **Reset**, **Go to scene**            | Lists the title screen and stages overview (if the game has them), then each stage and its challenges. Go to scene opens the picked one; Reset makes a completed (✓) stage or challenge playable again. Locked (🔒) entries can't be picked. Both ask first, and close the menu. |
-| **Debug mode**                                          | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says.                                                                                                                                                                 |
+| **Debug mode**                                          | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says. While it's on in a camera game, **Record** (then **Stop** and **Download**) shows just below it, to make a [debug recording](camera-mode.md#recording).         |
 | **Reduce flashing**                                     | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                                              |
 | **Skip resets**                                         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                                        |
 | **Player scale**, **Motion gain**                       | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved.                  |

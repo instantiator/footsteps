@@ -4,6 +4,7 @@ import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../c
 import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
 import HudCameraPanel from "./HudCameraPanel";
+import { RecordButtons } from "./HudRecording";
 import { gameCameraRequirement } from "./logic/GamePermissionUtils";
 import { useGameState } from "../../providers/GameStateHook";
 import { canReset, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
@@ -151,13 +152,14 @@ const Check = ({ label, checked, onChange }: { label: string; checked: boolean; 
   </label>
 );
 
-/** The debug aids, reduced flashing, and skipping reset scenes for a play-test. */
+/** The debug aids (with recording, while they are on), reduced flashing, and skipping reset scenes for a play-test. */
 function SwitchesPanel({ debug, onToggleDebug }: Pick<HudMenuProps, "debug" | "onToggleDebug">) {
   const playTest = useContext(PlayTestContext);
   const [photosensitive, setPhotosensitive] = usePhotosensitive();
   return (
     <Panel label="Switches">
       {onToggleDebug && <Check label="Debug mode" checked={debug} onChange={onToggleDebug} />}
+      {debug && <RecordButtons />}
       <Check label="Reduce flashing" checked={photosensitive} onChange={() => setPhotosensitive(!photosensitive)} />
       {playTest && (
         <Check

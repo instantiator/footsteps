@@ -113,7 +113,7 @@ and rules that don't parse or compile are listed as a problem while the last one
 texts are kept while switching tabs. **Wrap lines** wraps long lines in the boxes; **Show floor** outlines the floor
 (the game's debug aids); **Default floor** uses the default floor and floor size, as the docs' pictures do, rather
 than this browser's calibration (the `defaultFloor` [setting](configuration.md)); and **Camera** plays by camera where
-there is one, falling back to the mouse, so the HUD's **Record** can make a [debug recording](camera-mode.md#recording).
+there is one, falling back to the mouse, so **Record**, in the HUD's menu, can make a [debug recording](camera-mode.md#recording).
 Each switch restarts the scene.
 
 Its game

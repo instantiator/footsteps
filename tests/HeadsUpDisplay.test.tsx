@@ -369,8 +369,8 @@ describe("HeadsUpDisplay debug checkbox, in the menu", () => {
   });
 });
 
-describe("HeadsUpDisplay recording, while debugging", () => {
-  /** The HUD with a recorder that has a camera to record, or none. */
+describe("HeadsUpDisplay recording, in the menu under Debug mode", () => {
+  /** The HUD, menu open, with a recorder that has a camera to record, or none. */
   const renderHud = (debug: boolean, withCamera = true, countdownMs = 0) => {
     const recorder = new Recorder({ maxMs: 60_000, countdownMs });
     if (withCamera)
@@ -379,14 +379,15 @@ describe("HeadsUpDisplay recording, while debugging", () => {
       <InGame gameState={titleState}>
         <GameStateContext.Provider value={{ gameState: titleState, setGameState: () => {} }}>
           <RecorderContext.Provider value={recorder}>
-            <HeadsUpDisplay debug={debug} />
+            <HeadsUpDisplay debug={debug} onToggleDebug={() => {}} />
           </RecorderContext.Provider>
         </GameStateContext.Provider>
       </InGame>,
     );
+    openMenu();
   };
 
-  it("offers to record only while debugging a game with a camera", () => {
+  it("offers to record only while Debug mode is on in a game with a camera", () => {
     renderHud(false);
     expect(screen.queryByRole("button", { name: "Record" })).toBeNull();
     cleanup();
@@ -395,6 +396,17 @@ describe("HeadsUpDisplay recording, while debugging", () => {
     cleanup();
     renderHud(true);
     expect(screen.getByRole("button", { name: "Record" })).toBeEnabled();
+  });
+
+  it("puts Record just below the Debug mode checkbox, not in the top-right bar", () => {
+    renderHud(true);
+    const switches = within(screen.getByRole("group", { name: "Switches" }));
+    const debug = switches.getByRole("checkbox", { name: "Debug mode" });
+    const record = switches.getByRole("button", { name: "Record" });
+    const flashing = switches.getByRole("checkbox", { name: "Reduce flashing" });
+    expect(debug.compareDocumentPosition(record) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(record.compareDocumentPosition(flashing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector("#hud-right")!.textContent).not.toContain("Record");
   });
 
   it("shows it's recording, then offers the recording to download once stopped", async () => {
@@ -410,13 +422,14 @@ describe("HeadsUpDisplay recording, while debugging", () => {
     expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
   });
 
-  it("counts down, large over the scene, before it records", async () => {
+  it("counts down, large over the scene, before it records, even with the menu closed", async () => {
     renderHud(true, true, 3000);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Record" })));
     expect(screen.getByText("Recording in 3…")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(document.querySelector("output.recording-countdown")).toHaveTextContent("3");
-    expect(screen.getByRole("button", { name: "Stop" })).toBeVisible();
 
+    openMenu();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Stop" })));
     expect(document.querySelector("output.recording-countdown")).toBeNull();
     expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
