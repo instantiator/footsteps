@@ -140,6 +140,26 @@ const FAKE_CAMERAS: FakeCameraSetup["cameras"] = [
  * @param size the camera's resolution; 640×480 unless given
  * @param timeCode whether each frame shows when it was painted; see {@link TIME_CODE}
  */
+/**
+ * Runs in the page after {@link fakeCameraScript}: a canvas track names no device, but a webcam's names the one asked
+ * for, or the default (listed first), so each fake track is given that device's id.
+ */
+function nameFakeDevicesScript(defaultDeviceId: string) {
+  const { mediaDevices } = navigator;
+  const open = mediaDevices.getUserMedia.bind(mediaDevices);
+  mediaDevices.getUserMedia = async (constraints?: MediaStreamConstraints) => {
+    const stream = await open(constraints);
+    const video = constraints?.video;
+    const asked = typeof video === "object" && typeof video.deviceId === "object" ? video.deviceId : undefined;
+    const deviceId = String((asked && "exact" in asked ? asked.exact : undefined) ?? defaultDeviceId);
+    for (const track of stream.getVideoTracks()) {
+      const settings = track.getSettings.bind(track);
+      track.getSettings = () => ({ ...settings(), deviceId });
+    }
+    return stream;
+  };
+}
+
 export const installFakeCamera = async (
   page: Page,
   photos: Record<string, string> = {},
@@ -147,5 +167,6 @@ export const installFakeCamera = async (
   timeCode = false,
 ): Promise<void> => {
   await page.addInitScript(fakeCameraScript, { photoUrls: photos, ...size, cameras: FAKE_CAMERAS });
+  await page.addInitScript(nameFakeDevicesScript, FAKE_CAMERAS[0].deviceId);
   if (timeCode) await page.addInitScript(timeCodeScript, TIME_CODE);
 };

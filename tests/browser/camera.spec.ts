@@ -328,6 +328,7 @@ test("switches camera from the HUD by saving the choice and reloading the game w
   await clickTitle(page);
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("combobox", { name: "Selected camera" })).toBeVisible();
+  await expect(page.getByRole("option", { name: /\(active\)$/ })).toHaveCount(1);
   page.once("dialog", (dialog) => void dialog.accept());
   const reloaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Select" }).click();
