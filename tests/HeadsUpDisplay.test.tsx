@@ -422,6 +422,19 @@ describe("HeadsUpDisplay recording, in the menu under Debug mode", () => {
     expect(screen.getByRole("button", { name: "Record" })).toBeVisible();
   });
 
+  it("shows a recording indicator at the top of the game while recording, whose button stops it", async () => {
+    renderHud(true);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Record" })));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(document.querySelector(".recording-indicator")).toHaveTextContent("Recording 0s");
+    const stop = screen.getByRole("button", { name: "Stop recording" });
+    expect(stop).toHaveAttribute("title", "Stop recording");
+    await act(async () => fireEvent.click(stop));
+    expect(document.querySelector(".recording-indicator")).toBeNull();
+    openMenu();
+    expect(screen.getByRole("button", { name: "Download" })).toBeVisible();
+  });
+
   it("counts down, large over the scene, before it records, even with the menu closed", async () => {
     renderHud(true, true, 3000);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Record" })));

@@ -25,6 +25,51 @@ const countdownStyle: CSSProperties = {
 /** What the recorder is doing, in red. */
 const statusStyle = { ...hudControlStyle, padding: 0, color: "#e00", fontWeight: "bold" } as const;
 
+/** The recording indicator: centred at the top of the game, on the HUD bars' semi-transparent white. */
+const indicatorStyle: CSSProperties = {
+  position: "absolute",
+  top: 10,
+  left: "50%",
+  transform: "translateX(-50%)",
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  padding: "6px 10px",
+  background: "#ffffffaa",
+  borderRadius: 10,
+  color: "#e00",
+  fontFamily: "var(--app-font)",
+  fontWeight: "bold",
+};
+
+/** The red recording dot. */
+const dotStyle: CSSProperties = { width: "0.9em", height: "0.9em", borderRadius: "50%", background: "#e00" };
+
+/**
+ * While recording, a red dot and "Recording 7s" at the top of the game, with a stop button beside them, so a recording
+ * can be seen and stopped without opening the menu.
+ */
+export function RecordingIndicator() {
+  const { recorder, state, elapsedMs } = useRecorder();
+  if (!recorder || state !== "recording") return null;
+  return (
+    <div className="recording-indicator" style={indicatorStyle}>
+      <span aria-hidden="true" style={dotStyle} />
+      <span>Recording {Math.floor(elapsedMs / 1000)}s</span>
+      <button
+        style={{ ...hudControlStyle, padding: 4, lineHeight: 0 }}
+        aria-label="Stop recording"
+        title="Stop recording"
+        onClick={() => void recorder.stop()}
+      >
+        <svg viewBox="0 0 10 10" width="0.9em" height="0.9em" aria-hidden="true">
+          <rect width="10" height="10" rx="1" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 /** The countdown before recording starts, over the game, so it shows there even while the menu is popped out. */
 export function RecordingCountdown() {
   const { state, countdownLeftMs } = useRecorder();

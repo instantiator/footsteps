@@ -5,7 +5,7 @@ import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
 import HudMenu, { type KeywordEntry } from "./HudMenu";
-import { RecordingCountdown } from "./HudRecording";
+import { RecordingCountdown, RecordingIndicator } from "./HudRecording";
 import { usePopout } from "./HudPopout";
 import { confirmed, hudControlStyle } from "./HudStyles";
 import { closeStep } from "./logic/HudNavigation";
@@ -160,7 +160,8 @@ function MenuBar({ keyword, ...props }: MenuBarProps) {
 
 /**
  * The HUD: the menu bar top left; top right, the fullscreen toggle and Close, which
- * steps back from the challenge, stage or game showing after asking; and the keyword as it's typed, over the game.
+ * steps back from the challenge, stage or game showing after asking; and over the game, the keyword as it's typed,
+ * and while debugging, the recording countdown and indicator.
  */
 export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
   const { isFullscreen, toggle: toggleFullscreen, isFallback } = useFullscreen();
@@ -182,6 +183,7 @@ export default function HeadsUpDisplay(props: HeadsUpDisplayProps) {
         </output>
       )}
       {props.debug && <RecordingCountdown />}
+      {props.debug && <RecordingIndicator />}
       <MenuBar {...props} keyword={keyword} />
       <div id="hud-right" style={{ ...barStyle, right: 10 }}>
         <button
