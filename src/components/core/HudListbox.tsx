@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -65,7 +66,7 @@ const rowStyle = (active: boolean): CSSProperties => ({
   background: active ? "#cde" : undefined,
 });
 
-const separatorStyle: CSSProperties = { gridColumn: "1 / -1", borderTop: "1px solid #aaa", margin: "4px 0" };
+const separatorStyle: CSSProperties = { gridColumn: "1 / -1", border: 0, borderTop: "1px solid #aaa", margin: "4px 0" };
 
 /** The value the arrow keys, Home or End move to from `active`, skipping separators. */
 const moveFrom = (options: HudListboxOption[], active: number, key: string): number | undefined => {
@@ -113,7 +114,7 @@ interface ListProps extends Pick<HudListboxProps, "label" | "items" | "header" |
 
 /** The open list: focused, so the keys move through it at once. */
 function List({ id, label, items, header, columns, value, options, active, setActive, choose, close }: ListProps) {
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => listRef.current?.focus(), []);
   const onKeyDown = (event: KeyboardEvent) => {
     const next = moveFrom(options, active, event.key);
@@ -123,8 +124,14 @@ function List({ id, label, items, header, columns, value, options, active, setAc
     else return;
     event.preventDefault();
   };
+  // Found by the event's path, not instanceof: in the pop-out the rows belong to another window
+  const onClick = (event: MouseEvent) => {
+    const rows = [...(listRef.current?.querySelectorAll('[role="option"]') ?? [])];
+    const row = rows.findIndex((r) => event.nativeEvent.composedPath().includes(r));
+    if (row >= 0) choose(options[row]);
+  };
   return (
-    <ul
+    <div
       ref={listRef}
       role="listbox"
       aria-label={label}
@@ -132,17 +139,18 @@ function List({ id, label, items, header, columns, value, options, active, setAc
       aria-activedescendant={`${id}-${active}`}
       style={{ ...listStyle, gridTemplateColumns: columns }}
       onKeyDown={onKeyDown}
+      onClick={onClick}
     >
       {header && (
-        <li aria-hidden="true" style={{ ...rowStyle(false), cursor: "default", color: "#666" }}>
+        <div aria-hidden="true" style={{ ...rowStyle(false), cursor: "default", color: "#666" }}>
           {header}
-        </li>
+        </div>
       )}
       {items.map((item, i) => {
-        if (item === "separator") return <li key={`separator-${i}`} role="separator" style={separatorStyle} />;
+        if (item === "separator") return <hr key={`separator-${i}`} style={separatorStyle} />;
         const index = options.indexOf(item);
         return (
-          <li
+          <div
             key={item.value}
             id={`${id}-${index}`}
             role="option"
@@ -150,13 +158,12 @@ function List({ id, label, items, header, columns, value, options, active, setAc
             aria-label={item.label}
             style={rowStyle(index === active)}
             onPointerEnter={() => setActive(index)}
-            onClick={() => choose(item)}
           >
             {item.cells}
-          </li>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }
 
