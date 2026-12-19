@@ -66,6 +66,17 @@ const rowStyle = (active: boolean): CSSProperties => ({
   background: active ? "#cde" : undefined,
 });
 
+/** The column headings: smaller, bold and shaded, so they read as a heading rather than a choice. */
+const headerStyle: CSSProperties = {
+  ...rowStyle(false),
+  cursor: "default",
+  color: "#444",
+  background: "#e2e2e2",
+  fontSize: "0.8em",
+  fontWeight: "bold",
+  marginBottom: 2,
+};
+
 const separatorStyle: CSSProperties = { gridColumn: "1 / -1", border: 0, borderTop: "1px solid #aaa", margin: "4px 0" };
 
 /** The value the arrow keys, Home or End move to from `active`, skipping separators. */
@@ -142,7 +153,7 @@ function List({ id, label, items, header, columns, value, options, active, setAc
       onClick={onClick}
     >
       {header && (
-        <div aria-hidden="true" style={{ ...rowStyle(false), cursor: "default", color: "#666" }}>
+        <div aria-hidden="true" style={headerStyle}>
           {header}
         </div>
       )}

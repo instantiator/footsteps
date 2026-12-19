@@ -347,7 +347,8 @@ describe("rules demo, played by camera", () => {
     for (let passed = 0; $("#sliding-final") === null && passed < 120_000; passed += 500) await wait(500);
     expect($("#sliding-final")).toHaveTextContent("1");
     expect($(".slide")).toBeNull();
-  }, 20_000);
+    // About 3 s alone and 12 s in the full suite: a busy machine can slow it past 20 s
+  }, 60_000);
 
   it("a hand touching a floating item fires it, and a foot on a tile fires its rule", async () => {
     await start();
