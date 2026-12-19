@@ -44,11 +44,18 @@ import { useQrCodes, type OnQrCodes, type QrRuleFiring } from "./QrRulesHook";
 import { useFloorScale } from "./weather/WeatherLayers";
 import {
   DEFAULT_INTERACTION_THRESHOLD,
+  GAME_INTERACTIONS,
   POINTER_INTERACTIONS,
   type GameAction,
   type GameSpawnAction,
 } from "../../entities/data/scenes/GameSceneData";
-import { type GameTrigger } from "../../entities/data/scenes/GameTriggerData";
+import type {
+  GameInteractTrigger,
+  GamePresenceCondition,
+  GameTrigger,
+} from "../../entities/data/scenes/GameTriggerData";
+import { presenceOf } from "./logic/PresenceOverrides";
+import { sceneConditions, useManualTriggers, type ManualTriggerControls } from "./ManualTriggersHook";
 
 /** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
 const isPointerInteraction = (interaction: string): boolean =>
@@ -103,12 +110,25 @@ const shownRunsKey = (state: GameState): string =>
     .map(({ scope }) => `${scope}#${sceneRun(state, scope)}`)
     .join("\n");
 
+/**
+ * A rule's camera interactions, with the other half of each pair a manual trigger overrides on its target, so the
+ * condition can be followed whichever half the rule fires on.
+ */
+const cameraInteractionsOf = (on: GameInteractTrigger, overridden: GamePresenceCondition[]): CameraInteraction[] => {
+  const own = triggerInteractions(on);
+  const groups = overridden
+    .filter(({ interact, target }) => target === on.target && own.some((i) => presenceOf(i)?.group === interact))
+    .map(({ interact }) => interact);
+  const halves = GAME_INTERACTIONS.filter((i) => !own.includes(i) && groups.some((g) => g === presenceOf(i)?.group));
+  return [...own, ...halves].filter((i): i is CameraInteraction => !isPointerInteraction(i));
+};
+
 /** The shown scenes' rules that camera interactions can fire. */
 const getCameraRules = (state: GameState): CameraRuleTarget[] =>
   getShownScenes(state).flatMap(({ scope, component }) =>
     (component.rules ?? []).flatMap(({ on }, ruleIndex) => {
       if (!("interact" in on)) return [];
-      const interactions = triggerInteractions(on).filter((i): i is CameraInteraction => !isPointerInteraction(i));
+      const interactions = cameraInteractionsOf(on, sceneConditions(component));
       if (interactions.length === 0) return [];
       const threshold = on.threshold ?? DEFAULT_INTERACTION_THRESHOLD;
       return [
@@ -328,6 +348,8 @@ export interface GameRules {
   onActionEnd: (actionId: number, ended?: EndedWith) => void;
   /** Gives rules and templates the QR codes the camera reads. */
   onQrCodes: OnQrCodes;
+  /** The shown scenes' manual triggers, for the HUD menu. */
+  manualTriggers: ManualTriggerControls;
 }
 
 /**
@@ -405,6 +427,7 @@ export function useGameRules(debug = false): GameRules {
   useDelayedActions(env, gameState, setGameState);
   useSceneVideos(debug, { setGameState, stateRef, fire });
   const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd, env });
+  const { controls: manualTriggers, passes } = useManualTriggers(gameState, stateRef, fire);
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
   const onSceneEvent = useCallback(
@@ -428,13 +451,16 @@ export function useGameRules(debug = false): GameRules {
 
   /** Fires the camera rule that watches the element the player interacted with, naming the player for good. */
   const onPlayerInteraction = useCallback(
-    ({ scope, ruleIndex, element, interaction, player }: CameraRuleEvent) => {
+    (cameraEvent: CameraRuleEvent) => {
+      if (!passes(cameraEvent)) return;
+      const { scope, ruleIndex, element, interaction, player } = cameraEvent;
       const event = { id: element?.id ?? "", interaction, player, playerId: players.idOf(player) };
       fire(scope, (_, index) => (index === ruleIndex ? event : undefined));
     },
-    [fire, players],
+    [fire, players, passes],
   );
 
   const cameraRules = useMemo(() => getCameraRules(gameState), [gameState]);
-  return { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onActionEnd, ...published };
+  const camera = { cameraRules, onPlayerInteraction, players, playerEffects };
+  return { onSceneEvent, onActionEnd, manualTriggers, ...camera, ...published };
 }
