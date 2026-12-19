@@ -257,7 +257,8 @@ describe("GameLanding", () => {
 
     expect(await screen.findByText("Granted")).toBeInTheDocument();
     expect(newGame).toBeEnabled();
-    expect(panelOf("Permissions")).not.toHaveAttribute("open");
+    // Under a loaded full run the fold has landed after "Granted" shows, so wait for it rather than check at once
+    await waitFor(() => expect(panelOf("Permissions")).not.toHaveAttribute("open"));
   });
 
   it("enables New game when the camera is already granted", async () => {
