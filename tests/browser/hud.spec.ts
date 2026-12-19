@@ -55,3 +55,21 @@ test("lists manual triggers in the pop-out with their symbol columns lined up, a
   await expect(popout.getByRole("listbox")).toBeHidden();
   await popout.getByRole("button", { name: "Fire once" }).click();
 });
+
+test("plays a sound and rewards the players from the pop-out", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(PLAY);
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Pop out" }).click();
+  const popout = await opened;
+
+  await popout.getByRole("combobox", { name: "Sound" }).selectOption("bells");
+  await popout.getByRole("button", { name: "Play sound" }).click();
+  await popout.getByRole("combobox", { name: "Reward" }).selectOption("stars");
+  await popout.getByRole("button", { name: "Reward players" }).click();
+  await expect(popout.getByRole("combobox", { name: "Sound" }).getByRole("option")).not.toContainText([
+    "title-background",
+  ]);
+  expect(errors).toEqual([]);
+});

@@ -197,7 +197,7 @@ export const applyAnswer = (
  * @param timing its delay, and the running action that ends when it has played, if any
  */
 export const queueEffect = (
-  { scene, event }: RuleRun,
+  { scene, event }: { scene: Pick<ShownScene, "scope">; event: RuleEvent },
   state: GameState,
   effect: GameFeedbackAction,
   { delayMs, actionId }: Pick<QueuedEffect, "delayMs" | "actionId">,
