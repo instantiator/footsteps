@@ -78,18 +78,15 @@ const wait = (ms: number) =>
 const touch = (selector: string, interaction: CameraInteraction) => {
   const element = document.querySelector(selector);
   const layout = receivedLayout.at(-1)!;
-  const rule = layout.cameraRules!.find(
+  // Like the camera, every rule that asks for the interaction hears it
+  const rules = layout.cameraRules!.filter(
     (r) => r.selector && element?.matches(r.selector) && r.interactions.includes(interaction),
   );
-  expect(rule, `a camera rule for ${interaction} on ${selector}`).toBeDefined();
+  expect(rules, `a camera rule for ${interaction} on ${selector}`).not.toHaveLength(0);
   act(() =>
-    layout.onPlayerInteraction!({
-      scope: rule!.scope,
-      ruleIndex: rule!.ruleIndex,
-      element: element!,
-      interaction,
-      player: 0,
-    }),
+    rules.forEach(({ scope, ruleIndex }) =>
+      layout.onPlayerInteraction!({ scope, ruleIndex, element: element!, interaction, player: 0 }),
+    ),
   );
 };
 

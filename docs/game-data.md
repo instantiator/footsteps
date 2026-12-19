@@ -385,6 +385,7 @@ open. Videos have their own trigger (`passes`) and actions (`play`, `pause`, `re
 | `{ "actionEnd": "<name>", "target"?: "<selector>" }`         | When a [named action](#named-actions-and-raised-events) ends, in any shown scene; with `target`, only if the element it ended with matches                                                    |
 | `{ "raised": "<name>" }`                                     | When a `raise` action raises the event, in any shown scene                                                                                                                                    |
 | `{ "video": "<selector>", "passes": <seconds> }`             | Each time the [video](videos.md#triggers) plays or jumps forward past that point                                                                                                              |
+| `{ "manual": "<id>" }`                                       | When the games master fires one of the scene's [`manualTriggers`](rules.md#manual-triggers) from the HUD menu                                                                                 |
 
 | Action                                                                   | Does                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -426,13 +427,13 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative
   duration, a challenge action outside a challenge scene, `enterStage` to a stage the game doesn't have, a `start`
   rule that resets its own scene (even from inside a group), an `"event"` target on a rule that fires for no element,
-  a mistake in an [effect](special-effects.md), or a rule that no avatar mode the
-  scene can have would fire, stops the game loading, with a message naming the scene and rule. A selector that matches nothing in the scene is
-  a console warning (except in a scene that spawns, whose elements come and go; its `spawn` and `into` are still
-  checked). So is an `actionStart` or `actionEnd` naming no action in the game, or a `raised` naming an event nothing
-  raises. So does a `holdMs` on an interaction that isn't an `-enter`, `finishReset` outside a reset
-  scene, a `sound` naming a resource the game doesn't have, or an old name: an interaction (eg. `hand`, now
-  `hand-enter`), or a layer class (`.display-foreground`, now `.scene-foreground`).
+  a mistake in an [effect](special-effects.md) or a [manual trigger](rules.md#manual-triggers), a rule that no avatar
+  mode the scene can have would fire, a `holdMs` on an interaction that isn't an `-enter`, `finishReset` outside a
+  reset scene, a `sound` naming a resource the game doesn't have, or an old name (an interaction, eg. `hand`, now
+  `hand-enter`, or a layer class, `.display-foreground`, now `.scene-foreground`) stops the game loading, with a
+  message naming the scene and rule. A selector that matches nothing in the scene is a console warning (except in a
+  scene that spawns, whose elements come and go; its `spawn` and `into` are still checked). So is an `actionStart` or
+  `actionEnd` naming no action in the game, or a `raised` naming an event nothing raises.
 
 #### The `event` target
 

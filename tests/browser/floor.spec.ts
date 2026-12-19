@@ -37,6 +37,7 @@ const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData)
     scene.component.rules = scene.component.rules!.filter(
       ({ on }) => !("target" in on) || on.target !== "#depth-spring",
     );
+    scene.component.manualTriggers = scene.component.manualTriggers?.filter(({ id }) => id !== "on-spring");
   });
 };
 

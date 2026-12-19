@@ -40,6 +40,7 @@ more. [Game data](game-data.md#rules) explains how they behave.
 | `video` and `passes` | Each time the video's position goes from before `passes` seconds to at or after it.                                                      | [Video triggers](videos.md#triggers)                                             |
 | `qr`                 | As QR codes appear, disappear, cover an element or come near one, or stop.                                                               | [QR triggers](#qr-triggers)                                                      |
 | `outOfBounds`        | When a 2.5D item `target` matches goes outside an area, once per element.                                                                | [Out of bounds trigger](special-effects.md#out-of-bounds-trigger)                |
+| `manual`             | When the games master fires that manual trigger from the HUD menu.                                                                       | [Manual triggers](#manual-triggers)                                              |
 
 ### Interactions
 
@@ -58,6 +59,43 @@ more. [Game data](game-data.md#rules) explains how they behave.
 A `when` rule fires on the change from false to true, not while the expression stays true, and works again after it
 has gone false. It sees state and game changes, so it follows `state`, `game.players` and
 [video state](videos.md#video-state-for-rules-and-templates). What already holds when a scene is shown counts.
+
+### Manual triggers
+
+A scene's `manualTriggers` are fired by the games master from the [HUD menu](game-play.md#manual-triggers), for when
+the camera misses something or a moment needs starting by hand:
+
+```json
+"manualTriggers": [
+  { "id": "npc-play", "name": "Play NPC video", "order": 1 },
+  { "id": "door", "name": "A player is near the door", "overrides": [{ "interact": "near", "target": "#door" }] }
+],
+"rules": [
+  { "on": { "manual": "npc-play" }, "do": [{ "play": "#npc" }] },
+  { "on": { "interact": "near-enter", "target": "#door", "within": 10 }, "do": [{ "raise": "door-open" }] }
+]
+```
+
+| Key         | Meaning                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | Unique in the scene. Rules fire on it with `{ "manual": "<id>" }`.                                                                                    |
+| `name`      | What the menu shows.                                                                                                                                  |
+| `order`     | Optional. Sorts it in the menu, lowest first; those without one come after a break, in the order given.                                               |
+| `overrides` | Optional. Presence conditions it can force on or off: `interact` (`near`, `hand`, `foot`, `head`, `body`, `any`) and the `target` selector rules use. |
+
+**Fire once** starts the trigger's `manual` rules, and the `-enter` rules of its overrides, without changing anything
+else. A `manual` rule fires for no element, so `event` means nothing in it.
+
+A trigger with `overrides` can also be **Set on**, **Set off** or **Cleared**. While a condition is set, rules see the
+override, not the camera: the camera's own enter and exit events for it are ignored, though the menu still shows what
+the camera detects. What rules act on is the override if there is one, otherwise what the camera detects
+(`override ?? detected`), so an override of off wins over a player standing there. Setting or clearing an override
+fires the `-enter` or `-exit` rules once if it changes what rules act on. Overrides last until cleared, or until their
+scene closes; a reset keeps them.
+
+When the game loads, a duplicate `id`, a missing `name`, an empty `overrides` list, a `manual` rule naming a trigger
+the scene doesn't have, or an override no `-enter` or `-exit` rule of the scene listens for (same group and `target`)
+stops it loading.
 
 ### QR triggers
 
