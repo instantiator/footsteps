@@ -1,10 +1,14 @@
+import _ from "lodash";
 import type { GameChallengeId } from "../../../entities/data/GameChallengeData";
 import type { GameStageId } from "../../../entities/data/GameStageData";
 import type { GameState } from "../../../entities/state/GameState";
 import { goToChallenge, enterStage } from "./GameClickUtils";
 import { getShownScenes } from "./RenderDataUtils";
-import { applyAnswer } from "./RuleActions";
-import { resetChallenge, withoutFocus } from "./GameStateUtils";
+import { applyAnswer, NO_EVENT, queueEffect } from "./RuleActions";
+import { completeChallenge, resetChallenge, withoutFocus } from "./GameStateUtils";
+import { findChallengeState } from "./GameDataUtils";
+import type { GameFeedbackAction } from "../../../entities/data/scenes/GameSceneData";
+import type { GameResourceDefinitions } from "../../../entities/data/GameData";
 
 /** The title screen or the stages overview. */
 interface OverviewTarget {
@@ -156,3 +160,41 @@ export const answerShown = (state: GameState, keyword: string): GameState =>
   getShownScenes(state)
     .filter(({ challengeId }) => challengeId !== undefined)
     .reduce((answered, scene) => applyAnswer(answered, scene, keyword), state);
+
+/** The challenges on screen not yet solved, each once, as the games master can complete them from the HUD. */
+export const unsolvedShown = (
+  state: GameState,
+): {
+  /** The stage the challenge is in. */
+  stageId: GameStageId;
+  /** The unsolved challenge. */
+  challengeId: GameChallengeId;
+}[] =>
+  _.uniqBy(
+    getShownScenes(state).flatMap(({ stageId, challengeId }) =>
+      stageId !== undefined && challengeId !== undefined && !findChallengeState(state, stageId, challengeId).succeeded
+        ? [{ stageId, challengeId }]
+        : [],
+    ),
+    ({ stageId, challengeId }) => `${stageId}/${challengeId}`,
+  );
+
+/** The game state after the HUD completes each challenge on screen, as a right answer would. */
+export const completeShown = (state: GameState): GameState =>
+  unsolvedShown(state).reduce((done, { stageId, challengeId }) => completeChallenge(done, stageId, challengeId), state);
+
+/** The scope of effects the HUD asks for: no scene's, as they have no target in one to look up. */
+const HUD_SCOPE = "hud";
+
+/** The game state with a sound or reward from the HUD waiting to play, as a rule's would, a reward on each player. */
+export const queueHudEffect = (state: GameState, effect: GameFeedbackAction): GameState =>
+  queueEffect({ scene: { scope: HUD_SCOPE }, event: NO_EVENT }, state, effect, { delayMs: 0 });
+
+/** Endings of files the browser plays as sounds. ponytail: decided by extension; add a resource `kind` if one has none. */
+const AUDIO = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba)$/i;
+
+/** The names of a game's resources that are sounds, for the HUD to play. */
+export const soundResources = (resources: GameResourceDefinitions | undefined): string[] =>
+  Object.entries(resources ?? {})
+    .filter(([, { target }]) => AUDIO.test(target.split(/[?#]/)[0]))
+    .map(([name]) => name);

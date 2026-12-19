@@ -29,30 +29,21 @@ import {
   matchSceneEvent,
   NO_EVENT,
   ruleDelay,
-  triggerInteractions,
   type RuleEnvironment,
   type RuleEvent,
 } from "./logic/GameRuleUtils";
 import { getShownScenes, overviewScope, type ShownScene } from "./logic/RenderDataUtils";
 import { sceneRoots, matchTarget, whenTemplatesRendered, type SceneDomEvent } from "./logic/TemplateUtils";
 import type { CameraRuleEvent, CameraRuleTarget } from "./layout/PlayerInteractionHook";
-import type { CameraInteraction } from "../camera/PlayerMonitor";
 import { PlayerRegistry } from "../camera/PlayerRegistry";
 import { useForwardFiredRules, useLoggingRules } from "../../debug/RuleLog";
 import type { PublishedPositions } from "../camera/PositionPublisher";
 import { useQrCodes, type OnQrCodes, type QrRuleFiring } from "./QrRulesHook";
 import { useFloorScale } from "./weather/WeatherLayers";
-import {
-  DEFAULT_INTERACTION_THRESHOLD,
-  POINTER_INTERACTIONS,
-  type GameAction,
-  type GameSpawnAction,
-} from "../../entities/data/scenes/GameSceneData";
-import { type GameTrigger } from "../../entities/data/scenes/GameTriggerData";
-
-/** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
-const isPointerInteraction = (interaction: string): boolean =>
-  POINTER_INTERACTIONS.some((pointer) => pointer === interaction);
+import type { GameAction, GameSpawnAction } from "../../entities/data/scenes/GameSceneData";
+import type { GameTrigger } from "../../entities/data/scenes/GameTriggerData";
+import { useManualTriggers, type ManualTriggerControls } from "./ManualTriggersHook";
+import { getCameraRules } from "./logic/CameraRules";
 
 /** Warns about a spawn whose template isn't a `<template>` in the scene, or whose `into` matches nothing there. */
 const warnUnmatchedSpawn = (roots: Element[], { spawn, into }: GameSpawnAction, at: string): void => {
@@ -102,30 +93,6 @@ const shownRunsKey = (state: GameState): string =>
   getShownScenes(state)
     .map(({ scope }) => `${scope}#${sceneRun(state, scope)}`)
     .join("\n");
-
-/** The shown scenes' rules that camera interactions can fire. */
-const getCameraRules = (state: GameState): CameraRuleTarget[] =>
-  getShownScenes(state).flatMap(({ scope, component }) =>
-    (component.rules ?? []).flatMap(({ on }, ruleIndex) => {
-      if (!("interact" in on)) return [];
-      const interactions = triggerInteractions(on).filter((i): i is CameraInteraction => !isPointerInteraction(i));
-      if (interactions.length === 0) return [];
-      const threshold = on.threshold ?? DEFAULT_INTERACTION_THRESHOLD;
-      return [
-        {
-          scope,
-          run: sceneRun(state, scope),
-          ruleIndex,
-          selector: on.target,
-          interactions,
-          threshold,
-          includeCovered: on.includeCovered === true,
-          holdMs: on.holdMs ?? 0,
-          within: on.within,
-        },
-      ];
-    }),
-  );
 
 /** Fires chosen rules of one scene. */
 type FireRules = (scope: SceneScope, pick: Parameters<typeof fireRules>[3]) => void;
@@ -328,6 +295,8 @@ export interface GameRules {
   onActionEnd: (actionId: number, ended?: EndedWith) => void;
   /** Gives rules and templates the QR codes the camera reads. */
   onQrCodes: OnQrCodes;
+  /** The shown scenes' manual triggers, for the HUD menu. */
+  manualTriggers: ManualTriggerControls;
 }
 
 /**
@@ -405,6 +374,7 @@ export function useGameRules(debug = false): GameRules {
   useDelayedActions(env, gameState, setGameState);
   useSceneVideos(debug, { setGameState, stateRef, fire });
   const playerEffects = useGameEffects(gameState, { stateRef, setGameState, fire, players, onActionEnd, env });
+  const { controls: manualTriggers, passes } = useManualTriggers(gameState, stateRef, fire);
 
   /** Fires a scene's rules for an event in its template. A click no rule takes moves on from the title screen. */
   const onSceneEvent = useCallback(
@@ -428,13 +398,16 @@ export function useGameRules(debug = false): GameRules {
 
   /** Fires the camera rule that watches the element the player interacted with, naming the player for good. */
   const onPlayerInteraction = useCallback(
-    ({ scope, ruleIndex, element, interaction, player }: CameraRuleEvent) => {
+    (cameraEvent: CameraRuleEvent) => {
+      if (!passes(cameraEvent)) return;
+      const { scope, ruleIndex, element, interaction, player } = cameraEvent;
       const event = { id: element?.id ?? "", interaction, player, playerId: players.idOf(player) };
       fire(scope, (_, index) => (index === ruleIndex ? event : undefined));
     },
-    [fire, players],
+    [fire, players, passes],
   );
 
   const cameraRules = useMemo(() => getCameraRules(gameState), [gameState]);
-  return { onSceneEvent, cameraRules, onPlayerInteraction, players, playerEffects, onActionEnd, ...published };
+  const camera = { cameraRules, onPlayerInteraction, players, playerEffects };
+  return { onSceneEvent, onActionEnd, manualTriggers, ...camera, ...published };
 }

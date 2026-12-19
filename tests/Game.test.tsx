@@ -7,7 +7,8 @@ import { useGameState } from "../src/providers/GameStateHook";
 import Game from "../src/components/core/Game";
 import type GameLayersLayout from "../src/components/core/layout/GameLayersLayout";
 import { completeChallenge, startSceneRuns } from "../src/components/core/logic/GameStateUtils";
-import { createBlankGameState } from "../src/entities/state/GameState";
+import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
+import type { ManualTriggerControls } from "../src/components/core/ManualTriggersHook";
 import { saveGameState } from "../src/entities/state/GameStateStorage";
 import { loadCameraChoice } from "../src/components/camera/CameraChoice";
 import { cameraKeyOf, saveFloorSize } from "../src/components/camera/FloorCalibration";
@@ -29,22 +30,26 @@ const { rewardSpy, useRewardSpy } = vi.hoisted(() => {
 });
 vi.mock("partycles", () => ({ useReward: useRewardSpy }));
 
-/** The props each render gave the layout, so tests can drive its callbacks. */
-const { receivedLayout } = vi.hoisted(() => ({
+/** The props each render gave the layout, and the manual triggers and state it saw, so tests can drive them. */
+const { receivedLayout, seen } = vi.hoisted(() => ({
   receivedLayout: [] as ComponentProps<typeof GameLayersLayout>[],
+  seen: {} as { manualTriggers?: ManualTriggerControls; gameState?: GameState },
 }));
 
 // Records the layout's props while rendering the real layout, leaving its behaviour intact
 vi.mock("../src/components/core/layout/GameLayersLayout", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/components/core/layout/GameLayersLayout")>();
+  const { useContext } = await import("react");
+  const { ManualTriggersContext } = await import("../src/components/core/ManualTriggersHook");
+  const { useGameState: useLiveState } = await import("../src/providers/GameStateHook");
   const ActualLayout = actual.default;
-  return {
-    ...actual,
-    default: (props: ComponentProps<typeof ActualLayout>) => {
-      receivedLayout.push(props);
-      return <ActualLayout {...props} />;
-    },
+  const RecordingLayout = (props: ComponentProps<typeof ActualLayout>) => {
+    receivedLayout.push(props);
+    seen.manualTriggers = useContext(ManualTriggersContext);
+    seen.gameState = useLiveState().gameState;
+    return <ActualLayout {...props} />;
   };
+  return { ...actual, default: RecordingLayout };
 });
 
 let playback: ReturnType<typeof stubMediaPlayback>;
@@ -238,6 +243,119 @@ describe("Game camera interactions", () => {
     renderGame();
     await screen.findByText("Small Game");
     expect(cameraRules()).toEqual([]);
+  });
+});
+
+describe("Game manual triggers", () => {
+  const SCOPE = "overview:game-overview-stages";
+  const LINK = "#stage-link-stage-1";
+
+  /** The small game, with a manual trigger and a hand override on the overview, counting what fires in its state. */
+  const manualGame: GameData = {
+    ...smallGame,
+    scenes: smallGame.scenes.map((scene) =>
+      scene.purpose === "game-overview-stages"
+        ? {
+            ...scene,
+            avatar: { mode: "camera", fallback: "mouse" },
+            component: {
+              ...scene.component,
+              initialState: { manual: 0, enter: 0, exit: 0 },
+              manualTriggers: [
+                { id: "go", name: "Go" },
+                { id: "link", name: "Player at the link", overrides: [{ interact: "hand", target: LINK }] },
+              ],
+              rules: [
+                { on: { manual: "go" }, do: [{ set: { manual: "state.manual + 1" } }] },
+                { on: { interact: "hand-enter", target: LINK }, do: [{ set: { enter: "state.enter + 1" } }] },
+                { on: { interact: "hand-exit", target: LINK }, do: [{ set: { exit: "state.exit + 1" } }] },
+              ],
+            },
+          }
+        : scene,
+    ),
+  };
+
+  const renderManual = async () => {
+    render(
+      <GameProviders repository={{ games: { [SMALL_GAME_ID]: manualGame } }} gameId={SMALL_GAME_ID}>
+        <Game />
+      </GameProviders>,
+    );
+    await screen.findByText("Small Game");
+    return seen.manualTriggers!;
+  };
+  const counts = () => seen.gameState!.sceneStates[SCOPE];
+  const camera = (ruleIndex: number, interaction: "hand-enter" | "hand-exit") =>
+    act(() =>
+      receivedLayout.at(-1)!.onPlayerInteraction!({
+        scope: SCOPE,
+        ruleIndex,
+        element: document.querySelector(LINK),
+        interaction,
+        player: 0,
+      }),
+    );
+
+  it("lists the shown scenes' triggers, with the state of those that override", async () => {
+    const triggers = await renderManual();
+    expect(triggers.states()).toEqual([
+      { scope: SCOPE, id: "go", name: "Go", order: undefined, presence: undefined },
+      {
+        scope: SCOPE,
+        id: "link",
+        name: "Player at the link",
+        order: undefined,
+        presence: { detected: false, override: undefined, acting: false },
+      },
+    ]);
+  });
+
+  it("fires a manual trigger's rules", async () => {
+    const triggers = await renderManual();
+    act(() => triggers.fire(SCOPE, "go"));
+    expect(counts()).toMatchObject({ manual: 1, enter: 0 });
+  });
+
+  it("fires an override trigger's enter rules once, changing no override", async () => {
+    const triggers = await renderManual();
+    act(() => triggers.fire(SCOPE, "link"));
+    expect(counts()).toMatchObject({ manual: 0, enter: 1, exit: 0 });
+    expect(triggers.states()[1].presence?.override).toBeUndefined();
+  });
+
+  it("forces a condition on and off, firing each edge once, and clears back to what the camera sees", async () => {
+    const triggers = await renderManual();
+    act(() => triggers.set(SCOPE, "link", true));
+    act(() => triggers.set(SCOPE, "link", true));
+    expect(counts()).toMatchObject({ enter: 1, exit: 0 });
+    act(() => triggers.set(SCOPE, "link", false));
+    expect(counts()).toMatchObject({ enter: 1, exit: 1 });
+    act(() => triggers.set(SCOPE, "link", undefined));
+    expect(counts()).toMatchObject({ enter: 1, exit: 1 });
+  });
+
+  it("asks the camera for both halves of an overridden pair, and fires each rule only for its own", async () => {
+    await renderManual();
+    expect(receivedLayout.at(-1)!.cameraRules!.map(({ interactions }) => interactions)).toEqual([
+      ["hand-enter", "hand-exit"],
+      ["hand-exit", "hand-enter"],
+    ]);
+    camera(1, "hand-exit");
+    expect(counts()).toBeUndefined();
+    camera(1, "hand-enter");
+    expect(counts()).toMatchObject({ enter: 1, exit: 0 });
+    expect(seen.manualTriggers!.states()[1].presence).toEqual({ detected: true, override: undefined, acting: true });
+  });
+
+  it("swallows the camera's events while overridden, but still follows them", async () => {
+    const triggers = await renderManual();
+    act(() => triggers.set(SCOPE, "link", false));
+    camera(1, "hand-enter");
+    expect(counts()).toBeUndefined();
+    expect(triggers.states()[1].presence).toEqual({ detected: true, override: false, acting: false });
+    act(() => triggers.set(SCOPE, "link", undefined));
+    expect(counts()).toMatchObject({ enter: 1 });
   });
 });
 

@@ -35,6 +35,38 @@ export type RewardAnimation =
   | "ribbons"
   | "geometric";
 
+/** Every reward animation, for the HUD to list; checked against {@link RewardAnimation} both ways. */
+export const REWARD_ANIMATIONS = [
+  "confetti",
+  "sparkles",
+  "fireworks",
+  "hearts",
+  "stars",
+  "bubbles",
+  "snow",
+  "emoji",
+  "coins",
+  "petals",
+  "aurora",
+  "fireflies",
+  "paint",
+  "balloons",
+  "galaxy",
+  "leaves",
+  "glitch",
+  "magicdust",
+  "crystals",
+  "mortar",
+  "bokeh",
+  "ribbons",
+  "geometric",
+] as const satisfies readonly RewardAnimation[];
+
+/** Fails to compile if an animation is missing from {@link REWARD_ANIMATIONS}. */
+const everyRewardListed: Exclude<RewardAnimation, (typeof REWARD_ANIMATIONS)[number]> extends never ? true : never =
+  true;
+void everyRewardListed;
+
 /** A celebration: a burst of particles over the game. */
 export interface GameRewardData {
   /** Which partycles animation to show. */

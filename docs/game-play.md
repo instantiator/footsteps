@@ -179,18 +179,22 @@ landing page.
 
 The menu's panels, top to bottom:
 
-| Control                                                 | What it does                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Enter keyword**, **Submit**                           | Answers each challenge on screen with the keyword, and shows it as a QR code for a moment, so [QR rules](rules.md#qr-triggers) fire as for a code the camera reads. For a damaged code, a word the players shout, or players with no keyboard.                                                            |
-| **Show typing**                                         | On at first: the keyword shows as it is typed, in dark letters with a light glow, centred near the top of the game, so players can spell a word out.                                                                                                                                                      |
-| **Pick a scene**, **Reset**, **Go to scene**            | Lists the title screen and stages overview (if the game has them), then each stage and its challenges. Go to scene opens the picked one; Reset makes a completed (✓) stage or challenge playable again. Locked (🔒) entries can't be picked. Both ask first, and close the menu.                          |
-| **Debug mode**                                          | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says. While it's on in a camera game, **Record** (then **Stop** and **Download**) shows just below it, to make a [debug recording](camera-mode.md#recording).                                  |
-| **Reduce flashing**                                     | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                                                                       |
-| **Skip resets**                                         | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                                                                 |
-| **Player scale**, **Motion gain**                       | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved.                                           |
-| **Selected camera**, **Select**, **Recalibrate**        | In a game that uses the camera. The list marks the camera the game is using "(active)". Select saves the camera picked and reloads the game, which keeps its progress and uses that camera's calibration. Recalibrate opens the calibration page, whose Save and close (or Close) comes back to the game. |
-| **Reset settings**                                      | Returns the debug aids, skip resets, player scale and motion gain to what the game started with, after asking.                                                                                                                                                                                            |
-| **Return to games catalog**, **Return to landing page** | Leave the game, after asking.                                                                                                                                                                                                                                                                             |
+| Control                                                                  | What it does                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enter keyword**, **Submit**                                            | Answers each challenge on screen with the keyword, and shows it as a QR code for a moment, so [QR rules](rules.md#qr-triggers) fire as for a code the camera reads. For a damaged code, a word the players shout, or players with no keyboard.                                                            |
+| **Show typing**                                                          | On at first: the keyword shows as it is typed, in dark letters with a light glow, centred near the top of the game, so players can spell a word out.                                                                                                                                                      |
+| **Manual trigger...**, **Fire once**, **Set on**, **Set off**, **Clear** | The shown scenes' [manual triggers](#manual-triggers), when they have any.                                                                                                                                                                                                                                |
+| **Complete challenge**                                                   | Only while an unsolved challenge is on screen: solves each one, as a right answer would.                                                                                                                                                                                                                  |
+| **Reward...**, **Players**                                               | Bursts the chosen [reward](game-data.md#reward) animation on each player (or the mouse-feet, or the middle of the game without either), as a rule's `reward` with `players: "all"` does.                                                                                                                  |
+| **Sound...**, **Play**                                                   | Plays one of the game's sound resources (those whose file ends in an audio extension, eg. `.mp3`), as a rule's `sound` does.                                                                                                                                                                              |
+| **Pick a scene**, **Reset**, **Go to scene**                             | Lists the title screen and stages overview (if the game has them), then each stage and its challenges. Go to scene opens the picked one; Reset makes a completed (✓) stage or challenge playable again. Locked (🔒) entries can't be picked. Both ask first, and close the menu.                          |
+| **Debug mode**                                                           | Switches the [debug aids](camera-mode.md#debugging). They start as the [`debug` setting](configuration.md) says. While it's on in a camera game, **Record** (then **Stop** and **Download**) shows just below it, to make a [debug recording](camera-mode.md#recording).                                  |
+| **Reduce flashing**                                                      | Switches the [photosensitivity flag](weather.md#safe-mode-and-the-photosensitivity-flag) at once, in play. It is saved in this browser, and the landing page's **Accessibility** panel sets it too.                                                                                                       |
+| **Skip resets**                                                          | Skips every [reset scene](game-data.md#reset-scenes), as if each were finished at once, for play-testing. It starts as the [`skipResets` setting](configuration.md) says.                                                                                                                                 |
+| **Player scale**, **Motion gain**                                        | Draws players smaller or larger, and moves them further than they walk, from the next frame, to try scales during a play-test. They start as the query, the calibration page, or the defaults say, and take values in the calibration page's ranges. Not saved.                                           |
+| **Selected camera**, **Select**, **Recalibrate**                         | In a game that uses the camera. The list marks the camera the game is using "(active)". Select saves the camera picked and reloads the game, which keeps its progress and uses that camera's calibration. Recalibrate opens the calibration page, whose Save and close (or Close) comes back to the game. |
+| **Reset settings**                                                       | Returns the debug aids, skip resets, player scale and motion gain to what the game started with, after asking.                                                                                                                                                                                            |
+| **Return to games catalog**, **Return to landing page**                  | Leave the game, after asking.                                                                                                                                                                                                                                                                             |
 
 Stages and challenges are listed by number, with their [`label`](game-data.md#structure) if they have one:
 `Stage 2: Ring collection`, and under it `Challenge 2.1`. Going to a challenge opens its stage showing that challenge
@@ -198,6 +202,27 @@ Stages and challenges are listed by number, with their [`label`](game-data.md#st
 solved, or the stage closes, the stage goes back to showing its challenges in order. Resetting a challenge is the same
 as a rule's `resetChallenge`: it is unsolved again, its stage's completion follows, and its scenes and reset scenes
 start afresh. A stage it unlocked stays unlocked.
+
+### Manual triggers
+
+**Manual trigger...** lists the shown scenes' [manual triggers](rules.md#manual-triggers): those with an `order`
+first, then a break, then the rest. **Fire once** starts the picked one's rules. A trigger that overrides a presence
+condition (eg. "A player is near the door") also gets **Set on**, **Set off** and **Clear**; each is disabled when it
+would change nothing.
+
+Override triggers show three symbols, read as a sum, under a **Detected + Override = Acting** heading:
+
+| Column   | Means                                   | On  | Off | None |
+| -------- | --------------------------------------- | --- | --- | ---- |
+| Detected | What the camera sees now (muted)        | 🔘  | ⚫  |      |
+| Override | What the menu forces                    | ✅  | ❌  | ➖   |
+| Acting   | What rules act on: the override, if any | 🟢  | 🔴  |      |
+
+So `🔘 + ❌ = 🔴 A player is near the door (forced off)` means a player is there, but rules act as if not. The name
+ends with what it is doing: `(on)`, `(off)`, `(forced on)` or `(forced off)`. Once picked, a line under the buttons
+spells the three out, eg. `Detected: on + Override: off = Acting: off`. Triggers with no overrides show "Manual
+trigger" in place of the symbols. The list refreshes four times a second. The demo game (`rules-demo`) has some to try in its pits, walk
+around, effects, lava bridge and spaceship scenes.
 
 ### The pop-out menu
 

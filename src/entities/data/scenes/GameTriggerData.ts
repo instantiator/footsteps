@@ -144,6 +144,38 @@ export interface GameOutOfBoundsTrigger {
   target: string;
 }
 
+/** A manual trigger of the scene being fired from the HUD menu. */
+export interface GameManualTrigger {
+  /** The `id` of one of the scene's `manualTriggers`. */
+  manual: string;
+}
+
+/** The body-part groups whose `-enter`/`-exit` interactions a manual trigger can override. */
+export type GamePresenceGroup = "near" | "hand" | "foot" | "head" | "body" | "any";
+
+/** A presence condition, eg. a player near `#door`: on between its `-enter` and `-exit` interactions. */
+export interface GamePresenceCondition {
+  /** The interactions' group: `near` stands for `near-enter` and `near-exit`. */
+  interact: GamePresenceGroup;
+  /** The CSS selector the rules name as their `target`, eg. `#door`. */
+  target: string;
+}
+
+/**
+ * A trigger the games master fires from the HUD menu. One with `overrides` can also force those conditions on or off
+ * whatever the camera detects; one without is only fired, by rules with `on: { manual: id }`.
+ */
+export interface GameManualTriggerData {
+  /** Unique in the scene: rules name it as `on: { manual: id }`. */
+  id: string;
+  /** Shown in the menu, eg. "Play NPC video". */
+  name: string;
+  /** Sorts the trigger in the menu: lowest first, above those without one. */
+  order?: number;
+  /** Presence conditions the menu can force on or off. Each must be one that a rule in the scene listens for. */
+  overrides?: GamePresenceCondition[];
+}
+
 /** What makes a rule fire. */
 export type GameTrigger =
   | GameInteractTrigger
@@ -159,4 +191,5 @@ export type GameTrigger =
   | GameRaisedTrigger
   | GameOutOfBoundsTrigger
   | GameVideoPassesTrigger
-  | GameQrTrigger;
+  | GameQrTrigger
+  | GameManualTrigger;

@@ -611,3 +611,69 @@ describe("HeadsUpDisplay pop-out", () => {
     expect(close).toHaveBeenCalled();
   });
 });
+
+describe("HeadsUpDisplay game controls", () => {
+  /** The HUD over a state it can change, with a keyword entry; prints the effects it queues. */
+  const Live = ({ initial }: { initial: GameState }) => {
+    const [gameState, setGameState] = useState(initial);
+    return (
+      <InGame gameState={gameState}>
+        <GameStateContext.Provider value={{ gameState, setGameState }}>
+          <HeadsUpDisplay debug={false} onKeyword={() => {}} />
+          <output data-testid="stages">
+            {JSON.stringify(gameState.stages.map((stage) => stage.challengeStates.map((c) => c.succeeded)))}
+          </output>
+          <output data-testid="effects">{JSON.stringify(gameState.session.effects.map(({ effect }) => effect))}</output>
+        </GameStateContext.Provider>
+      </InGame>
+    );
+  };
+  const withSounds: GameState = {
+    ...overviewState,
+    gameData: {
+      ...simpleGameData,
+      resources: {
+        chime: { type: "local", target: "sounds/chime.mp3" },
+        logo: { type: "local", target: "images/logo.png" },
+      },
+    },
+  };
+  const effects = () => JSON.parse(screen.getByTestId("effects").textContent!);
+
+  it("offers Complete challenge only with an unsolved challenge on screen, and completes it", () => {
+    render(<Live initial={overviewState} />);
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Complete challenge" })).toBeNull();
+    cleanup();
+
+    render(<Live initial={stageState} />);
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Complete challenge" }));
+    expect(JSON.parse(screen.getByTestId("stages").textContent!)).toEqual([[true], [false, false], [false]]);
+    // The game moves on to the next stage's challenge, which can then be completed in turn
+    fireEvent.click(screen.getByRole("button", { name: "Complete challenge" }));
+    expect(JSON.parse(screen.getByTestId("stages").textContent!)[1]).toContain(true);
+  });
+
+  it("rewards every player with the chosen animation, once one is chosen", () => {
+    render(<Live initial={withSounds} />);
+    openMenu();
+    const reward = screen.getByRole("button", { name: "Reward players" });
+    expect(reward).toBeDisabled();
+    fireEvent.change(screen.getByRole("combobox", { name: "Reward" }), { target: { value: "fireworks" } });
+    fireEvent.click(reward);
+    expect(effects()).toEqual([{ reward: { animation: "fireworks" }, players: "all" }]);
+  });
+
+  it("lists only sound resources, and plays the chosen one", () => {
+    render(<Live initial={withSounds} />);
+    openMenu();
+    const sounds = within(screen.getByRole("combobox", { name: "Sound" }))
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    expect(sounds).toEqual(["Sound...", "chime"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Sound" }), { target: { value: "chime" } });
+    fireEvent.click(screen.getByRole("button", { name: "Play sound" }));
+    expect(effects()).toEqual([{ sound: "chime" }]);
+  });
+});

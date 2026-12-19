@@ -32,6 +32,7 @@ import { avatarOver, declaredChoice } from "./AvatarModeUtils";
 import { actionsWithin, isEntering, triggerInteractions, type GameExpressions } from "./GameRuleUtils";
 import { renamedKeyProblems } from "./RenamedKeys";
 import { checkQrTrigger } from "./QrRuleCompile";
+import { checkManualTriggers } from "./ManualTriggerCompile";
 import { checkSceneWeather, weatherActionProblem } from "./WeatherRuleCompile";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
 import { EVENT_TARGET, isMediaAction } from "./RuleActions";
@@ -320,7 +321,7 @@ const targetsEvent = (action: GameAction): boolean =>
   ("into" in action && action.into === EVENT_TARGET);
 
 /** Triggers that fire for no element, so `event` has none for a target to mean. */
-const ELEMENTLESS_TRIGGERS = ["start", "every", "after", "when"] as const;
+const ELEMENTLESS_TRIGGERS = ["start", "every", "after", "when", "manual"] as const;
 
 /** QR triggers that fire for a code alone, with no element. */
 const ELEMENTLESS_QR = ["appear", "disappear"];
@@ -383,6 +384,7 @@ export const compileGameRules = (authored: GameData): GameExpressions => {
   const scenes = allScenes(gameData);
   for (const target of scenes) {
     checkSceneWeather(target.scene.weather, target.path);
+    checkManualTriggers(target.scene.component.manualTriggers, target.scene.component.rules, target.path);
     (target.scene.component.rules ?? []).forEach((rule, r) => {
       for (const [source, where] of ruleSources(rule, `${target.path} › rules[${r}]`, target, gameData)) {
         if (!expressions.has(source)) expressions.set(source, compileGameExpression(source, where));

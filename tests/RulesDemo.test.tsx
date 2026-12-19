@@ -78,18 +78,15 @@ const wait = (ms: number) =>
 const touch = (selector: string, interaction: CameraInteraction) => {
   const element = document.querySelector(selector);
   const layout = receivedLayout.at(-1)!;
-  const rule = layout.cameraRules!.find(
+  // Like the camera, every rule that asks for the interaction hears it
+  const rules = layout.cameraRules!.filter(
     (r) => r.selector && element?.matches(r.selector) && r.interactions.includes(interaction),
   );
-  expect(rule, `a camera rule for ${interaction} on ${selector}`).toBeDefined();
+  expect(rules, `a camera rule for ${interaction} on ${selector}`).not.toHaveLength(0);
   act(() =>
-    layout.onPlayerInteraction!({
-      scope: rule!.scope,
-      ruleIndex: rule!.ruleIndex,
-      element: element!,
-      interaction,
-      player: 0,
-    }),
+    rules.forEach(({ scope, ruleIndex }) =>
+      layout.onPlayerInteraction!({ scope, ruleIndex, element: element!, interaction, player: 0 }),
+    ),
   );
 };
 
@@ -350,7 +347,8 @@ describe("rules demo, played by camera", () => {
     for (let passed = 0; $("#sliding-final") === null && passed < 120_000; passed += 500) await wait(500);
     expect($("#sliding-final")).toHaveTextContent("1");
     expect($(".slide")).toBeNull();
-  }, 20_000);
+    // About 3 s alone and 12 s in the full suite: a busy machine can slow it past 20 s
+  }, 60_000);
 
   it("a hand touching a floating item fires it, and a foot on a tile fires its rule", async () => {
     await start();

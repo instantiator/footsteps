@@ -302,6 +302,10 @@
                 "data": {},
                 "initialState": { "done": false, "falling": false },
                 "resetStateOnShow": true,
+                "manualTriggers": [
+                  { "id": "on-pit", "name": "Player on pit", "order": 1, "overrides": [{ "interact": "foot", "target": ".pit" }] },
+                  { "id": "at-door", "name": "Player at door", "order": 2, "overrides": [{ "interact": "foot", "target": ".door-area" }] }
+                ],
                 "rules": [
                   {
                     "on": { "interact": ["foot-enter"], "target": ".pit", "threshold": 0.3 },
@@ -397,6 +401,10 @@
                 "data": {},
                 "initialState": { "lit": false, "sprung": false },
                 "resetStateOnShow": true,
+                "manualTriggers": [
+                  { "id": "on-near-mat", "name": "Player on near door mat", "order": 1, "overrides": [{ "interact": "foot", "target": "#depth-near-mat" }] },
+                  { "id": "on-spring", "name": "Player on spring", "order": 2, "overrides": [{ "interact": "foot", "target": "#depth-spring" }] }
+                ],
                 "rules": [
                   {
                     "on": { "interact": ["click"], "target": "#depth-done" },
@@ -450,6 +458,20 @@
                 "data": {},
                 "initialState": { "message": "Wave at the floating items, and walk onto the tiles" },
                 "keepRemovedPlayers": false,
+                "manualTriggers": [
+                  { "id": "rock", "name": "Hand on rock (quake)", "order": 1, "overrides": [{ "interact": "hand", "target": "#rock" }] },
+                  { "id": "crate", "name": "Hand on crate (fall)", "order": 2, "overrides": [{ "interact": "hand", "target": "#crate" }] },
+                  { "id": "lift", "name": "Hand on lift (move)", "order": 3, "overrides": [{ "interact": "hand", "target": "#lift" }] },
+                  { "id": "lamp", "name": "Hand on lamp (highlight)", "order": 4, "overrides": [{ "interact": "hand", "target": "#lamp" }] },
+                  { "id": "bridge", "name": "Hand on bridge (quake and fall)", "order": 5, "overrides": [{ "interact": "hand", "target": "#bridge" }] },
+                  { "id": "prize", "name": "Hand on prize (reward)", "order": 6, "overrides": [{ "interact": "hand", "target": "#prize" }] },
+                  { "id": "pit", "name": "Player on pit (fall)", "order": 7, "overrides": [{ "interact": "foot", "target": ".pit" }] },
+                  { "id": "boulder", "name": "Player on boulder (spin away)", "order": 8, "overrides": [{ "interact": "foot", "target": ".boulder" }] },
+                  { "id": "ghost", "name": "Player on ghost (invisible)", "order": 9, "overrides": [{ "interact": "foot", "target": "#ghost" }] },
+                  { "id": "ice", "name": "Player on ice (freeze)", "order": 10, "overrides": [{ "interact": "foot", "target": ".ice" }] },
+                  { "id": "fuzz", "name": "Player on fuzz (static)", "order": 11, "overrides": [{ "interact": "foot", "target": "#fuzz" }] },
+                  { "id": "restore", "name": "Player on restore (restore)", "order": 12, "overrides": [{ "interact": "foot", "target": "#restore" }] }
+                ],
                 "rules": [
                   {
                     "on": { "interact": ["click", "hand-enter"], "target": "#rock", "threshold": 0.05 },
@@ -635,6 +657,10 @@
                   "solid4": false
                 },
                 "resetStateOnShow": true,
+                "manualTriggers": [
+                  { "id": "off-bridge", "name": "Player off the bridge", "order": 1, "overrides": [{ "interact": "foot", "target": "#lava" }] },
+                  { "id": "at-door", "name": "Player at the door", "order": 2, "overrides": [{ "interact": "foot", "target": ".door-area" }] }
+                ],
                 "rules": [
                   {
                     "on": { "interact": ["foot-enter"], "target": "#lava", "threshold": 0.05 },
@@ -1381,6 +1407,12 @@
                 "data": {},
                 "initialState": { "playing": false, "ended": false },
                 "resetStateOnShow": true,
+                "manualTriggers": [
+                  { "id": "video-start", "name": "Start the video", "order": 1 },
+                  { "id": "video-pause", "name": "Pause the video", "order": 2 },
+                  { "id": "video-restart", "name": "Restart the video", "order": 3 },
+                  { "id": "at-chair", "name": "Player at chair", "order": 4, "overrides": [{ "interact": "foot", "target": ".ship-seat" }] }
+                ],
                 "rules": [
                   {
                     "on": { "when": "exists(game.players.rearmostY) and game.players.rearmostY > 66.7" },
@@ -1405,7 +1437,10 @@
                     },
                     "if": "state.ended and not state.playing",
                     "do": [{ "completeChallenge": true }]
-                  }
+                  },
+                  { "on": { "manual": "video-start" }, "do": [{ "play": "#viewscreen" }] },
+                  { "on": { "manual": "video-pause" }, "do": [{ "pause": "#viewscreen" }] },
+                  { "on": { "manual": "video-restart" }, "do": [{ "play": "#viewscreen", "from": 0 }] }
                 ],
                 "foregroundTemplate": {
                   "sourceType": "relative",

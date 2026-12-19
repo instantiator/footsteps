@@ -261,6 +261,11 @@ Play it once with the camera (`?debug=true` shows where your hands and feet are 
       (`?noCamera=true`), press Q and type "hello" and then "sesame": the card sits on the typed code, and the stage
       completes. On the landing page, **QR codes** saves `rules-demo.printables.zip`, with a QR and an Aztec
       PNG for each of hello, lamp, door and sesame. See [QR codes](../camera-mode.md#qr-codes).
+- [ ] **Manual triggers:** open the HUD menu in Avoid the pits, Walk around, Effects, Bridge across lava and the
+      Spaceship video. **Manual trigger...** lists that scene's triggers. Set on "Player on pit": you are asked back to
+      Start, as if you had stepped in, and the row reads `⚫ + ✅ = 🟢 … (forced on)`. Set off "Player off the bridge" and stand on the
+      lava: nothing happens. In Effects, Fire once on an item's trigger starts its effect, and on a tile's shows its message (player effects need a player). In the Spaceship, Start, Pause and
+      Restart drive the view screen; "Player at chair" completes the stage only once the video has played.
 - [ ] **Reduced motion:** with the system's reduce-motion setting on, the sounds still play but there are no
       sparkles or fireworks.
 - [ ] **Covering:** with the HUD over part of the game, a hand under the HUD's buttons does not count.

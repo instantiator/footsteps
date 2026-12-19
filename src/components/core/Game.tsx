@@ -47,6 +47,7 @@ import {
 import { playAudio } from "./sfx/AudioUtils";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
+import { ManualTriggersContext } from "./ManualTriggersHook";
 import type { OnQrCodes } from "./QrRulesHook";
 import type { SceneQr } from "./layout/QrScanning";
 import { resolveEventTarget } from "./logic/RuleActions";
@@ -490,20 +491,22 @@ export default function Game() {
       ))}
       <PlayTestProvider playTest={playTest}>
         <PlayerRegistryContext.Provider value={rules.players}>
-          <SpectatorsContext.Provider value={spectators}>
-            <GameLayersLayout
-              debug={debug}
-              onToggleDebug={playTest.toggleDebug}
-              onKeyword={onKeyword}
-              gameLayers={layers}
-              sceneKey={sceneKey}
-              loading={loading}
-              {...layout}
-              cameraRules={rules.cameraRules}
-              onPlayerInteraction={rules.onPlayerInteraction}
-              onPlayerPositions={rules.onPlayerPositions}
-            />
-          </SpectatorsContext.Provider>
+          <ManualTriggersContext.Provider value={rules.manualTriggers}>
+            <SpectatorsContext.Provider value={spectators}>
+              <GameLayersLayout
+                debug={debug}
+                onToggleDebug={playTest.toggleDebug}
+                onKeyword={onKeyword}
+                gameLayers={layers}
+                sceneKey={sceneKey}
+                loading={loading}
+                {...layout}
+                cameraRules={rules.cameraRules}
+                onPlayerInteraction={rules.onPlayerInteraction}
+                onPlayerPositions={rules.onPlayerPositions}
+              />
+            </SpectatorsContext.Provider>
+          </ManualTriggersContext.Provider>
         </PlayerRegistryContext.Provider>
       </PlayTestProvider>
     </div>

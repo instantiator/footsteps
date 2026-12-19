@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 44** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 48** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -387,3 +387,36 @@ In a full browser run on 2026-12-13, `recordings.spec.ts` "records the game's sc
 
 **Act when:** it fails again in a full run or in CI. Then wait for the replay to report its last frame, rather than
 expecting it straight after the step to the end.
+
+## Manual triggers only override camera presence
+
+A manual trigger's `overrides` can force the `near`, `hand`, `foot`, `head`, `body` and `any` enter/exit pairs, but
+not a `when` expression, a QR condition, or an out-of-bounds area.
+
+**Act when:** a game needs the games master to force one of those. Then add another kind of condition to
+`GamePresenceCondition`, with its own check that a rule uses it, and give `PresenceOverrides` its idea of "detected".
+
+## The HUD finds sounds by their file extension
+
+**Play sound** lists the resources whose file ends in an audio extension (`soundResources` in
+`logic/HudNavigation.ts`), as a resource doesn't say what kind it is.
+
+**Act when:** a game has a sound resource with no audio extension (eg. a URL without one). Then give resources an
+optional `kind`, and list those marked `sound` too.
+
+## Two out-of-bounds rules on one element fire only the first
+
+`useOutOfBounds` (`effects/OutOfBoundsHook.ts`) remembers fired elements in one `WeakSet` shared by every
+`outOfBounds` rule, so a second rule watching the same element never fires. Found while planning 005.01.
+
+**Act when:** a game has two `outOfBounds` rules that can match the same element. Then key the set by rule as well as
+element.
+
+## The HUD listbox isn't a native select
+
+aislop's `jsx-a11y/prefer-tag-over-role` asks for `<select>` and `<option>` in place of the `role="listbox"` and
+`role="option"` in `HudListbox.tsx`. The two findings are accepted in `.aislop/ci-baseline.json`: a native select's
+options can't lay out in shared columns, so the manual triggers' symbols wouldn't line up (decided in 005.01).
+
+**Act when:** browsers can style `<select>` options as grid rows (customizable select, `appearance: base-select`) in
+every browser the game supports. Then replace the listbox with it and drop the two baseline entries.

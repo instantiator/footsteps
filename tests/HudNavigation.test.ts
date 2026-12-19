@@ -5,9 +5,13 @@ import {
   answerShown,
   canReset,
   closeStep,
+  completeShown,
   goTo,
+  queueHudEffect,
   resetTo,
   sceneOptions,
+  soundResources,
+  unsolvedShown,
 } from "../src/components/core/logic/HudNavigation";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import { challenge, game, stage } from "./data/GameBuilders";
@@ -134,6 +138,58 @@ describe("answerShown", () => {
   it("answers nothing with no stage open", () => {
     const state = createBlankGameState(answered);
     expect(answerShown(state, "A")).toBe(state);
+  });
+});
+
+describe("completeShown", () => {
+  const two = game(["game-overview-stages"], [stage("one", [challenge("a"), challenge("b")])]);
+
+  it("finds and completes the unsolved challenges on screen, and nothing on the overview", () => {
+    const overview = createBlankGameState(two);
+    expect(unsolvedShown(overview)).toEqual([]);
+    expect(completeShown(overview)).toBe(overview);
+
+    const open = enterStage(overview, "one")!;
+    const [first] = unsolvedShown(open);
+    expect(first).toEqual({ stageId: "one", challengeId: "a" });
+    const done = completeShown(open);
+    expect(done.stages[0].challengeStates.find(({ challenge: c }) => c.id === "a")?.succeeded).toBe(true);
+  });
+
+  it("leaves out challenges already solved", () => {
+    const open = enterStage(createBlankGameState(two), "one")!;
+    const solved = completeChallenge(open, "one", "a");
+    expect(unsolvedShown(solved).map(({ challengeId }) => challengeId)).not.toContain("a");
+  });
+});
+
+describe("queueHudEffect", () => {
+  it("queues a reward or sound from no scene, with no delay and no event", () => {
+    const state = queueHudEffect(blank(), { reward: { animation: "stars" }, players: "all" });
+    expect(state.session.effects).toEqual([
+      {
+        id: 1,
+        effect: { reward: { animation: "stars" }, players: "all" },
+        delayMs: 0,
+        scope: "hud",
+        event: { id: "", interaction: "", player: 0 },
+        actionId: undefined,
+      },
+    ]);
+  });
+});
+
+describe("soundResources", () => {
+  it("lists the resources whose files are sounds, ignoring any query", () => {
+    expect(
+      soundResources({
+        chime: { type: "local", target: "sounds/chime.mp3" },
+        ding: { type: "url", target: "https://example.com/ding.OGG?v=2" },
+        logo: { type: "local", target: "images/logo.png" },
+        film: { type: "local", target: "videos/intro.mp4" },
+      }),
+    ).toEqual(["chime", "ding"]);
+    expect(soundResources(undefined)).toEqual([]);
   });
 });
 
