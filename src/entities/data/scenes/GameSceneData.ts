@@ -1,7 +1,7 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
 import type { GameTransitionData } from "./GameTransitionData";
-import type { GameTrigger } from "./GameTriggerData";
+import type { GameManualTriggerData, GameTrigger } from "./GameTriggerData";
 import type { GameMediaAction } from "./GameVideoData";
 import type { GameQrData, GameQrScanningAction } from "./GameQrData";
 import type {
@@ -153,6 +153,8 @@ export interface GameSceneComponentBase {
   keepRemovedPlayers?: boolean;
   /** What happens in response to events, in order. */
   rules?: GameRule[];
+  /** Triggers the games master can fire, or use to override presence conditions, from the HUD menu. */
+  manualTriggers?: GameManualTriggerData[];
 }
 
 /**

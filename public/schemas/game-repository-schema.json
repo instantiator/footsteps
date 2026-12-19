@@ -1284,6 +1284,48 @@
             ],
             "type": "object"
         },
+        "GameManualTrigger": {
+            "description": "A manual trigger of the scene being fired from the HUD menu.",
+            "properties": {
+                "manual": {
+                    "description": "The `id` of one of the scene's `manualTriggers`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "manual"
+            ],
+            "type": "object"
+        },
+        "GameManualTriggerData": {
+            "description": "A trigger the games master fires from the HUD menu. One with `overrides` can also force those conditions on or off\nwhatever the camera detects; one without is only fired, by rules with `on: { manual: id }`.",
+            "properties": {
+                "id": {
+                    "description": "Unique in the scene: rules name it as `on: { manual: id }`.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Shown in the menu, eg. \"Play NPC video\".",
+                    "type": "string"
+                },
+                "order": {
+                    "description": "Sorts the trigger in the menu: lowest first, above those without one.",
+                    "type": "number"
+                },
+                "overrides": {
+                    "description": "Presence conditions the menu can force on or off. Each must be one that a rule in the scene listens for.",
+                    "items": {
+                        "$ref": "#/definitions/GamePresenceCondition"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "id",
+                "name"
+            ],
+            "type": "object"
+        },
         "GameModulesData": {
             "description": "Game-wide settings, which any scene can override.",
             "properties": {
@@ -1863,6 +1905,36 @@
             ],
             "type": "object"
         },
+        "GamePresenceCondition": {
+            "description": "A presence condition, eg. a player near `#door`: on between its `-enter` and `-exit` interactions.",
+            "properties": {
+                "interact": {
+                    "$ref": "#/definitions/GamePresenceGroup",
+                    "description": "The interactions' group: `near` stands for `near-enter` and `near-exit`."
+                },
+                "target": {
+                    "description": "The CSS selector the rules name as their `target`, eg. `#door`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "interact",
+                "target"
+            ],
+            "type": "object"
+        },
+        "GamePresenceGroup": {
+            "description": "The body-part groups whose `-enter`/`-exit` interactions a manual trigger can override.",
+            "enum": [
+                "any",
+                "body",
+                "foot",
+                "hand",
+                "head",
+                "near"
+            ],
+            "type": "string"
+        },
         "GameQrData": {
             "description": "How a scene reads QR codes held up to the camera, or typed in with Q (which needs no camera).",
             "properties": {
@@ -2435,6 +2507,13 @@
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
                     "type": "boolean"
                 },
+                "manualTriggers": {
+                    "description": "Triggers the games master can fire, or use to override presence conditions, from the HUD menu.",
+                    "items": {
+                        "$ref": "#/definitions/GameManualTriggerData"
+                    },
+                    "type": "array"
+                },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
                     "type": "boolean"
@@ -2584,6 +2663,13 @@
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
                     "type": "boolean"
                 },
+                "manualTriggers": {
+                    "description": "Triggers the games master can fire, or use to override presence conditions, from the HUD menu.",
+                    "items": {
+                        "$ref": "#/definitions/GameManualTriggerData"
+                    },
+                    "type": "array"
+                },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
                     "type": "boolean"
@@ -2650,6 +2736,13 @@
                 "keepRemovedPlayers": {
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
                     "type": "boolean"
+                },
+                "manualTriggers": {
+                    "description": "Triggers the games master can fire, or use to override presence conditions, from the HUD menu.",
+                    "items": {
+                        "$ref": "#/definitions/GameManualTriggerData"
+                    },
+                    "type": "array"
                 },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
@@ -3251,6 +3344,9 @@
                 },
                 {
                     "$ref": "#/definitions/GameOutOfBoundsTrigger"
+                },
+                {
+                    "$ref": "#/definitions/GameManualTrigger"
                 }
             ],
             "description": "What makes a rule fire."
