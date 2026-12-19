@@ -4,6 +4,7 @@ import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../c
 import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
 import HudCameraPanel from "./HudCameraPanel";
+import HudManualTriggers from "./HudManualTriggers";
 import { RecordButtons } from "./HudRecording";
 import { gameCameraRequirement } from "./logic/GamePermissionUtils";
 import { useGameState } from "../../providers/GameStateHook";
@@ -89,6 +90,7 @@ function KeywordPanel({ text, setText, showTyping, setShowTyping, submit }: Keyw
         </button>
       </form>
       <Check label="Show typing" checked={showTyping} onChange={() => setShowTyping(!showTyping)} />
+      <HudManualTriggers />
     </Panel>
   );
 }
