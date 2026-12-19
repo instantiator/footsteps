@@ -1,19 +1,13 @@
 import type { GameRule } from "../../../entities/data/scenes/GameSceneData";
-import type {
-  GameManualTriggerData,
-  GamePresenceCondition,
-  GamePresenceGroup,
-} from "../../../entities/data/scenes/GameTriggerData";
+import type { GameManualTriggerData, GamePresenceCondition } from "../../../entities/data/scenes/GameTriggerData";
 import { triggerInteractions } from "./GameRuleUtils";
+import { PRESENCE_GROUPS } from "./PresenceOverrides";
 
 /** Whether a rule fires on its condition's group entering or leaving the condition's target. */
 const listensFor = ({ on }: GameRule, { interact, target }: GamePresenceCondition): boolean =>
   "interact" in on &&
   on.target === target &&
   triggerInteractions(on).some((name) => name === `${interact}-enter` || name === `${interact}-exit`);
-
-/** The presence groups that can be overridden, to check data that skipped the schema. */
-const GROUPS: readonly GamePresenceGroup[] = ["near", "hand", "foot", "head", "body", "any"];
 
 /**
  * Checks one manual trigger: a name, and overrides that rules of the scene listen for.
@@ -24,7 +18,8 @@ const checkManualTrigger = ({ name, overrides }: GameManualTriggerData, rules: G
   if (overrides?.length === 0) throw new Error(`${where}.overrides: leave it out rather than empty`);
   (overrides ?? []).forEach((condition, o) => {
     const at = `${where}.overrides[${o}]`;
-    if (!GROUPS.includes(condition.interact)) throw new Error(`${at}: "${condition.interact}" can't be overridden`);
+    if (!PRESENCE_GROUPS.includes(condition.interact))
+      throw new Error(`${at}: "${condition.interact}" can't be overridden`);
     if (!rules.some((rule) => listensFor(rule, condition))) {
       throw new Error(`${at}: no rule listens for ${condition.interact}-enter or -exit on "${condition.target}"`);
     }
