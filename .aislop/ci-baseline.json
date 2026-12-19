@@ -28,6 +28,20 @@
       "file": "src/components/core/layout/GameLayerWrappers.tsx",
       "fingerprint": "d70b8e28e0ce8716",
       "count": 1
+    },
+    {
+      "rule": "jsx-a11y/prefer-tag-over-role",
+      "engine": "lint",
+      "file": "src/components/core/HudListbox.tsx",
+      "fingerprint": "11f4e64b1712fbf7",
+      "count": 1
+    },
+    {
+      "rule": "jsx-a11y/prefer-tag-over-role",
+      "engine": "lint",
+      "file": "src/components/core/HudListbox.tsx",
+      "fingerprint": "9648cda4adc234ce",
+      "count": 1
     }
   ]
 }

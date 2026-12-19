@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 47** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 48** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -411,3 +411,12 @@ optional `kind`, and list those marked `sound` too.
 
 **Act when:** a game has two `outOfBounds` rules that can match the same element. Then key the set by rule as well as
 element.
+
+## The HUD listbox isn't a native select
+
+aislop's `jsx-a11y/prefer-tag-over-role` asks for `<select>` and `<option>` in place of the `role="listbox"` and
+`role="option"` in `HudListbox.tsx`. The two findings are accepted in `.aislop/ci-baseline.json`: a native select's
+options can't lay out in shared columns, so the manual triggers' symbols wouldn't line up (decided in 005.01).
+
+**Act when:** browsers can style `<select>` options as grid rows (customizable select, `appearance: base-select`) in
+every browser the game supports. Then replace the listbox with it and drop the two baseline entries.
