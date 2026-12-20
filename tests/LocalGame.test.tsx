@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,7 +92,8 @@ describe("LocalGame", () => {
     const served = repositoryServed();
     const { container } = renderAt("/game/unknown/play");
     await served;
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // An unknown game shows nothing, so there's no end state to wait for: give the repository time to settle
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(container.querySelector("#game-container")).toBeNull();
   });
 

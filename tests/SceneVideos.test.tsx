@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { sanitise } from "../src/components/core/scene/TemplateSanitise";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +68,7 @@ const fire = (video: HTMLVideoElement, type: string) => act(() => void video.dis
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
+  cleanup(); // before the page is cleared, so the hook isn't left releasing its videos
   vi.useRealTimers();
   document.body.replaceChildren();
 });

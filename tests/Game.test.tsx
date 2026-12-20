@@ -133,6 +133,7 @@ describe("Game", () => {
     fireEvent.change(keyword, { target: { value: "Custard" } });
     fireEvent.submit(keyword);
     expect(screen.queryByText("Question for stage-1")).toBeNull();
+    expect(await screen.findByText("Stage 2")).toBeInTheDocument();
   });
 
   it("returns to the stages overview when the right answer is typed, and unlocks the next stage", async () => {
@@ -384,7 +385,7 @@ describe("Game stylesheets", () => {
 
   it("loads an https stylesheet named by the game into the document head", async () => {
     renderWithStylesheet(FONT_URL);
-    await vi.waitFor(() => expect(gameLink(FONT_URL)).not.toBeNull());
+    await waitFor(() => expect(gameLink(FONT_URL)).not.toBeNull());
   });
 
   it("adds no stylesheet when the game names none", async () => {
@@ -432,20 +433,20 @@ describe("Game sounds and reward", () => {
   it("plays the opening music on the stages overview", async () => {
     renderVariant({ ...withAudio, sounds });
     await screen.findByText("Small Game");
-    await vi.waitFor(() => expect(playedSources()).toContain("https://sounds.example/opening.mp3"));
+    await waitFor(() => expect(playedSources()).toContain("https://sounds.example/opening.mp3"));
   });
 
   it("plays the stage opened sound when a stage opens", async () => {
     renderVariant({ ...withAudio, sounds });
     await enterStage(1);
-    await vi.waitFor(() => expect(playedSources()).toContain("https://sounds.example/opened.mp3"));
+    await waitFor(() => expect(playedSources()).toContain("https://sounds.example/opened.mp3"));
   });
 
   it("plays the stage completed sound when a stage is completed", async () => {
     renderVariant({ ...withAudio, sounds });
     await enterStage(1);
     answer("custard");
-    await vi.waitFor(() => expect(playedSources()).toContain("https://sounds.example/completed.mp3"));
+    await waitFor(() => expect(playedSources()).toContain("https://sounds.example/completed.mp3"));
   });
 
   it("plays nothing when the game has no sounds", async () => {
@@ -469,7 +470,7 @@ describe("Game sounds and reward", () => {
     await enterStage(1);
     setReducedMotion(false); // after entering, which then cuts straight to the stage
     answer("custard");
-    await vi.waitFor(() => expect(rewardSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(rewardSpy).toHaveBeenCalledTimes(1));
     expect(useRewardSpy).toHaveBeenCalledWith("reward-element", "confetti", { particleCount: 50 });
   });
 
@@ -477,7 +478,7 @@ describe("Game sounds and reward", () => {
     renderVariant({ ...withAudio, sounds, reward: { animation: "confetti", particleCount: 50 } });
     await enterStage(1);
     answer("custard");
-    await vi.waitFor(() => expect(playedSources()).toContain("https://sounds.example/completed.mp3"));
+    await waitFor(() => expect(playedSources()).toContain("https://sounds.example/completed.mp3"));
     expect(rewardSpy).not.toHaveBeenCalled();
   });
 
@@ -511,10 +512,10 @@ describe("Game sounds and reward", () => {
       setReducedMotion(false);
       renderEffects([{ sound: "opened" }, { reward: { animation: "stars", particleCount: 20 } }]);
 
-      await vi.waitFor(() => expect(opened()).toHaveLength(1));
-      await vi.waitFor(() => expect(rewardSpy).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(opened()).toHaveLength(1));
+      await waitFor(() => expect(rewardSpy).toHaveBeenCalledTimes(1));
       expect(burstsOf("stars")[0][2]).toEqual({ particleCount: 20 });
-      await vi.waitFor(() => expect(screen.getByTestId("queued")).toHaveTextContent("0"));
+      await waitFor(() => expect(screen.getByTestId("queued")).toHaveTextContent("0"));
 
       // Dropping them from the queue changed the state, and played nothing again
       expect(opened()).toHaveLength(1);
@@ -593,10 +594,10 @@ describe("Game sounds and reward", () => {
             },
           ],
         );
-        await vi.waitFor(() => expect(state().gone).toMatch(/^ob-\d+$/));
+        await waitFor(() => expect(state().gone).toMatch(/^ob-\d+$/));
         expect(animated).toEqual([state().gone]);
         // The despawn plays from the queue just after the state that records it
-        await vi.waitFor(() => expect(copies()).toEqual([]));
+        await waitFor(() => expect(copies()).toEqual([]));
       });
 
       it("keeps copies as the template re-renders, finds them by class, and loses them as the scene resets", async () => {
@@ -607,16 +608,16 @@ describe("Game sounds and reward", () => {
             { on: { interact: "mouse-enter", target: ".ob" }, do: [{ set: { hit: "event.id" } }] },
           ],
         );
-        await vi.waitFor(() => expect(copies()).toHaveLength(1));
+        await waitFor(() => expect(copies()).toHaveLength(1));
         const [copy] = copies();
         expect(copy).toHaveClass("ball");
-        await vi.waitFor(() => expect(screen.getByText("1", { selector: "#n" })).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText("1", { selector: "#n" })).toBeInTheDocument());
         expect(copies()).toEqual([copy]);
         fireEvent.mouseOver(copy);
-        await vi.waitFor(() => expect(state().hit).toBe(copy.id));
+        await waitFor(() => expect(state().hit).toBe(copy.id));
 
         fireEvent.click(screen.getByText("reset"));
-        await vi.waitFor(() => expect(copy.isConnected).toBe(false));
+        await waitFor(() => expect(copy.isConnected).toBe(false));
       });
     });
 
@@ -645,7 +646,7 @@ describe("Game sounds and reward", () => {
           <Done />
         </GameProviders>,
       );
-      await vi.waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("true"));
+      await waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("true"));
       expect(animated).toEqual(["a", "b"]);
     });
 
@@ -675,7 +676,7 @@ describe("Game sounds and reward", () => {
         </GameProviders>,
       );
       expect(screen.getByTestId("done")).toHaveTextContent("undefined undefined");
-      await vi.waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("a true"));
+      await waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("a true"));
       expect(document.getElementById("a")).toHaveAttribute("data-floor-y", "50");
     });
 
@@ -701,7 +702,7 @@ describe("Game sounds and reward", () => {
           <Out />
         </GameProviders>,
       );
-      await vi.waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("a 1"));
+      await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("a 1"));
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(screen.getByTestId("out")).toHaveTextContent("a 1");
     });
@@ -737,15 +738,15 @@ describe("Game sounds and reward", () => {
       it("ends a sound once it has played, and a reward once it has shown", async () => {
         setReducedMotion(false);
         renderNamed();
-        await vi.waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("chimed:undefined burst:true"));
+        await waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("chimed:undefined burst:true"));
         act(() => chime()!.dispatchEvent(new Event("ended")));
-        await vi.waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("chimed:true burst:true"));
+        await waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("chimed:true burst:true"));
       });
 
       it("ends a reward at once for players who prefer reduced motion, as it isn't shown", async () => {
         setReducedMotion(true);
         renderNamed();
-        await vi.waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("burst:true"));
+        await waitFor(() => expect(screen.getByTestId("ended")).toHaveTextContent("burst:true"));
         expect(rewardSpy).not.toHaveBeenCalled();
       });
     });
@@ -779,7 +780,7 @@ describe("Game sounds and reward", () => {
           return this.id === "spot-2" ? new DOMRect(100, 200, 10, 20) : new DOMRect(0, 0, 10, 10);
         });
         const { container } = renderTargeted(".spot");
-        await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(2));
+        await waitFor(() => expect(burstsOf("stars")).toHaveLength(2));
         const anchors = Array.from(container.querySelectorAll<HTMLElement>('[id^="reward-burst-"]'));
         expect(anchors.map((element) => [element.style.position, element.style.left, element.style.top])).toEqual([
           ["fixed", "5px", "5px"],
@@ -805,14 +806,14 @@ describe("Game sounds and reward", () => {
             <Game />
           </GameProviders>,
         );
-        await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
+        await waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
         const burst = container.querySelector<HTMLElement>('[id^="reward-burst-"]')!;
         expect([burst.style.position, burst.style.left, burst.style.top]).toEqual(["fixed", "105px", "210px"]);
       });
 
       it("starts from the middle of the game if the element has gone", async () => {
         const { container } = renderTargeted("#nothing");
-        await vi.waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
+        await waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
         const burst = container.querySelector<HTMLElement>('[id^="reward-burst-"]')!;
         expect(burst.style.position).toBe("absolute");
         expect(burst.style.left).toBe("50vw");
@@ -824,20 +825,20 @@ describe("Game sounds and reward", () => {
       await screen.findByText("Small Game");
       await new Promise((resolve) => setTimeout(resolve, 150));
       expect(opened()).toEqual([]);
-      await vi.waitFor(() => expect(opened()).toHaveLength(1));
+      await waitFor(() => expect(opened()).toHaveLength(1));
     });
 
     it("still plays a delayed sound after its scene has closed", async () => {
       renderEffects([{ sound: "opened", delayMs: 100 }, { enterStage: "stage-1" }]);
       // The overview, which lists the stage, closes as the stage opens
-      await vi.waitFor(() => expect(screen.queryByText("Stage 1")).toBeNull());
-      await vi.waitFor(() => expect(opened()).toHaveLength(1));
+      await waitFor(() => expect(screen.queryByText("Stage 1")).toBeNull());
+      await waitFor(() => expect(opened()).toHaveLength(1));
     });
 
     it("doesn't show a rule's reward to players who prefer reduced motion, but plays its sound", async () => {
       renderEffects([{ sound: "opened" }, { reward: { animation: "stars" } }]);
-      await vi.waitFor(() => expect(opened()).toHaveLength(1));
-      await vi.waitFor(() => expect(screen.getByTestId("queued")).toHaveTextContent("0"));
+      await waitFor(() => expect(opened()).toHaveLength(1));
+      await waitFor(() => expect(screen.getByTestId("queued")).toHaveTextContent("0"));
       expect(burstsOf("stars")).toEqual([]);
     });
   });
@@ -848,7 +849,7 @@ describe("Game sounds and reward", () => {
     renderVariant(game);
 
     await screen.findByText("Stage 2");
-    await vi.waitFor(() => expect(playedSources()).toContain("https://sounds.example/opening.mp3"));
+    await waitFor(() => expect(playedSources()).toContain("https://sounds.example/opening.mp3"));
     expect(rewardSpy).not.toHaveBeenCalled();
     expect(playedSources()).not.toContain("https://sounds.example/completed.mp3");
   });
@@ -890,12 +891,12 @@ describe("Game's person-scale sizes", () => {
   it("gives templates sizes for the default floor when nobody has measured it", async () => {
     renderDoorHeight();
     // A 2 m door on a 2.6 m wide floor
-    await vi.waitFor(() => expect(document.getElementById("door")).toHaveTextContent("76.9"));
+    await waitFor(() => expect(document.getElementById("door")).toHaveTextContent("76.9"));
   });
 
   it("gives templates sizes for the chosen camera's measured floor", async () => {
     saveFloorSize(cameraKeyOf(loadCameraChoice()), { width: 4, depth: 3 });
     renderDoorHeight();
-    await vi.waitFor(() => expect(document.getElementById("door")).toHaveTextContent("50"));
+    await waitFor(() => expect(document.getElementById("door")).toHaveTextContent("50"));
   });
 });

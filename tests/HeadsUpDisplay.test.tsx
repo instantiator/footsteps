@@ -258,13 +258,14 @@ describe("HeadsUpDisplay scenes", () => {
     expect(screen.queryByRole("group", { name: "Camera" })).toBeNull();
   });
 
-  it("offers the camera in a game that uses one", () => {
+  it("offers the camera in a game that uses one", async () => {
     const cameraGame = {
       ...simpleGameData,
       modules: { ...simpleGameData.modules, avatar: { mode: "camera" as const } },
     };
     render(<Harness initial={createBlankGameState(cameraGame)} />);
     openMenu();
+    await act(() => Promise.resolve()); // the camera listing settles
     expect(screen.getByRole("group", { name: "Camera" })).toBeInTheDocument();
   });
 

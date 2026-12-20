@@ -16,6 +16,10 @@ const renderWeatherTab = () => {
   return rendered;
 };
 
+/** Waits until the scene's template has rendered into the preview. */
+const sceneRendered = (container: HTMLElement) =>
+  waitFor(() => expect(container.querySelector("[data-rendered]")).not.toBeNull());
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("the scene renderer's weather picker", () => {
@@ -27,8 +31,8 @@ describe("the scene renderer's weather picker", () => {
     await waitFor(() => expect(container.querySelectorAll("canvas.weatherLayer").length).toBeGreaterThan(0));
   });
 
-  it("shows the picks as JSON for a scene's weather, leaving out default extents", () => {
-    renderWeatherTab();
+  it("shows the picks as JSON for a scene's weather, leaving out default extents", async () => {
+    const { container } = renderWeatherTab();
     fireEvent.click(screen.getByRole("checkbox", { name: "rain" }));
     fireEvent.change(screen.getByLabelText("rain intensity"), { target: { value: "0.6" } });
     expect(json()).toBe('[{"type":"rain","intensity":0.6}]');
@@ -37,12 +41,13 @@ describe("the scene renderer's weather picker", () => {
     fireEvent.change(screen.getAllByRole("combobox", { name: /rear/ })[0], { target: { value: "number" } });
     fireEvent.change(screen.getByLabelText("rear extent"), { target: { value: "30" } });
     expect(json()).toBe('[{"type":"rain","intensity":0.6,"extent":{"left":"left-wall","rear":30}}]');
+    await sceneRendered(container);
   });
 });
 
 describe("the scene renderer's camera", () => {
-  it("offers the camera and a way to calibrate it once the camera is on, asking first when edits would be lost", () => {
-    renderWeatherTab();
+  it("offers the camera and a way to calibrate it once the camera is on, asking first when edits would be lost", async () => {
+    const { container } = renderWeatherTab();
     expect(screen.queryByRole("link", { name: "Calibrate" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Camera" }));
     expect(screen.getByRole("combobox", { name: "Camera" })).toBeTruthy();
@@ -55,5 +60,6 @@ describe("the scene renderer's camera", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "rain" }));
     fireEvent.click(calibrate);
     expect(confirm).toHaveBeenCalledTimes(1);
+    await sceneRendered(container);
   });
 });

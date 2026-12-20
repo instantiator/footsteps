@@ -141,13 +141,9 @@ describe("GameSceneTemplateComponent", () => {
   });
 
   it("keeps the template's elements while the run stays the same, and rebuilds them for a new run", async () => {
+    const source = embedded('<p id="line">{{text}}</p>');
     const shown = (text: string, run: number) => (
-      <GameSceneTemplateComponent
-        templateSource={embedded('<p id="line">{{text}}</p>')}
-        templateData={{ text }}
-        scope="s"
-        run={run}
-      />
+      <GameSceneTemplateComponent templateSource={source} templateData={{ text }} scope="s" run={run} />
     );
     const { container, rerender } = render(shown("one", 1), { wrapper: Wrapper });
     const first = await screen.findByText("one");

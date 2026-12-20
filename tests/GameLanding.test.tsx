@@ -72,7 +72,7 @@ const cameraDropdown = () => screen.getByRole<HTMLSelectElement>("combobox", { n
 const withoutCameraOption = () => screen.queryByRole("option", { name: /Play without the camera/ });
 
 describe("GameLanding without the camera", () => {
-  it("offers to play without the camera only for a game that can do without it", () => {
+  it("offers to play without the camera only for a game that can do without it", async () => {
     renderLanding(playedByCamera).unmount();
     expect(withoutCameraOption()).toBeNull();
     renderLanding(simpleGameData).unmount();
@@ -80,6 +80,7 @@ describe("GameLanding without the camera", () => {
     renderLanding(optionalCameraGame);
     expect(withoutCameraOption()).not.toBeNull();
     expect(cameraDropdown().value).not.toBe("none");
+    expect(await screen.findByText("Not granted")).toBeInTheDocument();
   });
 
   it("starts without needing the floor calibrated, and tells the game to leave the camera off", async () => {
@@ -97,13 +98,14 @@ describe("GameLanding without the camera", () => {
 });
 
 describe("GameLanding badges", () => {
-  it("shows the game's indicators, with a pie of how far a saved game has got", () => {
+  it("shows the game's indicators, with a pie of how far a saved game has got", async () => {
     saveGameState(GAME_ID, partlyComplete());
     renderLanding(optionalCameraGame);
     const badges = screen.getByRole("list", { name: "About this game" });
     expect(badges).toHaveTextContent("2D");
     expect(screen.queryByLabelText("Needs a camera")).toBeNull();
     expect(screen.getByRole("img", { name: /^\d+% complete$/ })).toBeInTheDocument();
+    expect(await screen.findByText("Not granted")).toBeInTheDocument();
   });
 });
 
