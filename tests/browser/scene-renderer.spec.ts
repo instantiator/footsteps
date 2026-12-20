@@ -1,7 +1,11 @@
 import { expect, test } from "./fixtures/test";
 
 /** The scene renderer: pasted HTML plays as a 2.5D scene, with the validator's messages beside it. */
-test("renders the starter scene's floor item on the floor, and lists problems in pasted HTML", async ({ page }) => {
+test("renders the starter scene's floor item on the floor, and lists problems in pasted HTML", async ({
+  page,
+  expectConsole,
+}) => {
+  expectConsole(/#stone: data-depth is no longer supported/);
   await page.goto("/scene-renderer");
   const door = page.locator("#scene-pane #far-door");
   await expect(door).toBeVisible();

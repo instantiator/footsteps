@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { test as base, type ConsoleMessage, type Page, type WebError } from "@playwright/test";
+import { expect, test as base, type ConsoleMessage, type Page, type WebError } from "@playwright/test";
 
-export { expect } from "@playwright/test";
+export { expect };
 
 /** One message the browser console printed during a test, or an error the page didn't catch (`type: "pageerror"`). */
 export interface ConsoleEntry {
@@ -43,6 +43,7 @@ const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].inc
  */
 export const test = base.extend<{
   consoleLog: ConsoleEntry[];
+  expectConsole: (...patterns: RegExp[]) => void;
   grantWakeLock: void;
   readPixels: void;
 }>({
@@ -84,6 +85,16 @@ export const test = base.extend<{
       await use();
     },
     { auto: true },
+  ],
+  // Declares the console messages a test provokes on purpose; teardown fails the test if one never appeared
+  expectConsole: [
+    async ({ consoleLog }, use) => {
+      const declared: RegExp[] = [];
+      await use((...patterns) => declared.push(...patterns));
+      const missing = declared.filter((pattern) => !consoleLog.some(({ text }) => pattern.test(text)));
+      expect(missing, "console messages the test declared, which never appeared").toEqual([]);
+    },
+    { scope: "test" },
   ],
   consoleLog: [
     async ({ context }, use, testInfo) => {

@@ -195,7 +195,8 @@ test("switching the fake camera image changes the preview, proving the harness",
   await expect.poll(samplePreview, { timeout: MODEL_TIMEOUT }).not.toBe(before);
 });
 
-test("plays on by clicks when the camera is busy", async ({ page }) => {
+test("plays on by clicks when the camera is busy", async ({ page, expectConsole }) => {
+  expectConsole(/^The camera could not start: NotReadableError: Could not start video source/);
   await openCameraGame(page);
   // Another app holding the camera: the permission is granted, but the device won't start
   await page.addInitScript(() => {
