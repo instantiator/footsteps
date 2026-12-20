@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 51** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -441,3 +441,14 @@ in step (recordings.spec's timing test), as does one game on one machine (005.02
 **Act when:** a recording from a real session shows its overlay out of step with the video, or its last frames
 missing. Then time frames from the video itself, eg. paint a time code into the screen recording's first frame and
 record each frame's encoder time, or record the screen only on request when the camera's frame rate is low.
+
+## minimatch advisories through TypeDoc, accepted
+
+`npm audit` reports 2 moderate advisories in `minimatch` 10.2.6, which `typedoc` 0.28.20 (the latest) depends on:
+GHSA-g3hv-75wg-m249 (denial of service from crafted glob patterns) and GHSA-c859-jr93-m5j4 (`escape()` output). Both
+are fixed only in 11.0.8, and an override to `^11.0.8` breaks the docs build (`mini.matchOne is not a function`: 11
+removed it). Accepted: TypeDoc only builds the API docs, as a dev dependency, from glob patterns in this repo's own
+config, so no outside input reaches it. CI's audit fails only at high severity, so it passes (005.02.04, stage 11).
+
+**Act when:** `typedoc` releases a version on `minimatch` 11 (`npm view typedoc dependencies`), or monthly. Then upgrade
+it, check `npm audit` is clean and `npm run docs:api` builds.
