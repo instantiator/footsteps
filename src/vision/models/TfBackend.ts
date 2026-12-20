@@ -18,8 +18,7 @@ const hasWebGpuAdapter = async (): Promise<boolean> => {
 
 /** Switches to one backend, falling back from WebGPU to WebGL. */
 const switchTo = async (backend: AppConfig["visionBackend"]): Promise<string> => {
-  if (backend === "webgpu" && !(await hasWebGpuAdapter())) console.info("This browser has no WebGPU; using WebGL");
-  else if (backend === "webgpu") {
+  if (backend === "webgpu" && (await hasWebGpuAdapter())) {
     try {
       if (await tf.setBackend("webgpu")) return "webgpu";
     } catch (error) {

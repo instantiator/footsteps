@@ -52,7 +52,6 @@ describe("selectTfBackend", () => {
   ])("goes straight to WebGL, without asking tfjs for WebGPU or warning, with %s", async (_, adapter) => {
     if (adapter) requestAdapter.mockImplementationOnce(adapter);
     else vi.stubGlobal("navigator", { ...navigator, gpu: undefined });
-    vi.spyOn(console, "info").mockImplementation(() => undefined);
 
     expect(await selectTfBackend("webgpu")).toBe("webgl");
     expect(tf.setBackend).not.toHaveBeenCalledWith("webgpu");
