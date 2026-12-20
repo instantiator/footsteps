@@ -16,8 +16,16 @@ export default defineConfig({
   testDir: "./tests/browser",
   timeout: 180_000,
   fullyParallel: false,
-  workers: 1,
+  // Spec files share the workers, each running its tests in order. Two suit CI's 4-core runner; locally, Playwright's
+  // default (half the cores). The benchmarks time the machine, so they run alone.
+  workers: process.env.VISION_BENCH || process.env.QR_BENCH ? 1 : process.env.CI ? 2 : undefined,
   retries: 1,
+  // The JSON results feed scripts/test-summary.ts; in CI, failures are also annotated on the run
+  reporter: [
+    ["list"],
+    ["json", { outputFile: "test-results/browser-results.json" }],
+    ...(process.env.CI ? [["github"] as const] : []),
+  ],
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
