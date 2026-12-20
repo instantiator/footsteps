@@ -338,6 +338,7 @@ test("switches camera from the HUD by saving the choice and reloading the game w
   const reloaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Select" }).click();
   await reloaded;
-  await expect(page).toHaveURL(/\/play$/);
+  // A full reload asks the server, which (like GitHub Pages) may add the page's trailing slash
+  await expect(page).toHaveURL(/\/play\/?$/);
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
 });
