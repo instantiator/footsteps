@@ -1,6 +1,8 @@
 /**
  * Hand-finding measured on real footage: camera session 1's recording R5 (waving, from behind), as a fixture of BodyPix's output (see `scripts/recording-fixture.ts`). BodyPix's own pose wrists,
  * where it is confident of both, stand in for the truth; they come from its pose, not the part labels being tested.
+ *
+ * Run with `FOOTSTEPS_REPORT=1` to print the readings alongside the thresholds they're held to, when tuning.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -8,6 +10,11 @@ import { edgeOf, handsOf, type HandPixel } from "../src/vision/HandClumps";
 import { keepSides } from "../src/vision/Tracking";
 import { noKeyPoints, type KeyPoints, type Point } from "../src/vision/VisionTypes";
 import type { FixtureWrist, HandsFixture, HandsFixtureFrame } from "./data/recordings/HandsFixture";
+
+/** Prints a reading when tuning, with `FOOTSTEPS_REPORT=1`; routine runs stay quiet. */
+const report = (reading: string) => {
+  if (process.env.FOOTSTEPS_REPORT === "1") console.info(reading);
+};
 
 /** The fixtures, by recording. */
 const FIXTURES = ["r5"].map(
@@ -101,13 +108,13 @@ describe.each(FIXTURES)("hands in $recording", (fixture) => {
   });
 
   it("puts the two hands on two different wrists more often than the labels did", () => {
-    console.info(`${fixture.recording}: separated ${old.separated.toFixed(2)} → ${now.separated.toFixed(2)}`);
+    report(`${fixture.recording}: separated ${old.separated.toFixed(2)} → ${now.separated.toFixed(2)}`);
     expect(now.separated).toBeGreaterThan(old.separated);
     expect(now.separated).toBeGreaterThanOrEqual(0.8);
   });
 
   it("swaps a hand's name between frames no more often than the labels did", () => {
-    console.info(`${fixture.recording}: swaps ${old.swaps.toFixed(2)} → ${now.swaps.toFixed(2)}`);
+    report(`${fixture.recording}: swaps ${old.swaps.toFixed(2)} → ${now.swaps.toFixed(2)}`);
     expect(now.swaps).toBeLessThanOrEqual(old.swaps);
     expect(now.swaps).toBeLessThanOrEqual(0.05);
   });

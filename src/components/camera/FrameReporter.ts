@@ -15,7 +15,7 @@ export const STATS_INTERVAL_MS = 500;
  */
 const statsReporter = (onStats?: (stats: FrameStats) => void) => {
   const recorder = new FrameStatsRecorder();
-  let shownAt = 0;
+  let shownAt = -Infinity; // so the first report shows at once, however soon after the page opened
   return (frame: VisionFrame, start: number, inferenceEnd: number, steps: FrameSteps) => {
     recorder.record(start, inferenceEnd, steps);
     const timing = recorder.timing();
@@ -38,7 +38,7 @@ export interface FrameReporterHandlers {
 
 /** Reports each person found at most every {@link STATS_INTERVAL_MS}, working them out only when it does. */
 const peopleReporter = (onPeople?: (people: PersonReadout[]) => void) => {
-  let shownAt = 0;
+  let shownAt = -Infinity; // so the first report shows at once, however soon after the page opened
   return (describe: () => PersonReadout[]) => {
     const now = performance.now();
     if (!onPeople || now - shownAt < STATS_INTERVAL_MS) return;
