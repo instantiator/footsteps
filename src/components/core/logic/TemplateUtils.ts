@@ -79,8 +79,14 @@ export const matchTarget = ({ target, root }: Pick<SceneDomEvent, "target" | "ro
   return element !== null && element !== root && root.contains(element) ? element : undefined;
 };
 
-/** Sent from a template container each time its template has rendered, with its run in `data-rendered-run`. */
+/**
+ * Sent from a template container each time its template has rendered, marked in `data-rendered` with the scene and run
+ * it rendered for: a container can move on to another scene that is on the same run.
+ */
 export const TEMPLATE_RENDERED_EVENT = "footsteps-template-rendered";
+
+/** The `data-rendered` mark of a template container rendered for a run of a scene. */
+export const renderedMark = (scope: string, run: number): string => `${scope}#${run}`;
 
 /** The template containers of a scene (its background and foreground), by its scope. */
 export const sceneRoots = (scope: string): Element[] =>
@@ -89,13 +95,19 @@ export const sceneRoots = (scope: string): Element[] =>
   );
 
 /**
- * Calls `then` once every template of a scene has rendered for this run of it: at once if they already have, or the
- * scene has none, else when the last one does.
+ * Calls `then` once every template of a scene has rendered for this run of it: at once if they already have, else when
+ * the last one does. A scene's templates can mount after it starts (once its required resources have loaded), so one
+ * with none in place yet is still waiting.
  * @returns how to stop waiting
  */
 export const whenTemplatesRendered = (scope: string, run: number, then: () => void): (() => void) => {
-  const rendered = () =>
-    sceneRoots(scope).every((root) => root instanceof HTMLElement && root.dataset.renderedRun === String(run));
+  const rendered = () => {
+    const roots = sceneRoots(scope);
+    return (
+      roots.length > 0 &&
+      roots.every((root) => root instanceof HTMLElement && root.dataset.rendered === renderedMark(scope, run))
+    );
+  };
   const onRendered = () => {
     if (!rendered()) return;
     stop();
@@ -103,7 +115,6 @@ export const whenTemplatesRendered = (scope: string, run: number, then: () => vo
   };
   const stop = () => document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
   document.addEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
-  // The scene's containers mount with it, so a template that hasn't loaded yet is one still to wait for
   const timer = setTimeout(onRendered, 0);
   return () => {
     clearTimeout(timer);

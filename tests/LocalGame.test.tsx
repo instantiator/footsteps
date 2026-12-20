@@ -6,7 +6,7 @@ import { cameraKeyOf, saveCalibration, savePlayerScaling } from "../src/componen
 import { DEFAULT_CORNERS } from "../src/components/camera/FloorGeometry";
 import type { GameData } from "../src/entities/data/GameData";
 import LocalGame from "../src/pages/LocalGame";
-import { simpleGameData } from "./data/SampleGameState";
+import { cameraGame } from "./data/SampleGameState";
 import { stubMediaPlayback } from "./helpers/media";
 import { stubPermissionQuery } from "./helpers/permissions";
 import { server } from "./mocks/server";
@@ -63,7 +63,7 @@ const repositoryServed = () =>
     });
   });
 
-const cameraGame: GameData = { ...simpleGameData, modules: { avatar: { mode: "camera" } } };
+const playedByCamera: GameData = cameraGame({ avatar: { mode: "camera" } });
 
 describe("LocalGame", () => {
   it("plays the game with the routed id once the local repository loads", async () => {
@@ -97,7 +97,9 @@ describe("LocalGame", () => {
   });
 
   it("sends the player to the landing page when a required camera permission is missing", async () => {
-    server.use(http.get("*/game-repository.json", () => HttpResponse.json({ games: { "camera-game": cameraGame } })));
+    server.use(
+      http.get("*/game-repository.json", () => HttpResponse.json({ games: { "camera-game": playedByCamera } })),
+    );
     permissionQuery("prompt");
 
     renderAt("/game/camera-game/play");
