@@ -24,6 +24,29 @@ if (!("KeyframeEffect" in globalThis)) {
   Object.assign(globalThis, { KeyframeEffect: LinearKeyframeEffect, Animation: TimeOnlyAnimation });
 }
 
+/** jsdom has no OffscreenCanvas; a detached canvas of the size draws the same, through @napi-rs/canvas. */
+class DetachedCanvas {
+  constructor(width: number, height: number) {
+    return Object.assign(document.createElement("canvas"), { width, height });
+  }
+}
+
+if (!("OffscreenCanvas" in globalThis)) {
+  Object.assign(globalThis, { OffscreenCanvas: DetachedCanvas });
+}
+
+// A browser draws nothing from a video with no frame yet, and jsdom's videos never have one, but its canvas throws
+const context2D = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+if (context2D) {
+  const prototype: CanvasRenderingContext2D = Object.getPrototypeOf(context2D);
+  const drawImage = prototype.drawImage;
+  Object.defineProperty(prototype, "drawImage", {
+    value: function (this: CanvasRenderingContext2D, ...args: unknown[]) {
+      if (!(args[0] instanceof HTMLVideoElement)) Reflect.apply(drawImage, this, args);
+    },
+  });
+}
+
 beforeAll(() => server.listen());
 beforeEach(() => {
   setReducedMotion(true);

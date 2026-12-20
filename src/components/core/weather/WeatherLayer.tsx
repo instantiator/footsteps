@@ -50,6 +50,8 @@ interface WeatherLoop {
 
 /** What carries from one frame of the loop to the next. */
 interface LoopState {
+  /** The canvases' contexts, back to front, asked for once as the loop starts. */
+  contexts: CanvasRenderingContext2D[];
   /** The particles. */
   sim: WeatherSimulation;
   /** Each weather's intensity as drawn. */
@@ -60,8 +62,9 @@ interface LoopState {
 
 /** Runs and draws one frame of the weather, `ms` after the last. */
 const runFrame = (loop: WeatherLoop, state: LoopState, now: number, ms: number) => {
-  const { weather, canvases, floor, safe } = loop;
-  const elements = canvases.current.filter((canvas) => canvas !== null);
+  const { weather, floor, safe } = loop;
+  const { contexts } = state;
+  const elements = contexts.map(({ canvas }) => canvas);
   const parent = elements[0]?.parentElement;
   if (!parent) return;
   const size = { width: parent.clientWidth, height: parent.clientHeight };
@@ -72,8 +75,6 @@ const runFrame = (loop: WeatherLoop, state: LoopState, now: number, ms: number) 
   const fields = fieldsFor(weather.current, { floor, size, walls: state.walls.found });
   easeLevels(state.levels, weather.current, ms);
   step(state.sim, ms, state.levels, { fields, safe });
-  const contexts = elements.map((canvas) => canvas.getContext("2d")).filter((context) => context !== null);
-  if (contexts.length < elements.length) return;
   const { sim, levels } = state;
   drawWeather({
     contexts,
@@ -92,7 +93,16 @@ const useWeatherLoop = (running: boolean, loop: WeatherLoop, onFinished: () => v
   const { weather, canvases, floor, safe, scale } = loop;
   useEffect(() => {
     if (!running) return;
-    const state: LoopState = { sim: newSimulation(), levels: noLevels(), walls: { at: -Infinity, found: {} } };
+    const contexts = canvases.current.filter((canvas) => canvas !== null).map((canvas) => canvas.getContext("2d"));
+    // A browser that can't give every canvas a context can't draw the weather, so there's nothing to run
+    const drawable = (context: CanvasRenderingContext2D | null) => context !== null;
+    if (contexts.length === 0 || !contexts.every(drawable)) return;
+    const state: LoopState = {
+      contexts,
+      sim: newSimulation(),
+      levels: noLevels(),
+      walls: { at: -Infinity, found: {} },
+    };
     let last = performance.now();
     let frame = 0;
     const tick = (now: number) => {
