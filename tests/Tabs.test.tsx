@@ -2,23 +2,23 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 import Tabs from "../src/components/landing/Tabs";
+import { hydratePrerendered } from "./helpers/hydrate";
 
 /** Shows the current hash, so tests can see where the tabs put it. */
 function Hash() {
   return <output>{useLocation().hash}</output>;
 }
 
+const TABS = [
+  { id: "one", label: "One", content: <p>First</p> },
+  { id: "two", label: "Two", content: <p>Second</p> },
+  { id: "three", label: "Three", content: <p>Third</p> },
+];
+
 const renderTabs = (url = "/", options: { useHash?: boolean; keepMounted?: boolean } = {}) =>
   render(
     <MemoryRouter initialEntries={[url]}>
-      <Tabs
-        {...options}
-        tabs={[
-          { id: "one", label: "One", content: <p>First</p> },
-          { id: "two", label: "Two", content: <p>Second</p> },
-          { id: "three", label: "Three", content: <p>Third</p> },
-        ]}
-      />
+      <Tabs {...options} tabs={TABS} />
       <Hash />
     </MemoryRouter>,
   );
@@ -61,6 +61,18 @@ describe("Tabs", () => {
     expect(tab("Three")).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(tab("Three"), { key: "Home" });
     expect(tab("One")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("hydrates a prerendered page, which has no hash, without a mismatch, then opens the hash's tab", async () => {
+    const tabsAt = (url: string) => (
+      <MemoryRouter initialEntries={[url]}>
+        <Tabs tabs={TABS} />
+      </MemoryRouter>
+    );
+    const { recovered } = await hydratePrerendered(tabsAt("/"), tabsAt("/#three"));
+
+    expect(recovered).toEqual([]);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Third");
   });
 
   it("keeps the choice out of the hash without useHash, and ignores the hash it's opened with", () => {
