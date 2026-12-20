@@ -17,6 +17,13 @@ export interface ConsoleEntry {
 /** The folder, under Playwright's output folder, where each worker appends its tests' console output as JSON lines. */
 export const CONSOLE_FOLDER = "browser-console";
 
+/**
+ * Tags a test that fails on CI's runner, which has no GPU: there WebGL is software-rendered and the camera pipeline
+ * runs about 3.5 times slower. Tagged tests are skipped in CI, and still run locally, until plan 005.02.04 makes them
+ * pass there.
+ */
+export const NEEDS_GPU = "@needs-gpu";
+
 const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].includes(entry.type);
 
 /**
@@ -25,7 +32,16 @@ const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].inc
  * a test opens itself are covered too. Playwright empties its output folder at the start of a run, so the files hold
  * one run. A failed test also gets its warnings and errors attached.
  */
-export const test = base.extend<{ consoleLog: ConsoleEntry[] }>({
+export const test = base.extend<{ consoleLog: ConsoleEntry[]; skipWithoutGpu: void }>({
+  // Skipped rather than left out with grepInvert, so CI's summary still counts them
+  skipWithoutGpu: [
+    async ({ browserName }, use, testInfo) => {
+      const skip = !!process.env.CI && testInfo.tags.includes(NEEDS_GPU);
+      testInfo.skip(skip, `needs a GPU, which CI's ${browserName} lacks`);
+      await use();
+    },
+    { auto: true },
+  ],
   consoleLog: [
     async ({ context }, use, testInfo) => {
       const entries: ConsoleEntry[] = [];
