@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 51** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -33,9 +33,7 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can
   score twice, and the speed knobs;
 - debug recordings in Safari, with `recordingModelFrames`;
-- device notices, sleep and resume, the offline warning, and the iPhone's full screen;
-- the camera starting in a game on the deployed site, now that the tracking loads only once the camera turns on
-  (005.02.00; the browser suite runs it on the dev server, not the production build).
+- device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 
 **Act when:** before a game ships with camera mode, or when a camera, Safari and a phone are next to hand. Remove what
 passes from this list, and give anything that fails its own issue.
@@ -439,12 +437,3 @@ right as they are (005.02.00).
 
 **Act when:** the unit suite takes over a minute on a developer's machine, or CI's test step becomes the slowest. Then
 try `vmThreads`, and compare the suite's time and results with and without it.
-
-## A floor browser test can catch an item still settling
-
-`tests/browser/floor.spec.ts` "stands a floor item inside a moved and scaled wrapper…" checks the item is "placed, and
-still" by polling against one early reading, so it can pass while the item is still moving, then fail its comparison.
-It failed once and passed on retry in 1 of the 3 final 005.02.00 runs (none in the 3 baseline runs); it runs without
-the camera, so 005.02.00's changes don't reach it.
-
-**Act when:** it fails again, or retries in CI. Then wait for two equal readings in a row before taking `unwrapped`.
