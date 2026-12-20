@@ -160,3 +160,26 @@ test("keeps the reduce flashing setting across a reload", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("checkbox", { name: "Reduce flashing" })).toBeChecked();
 });
+
+test("says once that the device may sleep when the browser refuses a wake lock, however often it is asked", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const refuse = async () => {
+      throw new DOMException("Wake Lock permission request denied", "NotAllowedError");
+    };
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: refuse } });
+  });
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().includes("keep the screen awake")) warnings.push(message.text());
+  });
+
+  await page.goto("/game/party-games/play?noCamera=true&skipResets=true");
+  await expect(page.getByText("This device may go to sleep during play")).toBeVisible();
+  await page.locator("#stage-link-sliding-things").click(); // a new screen, which asks again
+  await expect(page.locator(".rings-scroll")).toBeVisible();
+
+  await expect(page.getByText("This device may go to sleep during play")).toBeVisible();
+  expect(warnings).toHaveLength(1);
+});

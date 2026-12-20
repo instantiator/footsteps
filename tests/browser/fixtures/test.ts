@@ -32,7 +32,31 @@ const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].inc
  * a test opens itself are covered too. Playwright empties its output folder at the start of a run, so the files hold
  * one run. A failed test also gets its warnings and errors attached.
  */
-export const test = base.extend<{ consoleLog: ConsoleEntry[]; skipWithoutGpu: void }>({
+export const test = base.extend<{ consoleLog: ConsoleEntry[]; skipWithoutGpu: void; grantWakeLock: void }>({
+  // Headless Chromium refuses wake locks, so each game screen warned. Granted here, as a browser that allows it would,
+  // so the app's own code runs unchanged; a test of a refusal stubs its own over this one.
+  grantWakeLock: [
+    async ({ context }, use) => {
+      await context.addInitScript(() => {
+        class Sentinel extends EventTarget {
+          readonly type = "screen";
+          released = false;
+          onrelease = null;
+          async release() {
+            if (this.released) return;
+            this.released = true;
+            this.dispatchEvent(new Event("release"));
+          }
+        }
+        Object.defineProperty(navigator, "wakeLock", {
+          configurable: true,
+          value: { request: async () => new Sentinel() },
+        });
+      });
+      await use();
+    },
+    { auto: true },
+  ],
   // Skipped rather than left out with grepInvert, so CI's summary still counts them
   skipWithoutGpu: [
     async ({ browserName }, use, testInfo) => {
