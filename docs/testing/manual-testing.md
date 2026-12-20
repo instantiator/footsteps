@@ -490,3 +490,6 @@ RECORDING=<unzipped recording> FIXTURE=tests/data/recordings/<name>-tracking.jso
 ```
 
 `tests/RecordedTracking.test.ts` replays such fixtures through the depth follower and the tracker. Session write-ups in `sessions/` say which recordings exist and what each shows.
+
+Both print what they measure, beside the thresholds they hold, only when asked:
+`FOOTSTEPS_REPORT=1 npx vitest run --silent=false tests/RecordedHands.test.ts tests/RecordedTracking.test.ts`.

@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 48** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 51** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -33,7 +33,9 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can
   score twice, and the speed knobs;
 - debug recordings in Safari, with `recordingModelFrames`;
-- device notices, sleep and resume, the offline warning, and the iPhone's full screen.
+- device notices, sleep and resume, the offline warning, and the iPhone's full screen;
+- the camera starting in a game on the deployed site, now that the tracking loads only once the camera turns on
+  (005.02.00; the browser suite runs it on the dev server, not the production build).
 
 **Act when:** before a game ships with camera mode, or when a camera, Safari and a phone are next to hand. Remove what
 passes from this list, and give anything that fails its own issue.
@@ -420,3 +422,29 @@ options can't lay out in shared columns, so the manual triggers' symbols wouldn'
 
 **Act when:** browsers can style `<select>` options as grid rows (customizable select, `appearance: base-select`) in
 every browser the game supports. Then replace the listbox with it and drop the two baseline entries.
+
+## deploy-pages prints a punycode deprecation
+
+The deploy job's `actions/deploy-pages@v5` logs `[DEP0040] The punycode module is deprecated`. It's GitHub's action, not
+our code, and v5.0.1 (2026-09-01, checked 2026-12-19) is its latest release, which `@v5` already uses.
+
+**Act when:** `gh api repos/actions/deploy-pages/releases` shows a release after v5.0.1. Then move to it, and check the
+deploy log for the warning.
+
+## Each test file builds its own jsdom
+
+Vitest's summary hints that jsdom is created once per test file (148 times, about 40% of the time it tracks). One per
+worker, with `pool: "vmThreads"` (each file still isolated), could save much of that. It's speed only: the tests are
+right as they are (005.02.00).
+
+**Act when:** the unit suite takes over a minute on a developer's machine, or CI's test step becomes the slowest. Then
+try `vmThreads`, and compare the suite's time and results with and without it.
+
+## A floor browser test can catch an item still settling
+
+`tests/browser/floor.spec.ts` "stands a floor item inside a moved and scaled wrapper…" checks the item is "placed, and
+still" by polling against one early reading, so it can pass while the item is still moving, then fail its comparison.
+It failed once and passed on retry in 1 of the 3 final 005.02.00 runs (none in the 3 baseline runs); it runs without
+the camera, so 005.02.00's changes don't reach it.
+
+**Act when:** it fails again, or retries in CI. Then wait for two equal readings in a row before taking `unwrapped`.
