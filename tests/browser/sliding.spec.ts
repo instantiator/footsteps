@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test, NEEDS_GPU } from "./fixtures/test";
+import { expect, test, pauseClock } from "./fixtures/test";
 
 /** An element's drawn centre and size, in page pixels. */
 const drawn = (page: Page, selector: string) =>
@@ -65,11 +65,16 @@ test.describe("sliding things hero", () => {
     await openStage(page);
     const shadow = await shadowOnFloor(page);
     const shape = shadow.replace("slide-shadow-", "slide-shape-");
-    const box = (await page.locator(`#${shadow}`).boundingBox())!;
-    const at = await drawn(page, `#${shadow}`);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
-
-    await expect(page.locator(".rings-scroll")).toHaveText("Hit 1 shape");
+    // The shadow slides on while the pointer travels, so follow it until the hit lands
+    const scroll = page.locator(".rings-scroll");
+    let at = await drawn(page, `#${shadow}`);
+    await expect(async () => {
+      if ((await scroll.textContent()) !== "Hit 1 shape") {
+        at = await drawn(page, `#${shadow}`);
+        await page.mouse.move(at.x, at.y, { steps: 2 });
+      }
+      await expect(scroll).toHaveText("Hit 1 shape", { timeout: 300 });
+    }).toPass({ timeout: 10_000 });
     const burst = page.locator("[id^=reward-burst-]");
     await expect(burst).toHaveCount(1);
     const start = await burst.evaluate((element: HTMLElement) => ({
@@ -81,26 +86,22 @@ test.describe("sliding things hero", () => {
     await expect(page.locator(`#${shape}`)).toHaveCount(0);
   });
 
-  test(
-    "the timer counts down from 60, and at 0 the shapes go and the score shows large",
-    { tag: NEEDS_GPU },
-    async ({ page }) => {
-      await page.clock.install();
-      await openStage(page);
-      // From here only the test moves time
-      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
-      const before = Number(await page.locator(".sliding-timer").textContent());
-      expect(before).toBeLessThanOrEqual(60);
-      await page.clock.runFor(5000);
-      // A second at a time, give or take the tick that falls on the boundary
-      const after = Number(await page.locator(".sliding-timer").textContent());
-      expect(before - after).toBeGreaterThanOrEqual(4);
-      expect(before - after).toBeLessThanOrEqual(6);
+  test("the timer counts down from 60, and at 0 the shapes go and the score shows large", async ({ page }) => {
+    await page.clock.install();
+    await openStage(page);
+    // From here only the test moves time
+    await pauseClock(page);
+    const before = Number(await page.locator(".sliding-timer").textContent());
+    expect(before).toBeLessThanOrEqual(60);
+    await page.clock.runFor(5000);
+    // A second at a time, give or take the tick that falls on the boundary
+    const after = Number(await page.locator(".sliding-timer").textContent());
+    expect(before - after).toBeGreaterThanOrEqual(4);
+    expect(before - after).toBeLessThanOrEqual(6);
 
-      await page.clock.runFor(60_000);
+    await page.clock.runFor(60_000);
 
-      await expect(page.locator("#sliding-final")).toHaveText("0");
-      await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);
-    },
-  );
+    await expect(page.locator("#sliding-final")).toHaveText("0");
+    await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);
+  });
 });

@@ -41,6 +41,14 @@ describe("PersonTracker ids", () => {
     expect(b.id).not.toBe(a.id);
   });
 
+  it("keeps someone's id when the model takes longer than the timeout over a frame, as it can without a GPU", () => {
+    const tracker = new PersonTracker();
+    const [a] = tracker.update(frame(0, personAt(0, 20))).people;
+    const [b] = tracker.update(frame(1500, personAt(0, 21))).people;
+    const [c] = tracker.update(frame(3000, personAt(0, 22))).people;
+    expect([b.id, c.id]).toEqual([a.id, a.id]);
+  });
+
   it("forgets someone unseen for too long", () => {
     const tracker = new PersonTracker();
     const [a] = tracker.update(frame(0, personAt(0, 20))).people;

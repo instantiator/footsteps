@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures/test";
+import { expect, test, pauseClock } from "./fixtures/test";
 import { standOnStart } from "./fixtures/resetStart";
 
 /** An element's drawn centre and size, in page pixels. */
@@ -106,7 +106,7 @@ test.describe("ring collection", () => {
     await page.clock.runFor(4000);
     await expect(page.locator("#ring-0")).toBeVisible();
     // From here only the test moves time
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
+    await pauseClock(page);
   };
 
   test("collects a ring by standing near it; the score rises and a new ring appears elsewhere", async ({ page }) => {

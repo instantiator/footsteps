@@ -430,13 +430,14 @@ right as they are (005.02.00).
 **Act when:** the unit suite takes over a minute on a developer's machine, or CI's test step becomes the slowest. Then
 try `vmThreads`, and compare the suite's time and results with and without it.
 
-## Browser tests skipped on CI's GPU-less runner
+## Debug recordings with the screen drift on an overloaded machine
 
-Eleven browser tests fail on CI's 4-core Linux runner, which has no GPU (WebGL is software-rendered, about 3.5 times
-slower), and pass locally. They are tagged `NEEDS_GPU` and skipped in CI only (`tests/browser/fixtures/test.ts`), so
-CI doesn't cover them. They are listed, with their failures, in `docs/prompts/005.02.03.plan - browser tests in CI and
-console capture.md` (stage 4 addendum).
+With `recordingScreen` on, a debug recording runs two `MediaRecorder` encoders beside the vision model. On a machine
+that can't keep up (seen with 4 browser-test workers at once on a MacBook), the camera video falls behind the
+recorded frames by up to 5 s over a few seconds' recording, and ends before the last frames. So the replay draws
+frames over the wrong pictures towards the end. Capping the screen at 10 fps didn't help. The camera alone stays
+in step (recordings.spec's timing test), as does one game on one machine (005.02.04, stage 9).
 
-**Act when:** plan 005.02.04 is approved: its stage 9 works through each one. Until then, re-run them locally
-(`scripts/run-browser-tests.sh --grep @needs-gpu`) before merging a change to the camera pipeline, effects,
-recordings, weather or QR.
+**Act when:** a recording from a real session shows its overlay out of step with the video, or its last frames
+missing. Then time frames from the video itself, eg. paint a time code into the screen recording's first frame and
+record each frame's encoder time, or record the screen only on request when the camera's frame rate is low.

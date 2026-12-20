@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, test, NEEDS_GPU } from "./fixtures/test";
+import { expect, test } from "./fixtures/test";
 import { unzipSync } from "fflate";
 import { prepareZXingModule as prepareReader, readBarcodes } from "zxing-wasm/reader";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
@@ -138,8 +138,21 @@ test("both readers give a turned code's corners in the code's own order", async 
     await openReadingGame(page, { content: LISTING + corners, reader });
     await showCodes(page, [{ src: code, x: 0.5, y: 0.5, turn: 100, size: 260 }]);
     await expect(page.locator(CSV)).toHaveText("turned", { timeout: 30_000 });
-    await page.waitForTimeout(1500); // lets the smoothed corners settle
-    const text = (await page.locator("#corners").textContent()) ?? "";
+    // The smoothed corners settle: two readings, a few frames apart, match
+    const shown = page.locator("#corners");
+    let before = await shown.textContent();
+    await expect
+      .poll(
+        async () => {
+          const now = await shown.textContent();
+          const settled = now === before;
+          before = now;
+          return settled;
+        },
+        { intervals: [500], timeout: 30_000 },
+      )
+      .toBe(true);
+    const text = before ?? "";
     return text
       .split(";")
       .filter(Boolean)
@@ -228,29 +241,28 @@ test("downloads a game's codes to print, as QR and Aztec pairs that read back, w
   expect(fetched).toEqual([]);
 });
 
-test(
-  "takes codes typed in with Q, by mouse without a camera: they place elements and answer the riddle",
-  { tag: NEEDS_GPU },
-  async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/game/rules-demo/play?noCamera=true");
-    await page.locator("#demo-title").click();
-    await page.locator("#stage-link-qr").click();
-    await expect(page.locator("#qr-card")).toBeHidden();
-    const type = async (text: string) => {
-      await page.mouse.move(400, 300);
-      await page.keyboard.press("q");
-      const panel = page.getByRole("form", { name: "Type a QR code" });
-      await panel.getByRole("textbox").fill(text);
-      await panel.getByRole("textbox").press("Enter");
-      await panel.getByRole("textbox").press("Escape");
-      await expect(panel).toBeHidden();
-    };
-    await type("hello");
-    await expect(page.locator("#qr-last")).toHaveText("hello");
-    await expect(page.locator("#qr-card")).toBeVisible();
-    expect(await page.locator("#qr-card").evaluate((element) => element.style.transform)).toMatch(/^matrix3d\(/);
-    await type("sesame");
-    await expect(page.locator("#stage-link-qr")).toHaveClass(/completed/, { timeout: 30_000 });
-  },
-);
+test("takes codes typed in with Q, by mouse without a camera: they place elements and answer the riddle", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/game/rules-demo/play?noCamera=true");
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-qr").click();
+  await expect(page.locator("#qr-card")).toBeHidden();
+  const type = async (text: string) => {
+    await page.mouse.move(400, 300);
+    await page.keyboard.press("q");
+    const panel = page.getByRole("form", { name: "Type a QR code" });
+    await panel.getByRole("textbox").fill(text);
+    await panel.getByRole("textbox").press("Enter");
+    // To the page, as an answer that completes the stage can close the panel first, on a slower machine
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+  };
+  await type("hello");
+  await expect(page.locator("#qr-last")).toHaveText("hello");
+  await expect(page.locator("#qr-card")).toBeVisible();
+  expect(await page.locator("#qr-card").evaluate((element) => element.style.transform)).toMatch(/^matrix3d\(/);
+  await type("sesame");
+  await expect(page.locator("#stage-link-qr")).toHaveClass(/completed/, { timeout: 30_000 });
+});

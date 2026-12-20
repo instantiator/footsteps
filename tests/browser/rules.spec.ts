@@ -87,9 +87,12 @@ const moveTo = async (page: Page, selector: string) => {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 };
 
+/** Clicks the middle of an element where it is now, without waiting for it to stop moving. @returns where it clicked */
 const clickNow = async (page: Page, selector: string) => {
   const box = (await page.locator(selector).boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.click(at.x, at.y);
+  return at;
 };
 
 /** Stands the mouse on the pits' reset scene's start, and waits for the floor to be revealed. */
@@ -132,11 +135,17 @@ const startBalloons = async (page: Page) => {
   await expect(page.locator("#balloon-0")).toBeVisible({ timeout: 6000 });
 };
 
-/** Clicks a balloon once it has fallen into view (each starts above the sky). */
+/**
+ * Clicks a balloon once it has fallen into view (each starts above the sky), again if it fell past the click before
+ * it landed, as it can on a loaded machine.
+ */
 const clickBalloon = async (page: Page, n: number) => {
   const balloon = page.locator(`#balloon-${n}`);
   await expect.poll(async () => (await balloon.boundingBox())?.y ?? -1).toBeGreaterThan(0);
-  await clickNow(page, `#balloon-${n} .balloon-body`);
+  await expect(async () => {
+    await clickNow(page, `#balloon-${n} .balloon-body`);
+    await expect(balloon).toHaveClass(/popping/, { timeout: 250 });
+  }).toPass({ timeout: 10_000 });
 };
 
 test.describe("rules demo", () => {
@@ -283,10 +292,9 @@ test.describe("rules demo", () => {
     await expect(page.locator("#balloon-1")).toBeVisible({ timeout: 5000 });
     await expect(page.locator("#score")).toHaveText("0 / 2");
 
-    // Popping freezes the balloon where it is, rather than sending it back to the top
-    await page.waitForTimeout(800);
-    const falling = (await page.locator("#balloon-1").boundingBox())!;
-    await clickNow(page, "#balloon-1 .balloon-body");
+    // Popping freezes the balloon where it was clicked, well down the sky, rather than sending it back to the top
+    await expect.poll(async () => (await page.locator("#balloon-1").boundingBox())?.y ?? -1).toBeGreaterThan(100);
+    const clicked = await clickNow(page, "#balloon-1 .balloon-body");
     await expect(page.locator("#balloon-1")).toHaveClass(/popping/);
     // It fades out from the balloons' opacity as it pops, and the next balloon is back at that opacity
     const opacity = (n: number) =>
@@ -296,7 +304,8 @@ test.describe("rules demo", () => {
     await page.waitForTimeout(100);
     const later = page.locator("#balloon-1");
     if (await later.count()) expect((await later.boundingBox())?.y).toBe(popped.y);
-    expect(Math.abs(popped.y - falling.y)).toBeLessThan(40);
+    expect(clicked.y).toBeGreaterThan(popped.y - 20);
+    expect(clicked.y).toBeLessThan(popped.y + popped.height + 20);
     await expect(page.locator("#score")).toHaveText("1 / 2");
 
     await expect(page.locator("#balloon-2")).toBeVisible();
@@ -344,8 +353,21 @@ test.describe("rules demo", () => {
       await page.locator("#demo-title").click();
       await page.locator("#stage-link-pits").click();
       await returnToStart(page);
-      await page.waitForTimeout(300); // a frame or two for placement
-      return (await page.locator("#door").boundingBox())!;
+      // Placed once its box stops changing between two readings a few frames apart
+      const box = () => page.locator("#door").boundingBox();
+      let before = await box();
+      await expect
+        .poll(
+          async () => {
+            const now = await box();
+            const placed = JSON.stringify(now) === JSON.stringify(before);
+            before = now;
+            return placed;
+          },
+          { intervals: [200] },
+        )
+        .toBe(true);
+      return before!;
     };
     await page.emulateMedia({ reducedMotion: "reduce" });
     const life = await doorAt("");

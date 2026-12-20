@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test, NEEDS_GPU } from "./fixtures/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { expectStageOpen } from "./fixtures/hudClose";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
@@ -118,27 +118,25 @@ test("stops the camera on a camera-off scene, and reacquires it on return", asyn
   expect(await trackState(page, 1)).toBe("live");
 });
 
-test(
-  "turns a dialog's page when a camera player holds a hand over its arrow, and marks their hands",
-  { tag: NEEDS_GPU },
-  async ({ page }) => {
-    test.setTimeout(MODEL_TIMEOUT + 30_000);
-    await openCameraGame(page, { cameraOnChallenges: true, photos: peoplePhotoUrls() });
-    await page.locator("#magic-trifle-title").click();
-    await page.locator("#stages-link-stage-1").click();
-    await expect(characterLayer(page)).toBeAttached();
-    await expect(page.getByLabel("Next page")).toBeVisible();
-    await page.evaluate(() => window.__fakeCamera.setImage("photo:two-facing"));
-    // The arrow fills the screen, so whichever hand the camera sees is over it
-    await page.addStyleTag({
-      content:
-        '[aria-label="Next page"] { position: fixed !important; inset: 0 !important; z-index: 100000 !important; }',
-    });
+test("turns a dialog's page when a camera player holds a hand over its arrow, and marks their hands", async ({
+  page,
+}) => {
+  test.setTimeout(MODEL_TIMEOUT + 30_000);
+  await openCameraGame(page, { cameraOnChallenges: true, photos: peoplePhotoUrls() });
+  await page.locator("#magic-trifle-title").click();
+  await page.locator("#stages-link-stage-1").click();
+  await expect(characterLayer(page)).toBeAttached();
+  await expect(page.getByLabel("Next page")).toBeVisible();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:two-facing"));
+  // The arrow fills the screen, so whichever hand the camera sees is over it
+  await page.addStyleTag({
+    content:
+      '[aria-label="Next page"] { position: fixed !important; inset: 0 !important; z-index: 100000 !important; }',
+  });
 
-    await expect(page.locator(".camera-hand-marker:not([hidden])").first()).toBeAttached({ timeout: MODEL_TIMEOUT });
-    await expect(page.getByLabel("Previous page")).toBeVisible({ timeout: MODEL_TIMEOUT });
-  },
-);
+  await expect(page.locator(".camera-hand-marker:not([hidden])").first()).toBeAttached({ timeout: MODEL_TIMEOUT });
+  await expect(page.getByLabel("Previous page")).toBeVisible({ timeout: MODEL_TIMEOUT });
+});
 
 test("draws a challenge's scroll, paper and text, in front of the players", async ({ page }) => {
   await openCameraGame(page, { cameraOnChallenges: true });
@@ -243,6 +241,16 @@ for (const featherPx of [3, 0]) {
   });
 }
 
+/** How many of the first player's silhouette pixels are drawn: none once the model has lost them. */
+const silhouettePixels = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
+    const pixels = canvas ? window.__readPixels(canvas) : [];
+    let count = 0;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) count++;
+    return count;
+  });
+
 /**
  * Shows an empty room for a moment, as if the model lost the player, and gives the fewest silhouette pixels seen on
  * any animation frame meanwhile.
@@ -265,22 +273,22 @@ const fewestPixelsWhileLost = (page: Page, lostMs: number) =>
   }, lostMs);
 
 for (const holding of [true, false]) {
-  test(
-    `${holding ? "holds" : "drops"} a player the model loses for a moment when holding is ${holding ? "on" : "off"}`,
-    { tag: holding ? [] : [NEEDS_GPU] },
-    async ({ page }) => {
-      test.setTimeout(MODEL_TIMEOUT + 30_000);
-      const query = holding ? "" : "?cameraHoldMs=0&cameraFadeMs=0";
-      await openCameraGame(page, { query, photos: peoplePhotoUrls() });
-      await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
-      await expect.poll(() => partlyClearPixels(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(0); // found and drawn
+  test(`${holding ? "holds" : "drops"} a player the model loses for a moment when holding is ${holding ? "on" : "off"}`, async ({
+    page,
+  }) => {
+    test.setTimeout(MODEL_TIMEOUT + 30_000);
+    const query = holding ? "" : "?cameraHoldMs=0&cameraFadeMs=0";
+    await openCameraGame(page, { query, photos: peoplePhotoUrls() });
+    await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
+    await expect.poll(() => partlyClearPixels(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(0); // found and drawn
 
-      const fewest = await fewestPixelsWhileLost(page, 250);
-
-      if (holding) expect(fewest).toBeGreaterThan(0);
-      else expect(fewest).toBe(0);
-    },
-  );
+    if (holding) expect(await fewestPixelsWhileLost(page, 250)).toBeGreaterThan(0);
+    else {
+      // Gone as soon as the model sees the empty room, however long its frames take
+      await page.evaluate(() => window.__fakeCamera.setImage("room"));
+      await expect.poll(() => silhouettePixels(page), { timeout: 10_000 }).toBe(0);
+    }
+  });
 }
 
 test("names each player's wrapper by number, and doesn't re-render the game while they stay in shot", async ({
@@ -294,11 +302,18 @@ test("names each player's wrapper by number, and doesn't re-render the game whil
 
   await expect(page.locator(".player-1")).toHaveCount(1, { timeout: MODEL_TIMEOUT });
   await expect(page.locator(".player-2")).toHaveCount(1);
-  await page.waitForTimeout(1000); // settle
+  // Once settled (sooner or later, on a slower machine), 2 s pass with only the frame rate readout's commits, if any
   const commits = () => page.evaluate(() => window.__reactCommits);
-  const before = await commits();
-  await page.waitForTimeout(2000);
-  expect((await commits()) - before).toBeLessThan(5); // only the frame rate readout, if anything
+  await expect
+    .poll(
+      async () => {
+        const before = await commits();
+        await page.waitForTimeout(2000);
+        return (await commits()) - before;
+      },
+      { timeout: 30_000 },
+    )
+    .toBeLessThan(5);
 });
 
 test("lays each player's canvas exactly over the others", async ({ page }) => {

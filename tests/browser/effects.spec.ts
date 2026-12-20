@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test, NEEDS_GPU } from "./fixtures/test";
+import { expect, test } from "./fixtures/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import type { GameRule } from "../../src/entities/data/scenes/GameSceneData";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
@@ -412,8 +412,7 @@ test.describe("for players who prefer reduced motion", () => {
     await page.locator("#go").click();
     await expect.poll(() => isOffScreen(page, "#bridge")).toBe(true);
     await page.locator("#again").click();
-    await page.waitForTimeout(100);
-    expect(await page.locator("#platform").evaluate((element) => element.getAnimations().length)).toBe(0);
+    await expect.poll(() => page.locator("#platform").evaluate((element) => element.getAnimations().length)).toBe(0);
   });
 
   test("an effect's end still fires", async ({ page }) => {
@@ -430,38 +429,31 @@ test.describe("for players who prefer reduced motion", () => {
   });
 });
 
-test(
-  "the demo's effects stage removes a player, says who, and starts again once nobody is left",
-  { tag: NEEDS_GPU },
-  async ({ page }) => {
-    test.setTimeout(MODEL_TIMEOUT + 60_000);
-    await page.context().grantPermissions(["camera"]);
-    await installFakeCamera(page, peoplePhotoUrls());
-    await seedCalibration(page);
-    // Without the Start reset, which a fake player can't be relied on to stand on, and with the pit under the whole
-    // floor, so the player walks into it, as far as the camera can tell
-    await patchGame(page, "rules-demo", (game) => {
-      const stage = game.stages.find(({ id }) => id === "effects")!;
-      delete stage.challenges[0].scenes[0].resetScene;
-    });
-    await page.route("**/games/rules-demo/effects.html", async (route) => {
-      const response = await route.fetch();
-      const template = (await response.text()).replace(
-        'data-floor-area="10 14 28 32"',
-        'data-floor-area="0 0 100 100"',
-      );
-      await route.fulfill({ response, body: template });
-    });
-    await page.goto("/game/rules-demo/play");
-    await page.locator("#demo-title").click();
-    await page.locator("#stage-link-effects").click();
-    await expect(page.locator(".effects-tile.pit")).toBeVisible();
-    await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
-    const message = page.locator("#effects-message");
-    await expect(message).toContainText("0 playing, 1 gone", { timeout: MODEL_TIMEOUT });
-    await expect(message).toContainText("1 playing", { timeout: 10_000 });
-  },
-);
+test("the demo's effects stage removes a player, says who, and starts again once nobody is left", async ({ page }) => {
+  test.setTimeout(MODEL_TIMEOUT + 60_000);
+  await page.context().grantPermissions(["camera"]);
+  await installFakeCamera(page, peoplePhotoUrls());
+  await seedCalibration(page);
+  // Without the Start reset, which a fake player can't be relied on to stand on, and with the pit under the whole
+  // floor, so the player walks into it, as far as the camera can tell
+  await patchGame(page, "rules-demo", (game) => {
+    const stage = game.stages.find(({ id }) => id === "effects")!;
+    delete stage.challenges[0].scenes[0].resetScene;
+  });
+  await page.route("**/games/rules-demo/effects.html", async (route) => {
+    const response = await route.fetch();
+    const template = (await response.text()).replace('data-floor-area="10 14 28 32"', 'data-floor-area="0 0 100 100"');
+    await route.fulfill({ response, body: template });
+  });
+  await page.goto("/game/rules-demo/play");
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-effects").click();
+  await expect(page.locator(".effects-tile.pit")).toBeVisible();
+  await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
+  const message = page.locator("#effects-message");
+  await expect(message).toContainText("0 playing, 1 gone", { timeout: MODEL_TIMEOUT });
+  await expect(message).toContainText("1 playing", { timeout: 10_000 });
+});
 
 test.describe("on players, with a fake camera", () => {
   const PLAYERS =
@@ -541,27 +533,23 @@ test.describe("on players, with a fake camera", () => {
     await expect(page.locator("#players")).toHaveText("0/1/0");
   });
 
-  test(
-    "a frozen player's image stays still, and follows the camera again once unfrozen",
-    { tag: NEEDS_GPU },
-    async ({ page }) => {
-      await openWithPlayer(page, [
-        onGo([{ effect: "player-freeze", players: "all" }]),
-        onAgain([{ effect: "player-unfreeze", players: "all" }]),
-      ]);
-      await page.locator("#go").click();
-      await expect(page.locator("#players")).toHaveText("1/0/1");
-      await imageOf(page); // the browser's first read of a canvas can round differently from later ones
-      const frozen = await imageOf(page);
-      await page.evaluate(() => window.__fakeCamera.setImage("photo:active-runner-forest"));
-      await page.waitForTimeout(1000);
-      expect(await imageOf(page)).toBe(frozen);
+  test("a frozen player's image stays still, and follows the camera again once unfrozen", async ({ page }) => {
+    await openWithPlayer(page, [
+      onGo([{ effect: "player-freeze", players: "all" }]),
+      onAgain([{ effect: "player-unfreeze", players: "all" }]),
+    ]);
+    await page.locator("#go").click();
+    await expect(page.locator("#players")).toHaveText("1/0/1");
+    await imageOf(page); // the browser's first read of a canvas can round differently from later ones
+    const frozen = await imageOf(page);
+    await page.evaluate(() => window.__fakeCamera.setImage("photo:active-runner-forest"));
+    await page.waitForTimeout(1000);
+    expect(await imageOf(page)).toBe(frozen);
 
-      await page.locator("#again").click();
-      await expect(page.locator("#players")).toHaveText("1/0/0");
-      await expect.poll(() => imageOf(page), { timeout: 5000 }).not.toBe(frozen);
-    },
-  );
+    await page.locator("#again").click();
+    await expect(page.locator("#players")).toHaveText("1/0/0");
+    await expect.poll(() => imageOf(page), { timeout: 15_000 }).not.toBe(frozen); // a frame or two, without a GPU
+  });
 
   test("a spin away takes them off the scene, and a restore brings them back", async ({ page }) => {
     await openWithPlayer(page, [
@@ -588,22 +576,32 @@ test.describe("on players, with a fake camera", () => {
     await expect.poll(() => imageOf(page)).not.toBe(withStatic); // it flickers, on a frozen image too
 
     await page.locator("#again").click();
-    await page.waitForTimeout(300);
-    const afterwards = await imageOf(page);
-    await page.waitForTimeout(300);
-    expect(await imageOf(page)).toBe(afterwards); // frozen and clean again, so no longer changing
+    // Frozen and clean again, so no longer changing: two samples a few frames apart match
+    let before = await imageOf(page);
+    await expect
+      .poll(
+        async () => {
+          const now = await imageOf(page);
+          const settled = now === before;
+          before = now;
+          return settled;
+        },
+        { intervals: [300] },
+      )
+      .toBe(true);
   });
 
-  test("a player with all static is drawn with nothing, and is still active", { tag: NEEDS_GPU }, async ({ page }) => {
+  test("a player with all static is drawn with nothing, and is still active", async ({ page }) => {
     await openWithPlayer(page, [onGo([{ effect: "player-static", players: "all", proportion: 1, easeMs: 0 }])]);
     await page.locator("#go").click();
-    await page.waitForTimeout(500);
     await expect(page.locator("#players")).toHaveText("1/0/0");
-    const anyVisible = await page.locator(".player-1 canvas").evaluate((element) => {
-      const data = window.__readPixels(element as HTMLCanvasElement);
-      return data.some((value, index) => index % 4 === 3 && value > 0);
-    });
-    expect(anyVisible).toBe(false);
+    const anyVisible = () =>
+      page.locator(".player-1 canvas").evaluate((element) => {
+        const data = window.__readPixels(element as HTMLCanvasElement);
+        return data.some((value, index) => index % 4 === 3 && value > 0);
+      });
+    // Blank from the next frame drawn, however long the model takes over it
+    await expect.poll(anyVisible, { timeout: 10_000 }).toBe(false);
   });
 
   test("a quake and a filter highlight stay on a player", async ({ page }) => {

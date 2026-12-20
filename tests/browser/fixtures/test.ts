@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { test as base, type ConsoleMessage, type WebError } from "@playwright/test";
+import { test as base, type ConsoleMessage, type Page, type WebError } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -17,13 +17,6 @@ export interface ConsoleEntry {
 /** The folder, under Playwright's output folder, where each worker appends its tests' console output as JSON lines. */
 export const CONSOLE_FOLDER = "browser-console";
 
-/**
- * Tags a test that fails on CI's runner, which has no GPU: there WebGL is software-rendered and the camera pipeline
- * runs about 3.5 times slower. Tagged tests are skipped in CI, and still run locally, until plan 005.02.04 makes them
- * pass there.
- */
-export const NEEDS_GPU = "@needs-gpu";
-
 declare global {
   interface Window {
     /**
@@ -33,6 +26,12 @@ declare global {
     __readPixels: (canvas: HTMLCanvasElement) => Uint8ClampedArray;
   }
 }
+
+/**
+ * Pauses a page's installed fake clock, so from here only the test moves time. It pauses a second ahead: the clock
+ * runs on while the page is asked its time, and pausing in the past is an error (it took over 10 ms on CI).
+ */
+export const pauseClock = async (page: Page) => page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
 
 const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].includes(entry.type);
 
@@ -44,7 +43,6 @@ const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].inc
  */
 export const test = base.extend<{
   consoleLog: ConsoleEntry[];
-  skipWithoutGpu: void;
   grantWakeLock: void;
   readPixels: void;
 }>({
@@ -83,15 +81,6 @@ export const test = base.extend<{
           value: { request: async () => new Sentinel() },
         });
       });
-      await use();
-    },
-    { auto: true },
-  ],
-  // Skipped rather than left out with grepInvert, so CI's summary still counts them
-  skipWithoutGpu: [
-    async ({ browserName }, use, testInfo) => {
-      const skip = !!process.env.CI && testInfo.tags.includes(NEEDS_GPU);
-      testInfo.skip(skip, `needs a GPU, which CI's ${browserName} lacks`);
       await use();
     },
     { auto: true },
