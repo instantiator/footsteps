@@ -31,10 +31,12 @@ const servedLikePages = (): Plugin => ({
     const { base, root, build } = server.config;
     const outDir = resolve(root, build.outDir);
     server.middlewares.use((req, res, next) => {
-      const url = new URL(req.url ?? "/", "http://preview");
-      const answer = req.method === "GET" ? pagesAnswer(outDir, base, url.pathname) : "serve";
+      const address = req.url ?? "/";
+      const queryAt = address.includes("?") ? address.indexOf("?") : address.length;
+      const [pathname, query] = [address.slice(0, queryAt), address.slice(queryAt)];
+      const answer = req.method === "GET" ? pagesAnswer(outDir, base, pathname) : "serve";
       if (answer === "serve") return next();
-      if (answer === "redirect") res.writeHead(301, { Location: `${url.pathname}/${url.search}` }).end();
+      if (answer === "redirect") res.writeHead(301, { Location: `${pathname}/${query}` }).end();
       else
         res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(readFileSync(join(outDir, "404.html")));
     });
