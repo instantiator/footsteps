@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectTfBackend } from "../src/vision/models/TfBackend";
 
 /** The mocked tfjs: which backends start, and which one is in use. */
@@ -15,12 +15,19 @@ const tf = vi.hoisted(() => {
 vi.mock("@tensorflow/tfjs", () => ({ setBackend: tf.setBackend, ready: tf.ready, getBackend: tf.getBackend }));
 vi.mock("@tensorflow/tfjs-backend-webgpu", () => ({}));
 
+/** The browser's WebGPU: whether it offers an adapter. */
+const requestAdapter = vi.fn(async (): Promise<object | null> => ({}));
+
 beforeEach(() => {
+  requestAdapter.mockClear();
+  vi.stubGlobal("navigator", { ...navigator, gpu: { requestAdapter } });
   tf.state.webgpuStarts = true;
   tf.state.current = "cpu";
   tf.setBackend.mockClear();
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("selectTfBackend", () => {
   it("uses WebGL when asked", async () => {
@@ -37,6 +44,19 @@ describe("selectTfBackend", () => {
     tf.state.webgpuStarts = false;
     expect(await selectTfBackend("webgpu")).toBe("webgl");
     expect(console.warn).toHaveBeenCalledWith("WebGPU is unavailable; using WebGL");
+  });
+
+  it.each([
+    ["no adapter", async () => null],
+    ["no WebGPU", undefined],
+  ])("goes straight to WebGL, without asking tfjs for WebGPU or warning, with %s", async (_, adapter) => {
+    if (adapter) requestAdapter.mockImplementationOnce(adapter);
+    else vi.stubGlobal("navigator", { ...navigator, gpu: undefined });
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+
+    expect(await selectTfBackend("webgpu")).toBe("webgl");
+    expect(tf.setBackend).not.toHaveBeenCalledWith("webgpu");
+    expect(console.warn).not.toHaveBeenCalled();
   });
 
   it("falls back to WebGL when starting WebGPU throws", async () => {

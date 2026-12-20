@@ -489,8 +489,7 @@ test.describe("on players, with a fake camera", () => {
   /** A summary of the image on the first player's canvas, to tell whether it has changed. */
   const imageOf = (page: Page) =>
     page.locator(".player-1 canvas").evaluate((element) => {
-      const canvas = element as HTMLCanvasElement;
-      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      const data = window.__readPixels(element as HTMLCanvasElement);
       return data.reduce((sum, value) => (sum + value) % 1_000_003, 0);
     });
 
@@ -601,8 +600,7 @@ test.describe("on players, with a fake camera", () => {
     await page.waitForTimeout(500);
     await expect(page.locator("#players")).toHaveText("1/0/0");
     const anyVisible = await page.locator(".player-1 canvas").evaluate((element) => {
-      const canvas = element as HTMLCanvasElement;
-      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      const data = window.__readPixels(element as HTMLCanvasElement);
       return data.some((value, index) => index % 4 === 3 && value > 0);
     });
     expect(anyVisible).toBe(false);

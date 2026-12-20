@@ -220,7 +220,7 @@ test("plays on by clicks when the camera is busy", async ({ page }) => {
 const partlyClearPixels = (page: Page) =>
   page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
-    const pixels = canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+    const pixels = canvas ? window.__readPixels(canvas) : [];
     let count = 0;
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0 && pixels[i] < 255) count++;
     return count;
@@ -255,7 +255,7 @@ const fewestPixelsWhileLost = (page: Page, lostMs: number) =>
       await new Promise(requestAnimationFrame);
       // A player the model has really lost has no canvas
       const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
-      const pixels = canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+      const pixels = canvas ? window.__readPixels(canvas) : [];
       let count = 0;
       for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) count++;
       fewest = Math.min(fewest, count);

@@ -236,8 +236,7 @@ test("draws the height of each player's ground point as a line when debugging", 
 
   const hasDepthLine = () =>
     canvas.locator("canvas").evaluate((element) => {
-      const { width, height } = element as HTMLCanvasElement;
-      const { data } = (element as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, width, height);
+      const data = window.__readPixels(element as HTMLCanvasElement);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] === 0 && data[i + 1] === 255 && data[i + 2] === 0 && data[i + 3] === 255) return true;
       }

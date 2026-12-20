@@ -24,6 +24,16 @@ export const CONSOLE_FOLDER = "browser-console";
  */
 export const NEEDS_GPU = "@needs-gpu";
 
+declare global {
+  interface Window {
+    /**
+     * A canvas's pixels, read from a copy made for reading. Reading the app's own canvas again and again would keep it
+     * on the GPU and read it back slowly each time, which the browser warns about.
+     */
+    __readPixels: (canvas: HTMLCanvasElement) => Uint8ClampedArray;
+  }
+}
+
 const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].includes(entry.type);
 
 /**
@@ -32,7 +42,27 @@ const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].inc
  * a test opens itself are covered too. Playwright empties its output folder at the start of a run, so the files hold
  * one run. A failed test also gets its warnings and errors attached.
  */
-export const test = base.extend<{ consoleLog: ConsoleEntry[]; skipWithoutGpu: void; grantWakeLock: void }>({
+export const test = base.extend<{
+  consoleLog: ConsoleEntry[];
+  skipWithoutGpu: void;
+  grantWakeLock: void;
+  readPixels: void;
+}>({
+  readPixels: [
+    async ({ context }, use) => {
+      await context.addInitScript(() => {
+        window.__readPixels = (canvas) => {
+          const copy = document.createElement("canvas");
+          [copy.width, copy.height] = [canvas.width, canvas.height];
+          const context = copy.getContext("2d", { willReadFrequently: true })!;
+          context.drawImage(canvas, 0, 0);
+          return context.getImageData(0, 0, copy.width, copy.height).data;
+        };
+      });
+      await use();
+    },
+    { auto: true },
+  ],
   // Headless Chromium refuses wake locks, so each game screen warned. Granted here, as a browser that allows it would,
   // so the app's own code runs unchanged; a test of a refusal stubs its own over this one.
   grantWakeLock: [
