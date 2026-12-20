@@ -32,7 +32,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 | `npm run build:gh-pages`       | As `build`, under the GitHub Pages base path: `$BASE_URL`, or `/footsteps/` if unset (see: [deployment](deployment.md)) |
 | `npm run preview`              | Serve `dist/client/` locally                                                                                            |
 | `npm test`                     | Validate the game data, then run the tests once                                                                         |
-| `scripts/run-browser-tests.sh` | Playwright browser tests against a fake webcam, locally only (see [browser tests](#browser-tests))                      |
+| `scripts/run-browser-tests.sh` | Playwright browser tests against a fake webcam, locally and in CI's second stage (see [browser tests](#browser-tests))  |
 | `npm run test:run`             | The same: validate `public/game-repository.json`, then run the tests                                                    |
 | `npm run validate`             | Validate `public/game-repository.json`: schema, resource files and URLs, resource names, and stage links                |
 | `npm run lint:check`           | ESLint, failing on any warning, then Knip (unused files, exports and dependencies; `knip.json`)                         |
@@ -70,8 +70,8 @@ as CI does. The recorded-footage tests print their readings only with `FOOTSTEPS
 `tests/browser/` runs the real camera pipeline in Chromium against a fake webcam, covering the
 landing page and route split, the silhouette loop, debug changes, preview visibility, camera-off
 scenes, image switching, and the game view easing into the camera's shape before its scene fades
-in. It is local only: it needs the GPU to track fast enough (the default model is bundled, but other models download), so it is not
-part of the pre-push gate or CI. An opt-in benchmark compares models on photos of people; see
+in. It isn't part of the pre-push gate, as a run takes about 5 minutes. CI runs it as a second stage, once the quality
+gate has passed, and the deploy on main waits for it. An opt-in benchmark compares models on photos of people; see
 [camera mode](camera-mode.md#testing).
 
 ```bash
@@ -80,7 +80,20 @@ scripts/run-browser-tests.sh
 ```
 
 The config uses port `5180`, reuses a dev server already running there, and enables Metal on macOS
-so headless segmentation is fast enough to test. See [manual testing](testing/manual-testing.md) for
+so headless segmentation is fast enough to test. Locally it runs on half the cores, in CI on 2 workers, and with
+`VISION_BENCH` or `QR_BENCH` set on 1, so the benchmarks time the machine alone. `E2E_STATIC=1` runs the suite against
+the static build, as deployed, instead of the dev server.
+
+Specs import `test` and `expect` from `tests/browser/fixtures/test.ts`, not `@playwright/test` (ESLint enforces it).
+The fixture records everything the browser console prints in every test, and any uncaught page errors, to
+`test-results/browser-console/*.jsonl`. A failed test gets its warnings and errors attached. CI's runner has no GPU,
+and tests too slow to pass on software WebGL are tagged `NEEDS_GPU` (`@needs-gpu`). They are skipped in CI and still
+run locally.
+
+`node scripts/test-summary.ts --playwright test-results/browser-results.json --console test-results/browser-console`
+prints a run's summary: test states (flaky counted on its own), console warning and error totals, timings, and the
+most frequent messages. CI writes it to each job's summary page, using `--vitest test-results/vitest.json --console
+test-results/unit-console` for the unit tests, whose console output `tests/setup.ts` records. See [manual testing](testing/manual-testing.md) for
 the checks it does not replace.
 
 ## Sample games

@@ -53,14 +53,6 @@ limbs, and it hasn't been seen on a real camera.
 **Act when:** players report limbs (often legs) flickering while the rest of them is steady. Then try
 `?cameraFillGaps=true` in the same room, and make it the default if limbs stop flickering without visible smears.
 
-## Browser suite needs a GPU, and the network for other models
-
-The default BodyPix model is bundled with the app, so the browser suite's camera tests need no download, but the vision
-bench's other models (MoveNet, MediaPipe) load from Google's storage, and headless Chromium needs the GPU to track fast
-enough; the config enables Metal and WebGPU on macOS. The suite is therefore local only.
-
-**Act when:** the suite should run in CI. Then add a CI job with a GPU, or a longer timeout and a smaller set of specs.
-
 ## Head box is approximate for MediaPipe and MoveNet
 
 Those models give ears and eyes, not the head's outline, so the head's top and bottom come from typical
@@ -437,3 +429,14 @@ right as they are (005.02.00).
 
 **Act when:** the unit suite takes over a minute on a developer's machine, or CI's test step becomes the slowest. Then
 try `vmThreads`, and compare the suite's time and results with and without it.
+
+## Browser tests skipped on CI's GPU-less runner
+
+Eleven browser tests fail on CI's 4-core Linux runner, which has no GPU (WebGL is software-rendered, about 3.5 times
+slower), and pass locally. They are tagged `NEEDS_GPU` and skipped in CI only (`tests/browser/fixtures/test.ts`), so
+CI doesn't cover them. They are listed, with their failures, in `docs/prompts/005.02.03.plan - browser tests in CI and
+console capture.md` (stage 4 addendum).
+
+**Act when:** plan 005.02.04 is approved: its stage 9 works through each one. Until then, re-run them locally
+(`scripts/run-browser-tests.sh --grep @needs-gpu`) before merging a change to the camera pipeline, effects,
+recordings, weather or QR.
