@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 
 /** The 2D demo stages, played by mouse alone, with no camera. */
 const GAME_ID = "rules-demo";

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { expectStageOpen } from "./fixtures/hudClose";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";

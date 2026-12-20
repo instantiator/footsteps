@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 
 /** An element's drawn centre and size, in page pixels. */
 const drawn = (page: Page, selector: string) =>

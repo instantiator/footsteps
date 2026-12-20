@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { MODEL_TIMEOUT, openCameraGame, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera, type FakeCameraImage } from "./fixtures/fakeCamera";
 import { PEOPLE_PHOTOS, peoplePhotoUrls } from "./fixtures/people/people";

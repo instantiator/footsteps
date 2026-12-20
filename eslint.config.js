@@ -31,6 +31,25 @@ export default defineConfig([
       "prettier/prettier": "warn",
     },
   },
+  // Browser specs take `test` from the fixture that records the browser console, so no test escapes the capture
+  {
+    files: ["tests/browser/**/*.ts"],
+    ignores: ["tests/browser/fixtures/test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message: "Import test from tests/browser/fixtures/test.ts, which records the browser console.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // dev-qual baseline last, so nothing after it can weaken it
   ...devQualBaseline,
 ]);

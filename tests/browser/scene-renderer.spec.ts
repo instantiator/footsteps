@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 
 /** The scene renderer: pasted HTML plays as a 2.5D scene, with the validator's messages beside it. */
 test("renders the starter scene's floor item on the floor, and lists problems in pasted HTML", async ({ page }) => {

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import type { GameRule } from "../../src/entities/data/scenes/GameSceneData";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";

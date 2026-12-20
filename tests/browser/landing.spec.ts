@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { DEFAULT_CORNERS } from "../../src/components/camera/FloorGeometry";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";

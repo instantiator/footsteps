@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import { standOnStart } from "./fixtures/resetStart";
 import { patchGame } from "./fixtures/patchRepository";

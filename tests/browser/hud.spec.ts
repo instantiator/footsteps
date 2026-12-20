@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { patchGame } from "./fixtures/patchRepository";
 
 /** A game played without the camera, so the HUD can be tried without the vision model. */

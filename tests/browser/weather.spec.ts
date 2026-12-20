@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { standOnStart } from "./fixtures/resetStart";
 
 /** Opens the rules-demo weather stage, without the camera and with reduced motion, under a controllable clock. */
