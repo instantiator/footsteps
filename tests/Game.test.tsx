@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { GameData } from "../src/entities/data/GameData";
@@ -60,6 +60,7 @@ beforeEach(() => {
   receivedLayout.length = 0;
 });
 afterEach(() => {
+  cleanup(); // unmounted while playback is still stubbed, as music pauses on its way out
   wakeLockRestores.forEach((restore) => restore());
   wakeLockRestores.length = 0;
   vi.restoreAllMocks();

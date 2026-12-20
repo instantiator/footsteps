@@ -73,8 +73,12 @@ export class FakeMediaStream extends EventTarget implements MediaStream {
   removeTrack(): void {}
 }
 
-/** Stubs the media playback jsdom doesn't implement; call from beforeEach and restore with vi.restoreAllMocks. */
+/**
+ * Stubs the media playback jsdom doesn't implement; call from beforeEach and restore with vi.restoreAllMocks, after
+ * `cleanup()` if rendered media pauses as it unmounts.
+ */
 export const stubMediaPlayback = () => ({
   play: vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined),
   pause: vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined),
+  load: vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined),
 });
