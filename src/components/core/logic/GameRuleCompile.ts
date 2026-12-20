@@ -367,6 +367,9 @@ const ruleSources = (rule: GameRule, where: string, target: SceneToCompile, game
   return sources;
 };
 
+/** Games whose authors have been warned already: React compiles a game twice in development, as it may in future. */
+const warnedGames = new WeakSet<GameData>();
+
 /**
  * Compiles and checks every rule in a game, so a mistake is reported when the game loads, naming the
  * scene and rule it is in.
@@ -391,8 +394,11 @@ export const compileGameRules = (authored: GameData): GameExpressions => {
       }
     });
   }
-  warnUnheardNames(scenes);
-  warnTypedAnswersByCamera(scenes);
+  if (!warnedGames.has(authored)) {
+    warnedGames.add(authored);
+    warnUnheardNames(scenes);
+    warnTypedAnswersByCamera(scenes);
+  }
   return expressions;
 };
 

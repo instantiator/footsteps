@@ -46,21 +46,28 @@ export const seedCalibration = async (page: Page, corners: Corners = DEFAULT_COR
   );
 };
 
+/** Turns the camera on for the challenges, without the typed answers camera players can't give. */
+const cameraOnChallenges = (game: GameData) => {
+  // The first of each chunk, as only one challenge shown together may turn the camera on
+  const firsts = game.stages.flatMap(({ challenges, challengeChunking = 1 }) =>
+    challenges.filter((_, index) => index % challengeChunking === 0),
+  );
+  for (const scene of firsts.flatMap((challenge) => challenge.scenes)) {
+    scene.avatar = { mode: "camera", fallback: "mouse" };
+  }
+  // Camera players can't type, and a chunk's camera is on for all of it, so typed answers would only draw a warning
+  for (const { component } of game.stages.flatMap(({ challenges }) => challenges.flatMap(({ scenes }) => scenes))) {
+    if ("contents" in component) component.contents.forEach((page) => delete page.showInput);
+  }
+};
+
 /** Intercepts the game and switches camera mode on, with the options the test needs. */
 const patchCameraGame = async (page: Page, options: CameraGameOptions): Promise<void> => {
   await patchGame(page, GAME_ID, (game) => {
     game.modules = { ...game.modules, avatar: { mode: "camera", fallback: "mouse", preview: options.preview ?? true } };
     if (options.sceneMode) game.modules.scene = options.sceneMode;
 
-    if (options.cameraOnChallenges) {
-      // The first of each chunk, as only one challenge shown together may turn the camera on
-      const firsts = game.stages.flatMap(({ challenges, challengeChunking = 1 }) =>
-        challenges.filter((_, index) => index % challengeChunking === 0),
-      );
-      for (const scene of firsts.flatMap((challenge) => challenge.scenes)) {
-        scene.avatar = { mode: "camera", fallback: "mouse" };
-      }
-    }
+    if (options.cameraOnChallenges) cameraOnChallenges(game);
 
     if (options.cameraOffStage) {
       const stage = game.stages.find(({ id }) => id === options.cameraOffStage);
