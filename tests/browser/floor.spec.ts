@@ -419,6 +419,7 @@ test("lays Nanny's Magic Trifle's river on the floor, in the overview and in a s
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFakeCamera(page); // the game plays by camera; CI's runner has none
   await page.goto("/game/magic-trifle/play");
   await clickTitle(page);
   await expect(page.locator("#stages-link-stage-1")).toBeVisible();
@@ -469,6 +470,7 @@ for (const screen of [
     await page.setViewportSize(screen);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const allCovered = Array<boolean>(9).fill(true);
+    await installFakeCamera(page); // the game plays by camera; CI's runner has none
     await page.goto("/game/magic-trifle/play");
     await expect.poll(() => screenCovered(page)).toEqual(allCovered);
     await clickTitle(page);

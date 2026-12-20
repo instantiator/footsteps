@@ -200,23 +200,22 @@ describe("requestGamePermission", () => {
   });
 
   it("reports the browser state when the request fails", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const refused = new Error("NotAllowedError");
     permissionQuery("denied");
     getUserMedia(refused);
 
     await expect(requestGamePermission("camera")).resolves.toBe("denied");
-    expect(error).toHaveBeenCalledWith("Error accessing the camera: ", refused);
+    expect(warn).toHaveBeenCalledExactlyOnceWith("The camera could not start:", refused);
   });
 
   it("reports unsupported when the request fails and the browser cannot query", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     permissionQuery("error");
     getUserMedia(new Error("NotAllowedError"));
 
     await expect(requestGamePermission("camera")).resolves.toBe("unsupported");
-    expect(error).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith("The camera could not start:", expect.any(Error));
     expect(warn).toHaveBeenCalledWith("Could not check the Camera permission:", expect.any(TypeError));
   });
 });

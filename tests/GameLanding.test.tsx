@@ -286,7 +286,7 @@ describe("GameLanding", () => {
   });
 
   it("keeps New game disabled when the grant is refused", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     permissionQuery("denied");
     getUserMedia(new Error("NotAllowedError"));
     renderLanding(playedByCamera);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadCameraChoice, saveCameraChoice, sizeOf, type CameraChoice } from "../camera/CameraChoice";
-import { getCameraStream, listCameras, stopTracks } from "../camera/CameraSupport";
+import { getCameraStream, listCameras, stopTracks, warnCameraFailed } from "../camera/CameraSupport";
 import { cameraOptionsFor, type CameraOption } from "../camera/Webcams";
 
 /** The camera a stream is really using. */
@@ -88,8 +88,9 @@ const useCameraStream = (
       const listed = await listCameras();
       if (!cancelled) onListed(listed);
     };
-    open().catch(() => {
+    open().catch((error: unknown) => {
       if (cancelled) return;
+      warnCameraFailed(error);
       setStream(undefined);
       setFailed(true);
     });

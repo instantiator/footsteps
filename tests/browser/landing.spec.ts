@@ -5,9 +5,11 @@ import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 
-test.beforeEach(async ({ context }) => {
-  // The committed game needs the camera on one of its scenes, so grant it before the landing check.
+test.beforeEach(async ({ context, page }) => {
+  // The committed game needs the camera on one of its scenes, so grant it before the landing check, and give it one,
+  // as CI's runner has none. A test that needs people in shot installs its own over this one.
   await context.grantPermissions(["camera"]);
+  await installFakeCamera(page);
 });
 
 test("starts the game from the landing page at /play", async ({ page }) => {
@@ -40,7 +42,6 @@ test("plays with the camera chosen on the landing page, and opens no camera with
   page,
   context,
 }) => {
-  await installFakeCamera(page);
   await seedCalibration(page, DEFAULT_CORNERS, "fake-rear"); // the camera chosen below
   await page.goto("/game/magic-trifle");
 

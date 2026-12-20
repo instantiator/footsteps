@@ -15,8 +15,8 @@ const isMissingCamera = (error: unknown): boolean =>
 export const hasCameraApi = (): boolean => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
 /**
- * Asks the player for their webcam; rejects (after logging) if it is refused or unavailable. Rejects with a
- * `NotSupportedError`, quietly, when the browser offers no camera.
+ * Asks the player for their webcam; rejects if it is refused or unavailable, and with a `NotSupportedError` when the
+ * browser offers no camera. Callers report the failure where they handle it, with `warnCameraFailed`.
  * @param size the resolution to ask for, which the camera may not give; the camera's default if omitted
  * @param deviceId the camera to use, falling back to the system default if it has gone; the system default if omitted
  */
@@ -24,18 +24,22 @@ export const getCameraStream = async (size?: { width: number; height: number }, 
   if (!hasCameraApi()) throw new DOMException("This browser offers no camera here", "NotSupportedError");
   const sized = size ? { width: { ideal: size.width }, height: { ideal: size.height } } : {};
   const defaultCamera = () => navigator.mediaDevices.getUserMedia({ video: size ? sized : true });
+  if (deviceId === undefined) return await defaultCamera();
   try {
-    if (deviceId === undefined) return await defaultCamera();
-    try {
-      return await navigator.mediaDevices.getUserMedia({ video: { ...sized, deviceId: { exact: deviceId } } });
-    } catch (err) {
-      if (!isMissingCamera(err)) throw err;
-      return await defaultCamera();
-    }
+    return await navigator.mediaDevices.getUserMedia({ video: { ...sized, deviceId: { exact: deviceId } } });
   } catch (err) {
-    console.error("Error accessing the camera: ", err);
-    throw err;
+    if (!isMissingCamera(err)) throw err;
+    return await defaultCamera();
   }
+};
+
+/**
+ * Warns that the camera couldn't start, naming the error, so a camera that is busy, missing or refused shows in the
+ * console. A browser that offers no camera has nothing to report: the page says so.
+ */
+export const warnCameraFailed = (error: unknown): void => {
+  if (!(error instanceof DOMException && error.name === "NotSupportedError"))
+    console.warn("The camera could not start:", error);
 };
 
 /** The cameras the browser lists, which it only names once the camera permission is granted; none if it can't list. */

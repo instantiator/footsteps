@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { feetOf, getCameraStream, listCameras } from "../src/components/camera/CameraSupport";
+import { feetOf, getCameraStream, listCameras, warnCameraFailed } from "../src/components/camera/CameraSupport";
 import { FakeMediaStream } from "./helpers/media";
 import { stubGetUserMedia } from "./helpers/permissions";
 import { noKeyPoints, type Point } from "../src/vision/VisionTypes";
@@ -63,13 +63,27 @@ describe("getCameraStream", () => {
     expect(camera.getUserMedia).toHaveBeenLastCalledWith({ video: true });
   });
 
-  it("doesn't fall back to another camera when the chosen one is refused", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  it("doesn't fall back to another camera when the chosen one is refused, and leaves reporting it to the caller", async () => {
+    const warn = vi.spyOn(console, "warn");
+    const error = vi.spyOn(console, "error");
     const refused = new DOMException("no", "NotAllowedError");
     camera.getUserMedia.mockRejectedValue(refused);
     await expect(getCameraStream(undefined, "rear")).rejects.toThrow("no");
     expect(camera.getUserMedia).toHaveBeenCalledOnce();
-    expect(error).toHaveBeenCalledExactlyOnceWith("Error accessing the camera: ", refused);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("warnCameraFailed", () => {
+  it("warns, naming the error, unless the browser offers no camera", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const busy = new DOMException("busy", "NotReadableError");
+
+    warnCameraFailed(new DOMException("none here", "NotSupportedError"));
+    warnCameraFailed(busy);
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith("The camera could not start:", busy);
   });
 });
 
