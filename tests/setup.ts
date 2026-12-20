@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { beforeAll, beforeEach, afterEach, afterAll } from "vitest";
+import nodeConsole from "node:console";
+import { format } from "node:util";
+import { beforeAll, beforeEach, afterEach, afterAll, vi } from "vitest";
 import { server } from "./mocks/server";
 import { setReducedMotion } from "./helpers/motion";
 
@@ -57,3 +59,25 @@ beforeEach(() => {
 });
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
+
+/** Errors and warnings logged since the last check that no test expected. */
+const unexpected: string[] = [];
+// The test's console, and Node's own, where jsdom reports what it can't do (eg. "Not implemented")
+for (const target of [console, nodeConsole]) {
+  for (const level of ["error", "warn"] as const) {
+    const original = target[level];
+    target[level] = (...args: unknown[]) => {
+      // A test that spies on the console expects what it logs, and asserts it
+      if (!vi.isMockFunction(console[level])) unexpected.push(`console.${level}: ${format(...args)}`);
+      original(...args);
+    };
+  }
+}
+
+/** Fails the test (or, after the last, the file) that logged an error or warning it didn't expect. */
+const expectNothingUnexpected = () => {
+  const logged = unexpected.splice(0);
+  if (logged.length > 0) throw new Error(`Unexpected console output:\n${logged.join("\n")}`);
+};
+afterEach(expectNothingUnexpected);
+afterAll(expectNothingUnexpected);

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import SceneRenderer from "../src/pages/SceneRenderer";
+import { stubMediaPlayback } from "./helpers/media";
 
 const json = () => screen.getByLabelText("Weather JSON").textContent;
 
@@ -20,7 +21,10 @@ const renderWeatherTab = () => {
 const sceneRendered = (container: HTMLElement) =>
   waitFor(() => expect(container.querySelector("[data-rendered]")).not.toBeNull());
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  cleanup(); // while playback is still stubbed, as the camera's video is released on its way out
+  vi.restoreAllMocks();
+});
 
 describe("the scene renderer's weather picker", () => {
   it("shows no weather until a kind is ticked, then mounts the weather layer for it", async () => {
@@ -47,6 +51,7 @@ describe("the scene renderer's weather picker", () => {
 
 describe("the scene renderer's camera", () => {
   it("offers the camera and a way to calibrate it once the camera is on, asking first when edits would be lost", async () => {
+    stubMediaPlayback();
     const { container } = renderWeatherTab();
     expect(screen.queryByRole("link", { name: "Calibrate" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Camera" }));
