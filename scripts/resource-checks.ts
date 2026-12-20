@@ -5,6 +5,7 @@ import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatar
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks.ts";
 import { resolveNamedResets, unknownResetNames } from "../src/components/core/logic/NamedResets.ts";
+import { styleShorthandWarnings } from "./style-checks.ts";
 
 /** True unless the value is undefined or null. */
 const isDefined = <T>(value: T | undefined | null): value is T => value !== undefined && value !== null;
@@ -409,7 +410,15 @@ export function createChecker(options: CheckOptions) {
 
     const { problems: textProblems, warnings } = await checkTemplates(templates, prefix, { options, checkFile });
     const gameProblems = wholeGameProblems(authored, prefix, options);
-    return { problems: [...found, ...textProblems, ...gameProblems], warnings: [...urlWarnings, ...warnings], checked };
+    const styleWarnings = styleShorthandWarnings(authored).map((warning) => ({
+      ...warning,
+      path: at(prefix, warning.path),
+    }));
+    return {
+      problems: [...found, ...textProblems, ...gameProblems],
+      warnings: [...urlWarnings, ...warnings, ...styleWarnings],
+      checked,
+    };
   };
 
   return checkOne;
