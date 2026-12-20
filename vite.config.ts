@@ -18,11 +18,13 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: "./tests/setup.ts",
+    globalSetup: "./tests/globalSetup.ts",
     include: ["tests/**/*.test.{ts,tsx}"],
-    // In GitHub Actions: annotate failures and write a job summary, plus a JUnit file for the run's artefacts
+    // In GitHub Actions: annotate failures and write a job summary, plus a JUnit file for the run's artefacts and the
+    // JSON results that scripts/test-summary.ts summarises
     ...(process.env.GITHUB_ACTIONS === "true" && {
-      reporters: ["default", "github-actions", "junit"],
-      outputFile: { junit: "test-results/junit.xml" },
+      reporters: ["default", "github-actions", "junit", "json"],
+      outputFile: { junit: "test-results/junit.xml", json: "test-results/vitest.json" },
     }),
   },
 });

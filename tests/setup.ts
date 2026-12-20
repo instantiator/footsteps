@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import nodeConsole from "node:console";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import { format } from "node:util";
-import { beforeAll, beforeEach, afterEach, afterAll, vi } from "vitest";
+import { beforeAll, beforeEach, afterEach, afterAll, expect, vi } from "vitest";
 import { server } from "./mocks/server";
 import { setReducedMotion } from "./helpers/motion";
 
@@ -62,6 +64,10 @@ afterAll(() => server.close());
 
 /** Errors and warnings logged since the last check that no test expected. */
 const unexpected: string[] = [];
+/** Every error and warning this file logged, expected or not, as JSON lines for the run's summary (scripts/test-summary.ts). */
+const recorded: string[] = [];
+/** Where each test process appends what its files logged; tests/globalSetup.ts empties it as a run starts. */
+const UNIT_CONSOLE_FOLDER = "test-results/unit-console";
 // The test's console, and Node's own, where jsdom reports what it can't do (eg. "Not implemented")
 for (const target of [console, nodeConsole]) {
   for (const level of ["error", "warn"] as const) {
@@ -69,6 +75,11 @@ for (const target of [console, nodeConsole]) {
     target[level] = (...args: unknown[]) => {
       // A test that spies on the console expects what it logs, and asserts it
       if (!vi.isMockFunction(console[level])) unexpected.push(`console.${level}: ${format(...args)}`);
+      const { testPath = "", currentTestName = "" } = expect.getState();
+      const type = level === "warn" ? "warning" : "error";
+      recorded.push(
+        JSON.stringify({ spec: relative(".", testPath), title: currentTestName, type, text: format(...args) }),
+      );
       original(...args);
     };
   }
@@ -80,4 +91,9 @@ const expectNothingUnexpected = () => {
   if (logged.length > 0) throw new Error(`Unexpected console output:\n${logged.join("\n")}`);
 };
 afterEach(expectNothingUnexpected);
+afterAll(() => {
+  if (recorded.length === 0) return;
+  mkdirSync(UNIT_CONSOLE_FOLDER, { recursive: true });
+  appendFileSync(join(UNIT_CONSOLE_FOLDER, `${process.pid}.jsonl`), `${recorded.join("\n")}\n`);
+});
 afterAll(expectNothingUnexpected);
