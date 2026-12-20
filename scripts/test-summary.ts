@@ -13,7 +13,8 @@ export interface RunResults {
   title: string;
   states: [state: string, count: number][];
   durationMs: number;
-  tests: { name: string; ms: number }[];
+  /** Each run test's duration in milliseconds. */
+  testMs: number[];
 }
 
 /** A console line recorded by `tests/setup.ts` or `tests/browser/fixtures/test.ts`. */
@@ -26,7 +27,7 @@ interface VitestJson {
   startTime: number;
   testResults: {
     endTime: number;
-    assertionResults: { fullName: string; status: string; duration?: number | null }[];
+    assertionResults: { status: string; duration?: number | null }[];
   }[];
 }
 
@@ -44,17 +45,15 @@ export function vitestResults(json: VitestJson): RunResults {
       ["todo", count("todo")],
     ],
     durationMs: ended - json.startTime,
-    tests: results
+    testMs: results
       .filter((result) => result.status === "passed" || result.status === "failed")
-      .map((result) => ({ name: result.fullName, ms: result.duration ?? 0 })),
+      .map((result) => result.duration ?? 0),
   };
 }
 
 interface PlaywrightSuite {
   title: string;
   specs?: {
-    title: string;
-    file: string;
     tests: { status: string; results: { duration: number; status: string }[] }[];
   }[];
   suites?: PlaywrightSuite[];
@@ -65,7 +64,7 @@ interface PlaywrightJson {
   suites: PlaywrightSuite[];
 }
 
-/** Every spec in a Playwright suite tree, with its file and title. */
+/** Every spec in a Playwright suite tree. */
 const playwrightSpecs = (suites: PlaywrightSuite[] = []): NonNullable<PlaywrightSuite["specs"]> =>
   suites.flatMap((suite) => [...(suite.specs ?? []), ...playwrightSpecs(suite.suites)]);
 
@@ -74,9 +73,7 @@ const playwrightSpecs = (suites: PlaywrightSuite[] = []): NonNullable<Playwright
  * A test's duration is the sum of its attempts, as retries cost the run time too.
  */
 export function playwrightResults(json: PlaywrightJson): RunResults {
-  const tests = playwrightSpecs(json.suites).flatMap((spec) =>
-    spec.tests.map((test) => ({ name: `${spec.file} › ${spec.title}`, ...test })),
-  );
+  const tests = playwrightSpecs(json.suites).flatMap((spec) => spec.tests);
   const interrupted = tests.filter((test) => test.results.at(-1)?.status === "interrupted").length;
   return {
     title: "Browser tests",
@@ -88,9 +85,9 @@ export function playwrightResults(json: PlaywrightJson): RunResults {
       ["interrupted", interrupted],
     ],
     durationMs: json.stats.duration,
-    tests: tests
+    testMs: tests
       .filter((test) => test.status !== "skipped")
-      .map((test) => ({ name: test.name, ms: test.results.reduce((sum, result) => sum + result.duration, 0) })),
+      .map((test) => test.results.reduce((sum, result) => sum + result.duration, 0)),
   };
 }
 
@@ -126,10 +123,8 @@ const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/`/g, "'");
 /** The Markdown summary of a run and the console lines it printed. */
 export function summaryMarkdown(run: RunResults, lines: ConsoleLine[]): string {
   const problems = lines.filter((line) => isWarning(line) || isError(line));
-  const sorted = [...run.tests].sort((a, b) => b.ms - a.ms);
-  const [longest, shortest] = [sorted.at(0), sorted.at(-1)];
-  const average = sorted.length > 0 ? sorted.reduce((sum, test) => sum + test.ms, 0) / sorted.length : undefined;
-  const timed = (test?: { name: string; ms: number }) => (test ? `${seconds(test.ms)}: ${cell(test.name)}` : "–");
+  const times = run.testMs;
+  const timed = (ms: number) => (times.length > 0 ? seconds(ms) : "–");
 
   const groups = new Map<string, { type: string; count: number }>();
   for (const line of problems) {
@@ -154,9 +149,9 @@ export function summaryMarkdown(run: RunResults, lines: ConsoleLine[]): string {
     "| Timing | |",
     "| --- | --- |",
     `| total runtime | ${seconds(run.durationMs)} |`,
-    `| longest test | ${timed(longest)} |`,
-    `| average test | ${average === undefined ? "–" : seconds(average)} |`,
-    `| shortest test | ${timed(shortest)} |`,
+    `| longest test | ${timed(Math.max(...times))} |`,
+    `| average test | ${timed(times.reduce((sum, ms) => sum + ms, 0) / times.length)} |`,
+    `| shortest test | ${timed(Math.min(...times))} |`,
     ...(frequent.length === 0
       ? []
       : [

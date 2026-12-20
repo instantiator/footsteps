@@ -68,8 +68,8 @@ describe("test summary", () => {
       ["skipped", 1],
       ["interrupted", 0],
     ]);
-    expect(run.tests).toContainEqual({ name: "a.spec.ts › is flaky", ms: 7000 });
-    expect(run.tests).toHaveLength(4);
+    expect(run.testMs).toContain(7000);
+    expect(run.testMs).toHaveLength(4);
   });
 
   it("counts vitest's states and times the run from its start to the last file's end", () => {
@@ -82,16 +82,16 @@ describe("test summary", () => {
       ["todo", 1],
     ]);
     expect(run.durationMs).toBe(5000);
-    expect(run.tests.map((test) => test.ms)).toEqual([10, 30, 20]);
+    expect(run.testMs).toEqual([10, 30, 20]);
   });
 
   it("reports the longest, average and shortest test", () => {
     const markdown = summaryMarkdown(playwrightResults(PLAYWRIGHT), []);
 
     expect(markdown).toContain("| total runtime | 90.0 s |");
-    expect(markdown).toContain("| longest test | 7.0 s: a.spec.ts › is flaky |");
+    expect(markdown).toContain("| longest test | 7.0 s |");
     expect(markdown).toContain("| average test | 3.8 s |");
-    expect(markdown).toContain("| shortest test | 1.0 s: a.spec.ts › passes |");
+    expect(markdown).toContain("| shortest test | 1.0 s |");
   });
 
   it("totals the warnings and errors from every console file, and groups repeats of one message", () => {
