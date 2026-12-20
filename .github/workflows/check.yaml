@@ -1,9 +1,13 @@
 name: Quality gate
 
-# On main, a passing gate is followed by the GitHub Pages deploy (deploy-pages.yaml).
-# The same gate as the local pre-push hook: dev-qual's check.sh (format, lint,
-# typecheck, build, tests, shell/workflow/markdown linters, aislop). Test results
-# appear as annotations and a job summary, and as a downloadable JUnit artefact.
+# Two stages, in order:
+#   1. check: the same gate as the local pre-push hook, dev-qual's check.sh (format, lint,
+#      typecheck, build, unit tests, shell/workflow/markdown linters, aislop).
+#   2. browser: only once the gate passes, the Playwright browser suite and npm audit, the
+#      rest of what `check.sh --comprehensive` runs locally.
+# Each job's summary page shows a table of test states, console warnings and errors, and
+# timings (scripts/test-summary.ts). On main, the GitHub Pages deploy (deploy-pages.yaml)
+# follows once both pass.
 on:
   pull_request:
   push:
@@ -55,6 +59,9 @@ jobs:
       # check.sh builds without a base path; this catches breakage in the GitHub Pages layout
       - name: Build for GitHub Pages
         run: npm run build:gh-pages
+      - name: Summarise the unit tests
+        if: ${{ !cancelled() }}
+        run: node scripts/test-summary.ts --vitest test-results/vitest.json --console test-results/unit-console >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -63,8 +70,57 @@ jobs:
           path: test-results/
           if-no-files-found: warn
 
-  deploy:
+  browser:
     needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout (with the dev-qual submodule)
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      # The browser is cached per Playwright version; the system libraries it needs come from apt on every run
+      - name: Cache the Playwright browser
+        id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install the Playwright browser and its system libraries
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Install the browser's system libraries
+        if: steps.browser-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Run the browser tests
+        run: dev-qual/scripts/run-tests.sh browser
+      - name: Summarise the browser tests
+        if: ${{ !cancelled() }}
+        run: node scripts/test-summary.ts --playwright test-results/browser-results.json --console test-results/browser-console >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload browser test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results
+          path: test-results/
+          if-no-files-found: warn
+      # As check.sh --comprehensive runs it
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+  deploy:
+    needs: [check, browser]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: read
