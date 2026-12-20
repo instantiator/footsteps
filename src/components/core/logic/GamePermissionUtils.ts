@@ -96,7 +96,11 @@ const rememberGrant = (id: GamePermissionId): void => {
 export const checkGamePermission = async (id: GamePermissionId): Promise<GamePermissionState> => {
   let state: GamePermissionState;
   try {
-    state = (await navigator.permissions.query({ name: id })).state;
+    // A browser without the Permissions API can't answer, which is no surprise worth a warning
+    state =
+      typeof navigator.permissions?.query === "function"
+        ? (await navigator.permissions.query({ name: id })).state
+        : "unsupported";
   } catch (error) {
     console.warn(`Could not check the ${gamePermissionLabel(id)} permission:`, error);
     state = "unsupported";

@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadCameraChoice, saveCameraChoice, sizeOf, type CameraChoice } from "../camera/CameraChoice";
-import { getCameraStream, stopTracks } from "../camera/CameraSupport";
+import { getCameraStream, listCameras, stopTracks } from "../camera/CameraSupport";
 import { cameraOptionsFor, type CameraOption } from "../camera/Webcams";
-
-/** The cameras the browser lists, which it only names once the camera permission is granted. */
-export const listCameras = async (): Promise<MediaDeviceInfo[]> =>
-  (await navigator.mediaDevices.enumerateDevices()).filter(({ kind }) => kind === "videoinput");
 
 /** The camera a stream is really using. */
 const deviceIdOf = (stream: MediaStream | undefined): string | undefined =>

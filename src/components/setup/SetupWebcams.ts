@@ -1,4 +1,5 @@
 import { sizeOf, type CameraSize } from "../camera/CameraChoice";
+import { listCameras } from "../camera/CameraSupport";
 import { WEBCAMS, webcamFor, type WebcamConfig } from "../camera/Webcams";
 import { DEFAULT_SETUP_INPUTS } from "./SetupCalculations";
 
@@ -46,7 +47,6 @@ const sizeFrom = (text: string | null): CameraSize | undefined => {
 export const startingWebcam = async (query: URLSearchParams): Promise<SetupWebcam> => {
   const label = query.get("camera");
   if (label) return entryFor(webcamFor(label, sizeFrom(query.get("size"))));
-  if (typeof navigator === "undefined" || !navigator.mediaDevices?.enumerateDevices) return GENERIC_WEBCAM;
-  const first = (await navigator.mediaDevices.enumerateDevices()).find(({ kind }) => kind === "videoinput");
+  const [first] = await listCameras();
   return first?.label ? entryFor(webcamFor(first.label, sizeOf({})) ?? webcamFor(first.label)) : GENERIC_WEBCAM;
 };

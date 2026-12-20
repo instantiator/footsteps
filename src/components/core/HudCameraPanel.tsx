@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { loadCameraChoice, saveCameraChoice } from "../camera/CameraChoice";
-import { listCameras } from "../landing/useCameraPicker";
+import { listCameras } from "../camera/CameraSupport";
 import { useGameData } from "../../providers/GameDataHook";
 import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
 

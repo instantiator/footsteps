@@ -9,11 +9,19 @@ const isMissingCamera = (error: unknown): boolean =>
   (error.name === "OverconstrainedError" || error.name === "NotFoundError");
 
 /**
- * Asks the player for their webcam; rejects (after logging) if it is refused or unavailable.
+ * Whether the browser offers the camera at all: it doesn't off a secure origin (eg. http on a LAN address), or
+ * outside a browser.
+ */
+export const hasCameraApi = (): boolean => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+
+/**
+ * Asks the player for their webcam; rejects (after logging) if it is refused or unavailable. Rejects with a
+ * `NotSupportedError`, quietly, when the browser offers no camera.
  * @param size the resolution to ask for, which the camera may not give; the camera's default if omitted
  * @param deviceId the camera to use, falling back to the system default if it has gone; the system default if omitted
  */
 export const getCameraStream = async (size?: { width: number; height: number }, deviceId?: string) => {
+  if (!hasCameraApi()) throw new DOMException("This browser offers no camera here", "NotSupportedError");
   const sized = size ? { width: { ideal: size.width }, height: { ideal: size.height } } : {};
   const defaultCamera = () => navigator.mediaDevices.getUserMedia({ video: size ? sized : true });
   try {
@@ -29,6 +37,12 @@ export const getCameraStream = async (size?: { width: number; height: number }, 
     throw err;
   }
 };
+
+/** The cameras the browser lists, which it only names once the camera permission is granted; none if it can't list. */
+export const listCameras = async (): Promise<MediaDeviceInfo[]> =>
+  typeof navigator === "undefined" || !navigator.mediaDevices?.enumerateDevices
+    ? []
+    : (await navigator.mediaDevices.enumerateDevices()).filter(({ kind }) => kind === "videoinput");
 
 /** Stops every track in a stream, which turns the camera off. */
 export const stopTracks = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop());

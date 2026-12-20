@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { loadCameraChoice, saveCameraChoice, type CameraChoice } from "../components/camera/CameraChoice";
+import { listCameras } from "../components/camera/CameraSupport";
 import { CameraSelect } from "../components/landing/CameraPicker";
 
 /** Where the scene renderer calibrates the chosen camera, returning to the renderer when done. */
@@ -16,9 +17,8 @@ const useCameras = (): MediaDeviceInfo[] => {
     if (!("mediaDevices" in navigator)) return;
     const { mediaDevices } = navigator;
     const list = () => {
-      mediaDevices
-        .enumerateDevices()
-        .then((devices) => setCameras(devices.filter(({ kind }) => kind === "videoinput")))
+      listCameras()
+        .then(setCameras)
         .catch((error: unknown) => console.warn("Could not list the cameras:", error));
     };
     list();

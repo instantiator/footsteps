@@ -54,7 +54,9 @@ function useCameraStart(
     start().catch((error: unknown) => {
       if (isDefined(opened)) stopTracks(opened);
       if (cancelled) return;
-      console.warn("The camera could not start:", error);
+      // A browser that offers no camera has nothing to report: the error view says so
+      if (!(error instanceof DOMException && error.name === "NotSupportedError"))
+        console.warn("The camera could not start:", error);
       onError();
     });
     return () => {

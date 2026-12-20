@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { feetOf, getCameraStream } from "../src/components/camera/CameraSupport";
+import { feetOf, getCameraStream, listCameras } from "../src/components/camera/CameraSupport";
 import { FakeMediaStream } from "./helpers/media";
 import { stubGetUserMedia } from "./helpers/permissions";
 import { noKeyPoints, type Point } from "../src/vision/VisionTypes";
@@ -41,7 +41,6 @@ describe("getCameraStream", () => {
 
   beforeEach(() => {
     camera = stubGetUserMedia();
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -65,8 +64,24 @@ describe("getCameraStream", () => {
   });
 
   it("doesn't fall back to another camera when the chosen one is refused", async () => {
-    camera.getUserMedia.mockRejectedValue(new DOMException("no", "NotAllowedError"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const refused = new DOMException("no", "NotAllowedError");
+    camera.getUserMedia.mockRejectedValue(refused);
     await expect(getCameraStream(undefined, "rear")).rejects.toThrow("no");
     expect(camera.getUserMedia).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledExactlyOnceWith("Error accessing the camera: ", refused);
+  });
+});
+
+describe("a browser that offers no camera", () => {
+  it("rejects with NotSupportedError, logging nothing", async () => {
+    const error = vi.spyOn(console, "error");
+    expect("mediaDevices" in navigator).toBe(false);
+    await expect(getCameraStream()).rejects.toMatchObject({ name: "NotSupportedError" });
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("lists no cameras", async () => {
+    await expect(listCameras()).resolves.toEqual([]);
   });
 });
