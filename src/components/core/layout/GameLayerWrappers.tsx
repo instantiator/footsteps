@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import CharacterCamera from "../../camera/CharacterCamera";
-import CharacterCanvas from "../../camera/CharacterCanvas";
 import type { Corners, CropPlacement } from "../../camera/FloorGeometry";
 import FloorOverlay from "../../camera/FloorOverlay";
 import type { PlayerFrame } from "../../camera/PlayerMonitor";
@@ -10,6 +9,9 @@ import HeadsUpDisplay from "../HeadsUpDisplay";
 import type { LayerHint } from "../scene/GameSceneComponent";
 import GameChallengeGrid from "./GameChallengeGrid";
 import { SCENE_BOX_CLASS } from "../../camera/PlayerPosition";
+
+/** The vision models, loaded only once a game turns the camera on, so mouse-played games never download them. */
+const CharacterCanvas = lazy(() => import("../../camera/CharacterCanvas"));
 
 /**
  * Props shared by the layer wrappers. Each wrapper uses only the subset it needs, and
@@ -137,7 +139,7 @@ export const DebugLayerWrapper = ({ style, zIndex, players, corners, crop, mirro
   </div>
 );
 
-/** Layer holding the players' silhouettes ({@link CharacterCanvas}), which also reports the people it finds. */
+/** Layer holding the players' silhouettes (`CharacterCanvas`), which also reports the people it finds. */
 export const CharacterCanvasLayerWrapper = ({
   style,
   zIndex,
@@ -159,20 +161,22 @@ export const CharacterCanvasLayerWrapper = ({
       className="outerStyle noClicks characterCanvasStack"
       style={imageBoxStyle(crop)}
     >
-      <CharacterCanvas
-        video={video ?? null}
-        mediaStream={characterStream}
-        className="innerStyle"
-        style={{ ...style, transform: mirror ? "scaleX(-1)" : undefined, aspectRatio: aspectRatio, zIndex }}
-        onPlayersChange={onPlayersChange}
-        canvasRef={canvasRef}
-        maskType={debug ? "colored" : "binary"}
-        showStats={debug || showFps}
-        showPeople={debug}
-        floor={corners}
-        mirrored={mirror}
-        crop={crop}
-      />
+      <Suspense>
+        <CharacterCanvas
+          video={video ?? null}
+          mediaStream={characterStream}
+          className="innerStyle"
+          style={{ ...style, transform: mirror ? "scaleX(-1)" : undefined, aspectRatio: aspectRatio, zIndex }}
+          onPlayersChange={onPlayersChange}
+          canvasRef={canvasRef}
+          maskType={debug ? "colored" : "binary"}
+          showStats={debug || showFps}
+          showPeople={debug}
+          floor={corners}
+          mirrored={mirror}
+          crop={crop}
+        />
+      </Suspense>
     </div>
   );
 };

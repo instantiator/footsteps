@@ -28,7 +28,8 @@ export async function schemaProblems(schemaFile: string, data: unknown): Promise
   const renamed = renamedKeyProblems(data);
   if (renamed.length > 0) return `uses old names:\n${renamed.join("\n")}`;
 
-  const ajv = new Ajv({ allErrors: true });
+  // The schema is generated from our types, whose unions (eg. a number or a named position) become union types
+  const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
   const validate = ajv.compile(schema);
   return validate(data) ? undefined : `invalid:\n${ajv.errorsText(validate.errors, { separator: "\n" })}`;
 }

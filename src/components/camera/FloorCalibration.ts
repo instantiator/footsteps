@@ -49,6 +49,7 @@ const isCorners = (value: unknown): value is Corners =>
 
 /** Every value saved under a key, by camera key; storage that can't be read, or holds anything unexpected, is none. */
 const loadStore = <T>(key: string, isValid: (value: unknown) => value is T): Record<string, T> => {
+  if (typeof window === "undefined") return {}; // prerendering, with no player's storage
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "{}");
     if (typeof saved !== "object" || saved === null) return {};

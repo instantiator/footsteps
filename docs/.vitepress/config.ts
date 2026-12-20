@@ -38,6 +38,9 @@ export default defineConfig({
   srcExclude: ["tsdoc/**"],
   outDir: "../docs-static",
   ignoreDeadLinks: [/^\/tsdoc\//, /^http:\/\/localhost/],
+  // Local search's index of every page (~1.9 MB) loads only when search opens, and is one file by design; the limit
+  // sits just above it, so a chunk that outgrows it still warns
+  vite: { build: { chunkSizeWarningLimit: 2000 } },
   markdown: {
     config(md) {
       // Handlebars examples sit in inline code: without v-pre, Vue reads {{ … }} as interpolation

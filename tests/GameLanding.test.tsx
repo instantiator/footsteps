@@ -142,7 +142,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
 
   it("lets the player start with the default floor after Reset", async () => {
     permissionQuery("granted");
-    getUserMedia();
+    const media = getUserMedia();
     renderLanding(floorGame);
     expect(await screen.findByText("Not yet calibrated")).toBeInTheDocument();
 
@@ -151,6 +151,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
     expect(screen.queryByText("Not yet calibrated")).toBeNull();
     expect(screen.getByRole("button", { name: "New game" })).toBeEnabled();
     expect(document.querySelector(".game-camera-preview polygon")).not.toBeNull();
+    await waitFor(() => expect(media.enumerateDevices).toHaveBeenCalled()); // the picker has listed the cameras
   });
 
   it("clears every configuration's floor once the player confirms", async () => {
