@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import { cameraKeyOf, saveCalibration, savePlayerScaling } from "../src/componen
 import { DEFAULT_CORNERS } from "../src/components/camera/FloorGeometry";
 import type { GameData } from "../src/entities/data/GameData";
 import LocalGame from "../src/pages/LocalGame";
-import { simpleGameData } from "./data/SampleGameState";
+import { cameraGame } from "./data/SampleGameState";
 import { stubMediaPlayback } from "./helpers/media";
 import { stubPermissionQuery } from "./helpers/permissions";
 import { server } from "./mocks/server";
@@ -63,7 +63,7 @@ const repositoryServed = () =>
     });
   });
 
-const cameraGame: GameData = { ...simpleGameData, modules: { avatar: { mode: "camera" } } };
+const playedByCamera: GameData = cameraGame({ avatar: { mode: "camera" } });
 
 describe("LocalGame", () => {
   it("plays the game with the routed id once the local repository loads", async () => {
@@ -92,12 +92,15 @@ describe("LocalGame", () => {
     const served = repositoryServed();
     const { container } = renderAt("/game/unknown/play");
     await served;
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // An unknown game shows nothing, so there's no end state to wait for: give the repository time to settle
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(container.querySelector("#game-container")).toBeNull();
   });
 
   it("sends the player to the landing page when a required camera permission is missing", async () => {
-    server.use(http.get("*/game-repository.json", () => HttpResponse.json({ games: { "camera-game": cameraGame } })));
+    server.use(
+      http.get("*/game-repository.json", () => HttpResponse.json({ games: { "camera-game": playedByCamera } })),
+    );
     permissionQuery("prompt");
 
     renderAt("/game/camera-game/play");

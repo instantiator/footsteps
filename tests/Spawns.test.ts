@@ -37,6 +37,17 @@ describe("spawn", () => {
     expect(spawn(SCOPE, { spawn: "#t", into: "#lane" }, AT)?.id).toBe("mine");
   });
 
+  it("gives a copy unique ids when the template hasn't re-rendered since the last spawn", () => {
+    const root = sceneWith(`${LANE}<template id="t"><i id="item-1"><b id="part-1"></b></i></template>`);
+    const first = spawn(SCOPE, { spawn: "#t", into: "#lane" }, AT)!;
+    const second = spawn(SCOPE, { spawn: "#t", into: "#lane" }, AT)!;
+    expect(first.id).toBe("item-1");
+    expect(second.id).toMatch(/^item-1-\d+$/);
+    expect(second.querySelector("b")!.id).toMatch(/^part-1-\d+$/);
+    const ids = Array.from(root.querySelectorAll("[id]"), (element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it.each([
     ["no <template>", { spawn: "#lane", into: "#lane" }, 'rule.spawn: "#lane" matches no <template>'],
     ["no into", { spawn: "#t", into: "#nowhere" }, 'rule.into: "#nowhere" matches nothing'],

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import useGameMusic from "../src/providers/GameMusicHook";
 import GameMusicProvider from "../src/providers/GameMusicProvider";
@@ -24,6 +24,7 @@ beforeEach(() => {
   playback = stubMediaPlayback();
 });
 afterEach(() => {
+  cleanup(); // unmounted while playback is still stubbed, as music pauses on its way out
   vi.useRealTimers();
   vi.restoreAllMocks();
 });

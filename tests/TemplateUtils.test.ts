@@ -5,6 +5,7 @@ import {
   parseLines,
   summariseTemplateSource,
   TEMPLATE_RENDERED_EVENT,
+  renderedMark,
   whenTemplatesRendered,
 } from "../src/components/core/logic/TemplateUtils";
 import type { GameState } from "../src/entities/state/GameState";
@@ -118,23 +119,32 @@ describe("whenTemplatesRendered", () => {
   const container = (scope: string, renderedRun?: number) => {
     const root = document.createElement("div");
     root.dataset.sceneScope = scope;
-    if (renderedRun !== undefined) root.dataset.renderedRun = String(renderedRun);
+    if (renderedRun !== undefined) root.dataset.rendered = renderedMark(scope, renderedRun);
     document.body.append(root);
     return root;
   };
   const render = (root: HTMLElement, run: number) => {
-    root.dataset.renderedRun = String(run);
+    root.dataset.rendered = renderedMark(root.dataset.sceneScope ?? "", run);
     root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
   };
 
-  it("runs at once for a scene whose templates have rendered, or that has none", () => {
+  it("runs at once for a scene whose templates have rendered", () => {
     vi.useFakeTimers();
     container("a", 1);
     const then = vi.fn();
     whenTemplatesRendered("a", 1, then);
-    whenTemplatesRendered("none", 0, then);
     vi.advanceTimersByTime(0);
-    expect(then).toHaveBeenCalledTimes(2);
+    expect(then).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a scene whose templates haven't mounted yet, as when its resources are still loading", () => {
+    vi.useFakeTimers();
+    const then = vi.fn();
+    whenTemplatesRendered("a", 1, then);
+    vi.advanceTimersByTime(10_000);
+    expect(then).not.toHaveBeenCalled();
+    render(container("a"), 1);
+    expect(then).toHaveBeenCalledOnce();
   });
 
   it("waits for the last template of this run, however long it takes, and runs once", () => {

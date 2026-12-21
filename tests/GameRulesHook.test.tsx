@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameRules } from "../src/components/core/GameRulesHook";
 import { completeChallenge, startSceneRuns } from "../src/components/core/logic/GameStateUtils";
-import type { SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
+import { renderedMark, TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneComponentBase, GameRule } from "../src/entities/data/scenes/GameSceneData";
 import { useGameState } from "../src/providers/GameStateHook";
@@ -393,7 +393,10 @@ describe("useGameRules", () => {
 
       it("fires a when rule on players' positions, set together in one change", () => {
         const atTheFront: GameRule = {
-          on: { when: "game.players.1.y > 80 and game.players.2.x < 20" },
+          // Guarded as a game must be: until both players are in view, their positions don't exist
+          on: {
+            when: "exists(game.players.1) and exists(game.players.2) and game.players.1.y > 80 and game.players.2.x < 20",
+          },
           do: [{ set: { ready: "game.players.1.x" } }],
         };
         const rules = renderRules(rulesGame({ [TITLE]: { rules: [atTheFront], initialState: {} } }));
@@ -554,10 +557,16 @@ describe("useGameRules", () => {
   describe("selector check", () => {
     it("warns about a selector that matches nothing in the scene, once its templates have rendered", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      renderRules(rulesGame({ [TITLE]: { rules: [{ on: { interact: "click", target: "#nowhere" }, do: [] }] } }));
-      expect(warn).not.toHaveBeenCalled();
+      const { root } = template();
+      root.dataset.sceneScope = TITLE;
+      const rules = renderRules(
+        rulesGame({ [TITLE]: { rules: [{ on: { interact: "click", target: "#nowhere" }, do: [] }] } }),
+      );
       advance(0);
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('"#nowhere" matches nothing'));
+      expect(warn).not.toHaveBeenCalled();
+      root.dataset.rendered = renderedMark(TITLE, rules.state().session.sceneRuns[TITLE] ?? 0);
+      act(() => root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true })));
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('"#nowhere" matches nothing'));
     });
   });
 });

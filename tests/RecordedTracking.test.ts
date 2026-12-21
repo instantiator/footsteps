@@ -2,6 +2,8 @@
  * Tracking and positions measured on real footage: camera session 1's recordings R3 (walking front to back), R4 (the
  * same, then jumping) and R5 (waving, with arms raised at the back), as fixtures of what the model found (see
  * `tests/tools/RecordingFixtures.test.ts`). They replay through the same code the game runs.
+ *
+ * Run with `FOOTSTEPS_REPORT=1` to print the readings alongside the thresholds they're held to, when tuning.
  */
 import _ from "lodash";
 import { readFileSync } from "node:fs";
@@ -11,6 +13,11 @@ import { DEFAULT_APP_CONFIG } from "../src/config/AppConfig";
 import { PersonTracker } from "../src/vision/Tracking";
 import { noKeyPoints, type VisionFrame } from "../src/vision/VisionTypes";
 import type { TrackingFixture } from "./data/recordings/TrackingFixture";
+
+/** Prints a reading when tuning, with `FOOTSTEPS_REPORT=1`; routine runs stay quiet. */
+const report = (reading: string) => {
+  if (process.env.FOOTSTEPS_REPORT === "1") console.info(reading);
+};
 
 /** A fixture, by its recording's name in the session write-up. */
 const fixture = (name: string) =>
@@ -56,7 +63,7 @@ describe("depth on real footage (session 1, F3)", () => {
       lagMs(follow(walking, SETTINGS.now, 11_000)),
       lagMs(follow(walking, SETTINGS.before, 11_000)),
     ];
-    console.info(`R3 depth lag: ${before} ms → ${now} ms`);
+    report(`R3 depth lag: ${before} ms → ${now} ms`);
     expect(now).toBeLessThanOrEqual(150);
     expect(before).toBeGreaterThanOrEqual(500);
   });
@@ -66,7 +73,7 @@ describe("depth on real footage (session 1, F3)", () => {
     const track = follow(fixture("r4"), SETTINGS.now);
     const jumping = track.filter(({ videoMs }) => videoMs >= 11_700 && videoMs <= 13_200);
     const leaked = jumping.filter(({ followed }) => followed < 70);
-    console.info(`R4 frames moved back by the jumps: ${leaked.length}, of ${jumping.length}`);
+    report(`R4 frames moved back by the jumps: ${leaked.length}, of ${jumping.length}`);
     expect(jumping.some(({ seen }) => seen < 70)).toBe(true);
     expect(leaked.length).toBeLessThanOrEqual(2);
   });
@@ -95,7 +102,7 @@ describe("stand-ins on real footage (session 1, F4)", () => {
       };
       for (const { id, held } of tracker.update(frame).people) if (!held) ids.add(id);
     }
-    console.info(`R5 people followed: ${ids.size} (34 in session 1)`);
+    report(`R5 people followed: ${ids.size} (34 in session 1)`);
     expect(ids.size).toBeLessThanOrEqual(3);
   });
 });

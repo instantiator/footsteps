@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import GameSceneTemplateComponent from "../src/components/core/scene/GameSceneTemplateComponent";
-import { TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
+import { renderedMark, TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameSource } from "../src/entities/GameSource";
 import GameContentCacheProvider from "../src/providers/GameContentCacheProvider";
@@ -57,7 +57,7 @@ describe("GameSceneTemplateComponent", () => {
     );
     await screen.findByText("Hi");
     document.removeEventListener(TEMPLATE_RENDERED_EVENT, rendered);
-    expect(container.querySelector<HTMLElement>("[data-scene-scope]")?.dataset.renderedRun).toBe("3");
+    expect(container.querySelector<HTMLElement>("[data-scene-scope]")?.dataset.rendered).toBe(renderedMark("s", 3));
     expect(rendered).toHaveBeenCalled();
   });
 
@@ -124,14 +124,26 @@ describe("GameSceneTemplateComponent", () => {
     expect(root.style.color).toBe("red");
   });
 
+  it("never shows the last scene's template while the next one's loads, nor says it has rendered", async () => {
+    const scene = (scope: string, html: string) => (
+      <GameSceneTemplateComponent templateSource={embedded(html)} templateData={{}} scope={scope} run={1} />
+    );
+    const { container, rerender } = render(scene("a", '<p id="old">old</p>'), { wrapper: Wrapper });
+    await screen.findByText("old");
+
+    rerender(scene("b", '<p id="new">new</p>'));
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.dataset.sceneScope).toBe("b");
+    expect(screen.queryByText("old")).toBeNull();
+    expect(root.dataset.rendered).toBe(renderedMark("a", 1));
+    await screen.findByText("new");
+    expect(root.dataset.rendered).toBe(renderedMark("b", 1));
+  });
+
   it("keeps the template's elements while the run stays the same, and rebuilds them for a new run", async () => {
+    const source = embedded('<p id="line">{{text}}</p>');
     const shown = (text: string, run: number) => (
-      <GameSceneTemplateComponent
-        templateSource={embedded('<p id="line">{{text}}</p>')}
-        templateData={{ text }}
-        scope="s"
-        run={run}
-      />
+      <GameSceneTemplateComponent templateSource={source} templateData={{ text }} scope="s" run={run} />
     );
     const { container, rerender } = render(shown("one", 1), { wrapper: Wrapper });
     const first = await screen.findByText("one");

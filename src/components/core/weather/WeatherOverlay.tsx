@@ -59,13 +59,12 @@ const light = ({ dark, flash: wash, safe }: OverlayLoop, levels: WeatherLevels, 
   if (wash.current) wash.current.style.opacity = String(flash * flashStyle(safe).peak);
 };
 
-/** Draws the fog of war, sizing its canvas to the scene first. */
-const fogFrame = (loop: OverlayLoop, level: number, time: number) => {
-  const { fog, floor, scale } = loop;
-  const canvas = fog.current;
-  const parent = canvas?.parentElement;
-  const context = canvas?.getContext("2d");
-  if (!canvas || !parent || !context) return;
+/** Draws the fog of war on its canvas's context, sizing the canvas to the scene first. */
+const fogFrame = (loop: OverlayLoop, context: CanvasRenderingContext2D, level: number, time: number) => {
+  const { floor, scale } = loop;
+  const { canvas } = context;
+  const parent = canvas.parentElement;
+  if (!parent) return;
   const size = { width: parent.clientWidth, height: parent.clientHeight };
   if (canvas.width !== size.width || canvas.height !== size.height) {
     [canvas.width, canvas.height] = [size.width, size.height];
@@ -87,6 +86,8 @@ const useOverlayLoop = (running: boolean, loop: OverlayLoop, onFinished: () => v
     if (!running) return;
     const levels = noLevels();
     const lightning: Lightning = { began: -Infinity, jitter: Math.random() };
+    // Asked for once: without a context there's no fog, but darkness and lightning still show
+    const fogContext = fog.current?.getContext("2d") ?? null;
     const started = performance.now();
     let last = started;
     let frame = 0;
@@ -96,7 +97,7 @@ const useOverlayLoop = (running: boolean, loop: OverlayLoop, onFinished: () => v
       const bright = lightningAt(lightning, { level: levels.stormy, safe }, now, Math.random);
       const current = { weather, players, pointer, fog, dark, flash, floor, safe, scale };
       light(current, levels, bright);
-      fogFrame(current, levels.fog, now - started);
+      if (fogContext) fogFrame(current, fogContext, levels.fog, now - started);
       if (!overlayWanted(weather.current, levels) && bright <= 0) onFinished();
       else frame = requestAnimationFrame(tick);
     };

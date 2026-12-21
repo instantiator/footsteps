@@ -23,6 +23,7 @@ export const numbersIn = (value: unknown): Record<string, number> =>
 
 /** The saved planner, or undefined if there is none, or storage can't be read or holds anything unexpected. */
 export const loadPlanner = (): SavedPlanner | undefined => {
+  if (typeof window === "undefined") return undefined; // prerendering, with no player's storage
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(PLANNER_KEY) ?? "null");
     if (typeof saved !== "object" || saved === null) return undefined;

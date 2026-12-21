@@ -151,6 +151,19 @@ describe("CharacterCanvas", () => {
     expect(container.querySelector("output.vision-stats") !== null).toBe(showStats);
   });
 
+  it("shows the readout from its first measurable frame, however soon after the page opened", async () => {
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => ++now);
+    const onPlayersChange = vi.fn();
+    const { container } = renderCanvas({ onPlayersChange, showStats: true, showPeople: true });
+    await waitFor(() => expect(onPlayersChange).toHaveBeenCalled());
+    await act(async () => runNextFrame());
+
+    await waitFor(() => expect(onPlayersChange).toHaveBeenCalledTimes(2));
+    expect(container.querySelector("output.vision-stats")).not.toBeNull();
+    expect(container.querySelector("output.vision-people")).not.toBeNull();
+  });
+
   it("shows how long each step of a frame took, for the benchmark to read", async () => {
     const onPlayersChange = vi.fn();
     const { container } = renderCanvas({ onPlayersChange, showStats: true });

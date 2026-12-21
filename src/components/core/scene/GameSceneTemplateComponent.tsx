@@ -20,7 +20,12 @@ import type { GameSceneTemplateSourceData as GameSceneTemplateData } from "../..
 import useContentCache from "../../../providers/GameContentCacheHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import { lastPointer, trackPointer } from "../../../util/PointerPosition";
-import { summariseTemplateSource, TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../logic/TemplateUtils";
+import {
+  renderedMark,
+  summariseTemplateSource,
+  TEMPLATE_RENDERED_EVENT,
+  type SceneDomEvent,
+} from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
 import { keepDebugControls } from "../video/VideoElements";
 import { sanitise } from "./TemplateSanitise";
@@ -188,17 +193,21 @@ function useHover(
   return { over, out };
 }
 
+/** Identifies a template by where it comes from, or its content when it is embedded. */
+const sourceKey = (source: GameSceneTemplateData | undefined): string =>
+  JSON.stringify([source?.sourceType, source?.templateSource, source?.content]);
+
 /**
  * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders. Then tells the
  * rules this run's template is in place, so they can check their selectors against it.
  */
-const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, run: number): void => {
+const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, mark: string): void => {
   Idiomorph.morph(body, sanitise(html), {
     morphStyle: "innerHTML",
     callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
   });
   if (root === null) return;
-  root.dataset.renderedRun = String(run);
+  root.dataset.rendered = mark;
   root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
 };
 
@@ -221,7 +230,10 @@ export default function GameSceneTemplateComponent({
   watchPointer = false,
   children,
 }: PropsWithChildren<GameSceneTemplateProps>) {
-  const [render, setRender] = useState<GameSceneTemplateData | undefined>();
+  // Kept with the source it was fetched for, so a new scene never renders the last scene's template while its own loads
+  const [fetched, setFetched] = useState<{ source: string; render: GameSceneTemplateData | undefined }>();
+  const source = sourceKey(templateSource);
+  const render = fetched?.source === source ? fetched.render : undefined;
 
   const { getTemplate } = useContentCache();
 
@@ -243,15 +255,16 @@ export default function GameSceneTemplateComponent({
   const hover = useHover(rootRef, bodyKey, watchPointer, onSceneEvent);
 
   useLayoutEffect(() => {
-    if (isDefined(html) && bodyRef.current) patchTemplate(bodyRef.current, rootRef.current, html, run);
-  }, [html, bodyKey, run]);
+    if (isDefined(html) && bodyRef.current)
+      patchTemplate(bodyRef.current, rootRef.current, html, renderedMark(scope ?? "", run));
+  }, [html, bodyKey, scope, run]);
 
   useEffect(() => {
     getTemplate(templateSource)
-      .then(setRender)
+      .then((render) => setFetched({ source: sourceKey(templateSource), render }))
       .catch((error) => {
         console.error("Error loading template:", error);
-        setRender(undefined);
+        setFetched({ source: sourceKey(templateSource), render: undefined });
       });
   }, [templateSource, getTemplate]);
 

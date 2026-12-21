@@ -36,10 +36,14 @@ const isSize = (value: unknown): value is CameraSize =>
   value.width > 0 &&
   value.height > 0;
 
+/** What's saved, unchecked; nothing while prerendering, where there's no player's storage. */
+const savedChoice = (): unknown =>
+  typeof window === "undefined" ? {} : JSON.parse(localStorage.getItem(CAMERA_CHOICE_KEY) ?? "{}");
+
 /** The saved choice; storage that can't be read or holds anything unexpected counts as no choice. */
 export const loadCameraChoice = (): CameraChoice => {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(CAMERA_CHOICE_KEY) ?? "{}");
+    const saved = savedChoice();
     if (typeof saved !== "object" || saved === null) return { mirror: false };
     const deviceId = "deviceId" in saved && typeof saved.deviceId === "string" ? saved.deviceId : undefined;
     const size = "size" in saved && isSize(saved.size) ? saved.size : undefined;

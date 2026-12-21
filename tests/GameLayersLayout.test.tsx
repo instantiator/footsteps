@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { saveCameraChoice } from "../src/components/camera/CameraChoice";
@@ -7,6 +7,7 @@ import type CharacterCamera from "../src/components/camera/CharacterCamera";
 import type CharacterCanvas from "../src/components/camera/CharacterCanvas";
 import type { PlayerFrame } from "../src/components/camera/PlayerMonitor";
 import GameLayersLayout from "../src/components/core/layout/GameLayersLayout";
+import { SCENE_FADE_MS } from "../src/components/core/layout/useSceneTransition";
 import type { AppConfig } from "../src/config/AppConfig";
 import type { CameraRuleTarget } from "../src/components/core/layout/PlayerInteractionHook";
 import { noKeyPoints } from "../src/vision/VisionTypes";
@@ -87,6 +88,10 @@ const layout = (props: Partial<ComponentProps<typeof GameLayersLayout>> = {}, co
     />
   </GameProviders>
 );
+
+/** Waits until the scene has finished changing, and is no longer busy. */
+const settled = (container: HTMLElement) =>
+  waitFor(() => expect(container.querySelector(".gameScene")).toHaveAttribute("aria-busy", "false"));
 
 const renderLayout = (props: Partial<ComponentProps<typeof GameLayersLayout>> = {}, config: Partial<AppConfig> = {}) =>
   render(layout(props, config));
@@ -220,16 +225,17 @@ describe("GameLayersLayout", () => {
   });
 
   it("clears a disabled camera's stream, so re-enabling starts a fresh one", async () => {
-    const { rerender } = renderLayout({
+    const { container, rerender } = renderLayout({
       avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS },
     });
-    await vi.waitFor(() => expect(received.camera.at(-1)?.stream).toBeDefined());
+    await waitFor(() => expect(received.camera.at(-1)?.stream).toBeDefined());
 
     rerender(layout({ avatar: { mode: "mouse", fallback: undefined, preview: false, feet: FEET_DEFAULTS } }));
     const firstCameraAfterReEnable = received.camera.length;
     rerender(layout({ avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS } }));
 
     expect(received.camera[firstCameraAfterReEnable]?.stream).toBeUndefined();
+    await settled(container);
   });
 
   it("keeps the scene layers hidden until the camera reports its aspect ratio", () => {
@@ -335,7 +341,7 @@ describe("GameLayersLayout without a working camera", () => {
       avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS },
     });
 
-    await vi.waitFor(() => expect(container.querySelector("#overview-foreground-container")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#overview-foreground-container")).not.toBeNull());
     expect(container.querySelector("#character-camera-layer")).toBeNull();
     expect(screen.queryByTestId("canvas")).toBeNull();
   });
@@ -360,7 +366,7 @@ describe("GameLayersLayout without a working camera", () => {
       },
       { noCamera: true },
     );
-    await vi.waitFor(() => expect(container.querySelector("#overview-thing")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#overview-thing")).not.toBeNull());
     expect(container.querySelector("#character-camera-layer")).toBeNull();
     expect(screen.queryByTestId("canvas")).toBeNull();
     stubRect(container.querySelector("#overview-thing")!, DOMRect.fromRect({ width: 10, height: 10 }));
@@ -393,7 +399,7 @@ describe("GameLayersLayout without a working camera", () => {
       cameraRules: [footRule],
       onPlayerInteraction,
     });
-    await vi.waitFor(() => expect(container.querySelector("#overview-thing")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#overview-thing")).not.toBeNull());
     stubRect(container.querySelector("#overview-thing")!, DOMRect.fromRect({ width: 10, height: 10 }));
     const viewport = container.querySelector("#game-viewport")!;
     fireEvent.pointerMove(viewport, { clientX: 50, clientY: 50 });
@@ -401,14 +407,14 @@ describe("GameLayersLayout without a working camera", () => {
     expect(onPlayerInteraction).toHaveBeenCalledWith(expect.objectContaining({ interaction: "foot-enter", player: 1 }));
   });
 
-  it("moves on to a camera scene, without the camera, when it can't start", () => {
+  it("moves on to a camera scene, without the camera, when it can't start", async () => {
     setReducedMotion(true);
     settings.fail = true;
     const title = { overview: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key="t">title</span>] } };
     const stages = {
       overview: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key="s">stages</span>] },
     };
-    const { rerender } = renderLayout({ gameLayers: title, sceneKey: "title" });
+    const { container, rerender } = renderLayout({ gameLayers: title, sceneKey: "title" });
 
     rerender(
       layout({
@@ -420,6 +426,7 @@ describe("GameLayersLayout without a working camera", () => {
 
     expect(screen.getByText("stages")).toBeInTheDocument();
     expect(screen.queryByText("title")).toBeNull();
+    await settled(container);
   });
 });
 
@@ -459,14 +466,15 @@ describe("GameLayersLayout scene transitions", () => {
     expect(scene()).not.toHaveAttribute("inert");
   });
 
-  it("swaps scenes immediately when reduced motion is preferred", () => {
+  it("swaps scenes immediately when reduced motion is preferred", async () => {
     setReducedMotion(true);
-    const { rerender } = renderLayout({ gameLayers: sceneLayers("old scene"), sceneKey: "old" });
+    const { container, rerender } = renderLayout({ gameLayers: sceneLayers("old scene"), sceneKey: "old" });
 
     rerender(layout({ gameLayers: sceneLayers("new scene"), sceneKey: "new" }));
 
     expect(screen.getByText("new scene")).toBeInTheDocument();
     expect(screen.queryByText("old scene")).toBeNull();
+    await settled(container);
   });
 
   it("updates content in the same scene without fading", () => {
@@ -884,6 +892,8 @@ describe("GameLayersLayout camera interactions", () => {
     rerender(layout({ avatar, cameraRules: [inOut], onPlayerInteraction, sceneKey: "next" }));
     sendPlayers([], 1400);
     expect(onPlayerInteraction).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(2 * SCENE_FADE_MS)); // the fade out and back in
+    expect(container.querySelector(".gameScene")).toHaveAttribute("aria-busy", "false");
   });
 
   it("never fires for a held player, and keeps their monitor until they are found again", async () => {

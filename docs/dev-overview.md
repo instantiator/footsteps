@@ -57,6 +57,14 @@ Use `npm run docs:dev` for the Markdown pages locally, and `npm run docs:api` to
 
 `dev-qual/scripts/check.sh` runs formatting, lint, typecheck, build, tests, shell/workflow/markdown linters, and an [aislop](https://www.npmjs.com/package/aislop) scan. `--fast` (format, lint, typecheck only) runs as the git pre-commit hook; the full gate runs as the pre-push hook, and in CI on every pull request and push to `main` (`.github/workflows/check.yaml`), which shows test results as annotations and a job summary, with the JUnit file as a downloadable artefact. Before committing, the hook also runs `scripts/pre-commit-fixups.sh`, which runs `scripts/pre-commit-checks.sh` (the data validator's unit tests, the VitePress docs build when `docs/` is staged, and an advisory data check), regenerates the HTML API reference in `docs/tsdoc/` whenever `src/`, `typedoc.json` or `package.json` is staged, and the JSON schemas whenever `src/entities/` is staged, and adds them to the commit. An export without a TSDoc comment fails the commit. aislop compares against `.aislop/ci-baseline.json` (accepted findings) and `ci.failBelow` in `.aislop/config.yml`, and skips generated output listed in `.aislopignore`.
 
+## Unit test output
+
+A unit test fails if it logs a `console.error` or `console.warn` it doesn't expect, including React's act warnings and
+jsdom's "Not implemented" messages (`tests/setup.ts`). A test that expects one spies on the console and asserts the
+call. Locally, `vitest run` hides the console output of passing tests; `npx vitest run --silent=false` shows it all,
+as CI does. The recorded-footage tests print their readings only with `FOOTSTEPS_REPORT=1` (see
+[manual testing](testing/manual-testing.md)).
+
 ## Browser tests
 
 `tests/browser/` runs the real camera pipeline in Chromium against a fake webcam, covering the

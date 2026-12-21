@@ -9,11 +9,11 @@ import type { GameData } from "../src/entities/data/GameData";
 import AppConfigProvider from "../src/providers/AppConfigProvider";
 import { GameDataProvider } from "../src/providers/GameDataProvider";
 import GameRepositoryProvider from "../src/providers/GameRepositoryProvider";
-import { simpleGameData } from "./data/SampleGameState";
+import { cameraGame } from "./data/SampleGameState";
 import { stubGetUserMedia, stubPermissionQuery, type PermissionQueryResult } from "./helpers/permissions";
 
 const GAME_ID = "camera-game";
-const cameraGame: GameData = { ...simpleGameData, modules: { avatar: { mode: "camera" } } };
+const playedByCamera: GameData = cameraGame({ avatar: { mode: "camera" } });
 
 const restores: (() => void)[] = [];
 
@@ -30,7 +30,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderGuard = (game: GameData = cameraGame, query = "") =>
+const renderGuard = (game: GameData = playedByCamera, query = "") =>
   render(
     <MemoryRouter initialEntries={[`/game/${GAME_ID}/play${query}`]}>
       <AppConfigProvider>
@@ -54,10 +54,8 @@ const renderGuard = (game: GameData = cameraGame, query = "") =>
   );
 
 describe("GamePermissionGuard for a game with 2.5D scenes", () => {
-  const floorGame = (avatar: NonNullable<GameData["modules"]>["avatar"]): GameData => ({
-    ...simpleGameData,
-    modules: { scene: "2.5D", avatar },
-  });
+  const floorGame = (avatar: NonNullable<GameData["modules"]>["avatar"]): GameData =>
+    cameraGame({ scene: "2.5D", avatar });
 
   it("sends the player to the landing page to calibrate the floor, when a direct link skips it", async () => {
     permissionQuery("granted");
@@ -125,7 +123,7 @@ describe("GamePermissionGuard", () => {
 
   it("lets the player in without a grant when the camera is only enabled", async () => {
     permissionQuery("denied");
-    renderGuard({ ...simpleGameData, modules: { avatar: { mode: "camera", fallback: "mouse" } } });
+    renderGuard(cameraGame({ avatar: { mode: "camera", fallback: "mouse" } }));
 
     expect(await screen.findByText("Playing the game")).toBeInTheDocument();
   });

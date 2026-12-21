@@ -8,7 +8,7 @@ export const SPAWNED_ATTRIBUTE = "data-spawned";
 /** Most copies a scene may hold at once, so a fast spawn with no despawn can't flood it. */
 export const MAX_SPAWNED = 100;
 
-/** Counts copies, for the ids of those whose markup gives none. */
+/** Counts copies, for the ids of those whose markup gives none or gives one the scene already has. */
 let copies = 0;
 
 /**
@@ -28,7 +28,20 @@ const countSpawned = (scope: SceneScope): number =>
   sceneRoots(scope).reduce((count, root) => count + root.querySelectorAll(`[${SPAWNED_ATTRIBUTE}]`).length, 0);
 
 /**
- * Adds a copy of a template's first element to the element `into` names, in a scene, with an id if it has none.
+ * Gives a copy an id if it has none, and suffixes any id the scene already has: a spawn can run before the template
+ * re-renders, so its ids may still be the last copy's.
+ */
+const giveUniqueIds = (scope: SceneScope, copy: Element, fallback: string): void => {
+  const suffix = ++copies;
+  if (copy.id === "") copy.id = `${fallback}-${suffix}`;
+  for (const element of [copy, ...copy.querySelectorAll("[id]")]) {
+    if (findIn(scope, `#${CSS.escape(element.id)}`) !== undefined) element.id = `${element.id}-${suffix}`;
+  }
+};
+
+/**
+ * Adds a copy of a template's first element to the element `into` names, in a scene, with an id if it has none, and
+ * unique ids throughout.
  * @param at the scene's run, and where the action is in the rules, for messages
  * @returns the copy, or undefined (after logging) if the template or `into` is missing, or the scene is full
  */
@@ -60,7 +73,7 @@ export const spawn = (
     return undefined;
   }
   const copy = document.importNode(first, true);
-  if (copy.id === "") copy.id = `${template.id || "spawn"}-${++copies}`;
+  giveUniqueIds(scope, copy, template.id || "spawn");
   copy.setAttribute(SPAWNED_ATTRIBUTE, "");
   parent.append(copy);
   return copy;

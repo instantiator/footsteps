@@ -1,5 +1,5 @@
 import { render, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_CORNERS, cropPlacement, floorCrop } from "../src/components/camera/FloorGeometry";
 import { depthZIndex, UNSORTED_PLAYER_Z_INDEX } from "../src/components/camera/PlayerPosition";
 import { readSafeMotion } from "../src/components/core/Photosensitivity";
@@ -10,6 +10,24 @@ import { darkness } from "../src/components/core/weather/WeatherProfiles";
 
 const floor = { corners: DEFAULT_CORNERS, crop: cropPlacement(floorCrop(DEFAULT_CORNERS), false), mirrored: false };
 const rain: ShownWeather = new Map([["rain", { intensity: 0.5, fadeMs: 1000 }]]);
+
+afterEach(() => vi.restoreAllMocks());
+
+/** Renders into a container with a size, as jsdom lays nothing out and the weather fits its canvases to their parent. */
+const sized = () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  Object.defineProperties(container, { clientWidth: { value: 80 }, clientHeight: { value: 60 } });
+  return container;
+};
+
+/** Whether any pixel of a canvas has been drawn on. */
+const drawnOn = (canvas: HTMLCanvasElement) =>
+  canvas.width > 0 &&
+  (canvas
+    .getContext("2d")
+    ?.getImageData(0, 0, canvas.width, canvas.height)
+    .data.some((v) => v > 0) ??
+    false);
 
 /** The z-indexes of the weather canvases drawn, back to front. */
 const zIndexesOf = (container: HTMLElement) =>
@@ -41,6 +59,21 @@ describe("the weather layer", () => {
     expect(zIndexesOf(container)).toEqual([UNSORTED_PLAYER_Z_INDEX - 1, depthZIndex(100) + 3]);
   });
 
+  it("draws the weather on its canvases", async () => {
+    const snow: ShownWeather = new Map([["snow", { intensity: 1, fadeMs: 1 }]]);
+    const container = sized();
+    render(<WeatherLayer weather={snow} floor={undefined} />, { container });
+    await waitFor(() => expect([...container.querySelectorAll("canvas")].some(drawnOn)).toBe(true));
+  });
+
+  it("asks each canvas for its context once, and runs no frames when it can't have one", () => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const frames = vi.spyOn(window, "requestAnimationFrame");
+    render(<WeatherLayer weather={rain} floor={undefined} />);
+    expect(getContext).toHaveBeenCalledTimes(2);
+    expect(frames).not.toHaveBeenCalled();
+  });
+
   it("eases each weather towards its intensity over its fade, and back to off", () => {
     const levels = noLevels();
     easeLevels(levels, rain, 500);
@@ -69,5 +102,18 @@ describe("the weather overlay", () => {
     const dark = container.querySelector<HTMLDivElement>(".weatherDark");
     expect(container.querySelector("canvas.weatherOverlay")).not.toBeNull();
     await waitFor(() => expect(Number(dark?.style.opacity)).toBeCloseTo(darkness(0.7, readSafeMotion())));
+  });
+
+  it("still darkens the scene when the fog's canvas has no context, asking for it once", async () => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const container = overlay(
+      new Map([
+        ["dark", { intensity: 0.7, fadeMs: 1 }],
+        ["fog", { intensity: 1, fadeMs: 1 }],
+      ]),
+    );
+    const dark = container.querySelector<HTMLDivElement>(".weatherDark");
+    await waitFor(() => expect(Number(dark?.style.opacity)).toBeGreaterThan(0));
+    expect(getContext).toHaveBeenCalledTimes(1);
   });
 });

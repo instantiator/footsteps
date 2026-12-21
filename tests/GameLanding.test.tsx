@@ -10,14 +10,14 @@ import { createBlankGameState, type GameState } from "../src/entities/state/Game
 import { loadGameState, saveGameState } from "../src/entities/state/GameStateStorage";
 import { GameDataProvider } from "../src/providers/GameDataProvider";
 import GameRepositoryProvider from "../src/providers/GameRepositoryProvider";
-import { simpleGameData } from "./data/SampleGameState";
+import { cameraGame, simpleGameData } from "./data/SampleGameState";
 import { FakeMediaStream, FakeMediaStreamTrack } from "./helpers/media";
 import { stubGetUserMedia, stubPermissionQuery, type PermissionQueryResult } from "./helpers/permissions";
 
 const GAME_ID = "simple-game";
 
-const cameraGame: GameData = { ...simpleGameData, modules: { avatar: { mode: "camera" } } };
-const optionalCameraGame: GameData = { ...simpleGameData, modules: { avatar: { mode: "camera", fallback: "mouse" } } };
+const playedByCamera: GameData = cameraGame({ avatar: { mode: "camera" } });
+const optionalCameraGame: GameData = cameraGame({ avatar: { mode: "camera", fallback: "mouse" } });
 const floorGame: GameData = { ...optionalCameraGame, modules: { ...optionalCameraGame.modules, scene: "2.5D" } };
 
 /** A state with stage 1 complete and stage 2 partly complete. */
@@ -72,14 +72,15 @@ const cameraDropdown = () => screen.getByRole<HTMLSelectElement>("combobox", { n
 const withoutCameraOption = () => screen.queryByRole("option", { name: /Play without the camera/ });
 
 describe("GameLanding without the camera", () => {
-  it("offers to play without the camera only for a game that can do without it", () => {
-    renderLanding(cameraGame).unmount();
+  it("offers to play without the camera only for a game that can do without it", async () => {
+    renderLanding(playedByCamera).unmount();
     expect(withoutCameraOption()).toBeNull();
     renderLanding(simpleGameData).unmount();
     expect(screen.queryByRole("combobox", { name: "Camera" })).toBeNull();
     renderLanding(optionalCameraGame);
     expect(withoutCameraOption()).not.toBeNull();
     expect(cameraDropdown().value).not.toBe("none");
+    expect(await screen.findByText("Not granted")).toBeInTheDocument();
   });
 
   it("starts without needing the floor calibrated, and tells the game to leave the camera off", async () => {
@@ -97,13 +98,14 @@ describe("GameLanding without the camera", () => {
 });
 
 describe("GameLanding badges", () => {
-  it("shows the game's indicators, with a pie of how far a saved game has got", () => {
+  it("shows the game's indicators, with a pie of how far a saved game has got", async () => {
     saveGameState(GAME_ID, partlyComplete());
     renderLanding(optionalCameraGame);
     const badges = screen.getByRole("list", { name: "About this game" });
     expect(badges).toHaveTextContent("2D");
     expect(screen.queryByLabelText("Needs a camera")).toBeNull();
     expect(screen.getByRole("img", { name: /^\d+% complete$/ })).toBeInTheDocument();
+    expect(await screen.findByText("Not granted")).toBeInTheDocument();
   });
 });
 
@@ -140,7 +142,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
 
   it("lets the player start with the default floor after Reset", async () => {
     permissionQuery("granted");
-    getUserMedia();
+    const media = getUserMedia();
     renderLanding(floorGame);
     expect(await screen.findByText("Not yet calibrated")).toBeInTheDocument();
 
@@ -149,6 +151,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
     expect(screen.queryByText("Not yet calibrated")).toBeNull();
     expect(screen.getByRole("button", { name: "New game" })).toBeEnabled();
     expect(document.querySelector(".game-camera-preview polygon")).not.toBeNull();
+    await waitFor(() => expect(media.enumerateDevices).toHaveBeenCalled()); // the picker has listed the cameras
   });
 
   it("clears every configuration's floor once the player confirms", async () => {
@@ -179,7 +182,7 @@ describe("GameLanding for a game with 2.5D scenes", () => {
 
   it("says a required camera is needed over the preview", async () => {
     permissionQuery("prompt");
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
     expect(await screen.findByText("Camera required")).toBeInTheDocument();
   });
 });
@@ -244,7 +247,7 @@ describe("GameLanding", () => {
   it("lists a required camera and enables New game after it is granted, folding the permissions away", async () => {
     permissionQuery("prompt");
     getUserMedia();
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
     const panelOf = (name: string) => screen.getByRole("heading", { name }).closest("details");
 
     expect(await screen.findByText("Not granted")).toBeInTheDocument();
@@ -263,7 +266,7 @@ describe("GameLanding", () => {
 
   it("enables New game when the camera is already granted", async () => {
     permissionQuery("granted");
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
 
     expect(await screen.findByText("Granted")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New game" })).toBeEnabled();
@@ -273,7 +276,7 @@ describe("GameLanding", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     permissionQuery("error");
     getUserMedia();
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
 
     expect(await screen.findByText("Not granted")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Grant camera" }));
@@ -286,7 +289,7 @@ describe("GameLanding", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     permissionQuery("denied");
     getUserMedia(new Error("NotAllowedError"));
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
 
     expect(await screen.findByText("Not granted")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Grant camera" }));
@@ -339,7 +342,7 @@ describe("GameLanding", () => {
     media.enumerateDevices.mockResolvedValue([
       { deviceId: "lifecam", label: "LifeCam HD-3000", kind: "videoinput", groupId: "g", toJSON: () => ({}) },
     ]);
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
 
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "Plan space" })).toHaveAttribute(
@@ -373,7 +376,7 @@ describe("GameLanding", () => {
     saveGameState(GAME_ID, partlyComplete());
     permissionQuery("prompt");
     getUserMedia();
-    renderLanding(cameraGame);
+    renderLanding(playedByCamera);
 
     expect(await screen.findByText("Not granted")).toBeInTheDocument();
     const continueButton = screen.getByRole("button", { name: "Continue" });

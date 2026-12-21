@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCameraChoice, saveCameraChoice } from "../src/components/camera/CameraChoice";
@@ -111,5 +111,16 @@ describe("HudCameraPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Recalibrate" }));
     expect(loadCameraChoice().deviceId).toBe("rear");
     expect(screen.getByTestId("route")).toHaveTextContent("/game/hud-game/calibrate?back=play");
+  });
+});
+
+describe("HudCameraPanel in a browser that can't list cameras", () => {
+  it("offers only the default camera, and says nothing about it", async () => {
+    const warn = vi.spyOn(console, "warn");
+    renderPanel();
+    await act(() => Promise.resolve()); // the listing settles
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: "Selected camera" });
+    expect([...select.options].map(({ label }) => label)).toEqual(["Default camera"]);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

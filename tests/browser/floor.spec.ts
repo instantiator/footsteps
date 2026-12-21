@@ -122,8 +122,15 @@ test("stands a floor item inside a moved and scaled wrapper where it stands with
       const { left, top, width, height } = element.getBoundingClientRect();
       return [left, top, width, height].map(Math.round);
     });
-  await expect.poll(drawn).toEqual(await drawn()); // placed, and still
-  const unwrapped = await drawn();
+  // Placed, and still: two readings in a row agree (one early reading could catch it mid-move)
+  let unwrapped: number[] = [];
+  await expect
+    .poll(async () => {
+      const [before, now] = [unwrapped, await drawn()];
+      unwrapped = now;
+      return now.every((value, i) => value === before[i]);
+    })
+    .toBe(true);
 
   await page.locator("#depth-far").evaluate((element) => {
     const wrapper = document.createElement("div");
