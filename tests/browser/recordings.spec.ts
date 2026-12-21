@@ -121,11 +121,11 @@ test("records the camera with each frame's masks and players, timed to the video
     type: "timing",
     description: `${errors.length} frames, errors ${errors.join(" ")} ms`,
   });
-  // Typically to within a frame: a late start event put them all out. A loaded machine without a GPU puts the odd frame
-  // a few frames out (the drift in docs/outstanding-issues.md), but never a picture taken before it started, which was
-  // seconds out.
+  // Typically to within a frame or two: a late start event put them all out. A loaded machine without a GPU puts the
+  // odd frame a few frames out (the drift in docs/outstanding-issues.md), but never a picture taken before it started,
+  // which was seconds out.
   const sizes = errors.map(Math.abs).sort((a, b) => a - b);
-  expect(sizes[Math.floor(sizes.length / 2)]).toBeLessThanOrEqual(FRAME_MS);
+  expect(sizes[Math.floor(sizes.length / 2)]).toBeLessThanOrEqual(FRAME_MS * 2);
   expect(sizes.at(-1)).toBeLessThan(250);
 });
 

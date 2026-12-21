@@ -63,26 +63,29 @@ test.describe("sliding things hero", () => {
     page,
   }) => {
     await openStage(page);
-    // A shadow slides on while the pointer travels, so follow one until the hit lands; on a slow machine it can pass
-    // the front first, so then follow the next
+    // A shadow slides on while the pointer travels, so follow one until a hit lands; on a slow machine it can pass
+    // the front first, so then follow the next. Two can land together, so any score counts.
     const scroll = page.locator(".rings-scroll");
     let shadow = "";
     let at = { x: 0, y: 0, width: 0, height: 0 };
     await expect(async () => {
-      if ((await scroll.textContent()) !== "Hit 1 shape") {
+      if ((await scroll.textContent()) === "Hit 0 shapes") {
         shadow = await shadowOnFloor(page);
         at = await drawn(page, `#${shadow}`);
+        expect(at.width).toBeGreaterThan(0); // not one only just drawn
         await page.mouse.move(at.x, at.y, { steps: 2 });
       }
-      await expect(scroll).toHaveText("Hit 1 shape", { timeout: 300 });
+      await expect(scroll).not.toHaveText("Hit 0 shapes", { timeout: 300 });
     }).toPass({ timeout: 30_000 });
+    await page.mouse.move(1275, 715); // off the rails, so no more land
     const shape = shadow.replace("slide-shadow-", "slide-shape-");
-    const burst = page.locator("[id^=reward-burst-]");
-    await expect(burst).toHaveCount(1);
-    const start = await burst.evaluate((element: HTMLElement) => ({
-      x: parseFloat(element.style.left),
-      y: parseFloat(element.style.top),
-    }));
+    const start = await page
+      .locator("[id^=reward-burst-]")
+      .first()
+      .evaluate((element: HTMLElement) => ({
+        x: parseFloat(element.style.left),
+        y: parseFloat(element.style.top),
+      }));
     // From the shadow, where the foot touched, which slid on a little before the hit
     expect(Math.hypot(start.x - at.x, start.y - at.y)).toBeLessThan(at.width * 2);
     await expect(page.locator(`#${shape}`)).toHaveCount(0);
