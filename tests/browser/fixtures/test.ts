@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test as base, type ConsoleMessage, type Page, type WebError } from "@playwright/test";
+import { installReactCommitCounter } from "./reactCommits";
 
 export { expect };
 
@@ -85,6 +86,20 @@ export const test = base.extend<{
       await use();
     },
     { auto: true },
+  ],
+  // Every page is server rendered: a click or a file chosen before React has hydrated it is lost, so `goto` waits
+  page: [
+    async ({ page }, use) => {
+      await installReactCommitCounter(page);
+      const goto = page.goto.bind(page);
+      page.goto = async (...args) => {
+        const response = await goto(...args);
+        await expect.poll(() => page.evaluate(() => window.__reactCommits), { timeout: 30_000 }).toBeGreaterThan(0);
+        return response;
+      };
+      await use(page);
+    },
+    { scope: "test" },
   ],
   /*
    * Declares the console messages a test provokes on purpose. Teardown fails the test if one never appeared, or if it

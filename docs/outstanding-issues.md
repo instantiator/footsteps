@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 51** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -254,17 +254,6 @@ left, when its panel scrolls.
 **Act when:** the calibration panel scrolls on a common laptop screen. Then size it as the landing preview is, with a
 container query.
 
-## TypeDoc carries a dev-only minimatch advisory
-
-`npm audit` reports one moderate advisory ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)):
-`typedoc` 0.28.20 (the latest) needs `minimatch` 10, and every 10.x release is affected. An override to 11 breaks
-TypeDoc (`mini.matchOne is not a function`). TypeDoc only builds the API docs, from our own globs, and isn't in the app.
-aislop reports it as a dev-only notice and passes. The other advisories (eslint, typescript-eslint, markdownlint-cli,
-and `glob` through `typescript-json-schema`) were cleared in 004.01.01.
-
-**Act when:** a TypeDoc release accepts `minimatch` 11, or a patched 10.x is published. Then update it and check
-`npm audit` reports 0.
-
 ## A fall's clip follows the camera's feet, not the drawn player's
 
 With `playerScale` or `motionGain` other than 1, a player is drawn somewhere other than where the camera sees them,
@@ -448,7 +437,8 @@ record each frame's encoder time, or record the screen only on request when the 
 GHSA-g3hv-75wg-m249 (denial of service from crafted glob patterns) and GHSA-c859-jr93-m5j4 (`escape()` output). Both
 are fixed only in 11.0.8, and an override to `^11.0.8` breaks the docs build (`mini.matchOne is not a function`: 11
 removed it). Accepted: TypeDoc only builds the API docs, as a dev dependency, from glob patterns in this repo's own
-config, so no outside input reaches it. CI's audit fails only at high severity, so it passes (005.02.04, stage 11).
+config, so no outside input reaches it. CI's audit fails only at high severity, and aislop reports it as a dev-only
+notice, so both pass (005.02.04, stage 11).
 
-**Act when:** `typedoc` releases a version on `minimatch` 11 (`npm view typedoc dependencies`), or monthly. Then upgrade
-it, check `npm audit` is clean and `npm run docs:api` builds.
+**Act when:** `typedoc` releases a version on `minimatch` 11 (`npm view typedoc dependencies`), a patched 10.x is
+published, or monthly. Then upgrade it, check `npm audit` is clean and `npm run docs:api` builds.

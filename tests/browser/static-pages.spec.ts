@@ -1,4 +1,3 @@
-import { installReactCommitCounter } from "./fixtures/reactCommits";
 import { expect, test } from "./fixtures/test";
 
 // The static build only: the dev server renders each request itself, so it has no prerendered page to get wrong
@@ -12,7 +11,6 @@ for (const path of [
   "/game/magic-trifle/play?debug=true",
 ]) {
   test(`serves ${path} as GitHub Pages does, and it hydrates`, async ({ page, consoleLog }) => {
-    await installReactCommitCounter(page);
     await page.goto(path);
 
     const [route, query = ""] = path.split("?");
@@ -30,7 +28,6 @@ test("answers an address with nothing at it with the 404 page, which hydrates", 
   expectConsole,
 }) => {
   expectConsole(/Failed to load resource: .* 404/);
-  await installReactCommitCounter(page);
   const response = await page.goto("/no-such-page");
 
   expect(response?.status()).toBe(404);

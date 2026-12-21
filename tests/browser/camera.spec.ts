@@ -4,7 +4,6 @@ import { clickTitle } from "./fixtures/titleClick";
 import { expectStageOpen } from "./fixtures/hudClose";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
-import { installReactCommitCounter } from "./fixtures/reactCommits";
 import { patchGame } from "./fixtures/patchRepository";
 
 const streamCount = (page: Page) => page.evaluate(() => window.__fakeCamera.streams.length);
@@ -296,7 +295,6 @@ test("names each player's wrapper by number, and doesn't re-render the game whil
   page,
 }) => {
   test.setTimeout(MODEL_TIMEOUT + 30_000);
-  await installReactCommitCounter(page);
   await openCameraGame(page, { photos: peoplePhotoUrls() });
   await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
   await page.evaluate(() => window.__fakeCamera.setImage("photo:two-facing"));

@@ -63,18 +63,20 @@ test.describe("sliding things hero", () => {
     page,
   }) => {
     await openStage(page);
-    const shadow = await shadowOnFloor(page);
-    const shape = shadow.replace("slide-shadow-", "slide-shape-");
-    // The shadow slides on while the pointer travels, so follow it until the hit lands
+    // A shadow slides on while the pointer travels, so follow one until the hit lands; on a slow machine it can pass
+    // the front first, so then follow the next
     const scroll = page.locator(".rings-scroll");
-    let at = await drawn(page, `#${shadow}`);
+    let shadow = "";
+    let at = { x: 0, y: 0, width: 0, height: 0 };
     await expect(async () => {
       if ((await scroll.textContent()) !== "Hit 1 shape") {
+        shadow = await shadowOnFloor(page);
         at = await drawn(page, `#${shadow}`);
         await page.mouse.move(at.x, at.y, { steps: 2 });
       }
       await expect(scroll).toHaveText("Hit 1 shape", { timeout: 300 });
-    }).toPass({ timeout: 10_000 });
+    }).toPass({ timeout: 30_000 });
+    const shape = shadow.replace("slide-shadow-", "slide-shape-");
     const burst = page.locator("[id^=reward-burst-]");
     await expect(burst).toHaveCount(1);
     const start = await burst.evaluate((element: HTMLElement) => ({

@@ -61,8 +61,9 @@ const useOverlay = (
     const player = video.current;
     if (!player) return;
     let request = 0;
+    // Paused, a seek shows its frame: the video frame drawn for it can be just before, and would show the one before
     const each: VideoFrameRequestCallback = (_, { mediaTime }) => {
-      show(mediaTime);
+      if (!player.paused) show(mediaTime);
       request = player.requestVideoFrameCallback(each);
     };
     request = player.requestVideoFrameCallback(each);

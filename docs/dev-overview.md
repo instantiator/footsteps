@@ -86,10 +86,16 @@ the static build, as deployed, instead of the dev server.
 
 Specs import `test` and `expect` from `tests/browser/fixtures/test.ts`, not `@playwright/test` (ESLint enforces it).
 The fixture records everything the browser console prints in every test, and any uncaught page errors, to
-`test-results/browser-console/*.jsonl`. A failed test gets its warnings and errors attached. CI's runner has no GPU, so the
-vision model runs on software WebGL, a few frames a second: tests wait on what should happen (`expect.poll`, `toPass`,
-a number of model frames), never a fixed time. To try a change that way locally, point Playwright's
-`launchOptions.args` at `--disable-gpu --use-angle=swiftshader --disable-features=WebGPU`.
+`test-results/browser-console/*.jsonl`. A failed test gets its warnings and errors attached. A test fails if the page
+prints a warning or error, or throws, unless the test declares the message with `expectConsole(/pattern/)`, as
+`tests/setup.ts` does for unit tests; a declared message that never appears fails it too. The fixture file also exports
+`pauseClock(page)`, which pauses the page's fake clock safely ahead of now, and installs
+`window.__readPixels(canvas)`, which reads a canvas's pixels without Chromium's warning about repeated reads. Its `page.goto` waits until React has hydrated the
+page, as a click or a file chosen before then is lost.
+
+CI's runner has no GPU, so the vision model runs on software WebGL, a few frames a second: tests wait on what should
+happen (`expect.poll`, `toPass`, a number of model frames), never a fixed time. To try a change that way locally, point
+Playwright's `launchOptions.args` at `--disable-gpu --use-angle=swiftshader --disable-features=WebGPU`.
 
 `node scripts/test-summary.ts --playwright test-results/browser-results.json --console test-results/browser-console`
 prints a run's summary: test states (flaky counted on its own), console warning and error totals, timings, and the

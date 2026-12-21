@@ -60,6 +60,12 @@ const watchModelInput = (page: Page) =>
     }) as typeof window.createImageBitmap;
   }, TIME_CODE.height);
 
+/** Opens the replay page with a recording. */
+const openReplay = async (page: Page, zip: string) => {
+  await page.goto("/replay");
+  await page.getByLabel("Recording:").setInputFiles(zip);
+};
+
 /** The item whose key is nearest to the value. */
 const nearest = <T>(items: T[], key: (item: T) => number, value: number): T =>
   items.reduce((a, b) => (Math.abs(key(b) - value) < Math.abs(key(a) - value) ? b : a));
@@ -103,8 +109,7 @@ test("records the camera with each frame's masks and players, timed to the video
   expect(found.some(({ players, states }) => players.some(({ id }) => states[id] === "active"))).toBe(true);
   expect(recording.scenes[0]).toMatchObject({ fromMs: 0, game: expect.any(String), scenes: expect.any(String) });
 
-  // The video frame at each recorded frame's time shows the picture the model was given, almost always to within two
-  // frames
+  // The video frame at each recorded frame's time shows the picture the model was given
   const videoFrames = await playVideoFrames(page, unzipped, TIME_CODE.height);
   const modelInputs = await page.evaluate(() => window.__modelInputs);
   const errors = recording.frames.map(({ videoMs, timestamp }) => {
@@ -116,10 +121,12 @@ test("records the camera with each frame's masks and players, timed to the video
     type: "timing",
     description: `${errors.length} frames, errors ${errors.join(" ")} ms`,
   });
-  // A loaded machine can delay the odd frame, so only the share is checked; the late start event failed it. Software
-  // WebGL puts the odd frame up to 2 frames out (the drift in docs/outstanding-issues.md), so that is the limit.
-  const close = errors.filter((error) => Math.abs(error) <= FRAME_MS * 2);
-  expect(close.length).toBeGreaterThanOrEqual(errors.length * 0.9);
+  // Typically to within a frame: a late start event put them all out. A loaded machine without a GPU puts the odd frame
+  // a few frames out (the drift in docs/outstanding-issues.md), but never a picture taken before it started, which was
+  // seconds out.
+  const sizes = errors.map(Math.abs).sort((a, b) => a - b);
+  expect(sizes[Math.floor(sizes.length / 2)]).toBeLessThanOrEqual(FRAME_MS);
+  expect(sizes.at(-1)).toBeLessThan(250);
 });
 
 test("records the game's screen beside the camera with recordingScreen on, and replays both", async ({ page }) => {
@@ -144,8 +151,7 @@ test("records the game's screen beside the camera with recordingScreen on, and r
   expect(files["screen.webm"].length).toBeGreaterThan(1000);
 
   // The replay page plays it back: both videos, and what the game saw in each frame
-  await page.goto("/replay");
-  await page.getByLabel("Recording:").setInputFiles(zip);
+  await openReplay(page, zip);
   await expect(page.locator("video")).toHaveCount(2);
   // Once it has found its length and gone back to the start, a step goes to the first frame after 0 s
   const camera = page.locator("video").first();
@@ -220,8 +226,7 @@ test("keeps each picture the model was given with recordingModelFrames on, and t
     expect([...files[input].slice(0, 2)]).toEqual([0xff, 0xd8]); // a JPEG
   }
 
-  await page.goto("/replay");
-  await page.getByLabel("Recording:").setInputFiles(zip);
+  await openReplay(page, zip);
   // Past the frames without one
   for (let step = 0; step < 3; step++) await page.getByRole("button", { name: "Next frame" }).click();
   await expect(page.locator("#replay-input")).toBeVisible();
