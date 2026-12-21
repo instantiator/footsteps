@@ -125,13 +125,14 @@ test.describe("sliding things hero", () => {
     await pauseClock(page);
     const before = await timerShown(page);
     expect(before).toBeLessThanOrEqual(60);
-    await page.clock.runFor(5000);
-    // A second at a time, give or take the tick that falls on the boundary
+    await page.clock.runFor(20_000);
+    // A second at a time, give or take a tick on the boundary and one drawn late: the paused clock holds back the
+    // animation frames the timer is drawn on, so a read can be a tick behind
     const after = await timerShown(page);
-    expect(before - after).toBeGreaterThanOrEqual(4);
-    expect(before - after).toBeLessThanOrEqual(6);
+    expect(before - after).toBeGreaterThanOrEqual(18);
+    expect(before - after).toBeLessThanOrEqual(22);
 
-    await page.clock.runFor(60_000);
+    await page.clock.runFor(45_000); // to 5 s past 0, as before
 
     await expect(page.locator("#sliding-final")).toHaveText("0");
     await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);
