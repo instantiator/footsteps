@@ -71,11 +71,18 @@ test.describe("sliding things hero", () => {
   });
 
   test("a shape comes from far away, growing as it slides, and goes once it has passed the front", async ({ page }) => {
+    await page.clock.install();
     await openStage(page);
+    // From here only the test moves time, so a slow machine can't miss the slide
+    await pauseClock(page);
     const id = await page.locator(".slide-shape").first().getAttribute("id");
     const far = await drawn(page, `#${id}`);
-    await expect.poll(async () => (await drawn(page, `#${id}`)).width).toBeGreaterThan(far.width * 2);
-    await expect(page.locator(`#${id}`)).toHaveCount(0, { timeout: 10_000 });
+    await expect(async () => {
+      await page.clock.runFor(250);
+      expect((await drawn(page, `#${id}`)).width).toBeGreaterThan(far.width * 2);
+    }).toPass();
+    await page.clock.runFor(10_000);
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
     await expect(page.locator(".rings-scroll")).toHaveText("Hit 0 shapes");
   });
 
