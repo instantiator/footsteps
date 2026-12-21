@@ -118,6 +118,15 @@ describe("Recorder", () => {
     expect(recordingIn(await unzipped()).frames.map(({ timestamp }) => timestamp)).toEqual([1010]);
   });
 
+  it("keeps no frame taken before it started, which a slow model finishes after", async () => {
+    recorder.start(video, CONTEXT);
+    recorder.addFrame(frameAt(250));
+    recorder.addFrame(frameAt(1000));
+    await recorder.stop();
+
+    expect(recordingIn(await unzipped()).frames.map(({ videoMs }) => videoMs)).toEqual([0]);
+  });
+
   it("holds a stopped recording, and discards it when another starts", async () => {
     recorder.start(video, CONTEXT);
     await recorder.stop();

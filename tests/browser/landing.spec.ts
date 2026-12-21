@@ -168,7 +168,9 @@ test("keeps the reduce flashing setting across a reload", async ({ page }) => {
 
 test("says once that the device may sleep when the browser refuses a wake lock, however often it is asked", async ({
   page,
+  expectConsole,
 }) => {
+  expectConsole(/Could not keep the screen awake/);
   await page.addInitScript(() => {
     const refuse = async () => {
       throw new DOMException("Wake Lock permission request denied", "NotAllowedError");

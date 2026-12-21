@@ -4,7 +4,13 @@ import { expect, test } from "./fixtures/test";
 // The static build only: the dev server renders each request itself, so it has no prerendered page to get wrong
 test.skip(process.env.E2E_STATIC !== "1", "only meaningful against the static build (E2E_STATIC=1)");
 
-for (const path of ["/setup", "/game/magic-trifle/play", "/game/magic-trifle/play?debug=true"]) {
+for (const path of [
+  "/setup",
+  "/replay",
+  "/scene-renderer/calibrate",
+  "/game/magic-trifle/play",
+  "/game/magic-trifle/play?debug=true",
+]) {
   test(`serves ${path} as GitHub Pages does, and it hydrates`, async ({ page, consoleLog }) => {
     await installReactCommitCounter(page);
     await page.goto(path);
@@ -18,7 +24,12 @@ for (const path of ["/setup", "/game/magic-trifle/play", "/game/magic-trifle/pla
   });
 }
 
-test("answers an address with nothing at it with the 404 page, which hydrates", async ({ page, consoleLog }) => {
+test("answers an address with nothing at it with the 404 page, which hydrates", async ({
+  page,
+  consoleLog,
+  expectConsole,
+}) => {
+  expectConsole(/Failed to load resource: .* 404/);
   await installReactCommitCounter(page);
   const response = await page.goto("/no-such-page");
 

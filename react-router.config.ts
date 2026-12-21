@@ -10,7 +10,9 @@ export default {
   prerender: [
     "/",
     "/scene-renderer",
+    "/scene-renderer/calibrate",
     "/setup",
+    "/replay",
     "/dependencies",
     ...Object.keys(localRepository.games).flatMap((id) => [
       `/game/${id}`,

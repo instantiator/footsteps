@@ -23,3 +23,9 @@ test("fails a test whose declared console message never appears", async ({ page,
   expectConsole(/a message nothing prints/);
   await page.setContent("<p>quiet</p>");
 });
+
+test("fails a test whose page prints a warning it didn't declare", async ({ page, consoleLog }) => {
+  test.fail();
+  await page.setContent(`<script>console.warn("undeclared warning")</script>`);
+  await expect.poll(() => consoleLog.length).toBe(1);
+});

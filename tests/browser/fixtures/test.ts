@@ -86,15 +86,22 @@ export const test = base.extend<{
     },
     { auto: true },
   ],
-  // Declares the console messages a test provokes on purpose; teardown fails the test if one never appeared
+  /*
+   * Declares the console messages a test provokes on purpose. Teardown fails the test if one never appeared, or if it
+   * printed a warning or error it didn't declare, as `tests/setup.ts` does for unit tests.
+   */
   expectConsole: [
     async ({ consoleLog }, use) => {
       const declared: RegExp[] = [];
       await use((...patterns) => declared.push(...patterns));
       const missing = declared.filter((pattern) => !consoleLog.some(({ text }) => pattern.test(text)));
       expect(missing, "console messages the test declared, which never appeared").toEqual([]);
+      const unexpected = consoleLog
+        .filter((entry) => isProblem(entry) && !declared.some((pattern) => pattern.test(entry.text)))
+        .map(({ type, text }) => `console.${type}: ${text}`);
+      if (unexpected.length > 0) throw new Error(`Unexpected console output:\n${unexpected.join("\n")}`);
     },
-    { scope: "test" },
+    { auto: true },
   ],
   consoleLog: [
     async ({ context }, use, testInfo) => {

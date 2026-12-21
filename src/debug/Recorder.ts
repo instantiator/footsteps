@@ -295,10 +295,13 @@ export class Recorder {
     if (take && !take.blob) take.inputs.set(timestamp, picture);
   }
 
-  /** Adds a processed frame while recording, with the model's picture if it was kept; ignored otherwise. */
+  /**
+   * Adds a processed frame while recording, with the model's picture if it was kept; ignored otherwise, and for a
+   * frame taken before the video began, which a slow model finishes after it has.
+   */
   addFrame({ timestamp, inferenceMs, detected, players, states }: FrameToRecord) {
     const take = this.take;
-    if (!take || take.blob) return;
+    if (!take || take.blob || timestamp < take.startedAt) return;
     const index = take.frames.length;
     const people = detected.people.map(({ id, keyPoints, scale, mask, strays }) => {
       const masks = { mask: maskPath(index, id), strays: strays && maskPath(index, id, "-strays") };
