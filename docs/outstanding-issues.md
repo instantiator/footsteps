@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -442,3 +442,48 @@ notice, so both pass (005.02.04, stage 11).
 
 **Act when:** `typedoc` releases a version on `minimatch` 11 (`npm view typedoc dependencies`), a patched 10.x is
 published, or monthly. Then upgrade it, check `npm audit` is clean and `npm run docs:api` builds.
+
+## Browser tests can't replay a random failure
+
+The games' random choices (a shape's rail and position, a spin-away's direction, static, weather) all come from
+`Math.random`, so each browser-test run plays differently. That variety found real test flaws in 005.02.04 (a ring
+leaving by a side, two shapes hit at once), but a failure that depends on one roll can't be repeated to debug it. The
+fixture could replace `Math.random` with a generator seeded fresh for each test, show the seed in the test's results,
+and take `TEST_SEED` to replay one: the variety stays, and every failure becomes repeatable.
+
+**Act when:** a browser test fails in a way that looks random and can't be reproduced within a few repeats
+(`--repeat-each`). Then add the seeded `Math.random` to `tests/browser/fixtures/test.ts` and note it in
+`docs/dev-overview.md`.
+
+## A replay's video blob wasn't found once on CI
+
+In one CI run (50826534522, attempt 1), the replay test's camera video failed to load from its first request, twice,
+with `net::ERR_FILE_NOT_FOUND` on its blob URL, so it never found its length. Nothing in the app revoked the URL, and
+the test passed in every other CI run and in a 3-times local soak. A possible cause is Chromium storing a large blob
+on disk when memory is short, on the runner. Not confirmed.
+
+**Act when:** it fails that way again. Then check the runner's free memory and disk in that job, and try keeping the
+video in memory (eg. a `MediaSource`, or a smaller recording in the test).
+
+## The sliding timer test checks a count of ticks
+
+`sliding.spec.ts`'s timer test checks that 18–22 seconds pass in 20 s of fake time. That band is there because a tick on
+the boundary, or one drawn late while the clock is paused, puts the count one out either way; at 4–6 in 5 s it flaked on
+CI. A test that never counts ticks would need no band: with the clock paused, check the timer shows 60 or less; then step
+10 s at a time to 50 s, each time checking the timer is above 0, below 60 and below its last reading, with shapes still
+sliding; then run on to 65 s and check the timer and shapes have gone and the final score shows "0".
+
+**Act when:** the timer test flakes again, or the sliding stage's timer changes. Then rewrite it that way.
+
+## The quality gate runs every check after one has failed
+
+`dev-qual/scripts/check.sh` runs every check and reports them all at the end, so a format or markdown error is only
+reported after the unit tests, and with `--comprehensive`, after the whole browser suite (about 10 minutes). Its order
+today is format, lint, typecheck, baseline, build, unit tests, then shellcheck, actionlint, markdownlint and aislop, then
+every suite and the audit: the static checks after the unit tests should come before them. A fail-fast mode would stop
+at the first failing check, with the order cheapest first: static checks (format, lint, types, shellcheck, actionlint,
+markdownlint, aislop), then the build, unit tests, and the slower suites.
+
+**Act when:** a run of the gate, the pre-push hook or `--comprehensive` spends minutes on tests after an earlier check
+has already failed. Then add the mode and reorder the checks in dev-qual (the submodule, so upstream), and use it in
+the pre-push hook and in CI's gate.
