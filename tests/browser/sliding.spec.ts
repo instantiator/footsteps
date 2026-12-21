@@ -8,6 +8,26 @@ const drawn = (page: Page, selector: string) =>
     return { x: x + width / 2, y: y + height / 2, width, height };
   });
 
+/**
+ * The timer's number once it has stopped changing: React draws a tick on a task of its own, which the fake clock
+ * doesn't run, so it can show the tick before for a moment after the clock moves.
+ */
+const timerShown = async (page: Page): Promise<number> => {
+  let last: string | null = null;
+  await expect
+    .poll(
+      async () => {
+        const now = await page.locator(".sliding-timer").textContent();
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
+  return Number(last);
+};
+
 /** Opens the stage, skipping its start, with the mouse's feet parked in the bottom right corner, off every rail. */
 const openStage = async (page: Page) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -96,11 +116,11 @@ test.describe("sliding things hero", () => {
     await openStage(page);
     // From here only the test moves time
     await pauseClock(page);
-    const before = Number(await page.locator(".sliding-timer").textContent());
+    const before = await timerShown(page);
     expect(before).toBeLessThanOrEqual(60);
     await page.clock.runFor(5000);
     // A second at a time, give or take the tick that falls on the boundary
-    const after = Number(await page.locator(".sliding-timer").textContent());
+    const after = await timerShown(page);
     expect(before - after).toBeGreaterThanOrEqual(4);
     expect(before - after).toBeLessThanOrEqual(6);
 

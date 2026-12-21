@@ -30,13 +30,9 @@ declare global {
 
 /**
  * Pauses a page's installed fake clock, so from here only the test moves time. It pauses a second ahead: the clock
- * runs on while the page is asked its time, and pausing in the past is an error (it took over 10 ms on CI). Then it runs
- * a few frames, so what the jump ahead changed is drawn before the test reads it (a timer once read a second stale).
+ * runs on while the page is asked its time, and pausing in the past is an error (it took over 10 ms on CI).
  */
-export const pauseClock = async (page: Page) => {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-  await page.clock.runFor(100);
-};
+export const pauseClock = async (page: Page) => page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
 
 const isProblem = (entry: ConsoleEntry) => ["warning", "error", "pageerror"].includes(entry.type);
 
