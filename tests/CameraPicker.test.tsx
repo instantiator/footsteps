@@ -49,7 +49,7 @@ beforeEach(() => {
   camera = stubGetUserMedia();
   camera.enumerateDevices.mockResolvedValue([LAPTOP, REAR]);
   opensDevices(() => "laptop");
-  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -168,10 +168,12 @@ describe("CameraPicker", () => {
   });
 
   it("says when the camera can't start", async () => {
-    camera.getUserMedia.mockRejectedValue(new DOMException("busy", "NotReadableError"));
+    const busy = new DOMException("busy", "NotReadableError");
+    camera.getUserMedia.mockRejectedValue(busy);
     render(<CameraPicker />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("could not start");
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith("The camera could not start:", busy);
   });
 
   it("turns the camera off when it goes away", async () => {
@@ -312,19 +314,21 @@ describe("the floor buttons and warnings", () => {
 });
 
 describe("the preview's buttons", () => {
-  it("are Reset, Clear and Calibrate, in that order, under the preview", () => {
+  it("are Reset, Clear and Calibrate, in that order, under the preview", async () => {
     render(
       <MemoryRouter>
         <CameraPicker calibrateTo="/calibrate" />
       </MemoryRouter>,
     );
+    await screen.findByRole("option", { name: "Rear camera" }); // the camera has opened
     const buttons = document.querySelectorAll(".game-camera-floor-actions > *");
     expect([...buttons].map((button) => button.textContent)).toEqual(["Reset", "Clear", "Calibrate"]);
     expect(screen.queryByRole("button", { name: "Clear calibrations" })).toBeNull();
   });
 
-  it("start with the picture unmirrored, for a camera behind the player", () => {
+  it("start with the picture unmirrored, for a camera behind the player", async () => {
     render(<CameraPicker />);
+    await screen.findByRole("option", { name: "Rear camera" }); // the camera has opened
     expect(screen.getByRole("checkbox", { name: /Mirror picture/ })).not.toBeChecked();
   });
 });

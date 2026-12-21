@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import {
   cropPlacement,
@@ -235,8 +236,7 @@ test("draws the height of each player's ground point as a line when debugging", 
 
   const hasDepthLine = () =>
     canvas.locator("canvas").evaluate((element) => {
-      const { width, height } = element as HTMLCanvasElement;
-      const { data } = (element as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, width, height);
+      const data = window.__readPixels(element as HTMLCanvasElement);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] === 0 && data[i + 1] === 255 && data[i + 2] === 0 && data[i + 3] === 255) return true;
       }
@@ -418,6 +418,7 @@ test("lays Nanny's Magic Trifle's river on the floor, in the overview and in a s
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFakeCamera(page); // the game plays by camera; CI's runner has none
   await page.goto("/game/magic-trifle/play");
   await clickTitle(page);
   await expect(page.locator("#stages-link-stage-1")).toBeVisible();
@@ -468,6 +469,7 @@ for (const screen of [
     await page.setViewportSize(screen);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const allCovered = Array<boolean>(9).fill(true);
+    await installFakeCamera(page); // the game plays by camera; CI's runner has none
     await page.goto("/game/magic-trifle/play");
     await expect.poll(() => screenCovered(page)).toEqual(allCovered);
     await clickTitle(page);

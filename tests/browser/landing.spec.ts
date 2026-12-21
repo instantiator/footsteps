@@ -1,13 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { DEFAULT_CORNERS } from "../../src/components/camera/FloorGeometry";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera } from "./fixtures/fakeCamera";
 import { peoplePhotoUrls } from "./fixtures/people/people";
 
-test.beforeEach(async ({ context }) => {
-  // The committed game needs the camera on one of its scenes, so grant it before the landing check.
+test.beforeEach(async ({ context, page }) => {
+  // The committed game needs the camera on one of its scenes, so grant it before the landing check, and give it one,
+  // as CI's runner has none. A test that needs people in shot installs its own over this one.
   await context.grantPermissions(["camera"]);
+  await installFakeCamera(page);
 });
 
 test("starts the game from the landing page at /play", async ({ page }) => {
@@ -40,7 +42,6 @@ test("plays with the camera chosen on the landing page, and opens no camera with
   page,
   context,
 }) => {
-  await installFakeCamera(page);
   await seedCalibration(page, DEFAULT_CORNERS, "fake-rear"); // the camera chosen below
   await page.goto("/game/magic-trifle");
 
@@ -133,7 +134,11 @@ test("keeps the home page's chosen tab in the hash, with the tabs styled", async
   await expect(page.getByRole("tab", { name: "Attributions" })).toHaveAttribute("aria-selected", "true");
 });
 
-test("shows a friendly page, with its details folded away, for an address with nothing at it", async ({ page }) => {
+test("shows a friendly page, with its details folded away, for an address with nothing at it", async ({
+  page,
+  expectConsole,
+}) => {
+  expectConsole(/Failed to load resource: .* 404/);
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading")).toHaveText("There's nothing at this address.");
   await expect(page.getByRole("link", { name: "Back to the games" })).toBeVisible();
@@ -159,4 +164,29 @@ test("keeps the reduce flashing setting across a reload", async ({ page }) => {
   await page.getByRole("button", { name: "New game" }).click();
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("checkbox", { name: "Reduce flashing" })).toBeChecked();
+});
+
+test("says once that the device may sleep when the browser refuses a wake lock, however often it is asked", async ({
+  page,
+  expectConsole,
+}) => {
+  expectConsole(/Could not keep the screen awake/);
+  await page.addInitScript(() => {
+    const refuse = async () => {
+      throw new DOMException("Wake Lock permission request denied", "NotAllowedError");
+    };
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: refuse } });
+  });
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().includes("keep the screen awake")) warnings.push(message.text());
+  });
+
+  await page.goto("/game/party-games/play?noCamera=true&skipResets=true");
+  await expect(page.getByText("This device may go to sleep during play")).toBeVisible();
+  await page.locator("#stage-link-sliding-things").click(); // a new screen, which asks again
+  await expect(page.locator(".rings-scroll")).toBeVisible();
+
+  await expect(page.getByText("This device may go to sleep during play")).toBeVisible();
+  expect(warnings).toHaveLength(1);
 });

@@ -1,9 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { expectStageOpen } from "./fixtures/hudClose";
 import { MODEL_TIMEOUT, openCameraGame } from "./fixtures/cameraGame";
 import { peoplePhotoUrls } from "./fixtures/people/people";
-import { installReactCommitCounter } from "./fixtures/reactCommits";
 import { patchGame } from "./fixtures/patchRepository";
 
 const streamCount = (page: Page) => page.evaluate(() => window.__fakeCamera.streams.length);
@@ -194,7 +194,8 @@ test("switching the fake camera image changes the preview, proving the harness",
   await expect.poll(samplePreview, { timeout: MODEL_TIMEOUT }).not.toBe(before);
 });
 
-test("plays on by clicks when the camera is busy", async ({ page }) => {
+test("plays on by clicks when the camera is busy", async ({ page, expectConsole }) => {
+  expectConsole(/^The camera could not start: NotReadableError: Could not start video source/);
   await openCameraGame(page);
   // Another app holding the camera: the permission is granted, but the device won't start
   await page.addInitScript(() => {
@@ -217,7 +218,7 @@ test("plays on by clicks when the camera is busy", async ({ page }) => {
 const partlyClearPixels = (page: Page) =>
   page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
-    const pixels = canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+    const pixels = canvas ? window.__readPixels(canvas) : [];
     let count = 0;
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0 && pixels[i] < 255) count++;
     return count;
@@ -240,6 +241,16 @@ for (const featherPx of [3, 0]) {
   });
 }
 
+/** How many of the first player's silhouette pixels are drawn: none once the model has lost them. */
+const silhouettePixels = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
+    const pixels = canvas ? window.__readPixels(canvas) : [];
+    let count = 0;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) count++;
+    return count;
+  });
+
 /**
  * Shows an empty room for a moment, as if the model lost the player, and gives the fewest silhouette pixels seen on
  * any animation frame meanwhile.
@@ -252,7 +263,7 @@ const fewestPixelsWhileLost = (page: Page, lostMs: number) =>
       await new Promise(requestAnimationFrame);
       // A player the model has really lost has no canvas
       const canvas = document.querySelector<HTMLCanvasElement>("#character-canvas-container .player canvas");
-      const pixels = canvas?.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+      const pixels = canvas ? window.__readPixels(canvas) : [];
       let count = 0;
       for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) count++;
       fewest = Math.min(fewest, count);
@@ -271,10 +282,12 @@ for (const holding of [true, false]) {
     await page.evaluate(() => window.__fakeCamera.setImage("photo:jumping-side-on"));
     await expect.poll(() => partlyClearPixels(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(0); // found and drawn
 
-    const fewest = await fewestPixelsWhileLost(page, 250);
-
-    if (holding) expect(fewest).toBeGreaterThan(0);
-    else expect(fewest).toBe(0);
+    if (holding) expect(await fewestPixelsWhileLost(page, 250)).toBeGreaterThan(0);
+    else {
+      // Gone as soon as the model sees the empty room, however long its frames take
+      await page.evaluate(() => window.__fakeCamera.setImage("room"));
+      await expect.poll(() => silhouettePixels(page), { timeout: 10_000 }).toBe(0);
+    }
   });
 }
 
@@ -282,18 +295,24 @@ test("names each player's wrapper by number, and doesn't re-render the game whil
   page,
 }) => {
   test.setTimeout(MODEL_TIMEOUT + 30_000);
-  await installReactCommitCounter(page);
   await openCameraGame(page, { photos: peoplePhotoUrls() });
   await expect.poll(() => drawCount(page), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(2);
   await page.evaluate(() => window.__fakeCamera.setImage("photo:two-facing"));
 
   await expect(page.locator(".player-1")).toHaveCount(1, { timeout: MODEL_TIMEOUT });
   await expect(page.locator(".player-2")).toHaveCount(1);
-  await page.waitForTimeout(1000); // settle
+  // Once settled (sooner or later, on a slower machine), 2 s pass with only the frame rate readout's commits, if any
   const commits = () => page.evaluate(() => window.__reactCommits);
-  const before = await commits();
-  await page.waitForTimeout(2000);
-  expect((await commits()) - before).toBeLessThan(5); // only the frame rate readout, if anything
+  await expect
+    .poll(
+      async () => {
+        const before = await commits();
+        await page.waitForTimeout(2000);
+        return (await commits()) - before;
+      },
+      { timeout: 30_000 },
+    )
+    .toBeLessThan(5);
 });
 
 test("lays each player's canvas exactly over the others", async ({ page }) => {
@@ -333,6 +352,7 @@ test("switches camera from the HUD by saving the choice and reloading the game w
   const reloaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Select" }).click();
   await reloaded;
-  await expect(page).toHaveURL(/\/play$/);
+  // A full reload asks the server, which (like GitHub Pages) may add the page's trailing slash
+  await expect(page).toHaveURL(/\/play\/?$/);
   await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
 });

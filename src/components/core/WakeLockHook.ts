@@ -2,6 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { isDefined } from "../../util/ObjectUtils";
 
 /**
+ * Wake locks that refused permission. Each game screen mounts the hook again, so it isn't asked (or warned about)
+ * again until the page next becomes visible, when the user may have changed their mind.
+ */
+const refused = new WeakSet<WakeLock>();
+
+/**
+ * Warns that a wake lock failed, and remembers a refusal. Requests already on their way when the first refusal came
+ * back are refused too, and needn't say so again.
+ */
+const reportFailure = (wakeLock: WakeLock, error: unknown) => {
+  const refusal = error instanceof DOMException && error.name === "NotAllowedError";
+  if (!refusal || !refused.has(wakeLock)) console.warn("Could not keep the screen awake:", error);
+  if (refusal) refused.add(wakeLock);
+};
+
+/**
  * Keeps the screen awake while `active` is true, when the page is visible and the browser supports
  * the Screen Wake Lock API. The lock is released when the page is hidden or the hook is unmounted,
  * and requested again if the browser releases it while the page is still visible.
@@ -26,7 +42,7 @@ export const useWakeLock = (active: boolean): boolean => {
     const request = async () => {
       if (cancelled || requesting || document.visibilityState !== "visible") return;
       const wakeLock = navigator.wakeLock;
-      if (!isDefined(wakeLock)) {
+      if (!isDefined(wakeLock) || refused.has(wakeLock)) {
         setMayLapse(true);
         return;
       }
@@ -48,7 +64,7 @@ export const useWakeLock = (active: boolean): boolean => {
           void request();
         });
       } catch (error) {
-        console.warn("Could not keep the screen awake:", error);
+        reportFailure(wakeLock, error);
         setMayLapse(true);
       } finally {
         requesting = false;
@@ -57,6 +73,7 @@ export const useWakeLock = (active: boolean): boolean => {
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {
+        if (isDefined(navigator.wakeLock)) refused.delete(navigator.wakeLock);
         if (!isDefined(sentinelRef.current)) void request();
       } else {
         release();

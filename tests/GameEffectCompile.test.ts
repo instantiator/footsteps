@@ -386,6 +386,22 @@ describe("the camera when the game loads", () => {
       warn.mockRestore();
     });
 
+    it("warns an author once for a game compiled twice, as React does in development", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const data = gameWith([], ON_CAMERA);
+      data.stages[0].challenges[0].scenes[0].component = {
+        type: "scroll",
+        data: {},
+        contents: [{ text: "Riddle", showInput: true }],
+      };
+
+      compileGameRules(data);
+      compileGameRules(data);
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    });
+
     it("allows challenges side by side only when each is 2D, and a challenge alone in any mode", () => {
       const pair = (
         mine: GameSceneMode | undefined,

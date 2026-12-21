@@ -4,9 +4,21 @@ import * as tf from "@tensorflow/tfjs";
 import "@tensorflow/tfjs-backend-webgpu";
 import type { AppConfig } from "../../config/AppConfig";
 
+/**
+ * Whether the browser has a GPU adapter for WebGPU. Without one, tfjs's WebGPU backend fails to start, with two
+ * warnings of its own and time lost, so it isn't asked (eg. Linux Chromium, or a machine without a GPU).
+ */
+const hasWebGpuAdapter = async (): Promise<boolean> => {
+  try {
+    return !!(await navigator.gpu?.requestAdapter());
+  } catch {
+    return false;
+  }
+};
+
 /** Switches to one backend, falling back from WebGPU to WebGL. */
 const switchTo = async (backend: AppConfig["visionBackend"]): Promise<string> => {
-  if (backend === "webgpu") {
+  if (backend === "webgpu" && (await hasWebGpuAdapter())) {
     try {
       if (await tf.setBackend("webgpu")) return "webgpu";
     } catch (error) {

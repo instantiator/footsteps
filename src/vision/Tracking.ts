@@ -10,7 +10,11 @@ const DERIVATIVE_CUTOFF_HZ = 1;
 /** The furthest a person's centre may move between frames, as a fraction of the frame width, and still match. */
 export const MAX_MATCH_DISTANCE = 0.25;
 
-/** How long a person may go unseen, in milliseconds, before a returning one counts as someone new. */
+/**
+ * How long a person may go unseen, in milliseconds, before a returning one counts as someone new. It counts only once
+ * they are missed from a frame: on a machine whose model takes longer than this over a frame, the person still there
+ * is still matched.
+ */
 const TRACK_TIMEOUT_MS = 500;
 
 /**
@@ -179,6 +183,8 @@ export const keepSides = (now: KeyPoints, before: KeyPoints): KeyPoints => {
 export class PersonTracker {
   private tracks: Track[] = [];
   private nextId = 0;
+  /** The time of the frame before, whose people are kept to match however long the model took since. */
+  private previous = -Infinity;
   private readonly hold: HoldTimes;
   private readonly fillGaps: boolean;
 
@@ -198,7 +204,10 @@ export class PersonTracker {
   update(detected: VisionFrame, noFill: ReadonlySet<number> = new Set()): VisionFrame {
     const { width, timestamp } = detected;
     const timeout = Math.max(TRACK_TIMEOUT_MS, this.hold.holdMs + this.hold.fadeMs);
-    this.tracks = this.tracks.filter((track) => timestamp - track.lastSeen <= timeout);
+    this.tracks = this.tracks.filter(
+      (track) => timestamp - track.lastSeen <= timeout || track.lastSeen === this.previous,
+    );
+    this.previous = timestamp;
     // A person with no pixels (BodyPix reports some) can't be followed, and would become a new player each frame
     const found = detected.people.map((person) => ({ person, centre: centreOf(person, width) }));
     const frame = { ...detected, people: found.flatMap(({ person, centre }) => (centre ? [person] : [])) };

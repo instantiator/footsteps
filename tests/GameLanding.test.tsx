@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cameraKeyOf, isCalibrated, saveCalibration } from "../src/components/camera/FloorCalibration";
@@ -40,7 +40,10 @@ const getUserMedia = (error?: Error) => {
   return stub;
 };
 
-afterEach(() => {
+afterEach(async () => {
+  // A test can end while the camera picker is still opening the camera or listing them; let that finish inside act,
+  // before the page is unmounted, rather than update it unwrapped
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
   localStorage.clear();
   restores.forEach((restore) => restore());
   restores.length = 0;
@@ -286,7 +289,7 @@ describe("GameLanding", () => {
   });
 
   it("keeps New game disabled when the grant is refused", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     permissionQuery("denied");
     getUserMedia(new Error("NotAllowedError"));
     renderLanding(playedByCamera);

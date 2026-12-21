@@ -1,5 +1,5 @@
 import { localGame } from "../helpers/LocalGames";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 
 /** The demo game, whose stages each draw their own scene with nothing of the overview behind them. */
 const GAME_ID = "rules-demo";

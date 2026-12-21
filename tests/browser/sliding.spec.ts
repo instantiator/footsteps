@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test, pauseClock } from "./fixtures/test";
 
 /** An element's drawn centre and size, in page pixels. */
 const drawn = (page: Page, selector: string) =>
@@ -6,6 +7,26 @@ const drawn = (page: Page, selector: string) =>
     const { x, y, width, height } = element.getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2, width, height };
   });
+
+/**
+ * The timer's number once it has stopped changing: React draws a tick on a task of its own, which the fake clock
+ * doesn't run, so it can show the tick before for a moment after the clock moves.
+ */
+const timerShown = async (page: Page): Promise<number> => {
+  let last: string | null = null;
+  await expect
+    .poll(
+      async () => {
+        const now = await page.locator(".sliding-timer").textContent();
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
+  return Number(last);
+};
 
 /** Opens the stage, skipping its start, with the mouse's feet parked in the bottom right corner, off every rail. */
 const openStage = async (page: Page) => {
@@ -50,11 +71,18 @@ test.describe("sliding things hero", () => {
   });
 
   test("a shape comes from far away, growing as it slides, and goes once it has passed the front", async ({ page }) => {
+    await page.clock.install();
     await openStage(page);
+    // From here only the test moves time, so a slow machine can't miss the slide
+    await pauseClock(page);
     const id = await page.locator(".slide-shape").first().getAttribute("id");
     const far = await drawn(page, `#${id}`);
-    await expect.poll(async () => (await drawn(page, `#${id}`)).width).toBeGreaterThan(far.width * 2);
-    await expect(page.locator(`#${id}`)).toHaveCount(0, { timeout: 10_000 });
+    await expect(async () => {
+      await page.clock.runFor(250);
+      expect((await drawn(page, `#${id}`)).width).toBeGreaterThan(far.width * 2);
+    }).toPass();
+    await page.clock.runFor(10_000);
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
     await expect(page.locator(".rings-scroll")).toHaveText("Hit 0 shapes");
   });
 
@@ -62,19 +90,29 @@ test.describe("sliding things hero", () => {
     page,
   }) => {
     await openStage(page);
-    const shadow = await shadowOnFloor(page);
+    // A shadow slides on while the pointer travels, so follow one until a hit lands; on a slow machine it can pass
+    // the front first, so then follow the next. Two can land together, so any score counts.
+    const scroll = page.locator(".rings-scroll");
+    let shadow = "";
+    let at = { x: 0, y: 0, width: 0, height: 0 };
+    await expect(async () => {
+      if ((await scroll.textContent()) === "Hit 0 shapes") {
+        shadow = await shadowOnFloor(page);
+        at = await drawn(page, `#${shadow}`);
+        expect(at.width).toBeGreaterThan(0); // not one only just drawn
+        await page.mouse.move(at.x, at.y, { steps: 2 });
+      }
+      await expect(scroll).not.toHaveText("Hit 0 shapes", { timeout: 300 });
+    }).toPass({ timeout: 30_000 });
+    await page.mouse.move(1275, 715); // off the rails, so no more land
     const shape = shadow.replace("slide-shadow-", "slide-shape-");
-    const box = (await page.locator(`#${shadow}`).boundingBox())!;
-    const at = await drawn(page, `#${shadow}`);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
-
-    await expect(page.locator(".rings-scroll")).toHaveText("Hit 1 shape");
-    const burst = page.locator("[id^=reward-burst-]");
-    await expect(burst).toHaveCount(1);
-    const start = await burst.evaluate((element: HTMLElement) => ({
-      x: parseFloat(element.style.left),
-      y: parseFloat(element.style.top),
-    }));
+    const start = await page
+      .locator("[id^=reward-burst-]")
+      .first()
+      .evaluate((element: HTMLElement) => ({
+        x: parseFloat(element.style.left),
+        y: parseFloat(element.style.top),
+      }));
     // From the shadow, where the foot touched, which slid on a little before the hit
     expect(Math.hypot(start.x - at.x, start.y - at.y)).toBeLessThan(at.width * 2);
     await expect(page.locator(`#${shape}`)).toHaveCount(0);
@@ -84,16 +122,17 @@ test.describe("sliding things hero", () => {
     await page.clock.install();
     await openStage(page);
     // From here only the test moves time
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
-    const before = Number(await page.locator(".sliding-timer").textContent());
+    await pauseClock(page);
+    const before = await timerShown(page);
     expect(before).toBeLessThanOrEqual(60);
-    await page.clock.runFor(5000);
-    // A second at a time, give or take the tick that falls on the boundary
-    const after = Number(await page.locator(".sliding-timer").textContent());
-    expect(before - after).toBeGreaterThanOrEqual(4);
-    expect(before - after).toBeLessThanOrEqual(6);
+    await page.clock.runFor(20_000);
+    // A second at a time, give or take a tick on the boundary and one drawn late: the paused clock holds back the
+    // animation frames the timer is drawn on, so a read can be a tick behind
+    const after = await timerShown(page);
+    expect(before - after).toBeGreaterThanOrEqual(18);
+    expect(before - after).toBeLessThanOrEqual(22);
 
-    await page.clock.runFor(60_000);
+    await page.clock.runFor(45_000); // to 5 s past 0, as before
 
     await expect(page.locator("#sliding-final")).toHaveText("0");
     await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);

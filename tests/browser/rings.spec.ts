@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test, pauseClock } from "./fixtures/test";
 import { standOnStart } from "./fixtures/resetStart";
 
 /** An element's drawn centre and size, in page pixels. */
@@ -49,10 +50,33 @@ test("a collected ring turns about where it's drawn and spins away off the scene
   expect(Math.abs(pivot.x - ring.x)).toBeLessThan(ring.width);
   expect(Math.abs(pivot.y - ring.y)).toBeLessThan(ring.height);
 
+  // Watched in the page, as a loaded machine is slow to look: whether partycles drew stars in a layer of its own, and
+  // how long after the ring goes the next comes
+  const watch = await page.evaluateHandle(() => {
+    let stars = false;
+    return {
+      stars: () => stars,
+      ms: new Promise<number>((resolve) => {
+        let goneAt = 0;
+        const observer = new MutationObserver(() => {
+          stars ||= [...document.body.children].some(
+            (layer) => layer.childElementCount > 0 && (layer as HTMLElement).style.zIndex === "9999",
+          );
+          const rings = document.querySelectorAll(".ring").length;
+          if (rings === 0 && !goneAt) goneAt = performance.now();
+          if (rings > 0 && goneAt) {
+            observer.disconnect();
+            resolve(performance.now() - goneAt);
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ["style"] });
+      }),
+    };
+  });
   const near = (await page.locator(".ring-near").boundingBox())!;
   await page.mouse.move(near.x + near.width / 2, near.y + near.height / 2, { steps: 6 });
   await expect(page.locator(".rings-scroll")).toHaveText("Collected 1 ring");
-  // Stars burst from the mouse, which is the player here, and partycles draws them in a layer of its own
+  // Stars burst from the mouse, which is the player here
   const burst = page.locator("[id^=reward-burst-]");
   await expect(burst).toHaveCount(1);
   const start = await burst.evaluate((element: HTMLElement) => ({
@@ -61,28 +85,21 @@ test("a collected ring turns about where it's drawn and spins away off the scene
   }));
   const mouse = await drawn(page, ".mouse-feet-avatar");
   expect(Math.hypot(start.x - mouse.x, start.y - mouse.y)).toBeLessThan(ring.width);
+  // It leaves the scene by whichever edge its random direction reaches first
   await expect
     .poll(() =>
-      page.evaluate(
-        () =>
-          [...document.body.children].filter(
-            (layer) => layer.childElementCount > 0 && (layer as HTMLElement).style.zIndex === "9999",
-          ).length,
-      ),
+      page.locator(".ring-gone").evaluate((element) => {
+        const scene = element.closest(".sceneBox")!.getBoundingClientRect();
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const [cx, cy] = [x + width / 2, y + height / 2];
+        return cx < scene.left || cx > scene.right || cy < scene.top || cy > scene.bottom;
+      }),
     )
-    .toBe(1);
-  // The next ring waits a moment before it fades in
-  await expect(page.locator(".ring")).toHaveCount(0);
-  const sceneTop = await page
-    .locator(".ring-gone")
-    .evaluate((element) => element.closest(".sceneBox")!.getBoundingClientRect().top);
-  await expect
-    .poll(async () => {
-      const gone = await drawn(page, ".ring-gone");
-      return gone.y + gone.height / 2;
-    })
-    .toBeLessThan(sceneTop);
+    .toBe(true);
+  // The next ring waits a moment (800 ms) before it fades in
   await expect(page.locator(".ring")).toHaveCount(1);
+  expect(await watch.evaluate(({ ms }) => ms)).toBeGreaterThan(700);
+  expect(await watch.evaluate(({ stars }) => stars())).toBe(true);
 });
 
 test.describe("ring collection", () => {
@@ -105,7 +122,7 @@ test.describe("ring collection", () => {
     await page.clock.runFor(4000);
     await expect(page.locator("#ring-0")).toBeVisible();
     // From here only the test moves time
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
+    await pauseClock(page);
   };
 
   test("collects a ring by standing near it; the score rises and a new ring appears elsewhere", async ({ page }) => {

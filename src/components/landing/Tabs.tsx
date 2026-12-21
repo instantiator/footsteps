@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { useHydrated } from "../../util/Hydrated";
 import "./Tabs.css";
 
 /** One tab: its id, the label on it, and what it shows. */
@@ -45,7 +46,9 @@ export default function Tabs({ tabs, className, useHash = true, keepMounted = fa
   const [chosen, setChosen] = useState(0);
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const hashIndex = tabs.findIndex((tab) => `#${tab.id}` === hash);
+  // A prerendered page has no hash, so the hash's tab is chosen only once the page has hydrated
+  const hydrated = useHydrated();
+  const hashIndex = hydrated ? tabs.findIndex((tab) => `#${tab.id}` === hash) : -1;
   const index = useHash ? Math.max(0, hashIndex) : chosen;
   const choose = (next: number) =>
     useHash ? navigate({ hash: tabs[next].id }, { replace: true, preventScrollReset: true }) : setChosen(next);

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { clickTitle } from "./fixtures/titleClick";
 import { expectStageOpen } from "./fixtures/hudClose";
 import { openCameraGame } from "./fixtures/cameraGame";
@@ -39,13 +39,12 @@ test("eases the game viewport into the camera's shape, then fades the overview i
   // The viewport takes the container's shape first, then eases towards the camera's over two seconds
   await expect(viewport).toHaveClass(/gameViewportReshaping/);
   await expect(cameraLayer).toHaveCSS("visibility", "hidden");
-  await page.waitForTimeout(800);
-  const midwayRatio = await ratioOf();
   const cameraRatio = await videoRatioOf();
   expect(cameraRatio).toBeGreaterThan(0);
   expect(Math.abs(containerRatio - cameraRatio)).toBeGreaterThan(0.1);
-  expect(midwayRatio).toBeLessThan(containerRatio - 0.02);
-  expect(midwayRatio).toBeGreaterThan(cameraRatio + 0.02);
+  // Sampled through the ease until a shape between the two is seen, however the machine's frames fall
+  const midway = (ratio: number) => ratio < containerRatio - 0.02 && ratio > cameraRatio + 0.02;
+  await expect.poll(async () => midway(await ratioOf()), { intervals: [50] }).toBe(true);
 
   // The overview arrives when the reshape ends, then fades in over the final second
   await expect(firstStage).toBeVisible();

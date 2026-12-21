@@ -621,6 +621,8 @@ Both component types carry `data`, a free-form object that templates see as `dat
 
 String values in all four styles may use Handlebars over the [template data](#template-data), for example `"backgroundImage": "url('{{resources.bg}}')"`. Numbers pass through as they are. Any other kind of value is an error that names the style key.
 
+Don't mix a CSS shorthand with its own longhands in one style, such as `background` with `backgroundImage`. When the style changes, React can drop the longhands while the shorthand stays, so an image can vanish or a size reset. Either use only the longhand you meant (`"backgroundColor": "black"`), or put everything in the shorthand (`"background": "black url(…) center / cover"`). The validator warns about any style, anywhere in the data, that mixes them.
+
 The **`template`** type renders those templates and nothing more. The **`dialog`** and **`scroll`** types show paged text on an image. Each entry in their `contents[]` is one page, with:
 
 - `text`

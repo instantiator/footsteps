@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test, pauseClock } from "./fixtures/test";
 import { standOnStart } from "./fixtures/resetStart";
 
 /** Opens the rules-demo weather stage, without the camera and with reduced motion, under a controllable clock. */
@@ -14,12 +15,15 @@ const openWeather = async (page: Page): Promise<void> => {
   await page.clock.runFor(4000);
   await expect(page.locator("#weather-label")).toBeVisible();
   // From here only the test moves time
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10);
+  await pauseClock(page);
 };
 
-/** Moves the clock on by `ms`, then a little more for weather to ease in. */
+/**
+ * Jumps the clock on by `ms`, firing the timers that fall due once rather than drawing every frame between (which
+ * took minutes without a GPU), then runs a little more for weather to ease in.
+ */
 const advance = async (page: Page, ms: number): Promise<void> => {
-  await page.clock.runFor(ms);
+  await page.clock.fastForward(ms);
   await page.clock.runFor(2500);
 };
 

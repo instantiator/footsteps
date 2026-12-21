@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import type { GameData } from "../../src/entities/data/GameData";
 import type { GameTransitionType } from "../../src/entities/data/scenes/GameTransitionData";
 import { standOnStart } from "./fixtures/resetStart";
@@ -85,7 +86,9 @@ test("plays the bridge, then the person, then the cut-scene, each in turn, by mo
   // The bridge: stand in the front third, let the viewscreen play (after its first wait), then run it to its end
   await expect(page.locator("#viewscreen")).toBeAttached({ timeout: 15_000 });
   await stepsTo((await page.locator(".ship-front").boundingBox())!);
-  await page.waitForTimeout(2000);
+  await expect
+    .poll(() => page.locator("#viewscreen").evaluate((video: HTMLVideoElement) => !video.paused), { timeout: 10_000 })
+    .toBe(true);
   await page.locator("#viewscreen").evaluate((video: HTMLVideoElement) => {
     video.currentTime = video.duration - 0.2;
   });

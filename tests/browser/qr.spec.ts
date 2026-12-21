@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { unzipSync } from "fflate";
 import { prepareZXingModule as prepareReader, readBarcodes } from "zxing-wasm/reader";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
@@ -137,8 +138,21 @@ test("both readers give a turned code's corners in the code's own order", async 
     await openReadingGame(page, { content: LISTING + corners, reader });
     await showCodes(page, [{ src: code, x: 0.5, y: 0.5, turn: 100, size: 260 }]);
     await expect(page.locator(CSV)).toHaveText("turned", { timeout: 30_000 });
-    await page.waitForTimeout(1500); // lets the smoothed corners settle
-    const text = (await page.locator("#corners").textContent()) ?? "";
+    // The smoothed corners settle: two readings, a few frames apart, match
+    const shown = page.locator("#corners");
+    let before = await shown.textContent();
+    await expect
+      .poll(
+        async () => {
+          const now = await shown.textContent();
+          const settled = now === before;
+          before = now;
+          return settled;
+        },
+        { intervals: [500], timeout: 30_000 },
+      )
+      .toBe(true);
+    const text = before ?? "";
     return text
       .split(";")
       .filter(Boolean)
@@ -241,7 +255,8 @@ test("takes codes typed in with Q, by mouse without a camera: they place element
     const panel = page.getByRole("form", { name: "Type a QR code" });
     await panel.getByRole("textbox").fill(text);
     await panel.getByRole("textbox").press("Enter");
-    await panel.getByRole("textbox").press("Escape");
+    // To the page, as an answer that completes the stage can close the panel first, on a slower machine
+    await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
   };
   await type("hello");

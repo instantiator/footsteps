@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 50** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -52,14 +52,6 @@ limbs, and it hasn't been seen on a real camera.
 
 **Act when:** players report limbs (often legs) flickering while the rest of them is steady. Then try
 `?cameraFillGaps=true` in the same room, and make it the default if limbs stop flickering without visible smears.
-
-## Browser suite needs a GPU, and the network for other models
-
-The default BodyPix model is bundled with the app, so the browser suite's camera tests need no download, but the vision
-bench's other models (MoveNet, MediaPipe) load from Google's storage, and headless Chromium needs the GPU to track fast
-enough; the config enables Metal and WebGPU on macOS. The suite is therefore local only.
-
-**Act when:** the suite should run in CI. Then add a CI job with a GPU, or a longer timeout and a smaller set of specs.
 
 ## Head box is approximate for MediaPipe and MoveNet
 
@@ -262,17 +254,6 @@ left, when its panel scrolls.
 **Act when:** the calibration panel scrolls on a common laptop screen. Then size it as the landing preview is, with a
 container query.
 
-## TypeDoc carries a dev-only minimatch advisory
-
-`npm audit` reports one moderate advisory ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)):
-`typedoc` 0.28.20 (the latest) needs `minimatch` 10, and every 10.x release is affected. An override to 11 breaks
-TypeDoc (`mini.matchOne is not a function`). TypeDoc only builds the API docs, from our own globs, and isn't in the app.
-aislop reports it as a dev-only notice and passes. The other advisories (eslint, typescript-eslint, markdownlint-cli,
-and `glob` through `typescript-json-schema`) were cleared in 004.01.01.
-
-**Act when:** a TypeDoc release accepts `minimatch` 11, or a patched 10.x is published. Then update it and check
-`npm audit` reports 0.
-
 ## A fall's clip follows the camera's feet, not the drawn player's
 
 With `playerScale` or `motionGain` other than 1, a player is drawn somewhere other than where the camera sees them,
@@ -437,3 +418,72 @@ right as they are (005.02.00).
 
 **Act when:** the unit suite takes over a minute on a developer's machine, or CI's test step becomes the slowest. Then
 try `vmThreads`, and compare the suite's time and results with and without it.
+
+## Debug recordings with the screen drift on an overloaded machine
+
+With `recordingScreen` on, a debug recording runs two `MediaRecorder` encoders beside the vision model. On a machine
+that can't keep up (seen with 4 browser-test workers at once on a MacBook), the camera video falls behind the
+recorded frames by up to 5 s over a few seconds' recording, and ends before the last frames. So the replay draws
+frames over the wrong pictures towards the end. Capping the screen at 10 fps didn't help. The camera alone stays
+in step (recordings.spec's timing test), as does one game on one machine (005.02.04, stage 9).
+
+**Act when:** a recording from a real session shows its overlay out of step with the video, or its last frames
+missing. Then time frames from the video itself, eg. paint a time code into the screen recording's first frame and
+record each frame's encoder time, or record the screen only on request when the camera's frame rate is low.
+
+## minimatch advisories through TypeDoc, accepted
+
+`npm audit` reports 2 moderate advisories in `minimatch` 10.2.6, which `typedoc` 0.28.20 (the latest) depends on:
+GHSA-g3hv-75wg-m249 (denial of service from crafted glob patterns) and GHSA-c859-jr93-m5j4 (`escape()` output). Both
+are fixed only in 11.0.8, and an override to `^11.0.8` breaks the docs build (`mini.matchOne is not a function`: 11
+removed it). Accepted: TypeDoc only builds the API docs, as a dev dependency, from glob patterns in this repo's own
+config, so no outside input reaches it. CI's audit fails only at high severity, and aislop reports it as a dev-only
+notice, so both pass (005.02.04, stage 11).
+
+**Act when:** `typedoc` releases a version on `minimatch` 11 (`npm view typedoc dependencies`), a patched 10.x is
+published, or monthly. Then upgrade it, check `npm audit` is clean and `npm run docs:api` builds.
+
+## Browser tests can't replay a random failure
+
+The games' random choices (a shape's rail and position, a spin-away's direction, static, weather) all come from
+`Math.random`, so each browser-test run plays differently. That variety found real test flaws in 005.02.04 (a ring
+leaving by a side, two shapes hit at once), but a failure that depends on one roll can't be repeated to debug it. The
+fixture could replace `Math.random` with a generator seeded fresh for each test, show the seed in the test's results,
+and take `TEST_SEED` to replay one: the variety stays, and every failure becomes repeatable.
+
+**Act when:** a browser test fails in a way that looks random and can't be reproduced within a few repeats
+(`--repeat-each`). Then add the seeded `Math.random` to `tests/browser/fixtures/test.ts` and note it in
+`docs/dev-overview.md`.
+
+## A replay's video blob wasn't found once on CI
+
+In one CI run (50826534522, attempt 1), the replay test's camera video failed to load from its first request, twice,
+with `net::ERR_FILE_NOT_FOUND` on its blob URL, so it never found its length. Nothing in the app revoked the URL, and
+the test passed in every other CI run and in a 3-times local soak. A possible cause is Chromium storing a large blob
+on disk when memory is short, on the runner. Not confirmed.
+
+**Act when:** it fails that way again. Then check the runner's free memory and disk in that job, and try keeping the
+video in memory (eg. a `MediaSource`, or a smaller recording in the test).
+
+## The sliding timer test checks a count of ticks
+
+`sliding.spec.ts`'s timer test checks that 18–22 seconds pass in 20 s of fake time. That band is there because a tick on
+the boundary, or one drawn late while the clock is paused, puts the count one out either way; at 4–6 in 5 s it flaked on
+CI. A test that never counts ticks would need no band: with the clock paused, check the timer shows 60 or less; then step
+10 s at a time to 50 s, each time checking the timer is above 0, below 60 and below its last reading, with shapes still
+sliding; then run on to 65 s and check the timer and shapes have gone and the final score shows "0".
+
+**Act when:** the timer test flakes again, or the sliding stage's timer changes. Then rewrite it that way.
+
+## The quality gate runs every check after one has failed
+
+`dev-qual/scripts/check.sh` runs every check and reports them all at the end, so a format or markdown error is only
+reported after the unit tests, and with `--comprehensive`, after the whole browser suite (about 10 minutes). Its order
+today is format, lint, typecheck, baseline, build, unit tests, then shellcheck, actionlint, markdownlint and aislop, then
+every suite and the audit: the static checks after the unit tests should come before them. A fail-fast mode would stop
+at the first failing check, with the order cheapest first: static checks (format, lint, types, shellcheck, actionlint,
+markdownlint, aislop), then the build, unit tests, and the slower suites.
+
+**Act when:** a run of the gate, the pre-push hook or `--comprehensive` spends minutes on tests after an earlier check
+has already failed. Then add the mode and reorder the checks in dev-qual (the submodule, so upstream), and use it in
+the pre-push hook and in CI's gate.

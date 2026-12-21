@@ -2,7 +2,7 @@ import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction }
 import useAppConfig from "../../providers/AppConfigHook";
 import { isDefined } from "../../util/ObjectUtils";
 import { loadCameraChoice } from "./CameraChoice";
-import { getCameraStream, stopTracks } from "./CameraSupport";
+import { getCameraStream, stopTracks, warnCameraFailed } from "./CameraSupport";
 
 /** Props for {@link CharacterCamera}. State is held by the parent, so sibling components can share the video and stream. */
 interface CharacterCameraProps {
@@ -54,9 +54,7 @@ function useCameraStart(
     start().catch((error: unknown) => {
       if (isDefined(opened)) stopTracks(opened);
       if (cancelled) return;
-      // A browser that offers no camera has nothing to report: the error view says so
-      if (!(error instanceof DOMException && error.name === "NotSupportedError"))
-        console.warn("The camera could not start:", error);
+      warnCameraFailed(error);
       onError();
     });
     return () => {

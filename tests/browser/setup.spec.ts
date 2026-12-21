@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 
 /** The setup planner: the recommendation follows the values typed or stepped in. */
 test("recommends a floor, and recalculates as the room changes", async ({ page }) => {

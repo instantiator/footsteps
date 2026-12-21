@@ -1,7 +1,7 @@
 import type { GameSceneBase } from "../../../entities/data/scenes/GameSceneData";
 import type { GameData } from "../../../entities/data/GameData";
 import { isDefined } from "../../../util/ObjectUtils";
-import { getCameraStream } from "../../camera/CameraSupport";
+import { getCameraStream, warnCameraFailed } from "../../camera/CameraSupport";
 import { isCalibrated } from "../../camera/FloorCalibration";
 import { resetSceneOf } from "./NamedResets";
 
@@ -114,8 +114,9 @@ export const requestGamePermission = async (id: GamePermissionId): Promise<GameP
     const stream = await getCameraStream();
     stream.getTracks().forEach((track) => track.stop());
     rememberGrant(id);
-  } catch {
-    // Refused or unavailable: the browser's state says which
+  } catch (error) {
+    // Refused or unavailable: the browser's state says which, but not that a granted camera is busy or missing
+    warnCameraFailed(error);
   }
   return checkGamePermission(id);
 };

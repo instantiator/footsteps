@@ -423,7 +423,8 @@ set the `every` shorter locally. Use a real person, with the camera on. See [wea
 ## Running the automated browser suite
 
 The suite runs the real vision pipeline in Chromium against a fake webcam, so it needs no
-physical camera. It is local only, and is not part of CI.
+physical camera. CI runs it after the quality gate, on a runner without a GPU
+([browser tests](../dev-overview.md#browser-tests)).
 
 ```bash
 npx playwright install chromium  # once

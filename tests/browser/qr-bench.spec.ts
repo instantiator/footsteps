@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test } from "@playwright/test";
+import { test } from "./fixtures/test";
 import { prepareZXingModule, writeBarcode } from "zxing-wasm/writer";
 
 const wasm = readFileSync("node_modules/zxing-wasm/dist/writer/zxing_writer.wasm");

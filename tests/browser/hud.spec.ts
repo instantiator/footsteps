@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { patchGame } from "./fixtures/patchRepository";
 
 /** A game played without the camera, so the HUD can be tried without the vision model. */
@@ -29,14 +29,24 @@ test("lists manual triggers in the pop-out with their symbol columns lined up, a
     title.avatar = { mode: "camera", fallback: "mouse" };
     title.component.initialState = { fired: 0 };
     title.component.manualTriggers = [
-      { id: "near", name: "Player near the title", order: 1, overrides: [{ interact: "body", target: "body" }] },
-      { id: "far", name: "A much longer trigger name", order: 2, overrides: [{ interact: "hand", target: "body" }] },
+      {
+        id: "near",
+        name: "Player near the title",
+        order: 1,
+        overrides: [{ interact: "body", target: "#magic-trifle-title" }],
+      },
+      {
+        id: "far",
+        name: "A much longer trigger name",
+        order: 2,
+        overrides: [{ interact: "hand", target: "#magic-trifle-title" }],
+      },
       { id: "go", name: "Go" },
     ];
     title.component.rules = [
       ...(title.component.rules ?? []),
-      { on: { interact: "body-enter", target: "body" }, do: [] },
-      { on: { interact: "hand-enter", target: "body" }, do: [] },
+      { on: { interact: "body-enter", target: "#magic-trifle-title" }, do: [] },
+      { on: { interact: "hand-enter", target: "#magic-trifle-title" }, do: [] },
       { on: { manual: "go" }, do: [{ set: { fired: "state.fired + 1" } }] },
     ];
   });

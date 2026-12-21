@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, useRouteError } from "react-router";
 import BatteryWarning from "./components/core/BatteryWarning";
+import { useHydrated } from "./util/Hydrated";
 import ErrorPage from "./components/core/ErrorPage";
 import "./index.css";
 
@@ -21,7 +22,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
+      {/* Browser extensions add attributes to <body> before React loads; this ignores only those, not its content */}
+      <body suppressHydrationWarning>
         {children}
         <Scripts />
       </body>
@@ -39,7 +41,12 @@ export default function Root() {
   );
 }
 
-/** What shows when a page throws while rendering (eg. game data that fails), or a route isn't found. */
+/**
+ * What shows when a page throws while rendering (eg. game data that fails), or a route isn't found. On GitHub Pages
+ * an address with nothing at it gets the SPA fallback page (`404.html`), whose body is empty, so the error page shows
+ * only once that has hydrated: rendering it straight away wouldn't match the HTML.
+ */
 export function ErrorBoundary() {
-  return <ErrorPage error={useRouteError()} />;
+  const error = useRouteError();
+  return useHydrated() ? <ErrorPage error={error} /> : null;
 }

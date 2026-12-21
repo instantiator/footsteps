@@ -1,8 +1,8 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
 import { MODEL_TIMEOUT, openCameraGame, seedCalibration } from "./fixtures/cameraGame";
 import { installFakeCamera, type FakeCameraImage } from "./fixtures/fakeCamera";
 import { PEOPLE_PHOTOS, peoplePhotoUrls } from "./fixtures/people/people";
-import { installReactCommitCounter } from "./fixtures/reactCommits";
 import { patchGame } from "./fixtures/patchRepository";
 
 /** How long a scene is shown before sampling, so the model and smoothing settle. */
@@ -140,7 +140,6 @@ test("measures the vision loop while the balloons challenge plays", async ({ pag
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.context().grantPermissions(["camera"]);
   await installFakeCamera(page, peoplePhotoUrls(), { width: 1280, height: 720 });
-  await installReactCommitCounter(page);
   await openRulesDemoWithCamera(page, `?showFps=true${query}`);
   await page.locator("#demo-title").click();
   await page.locator("#stage-link-balloons").click();

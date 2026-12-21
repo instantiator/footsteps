@@ -130,6 +130,56 @@ describe("useWakeLock", () => {
     expect(result.current).toBe(true);
   });
 
+  it("asks and warns only once after a refusal, until the page is visible again", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const visibilityStub = visibility();
+    const { request } = wakeLock(async () => {
+      throw new DOMException("Wake Lock permission request denied", "NotAllowedError");
+    });
+    const first = renderWakeLock();
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    first.unmount();
+
+    const second = renderWakeLock();
+    await waitFor(() => expect(second.result.current).toBe(true)); // the notice still shows
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      visibilityStub.set("visible");
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+  });
+
+  it("warns once when two screens are refused at the same time", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { request } = wakeLock(async () => {
+      throw new DOMException("Wake Lock permission request denied", "NotAllowedError");
+    });
+    renderWakeLock();
+    renderWakeLock();
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps asking after an error other than a refusal", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { request } = wakeLock(async () => {
+      throw new DOMException("not now", "AbortError");
+    });
+    renderWakeLock().unmount();
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+
+    renderWakeLock();
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+  });
+
   it("says nothing while it holds the lock", async () => {
     const stub = wakeLock();
     const { result } = renderWakeLock();
