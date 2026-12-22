@@ -47,8 +47,8 @@ const laneSpot = async (page: Page, lane: keyof typeof LANES, nudge = 0) => {
 
 /**
  * Plays the warm-up with the pointer in one lane from before the run starts, still or moving, and checks the first
- * obstacle in that lane has cost exactly one life once it has popped or passed the pointer. A re-render can detach an
- * obstacle for a moment, so it only counts as popped once it has stayed gone.
+ * obstacle in that lane cost exactly one life, and popped, rather than passing the pointer. The first life lost ends
+ * the watch, so obstacles after it can't change the count.
  */
 const firstInLaneCostsALife = async (page: Page, lane: keyof typeof LANES, moving: boolean) => {
   await patchGame(page, GAME_ID, (game) => {
@@ -63,26 +63,31 @@ const firstInLaneCostsALife = async (page: Page, lane: keyof typeof LANES, movin
   await page.mouse.move(spot.x, spot.y);
 
   const first = page.locator(`.jd-${lane}`).first();
-  await expect(first).toBeAttached({ timeout: 20_000 });
+  await expect(first).toBeAttached({ timeout: 30_000 });
   const id = (await first.getAttribute("id"))!;
-  // Read without waiting, as a popped obstacle never comes back
-  const rightEdge = () => page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().right ?? null, id);
+  // The first obstacle's right edge and the lives, read together, so a later obstacle can't land in between
+  const look = () =>
+    page.evaluate(
+      (id) => ({
+        right: document.getElementById(id)?.getBoundingClientRect().right ?? null,
+        lives: /Lives (\d)/.exec(document.getElementById("jd-status")?.textContent ?? "")?.[1],
+      }),
+      id,
+    );
   let nudge = 0;
-  let detachedFor = 0;
-  for (;;) {
-    const right = await rightEdge();
-    if (right !== null && right < spot.x - 30) break;
-    // A hit pops the obstacle; a re-render detaches it only for a moment
-    detachedFor = right === null ? detachedFor + 1 : 0;
-    if (detachedFor > 10) break;
+  let seen = await look();
+  while (seen.lives === "3" && (seen.right === null || seen.right >= spot.x - 30)) {
     if (moving) {
       nudge = nudge === 0 ? 20 : 0;
       const { x, y } = await laneSpot(page, lane, nudge);
       await page.mouse.move(x, y);
     }
     await page.waitForTimeout(50);
+    seen = await look();
   }
-  await expect(page.locator("#jd-status")).toContainText("Lives 2");
+  // It cost one life, not none (it passed) or two (it hit twice), and popped
+  expect(seen.lives).toBe("2");
+  await expect(page.locator(`[id="${id}"]`)).not.toBeAttached();
 };
 
 for (const lane of ["snowball", "bat"] as const) {
@@ -125,8 +130,8 @@ const loseEveryLife = async (page: Page, options: { feet?: boolean } = {}) => {
 
   await standInSnowballLane(page);
   const lives = async () => (await status.textContent())?.match(/Lives (\d)/)?.[1];
-  await expect.poll(lives, { timeout: 15_000 }).toBe("2");
-  await expect.poll(lives, { timeout: 30_000 }).toBe("0");
+  await expect.poll(lives, { timeout: 25_000 }).toBe("2");
+  await expect.poll(lives, { timeout: 50_000 }).toBe("0");
   await expect(page.locator("#jd-message")).toContainText("Ouch");
   await expect(page.locator("#reset-message")).toBeVisible({ timeout: 5_000 });
 };
@@ -134,12 +139,12 @@ const loseEveryLife = async (page: Page, options: { feet?: boolean } = {}) => {
 test("scores a run as obstacles cross, costs a life for each one a still pointer meets, and restarts at none", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await loseEveryLife(page);
 });
 
 test("costs a life for each snowball that meets still mouse-feet", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await loseEveryLife(page, { feet: true });
 });
 
@@ -169,4 +174,42 @@ test("completes a run at its target, opening the next", async ({ page }) => {
   await expect(page.locator("#jd-message")).toHaveText("You made it!", { timeout: 10_000 });
   await expect(page.locator("#stage-link-warm-up")).toHaveClass(/completed/, { timeout: 10_000 });
   await expect(page.locator("#stage-link-long-run")).toBeVisible();
+});
+
+test("costs one life for a snowball however often the pointer meets it", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Without the despawn, the snowball stays to be met again and again as it crosses
+  await patchGame(page, GAME_ID, (game) => {
+    const [scene] = game.stages.find((stage) => stage.id === "warm-up")!.challenges[0].scenes;
+    scene.component.data.target = 100;
+    for (const rule of scene.component.rules ?? []) {
+      if ("interact" in rule.on) rule.do = rule.do.filter((action) => !("despawn" in action));
+    }
+  });
+  await page.goto(`/game/${GAME_ID}/play?noCamera=true`);
+  await page.locator("#demo-title").click();
+  await page.locator("#stage-link-warm-up").click();
+  await startRun(page);
+  await parkClear(page);
+  const first = page.locator(".jd-snowball").first();
+  await expect(first).toBeAttached({ timeout: 30_000 });
+  const id = (await first.getAttribute("id"))!;
+  const spot = await laneSpot(page, "snowball");
+  const look = () =>
+    page.evaluate(
+      (id) => ({
+        right: document.getElementById(id)?.getBoundingClientRect().right ?? 0,
+        lives: /Lives (\d)/.exec(document.getElementById("jd-status")?.textContent ?? "")?.[1],
+      }),
+      id,
+    );
+  let meets = 0;
+  for (let seen = await look(); seen.right >= spot.x - 30; seen = await look()) {
+    // In the lane, then out of it above, and back
+    await page.mouse.move(spot.x, meets % 2 === 0 ? spot.y : spot.y - 200);
+    meets += 1;
+    await page.waitForTimeout(60);
+  }
+  expect(meets).toBeGreaterThan(6);
+  expect((await look()).lives).toBe("2");
 });

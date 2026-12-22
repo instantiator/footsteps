@@ -163,6 +163,19 @@ describe("caricature speech", () => {
     expect(alien).not.toHaveAttribute("data-speaking");
   });
 
+  it("says only its audio's range, ending at the stop", async () => {
+    vi.useFakeTimers();
+    const { played } = fakeAudio();
+    sceneCaricature();
+    const settle = run({ speak: "#alien", audio: "talk", audioStart: 1, audioStop: 2 });
+    expect(played[0].currentTime).toBe(1);
+    played[0].dispatchEvent(new Event("playing"));
+    played[0].currentTime = 2;
+    vi.advanceTimersByTime(1000);
+    expect(settle).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
   it("pauses and resumes speaking and its sound, each ending at once, and the speak once its sound ends", () => {
     const { played, pause } = fakeAudio();
     const alien = sceneCaricature();
@@ -241,6 +254,25 @@ describe("compiling video rules", () => {
     expect(compile({ on: { start: true }, do: [{ seek: "#film", to: -1 }] })).toThrow("can't be negative");
     expect(compile({ on: { video: "#film", passes: -1 }, do: [] })).toThrow("can't be negative");
     expect(compile({ on: { start: true }, do: [{ play: "#[" }] })).toThrow("not a valid CSS selector");
+  });
+
+  it("accepts a range of a sound to play, or say, and stopping a sound, and rejects ranges that can't play", () => {
+    const actions = [
+      { sound: "film", start: 1, stop: 2 },
+      { speak: "#alien", audio: "film", audioStart: 0.5, audioStop: 1.5 },
+      { stopSound: "film" },
+    ];
+    expect(compile({ on: { start: true }, do: actions })).not.toThrow();
+    expect(compile({ on: { start: true }, do: [{ stopSound: "nope" }] })).toThrow(
+      'there is no resource "nope" to stop',
+    );
+    expect(compile({ on: { start: true }, do: [{ sound: "film", start: -1 }] })).toThrow("before its beginning");
+    expect(compile({ on: { start: true }, do: [{ sound: "film", start: 2, stop: 2 }] })).toThrow(
+      "stop after it starts",
+    );
+    expect(compile({ on: { start: true }, do: [{ speak: "#alien", audio: "film", audioStop: 0 }] })).toThrow(
+      "stop after it starts",
+    );
   });
 
   it("accepts caricature speech, and rejects an unknown sound or a bad selector", () => {

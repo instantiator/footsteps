@@ -127,6 +127,9 @@
                     "$ref": "#/definitions/GameSoundAction"
                 },
                 {
+                    "$ref": "#/definitions/GameStopSoundAction"
+                },
+                {
                     "$ref": "#/definitions/GameRewardAction"
                 }
             ],
@@ -2955,6 +2958,14 @@
                     "description": "The resource's name, a key of the game's `resources`.",
                     "type": "string"
                 },
+                "start": {
+                    "description": "Seconds into the sound to start from; defaults to its beginning.",
+                    "type": "number"
+                },
+                "stop": {
+                    "description": "Seconds into the sound to stop at, and end; defaults to its end.",
+                    "type": "number"
+                },
                 "stopWithScene": {
                     "description": "Stops the sound when its scene closes. By default it plays to its end, so a fanfare outlasts its scene.",
                     "type": "boolean"
@@ -3000,6 +3011,14 @@
                 "audio": {
                     "description": "The resource name of the sound they say.",
                     "type": "string"
+                },
+                "audioStart": {
+                    "description": "Seconds into `audio` to start saying it from; defaults to its beginning.",
+                    "type": "number"
+                },
+                "audioStop": {
+                    "description": "Seconds into `audio` to stop saying it at; defaults to its end.",
+                    "type": "number"
                 },
                 "delayMs": {
                     "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
@@ -3278,6 +3297,30 @@
             },
             "required": [
                 "effect"
+            ],
+            "type": "object"
+        },
+        "GameStopSoundAction": {
+            "description": "Stops the sounds rules are playing from one of the game's resources. Ends at once; each sound's own action ends too.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "stopSound": {
+                    "description": "The resource's name, as a `sound` action gave it.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "stopSound"
             ],
             "type": "object"
         },

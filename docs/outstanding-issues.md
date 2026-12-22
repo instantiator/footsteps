@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 55** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -484,10 +484,3 @@ The head flaps and the arms jerk on fixed CSS keyframes (`Caricature.css`), what
 don't move as a caricature slides.
 
 **Act when:** a prompt asks for motion that follows the audio's energy, or for walking legs.
-
-## A rule can't stop a `sound`
-
-A rule's `sound` plays to its end, or with `stopWithScene` until its scene closes, but no action stops it part way, as
-`stopSpeaking` does a caricature's.
-
-**Act when:** a game needs a rule to stop a sound it started.

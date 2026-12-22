@@ -68,6 +68,13 @@ describe("named actions", () => {
     expect(endAction(env, ended, queued.actionId!)).toBe(ended);
   });
 
+  it("queue a stopSound for the game to carry out, after its delay, as a sound is", () => {
+    const fired = start(playing([{ on: { start: true }, do: [{ stopSound: "pop", delayMs: 300 }] }]));
+    expect(fired.session.effects.map(({ effect, delayMs }) => [effect, delayMs])).toEqual([
+      [{ stopSound: "pop", delayMs: 300 }, 300],
+    ]);
+  });
+
   it("fire actionStart once a delayed action's wait is over, not as its rule fires", () => {
     const fired = start(
       playing([

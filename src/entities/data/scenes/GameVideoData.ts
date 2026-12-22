@@ -84,6 +84,10 @@ export interface GameSpeakAction extends GameActionBase {
   speak: string;
   /** The resource name of the sound they say. */
   audio?: string;
+  /** Seconds into `audio` to start saying it from; defaults to its beginning. */
+  audioStart?: number;
+  /** Seconds into `audio` to stop saying it at; defaults to its end. */
+  audioStop?: number;
 }
 
 /** Stops the caricatures matching a selector speaking, and their sound. Ends at once, as does the `speak` it cuts short. */

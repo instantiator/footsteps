@@ -306,6 +306,10 @@ export const delayAction = (
 export const isMediaAction = (action: GameAction): action is GameMediaAction =>
   MEDIA_ACTION_KEYS.some((key) => key in action);
 
+/** Whether an action plays, stops or shows something the game queues for itself: a sound or a reward. */
+export const isFeedback = (action: GameAction): action is GameFeedbackAction =>
+  "sound" in action || "stopSound" in action || "reward" in action;
+
 /** A series or parallel group of actions. */
 export type GameGroupAction = GameSeriesAction | GameParallelAction;
 

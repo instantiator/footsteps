@@ -223,6 +223,16 @@ export interface GameSoundAction extends GameActionBase {
   sound: string;
   /** Stops the sound when its scene closes. By default it plays to its end, so a fanfare outlasts its scene. */
   stopWithScene?: boolean;
+  /** Seconds into the sound to start from; defaults to its beginning. */
+  start?: number;
+  /** Seconds into the sound to stop at, and end; defaults to its end. */
+  stop?: number;
+}
+
+/** Stops the sounds rules are playing from one of the game's resources. Ends at once; each sound's own action ends too. */
+export interface GameStopSoundAction extends GameActionBase {
+  /** The resource's name, as a `sound` action gave it. */
+  stopSound: string;
 }
 
 /**
@@ -239,7 +249,7 @@ export interface GameRewardAction extends GameActionBase {
 }
 
 /** Something a rule plays or shows, rather than changing the game. */
-export type GameFeedbackAction = GameSoundAction | GameRewardAction;
+export type GameFeedbackAction = GameSoundAction | GameStopSoundAction | GameRewardAction;
 
 /** Finishes this reset scene, revealing the scene it is shown for. Reset scenes only. */
 export interface GameFinishResetAction extends GameActionBase {
@@ -312,6 +322,7 @@ export type GameAction =
   | GameDespawnAction
   | GameFinishResetAction
   | GameSoundAction
+  | GameStopSoundAction
   | GameRewardAction
   | GameMediaAction
   | GameEffect;

@@ -36,7 +36,7 @@ import { checkQrTrigger } from "./QrRuleCompile";
 import { checkManualTriggers } from "./ManualTriggerCompile";
 import { checkSceneWeather, weatherActionProblem } from "./WeatherRuleCompile";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
-import { EVENT_TARGET, isMediaAction, MEDIA_SELECTOR_KEYS } from "./RuleActions";
+import { EVENT_TARGET, isFeedback, isMediaAction, MEDIA_SELECTOR_KEYS } from "./RuleActions";
 import { checkChunksAre2D, checkOneCameraPerChunk, declaredSceneMode } from "./ChunkChecks";
 
 /** Actions that act on the scene's own challenge, so only make sense on challenge scenes. */
@@ -231,12 +231,23 @@ const triggerSources = (trigger: GameTrigger, where: string): [string, string][]
   return [];
 };
 
-/** Why a sound or reward can't be played, or undefined if it can. */
+/** Why a sound can't be played from its resource, if it names one the game lacks. */
+const soundResourceProblem = (name: string | undefined, gameData: GameData, verb = "play"): string | undefined =>
+  !isDefined(name) || Object.hasOwn(gameData.resources ?? {}, name)
+    ? undefined
+    : `there is no resource "${name}" to ${verb}`;
+
+/** Why a range of a sound, in seconds, can't be played: negative, or stopping before it starts. */
+const rangeProblem = (start = 0, stop?: number): string | undefined => {
+  if (start < 0) return "a sound can't start before its beginning";
+  return isDefined(stop) && stop <= start ? "a sound has to stop after it starts" : undefined;
+};
+
+/** Why a sound or reward can't be played, or a sound stopped, or undefined if it can. */
 const feedbackProblem = (feedback: GameFeedbackAction, gameData: GameData): string | undefined => {
   if ("reward" in feedback) return rewardProblem(feedback);
-  return Object.hasOwn(gameData.resources ?? {}, feedback.sound)
-    ? undefined
-    : `there is no resource "${feedback.sound}" to play`;
+  if ("stopSound" in feedback) return soundResourceProblem(feedback.stopSound, gameData, "stop");
+  return soundResourceProblem(feedback.sound, gameData) ?? rangeProblem(feedback.start, feedback.stop);
 };
 
 /** Why an action can't be used on this scene, or undefined if it can. */
@@ -252,17 +263,15 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
 
 /** Why a sound, reward, effect, or video, caricature or resource action can't be carried out, or undefined if it can. */
 const contentProblem = (action: GameAction, gameData: GameData): string | undefined => {
-  if ("sound" in action || "reward" in action) return feedbackProblem(action, gameData);
+  if (isFeedback(action)) return feedbackProblem(action, gameData);
   if ("speak" in action) return speakProblem(action, gameData);
   if (isMediaAction(action)) return mediaProblem(action, gameData);
   return "effect" in action ? effectProblem(action) : undefined;
 };
 
 /** Why a caricature can't say its sound, or undefined if it can. */
-const speakProblem = ({ audio }: GameSpeakAction, gameData: GameData): string | undefined =>
-  !isDefined(audio) || Object.hasOwn(gameData.resources ?? {}, audio)
-    ? undefined
-    : `there is no resource "${audio}" to play`;
+const speakProblem = ({ audio, audioStart, audioStop }: GameSpeakAction, gameData: GameData): string | undefined =>
+  soundResourceProblem(audio, gameData) ?? rangeProblem(audioStart, audioStop);
 
 /** Why a video, caricature or resource action can't be carried out, or undefined if it can. */
 const mediaProblem = (action: GameMediaAction, gameData: GameData): string | undefined => {

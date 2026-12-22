@@ -346,7 +346,8 @@ These actions make it speak:
 
 - **`speak`** sets `data-speaking` on the caricatures its selector matches, or the one the rule fired for (`"event"`).
   - With `audio`, a sound resource, it plays that once and they stop as it ends (or fails to play), and so does the
-    action. Without `audio`, they speak until `stopSpeaking`, and the action ends at once.
+    action. `audioStart` and `audioStop`, in seconds, say only that part of it, so one recording can hold many lines:
+    `{ "speak": "#alien", "audio": "alien-lines", "audioStart": 3, "audioStop": 5.5 }`. Without `audio`, they speak until `stopSpeaking`, and the action ends at once.
   - A caricature already speaking is left as it is, so a rule that fires again while it talks (a player stepping
     back onto its mat) doesn't start it over.
 - **`stopSpeaking`** stops them, and their sound, at once. The parts go back to rest, and the `speak` it cut short
@@ -503,8 +504,13 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - In a plain `do` list, `sound` and `reward` don't hold anything up: the rule's other actions apply at once, and
   sounds and rewards from the same rule start together (or after their own `delayMs`), carrying on even if their
   scene closes or resets, unless a `sound` has `"stopWithScene": true`: it then stops as its scene closes. Leave it off
-  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once. Sounds play at full volume. With reduced
-  motion, rewards aren't shown but sounds still play. A reload drops effects still waiting to play.
+  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once.
+  Sounds play at full volume. With reduced motion, rewards aren't shown but sounds still play. A reload drops effects
+  still waiting to play.
+- `"start"` and `"stop"` on a `sound` play only that part of it, in seconds; it ends at `stop`. So one resource can
+  hold several clips: `{ "sound": "voices", "start": 4.5, "stop": 7 }`.
+- `{ "stopSound": "voices" }` stops the sounds rules are playing from that resource, at once; each one's action ends,
+  so a series waiting on it carries on.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative
@@ -534,7 +540,8 @@ its own `delayMs`), and `actionEnd` as it ends. Each action ends:
 | Action                                                                                                     | Ends                                                                                            |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `set`, `resetState`, `answer`, `completeChallenge`, `resetChallenge`, `enterStage`, `finishReset`, `raise` | At once                                                                                         |
-| `sound`                                                                                                    | Once it has played, or failed to                                                                |
+| `sound`                                                                                                    | Once it has played (to its `stop`), been stopped, or failed to                                  |
+| `stopSound`                                                                                                | At once                                                                                         |
 | `reward`                                                                                                   | Once its burst is over (2.5 s at most), or at once with reduced motion, as it isn't shown       |
 | `effect`                                                                                                   | Once it finishes, or is stopped, on its first element; at once if it found nothing to play on   |
 | `spawn`                                                                                                    | Once its copy is in place; `actionEnd` gets the copy as `event`, and its `target` filters on it |

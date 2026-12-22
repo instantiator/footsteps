@@ -128,7 +128,8 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `resetChallenge`    | Makes this scene's challenge unsolved again, and resets its scenes' state (challenge scenes only). | [Rules](game-data.md#rules)                                   |
 | `enterStage`        | Opens a stage, unless it is locked or completed.                                                   | [Rules](game-data.md#rules)                                   |
 | `finishReset`       | Reveals the scene this reset scene stands in for (reset scenes only).                              | [Reset scenes](game-data.md#reset-scenes)                     |
-| `sound`             | Plays a sound resource; `stopWithScene` stops it as its scene closes. Doesn't hold up a `do` list. | [Sounds](game-data.md#sounds)                                 |
+| `sound`             | Plays a sound resource, or its `start` to `stop`; `stopWithScene` stops it as its scene closes.    | [Sounds](game-data.md#sounds)                                 |
+| `stopSound`         | Stops the sounds rules are playing from a resource.                                                | [Sounds](game-data.md#sounds)                                 |
 | `reward`            | Shows a celebration from the middle of the game, an element (`target`) or players (`players`).     | [Rewards](special-effects.md#rewards)                         |
 | `spawn`             | Adds a copy of a `<template>`'s element to the element `into` selects.                             | [Spawn and despawn](game-data.md#spawn-and-despawn)           |
 | `despawn`           | Removes the spawned copies a selector matches.                                                     | [Spawn and despawn](game-data.md#spawn-and-despawn)           |
@@ -141,7 +142,7 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `seek`              | Moves videos to `to` seconds; `skipPasses` stops the points jumped over firing `passes` rules.     | [Video actions](videos.md#actions)                            |
 | `load`              | Downloads a resource into the cache, so a later scene has it at once.                              | [Resources and caching](videos.md#resources-and-caching)      |
 | `unload`            | Lets go of a resource the cache holds in memory.                                                   | [Resources and caching](videos.md#resources-and-caching)      |
-| `speak`             | Makes caricatures speak, saying `audio` if given. Ends when it has been said.                      | [Caricatures](game-data.md#caricatures)                       |
+| `speak`             | Makes caricatures speak, saying `audio` (or its `audioStart` to `audioStop`) if given.             | [Caricatures](game-data.md#caricatures)                       |
 | `stopSpeaking`      | Stops caricatures speaking, and their sound.                                                       | [Caricatures](game-data.md#caricatures)                       |
 | `pauseSpeaking`     | Pauses caricatures speaking, and their sound; their parts rest.                                    | [Caricatures](game-data.md#caricatures)                       |
 | `resumeSpeaking`    | Resumes caricatures' paused speech, and their sound.                                               | [Caricatures](game-data.md#caricatures)                       |

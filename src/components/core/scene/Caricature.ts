@@ -1,6 +1,6 @@
 import type { GameSpeechAction } from "../../../entities/data/scenes/GameVideoData";
 import { sceneRoots } from "../logic/TemplateUtils";
-import { warnUnplayed } from "../sfx/AudioUtils";
+import { clipAudio, warnUnplayed } from "../sfx/AudioUtils";
 import { layoutCaricature } from "./CaricatureLayout";
 import "./Caricature.css";
 
@@ -150,6 +150,7 @@ export const runSpeechAction = (
   if (quiet.length === 0 || url === undefined) return settle();
 
   const audio = new Audio(url);
+  clipAudio(audio, { start: action.audioStart, stop: action.audioStop });
   const finish = () => quiet.forEach(stopSpeaking);
   quiet.forEach((caricature) => speeches.set(caricature, { audio, end: settle }));
   audio.addEventListener("ended", finish, { once: true });

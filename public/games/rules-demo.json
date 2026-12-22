@@ -874,6 +874,7 @@
                 "initialState": {
                   "score": 0,
                   "lives": 3,
+                  "hit": "",
                   "over": false,
                   "won": false
                 },
@@ -881,7 +882,7 @@
                 "rules": [
                   {
                     "on": {
-                      "every": "random(900, 2200)"
+                      "every": "random(1500, 2600)"
                     },
                     "if": "not state.over",
                     "do": [
@@ -945,11 +946,12 @@
                       "target": ".jd-snowball",
                       "threshold": 0.1
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -966,11 +968,12 @@
                       "target": ".jd-bat",
                       "threshold": 0.3
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -1082,6 +1085,7 @@
                 "initialState": {
                   "score": 0,
                   "lives": 3,
+                  "hit": "",
                   "over": false,
                   "won": false
                 },
@@ -1089,7 +1093,7 @@
                 "rules": [
                   {
                     "on": {
-                      "every": "random(900, 2200)"
+                      "every": "random(1500, 2600)"
                     },
                     "if": "not state.over",
                     "do": [
@@ -1153,11 +1157,12 @@
                       "target": ".jd-snowball",
                       "threshold": 0.1
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -1174,11 +1179,12 @@
                       "target": ".jd-bat",
                       "threshold": 0.3
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
