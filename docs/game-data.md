@@ -139,7 +139,10 @@ can be a floor item too ([Videos](videos.md#in-a-25d-scene)). [Writing a 2.5D te
   of its own, as placement owns the outer one's.
 - **Layering.** Floor items in a challenge's foreground sort among the players by depth. Elsewhere, they are placed and
   scaled, but stay behind the players (overview and stage foregrounds) or in front of them (anything in a challenge's
-  foreground that isn't floor-placed, like a dialog or a HUD).
+  foreground that isn't floor-placed, like a dialog or a HUD). In every layer, floor items sort among each other by
+  their depth as it changes, so a sliding item passes behind those nearer it. Outside a challenge's foreground they
+  draw over the rest of their template (z-indexes 1–601): give text that must stay on top, like a score, `position`
+  and a `z-index` of 700.
 - **Wrappers may move or scale it, not turn it.** An item inside a wrapper that is moved or scaled (`transform`,
   `translate`, `scale`) still stands on its spot. A turned or skewed wrapper throws it off.
 - **The back corners.** The floor narrows towards the back, so the back corners of a scene may be out of reach. Put

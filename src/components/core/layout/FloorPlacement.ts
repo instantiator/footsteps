@@ -10,7 +10,7 @@ import type { FloorArea } from "../../camera/FloorSurfaces";
 import { SPAWNED_ATTRIBUTE } from "../effects/Spawns";
 import { sceneRoots } from "../logic/TemplateUtils";
 import type { CameraRuleTarget } from "./PlayerInteractionHook";
-import { DEPTH_STACK_CLASS, SCENE_25D_CLASS, depthZIndex } from "../../camera/PlayerPosition";
+import { DEPTH_STACK_CLASS, SCENE_25D_CLASS, depthZIndex, layerItemZIndex } from "../../camera/PlayerPosition";
 import type { Point } from "../../../vision/VisionTypes";
 import { FLOOR_AREA_ATTRIBUTE } from "./FloorSurfaceClasses";
 import {
@@ -152,8 +152,9 @@ export const PLAYER_SIZED_ATTRIBUTE = "data-floor-player-sized";
 /**
  * Places one item on the floor, standing in the floor's perspective: its box is drawn onto the quad
  * {@link uprightQuad} finds, from where the layout put it. Its `transform-origin` is where its anchor is drawn, so
- * effects that scale or turn it do so about the point it stands on. A challenge foreground item also sorts among the players by
- * its depth.
+ * effects that scale or turn it do so about the point it stands on. It sorts by its depth, each frame, so an item that
+ * moves on the floor (as a slide moves it) stays in front of those behind it: in the challenge foreground among the
+ * players too, and elsewhere over the rest of its template. Its z-index only changes as it crosses a whole floor unit.
  * @returns whether it was placed
  */
 const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement, settings: PlacementSettings) => {
@@ -192,7 +193,8 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
   const [x, y] = [drawn.x.toFixed(2), drawn.y.toFixed(2)];
   setStyle(element, "transform-origin", `${x}px ${y}px`);
   setStyle(element, "transform", `translate(${-x}px, ${-y}px) ${matrix} translate(${x}px, ${y}px)`);
-  if (element.closest(`.${DEPTH_STACK_CLASS}`)) setStyle(element, "z-index", String(depthZIndex(item.y)));
+  const inDepthStack = element.closest(`.${DEPTH_STACK_CLASS}`) !== null;
+  setStyle(element, "z-index", String(inDepthStack ? depthZIndex(item.y) : layerItemZIndex(item.y)));
   return true;
 };
 

@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 53** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -464,16 +464,6 @@ on disk when memory is short, on the runner. Not confirmed.
 
 **Act when:** it fails that way again. Then check the runner's free memory and disk in that job, and try keeping the
 video in memory (eg. a `MediaSource`, or a smaller recording in the test).
-
-## The sliding timer test checks a count of ticks
-
-`sliding.spec.ts`'s timer test checks that 18–22 seconds pass in 20 s of fake time. That band is there because a tick on
-the boundary, or one drawn late while the clock is paused, puts the count one out either way; at 4–6 in 5 s it flaked on
-CI. A test that never counts ticks would need no band: with the clock paused, check the timer shows 60 or less; then step
-10 s at a time to 50 s, each time checking the timer is above 0, below 60 and below its last reading, with shapes still
-sliding; then run on to 65 s and check the timer and shapes have gone and the final score shows "0".
-
-**Act when:** the timer test flakes again, or the sliding stage's timer changes. Then rewrite it that way.
 
 ## The quality gate runs every check after one has failed
 

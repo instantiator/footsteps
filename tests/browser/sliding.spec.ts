@@ -8,25 +8,17 @@ const drawn = (page: Page, selector: string) =>
     return { x: x + width / 2, y: y + height / 2, width, height };
   });
 
-/**
- * The timer's number once it has stopped changing: React draws a tick on a task of its own, which the fake clock
- * doesn't run, so it can show the tick before for a moment after the clock moves.
- */
-const timerShown = async (page: Page): Promise<number> => {
-  let last: string | null = null;
-  await expect
-    .poll(
-      async () => {
-        const now = await page.locator(".sliding-timer").textContent();
-        const same = now === last;
-        last = now;
-        return same;
-      },
-      { intervals: [100] },
-    )
-    .toBe(true);
-  return Number(last);
-};
+/** The number the timer shows. */
+const timerShown = async (page: Page): Promise<number> => Number(await page.locator(".sliding-timer").textContent());
+
+/** Each shape's floor depth and the z-index it is drawn at, in the order they came. */
+const shapeDepths = (page: Page) =>
+  page.locator(".slide-shape").evaluateAll((shapes) =>
+    shapes.map((shape) => ({
+      y: Number(shape.getAttribute("data-floor-y")),
+      z: Number(getComputedStyle(shape).zIndex),
+    })),
+  );
 
 /** Opens the stage, skipping its start, with the mouse's feet parked in the bottom right corner, off every rail. */
 const openStage = async (page: Page) => {
@@ -118,23 +110,46 @@ test.describe("sliding things hero", () => {
     await expect(page.locator(`#${shape}`)).toHaveCount(0);
   });
 
+  test("a shape behind another is drawn behind it all the way down the rails", async ({ page }) => {
+    await page.clock.install();
+    await openStage(page);
+    await pauseClock(page);
+    // Each comes after those in front of it, so stacked by when they came the later ones would cover the nearer. Its
+    // z-index is placed a frame behind its slide, about a floor unit, so close pairs are left out, as is a shape just
+    // spawned, which has none until its first frame
+    let compared = 0;
+    for (let step = 0; step < 40; step++) {
+      await page.clock.runFor(250);
+      const shapes = (await shapeDepths(page)).filter(({ z }) => Number.isFinite(z));
+      for (const near of shapes)
+        for (const far of shapes)
+          if (far.y < near.y - 3 && near.y < 100) {
+            expect(far.z).toBeLessThan(near.z);
+            compared++;
+          }
+    }
+    expect(compared).toBeGreaterThan(0);
+  });
+
   test("the timer counts down from 60, and at 0 the shapes go and the score shows large", async ({ page }) => {
     await page.clock.install();
     await openStage(page);
     // From here only the test moves time
     await pauseClock(page);
-    const before = await timerShown(page);
-    expect(before).toBeLessThanOrEqual(60);
-    await page.clock.runFor(20_000);
-    // A second at a time, give or take a tick on the boundary and one drawn late: the paused clock holds back the
-    // animation frames the timer is drawn on, so a read can be a tick behind
-    const after = await timerShown(page);
-    expect(before - after).toBeGreaterThanOrEqual(18);
-    expect(before - after).toBeLessThanOrEqual(22);
+    let last = await timerShown(page);
+    expect(last).toBeLessThanOrEqual(60);
+    for (let elapsed = 10; elapsed <= 50; elapsed += 10) {
+      await page.clock.runFor(10_000);
+      const now = await timerShown(page);
+      expect(now).toBeGreaterThan(0);
+      expect(now).toBeLessThan(last);
+      expect(await page.locator(".slide").count()).toBeGreaterThan(0);
+      last = now;
+    }
 
-    await page.clock.runFor(45_000); // to 5 s past 0, as before
+    await page.clock.runFor(15_000); // to 65 s
 
-    await expect(page.locator("#sliding-final")).toHaveText("0");
     await expect(page.locator(".sliding-timer, .slide")).toHaveCount(0);
+    await expect(page.locator("#sliding-final")).toHaveText("0");
   });
 });
