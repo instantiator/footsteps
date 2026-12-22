@@ -1,5 +1,6 @@
 import type { GameSpeechAction } from "../../../entities/data/scenes/GameVideoData";
 import { sceneRoots } from "../logic/TemplateUtils";
+import { warnUnplayed } from "../sfx/AudioUtils";
 import { layoutCaricature } from "./CaricatureLayout";
 import "./Caricature.css";
 
@@ -70,11 +71,12 @@ export const layoutOnLoad = (event: { target: EventTarget | null }): void => {
   if (caricature?.matches(CARICATURE_SELECTOR)) layOut(caricature as HTMLElement);
 };
 
-/** Set on a caricature while it speaks, which starts its parts' animation. */
+/** Set on a caricature while it speaks, which starts its parts' animation; `paused` while its speech is paused. */
 const SPEAKING_ATTRIBUTE = "data-speaking";
+const PAUSED = "paused";
 
 /** Each speaking caricature's sound, if it has one, and how to end the `speak` action it belongs to. */
-const speeches = new WeakMap<Element, { audio?: HTMLAudioElement; end: () => void }>();
+const speeches = new Map<Element, { audio?: HTMLAudioElement; end: () => void }>();
 
 /** The caricatures in a scene matching a selector. */
 export const caricaturesIn = (scope: string, selector: string): HTMLElement[] =>
@@ -91,10 +93,42 @@ const stopSpeaking = (caricature: Element): void => {
   speech?.end();
 };
 
+/** Stops the caricatures speaking in a template, as its scene closes. */
+export const stopSpeakingIn = (root: ParentNode): void =>
+  root.querySelectorAll(`[${SPEAKING_ATTRIBUTE}]`).forEach(stopSpeaking);
+
+/** Stops the caricatures that have left the page speaking, paused or not: run after a render may have removed them. */
+export const stopDisconnected = (): void =>
+  [...speeches.keys()].filter((caricature) => !caricature.isConnected).forEach(stopSpeaking);
+
+/** Pauses or resumes a caricature's speech, and its sound: paused, its parts rest. */
+const pauseOrResume = (caricature: Element, pause: boolean, where: string): void => {
+  if (
+    !caricature.hasAttribute(SPEAKING_ATTRIBUTE) ||
+    pause === (caricature.getAttribute(SPEAKING_ATTRIBUTE) === PAUSED)
+  )
+    return;
+  caricature.setAttribute(SPEAKING_ATTRIBUTE, pause ? PAUSED : "");
+  const audio = speeches.get(caricature)?.audio;
+  if (!audio) return;
+  if (pause) return audio.pause();
+  audio.play().catch((error: unknown) => warnUnplayed(where, audio.src, error));
+};
+
+/** The caricatures a speech action names. */
+export const speechSelector = (action: GameSpeechAction): string =>
+  "speak" in action
+    ? action.speak
+    : "stopSpeaking" in action
+      ? action.stopSpeaking
+      : "pauseSpeaking" in action
+        ? action.pauseSpeaking
+        : action.resumeSpeaking;
+
 /**
- * Makes a scene's caricatures speak, or stop. `speak` leaves those already speaking as they are, and plays its sound
+ * Makes a scene's caricatures speak, pause, resume or stop. `speak` leaves those already speaking as they are, and plays its sound
  * once for the rest, which stop as it ends, fails, or finds them gone with their scene; `settle` ends the action then,
- * or at once if there's no sound or no one to say it.
+ * or at once if there's no sound or no one to say it. The others end at once.
  * ponytail: caricatures that speak together share one sound, so stopping one of them stops it for all.
  */
 export const runSpeechAction = (
@@ -102,11 +136,12 @@ export const runSpeechAction = (
   settle: () => void,
   resources: Record<string, string>,
 ): void => {
-  const selector = "speak" in action ? action.speak : action.stopSpeaking;
+  const selector = speechSelector(action);
   const caricatures = caricaturesIn(scope, selector);
   if (caricatures.length === 0) console.warn(`${where}: "${selector}" matches no caricature in the scene`);
-  if ("stopSpeaking" in action) {
-    caricatures.forEach(stopSpeaking);
+  if (!("speak" in action)) {
+    if ("stopSpeaking" in action) caricatures.forEach(stopSpeaking);
+    else caricatures.forEach((caricature) => pauseOrResume(caricature, "pauseSpeaking" in action, where));
     return settle();
   }
   const quiet = caricatures.filter((caricature) => !caricature.hasAttribute(SPEAKING_ATTRIBUTE));
@@ -123,7 +158,7 @@ export const runSpeechAction = (
     if (!quiet.some((caricature) => caricature.isConnected)) finish();
   });
   audio.play().catch((error: unknown) => {
-    console.warn(`${where}: "${action.audio}" didn't play (the page may need a click first):`, error);
+    warnUnplayed(where, action.audio ?? url, error);
     finish();
   });
 };

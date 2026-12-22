@@ -8,7 +8,7 @@ import type {
 } from "../../../entities/data/scenes/GameVideoData";
 import type { ResourceCache } from "../../../providers/ResourceCache";
 import { sceneRoots } from "../logic/TemplateUtils";
-import { caricaturesIn, runSpeechAction } from "../scene/Caricature";
+import { caricaturesIn, runSpeechAction, speechSelector } from "../scene/Caricature";
 
 /**
  * Where a seek that skips its passes left each video: the passes check starts from there, rather than from where the
@@ -27,7 +27,8 @@ export const videosIn = (scope: string, selector: string): HTMLVideoElement[] =>
   );
 
 /** Whether a media action is one a caricature carries out. */
-const isSpeech = (action: GameMediaAction): action is GameSpeechAction => "speak" in action || "stopSpeaking" in action;
+const isSpeech = (action: GameMediaAction): action is GameSpeechAction =>
+  ["speak", "stopSpeaking", "pauseSpeaking", "resumeSpeaking"].some((key) => key in action);
 
 /**
  * Whether a media action can be carried out now: a resource action at once, a video or caricature action once its
@@ -35,7 +36,7 @@ const isSpeech = (action: GameMediaAction): action is GameSpeechAction => "speak
  */
 export const mediaReady = (scope: string, action: GameMediaAction): boolean => {
   if ("load" in action || "unload" in action) return true;
-  if (isSpeech(action)) return caricaturesIn(scope, "speak" in action ? action.speak : action.stopSpeaking).length > 0;
+  if (isSpeech(action)) return caricaturesIn(scope, speechSelector(action)).length > 0;
   return videosIn(scope, selectorOf(action)).length > 0;
 };
 

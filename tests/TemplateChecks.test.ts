@@ -94,3 +94,30 @@ describe("caricatures", () => {
     });
   });
 });
+
+describe("wrappers of floor areas", () => {
+  const warningsOf = (text: string) => templateMessages(text, true).warnings;
+  const warning = (label: string) =>
+    `${label} wraps floor areas, so give it class="noClicks", or it takes feet and clicks from them`;
+
+  it("warns once about each wrapper that would take feet and clicks from its floor areas", () => {
+    const text =
+      '<section id="room"><div class="tiles"><div data-floor-area="0 0 50 50"></div><br>' +
+      '<div data-floor-area="50 0 100 50"></div></div></section>';
+    expect(warningsOf(text)).toEqual([warning("#room"), warning('<div class="tiles">')]);
+  });
+
+  it("lets noClicks wrappers, closed wrappers, and wrapped floor items pass", () => {
+    const text =
+      '<div class="noClicks x"><div data-floor-area="0 0 50 50"></div></div>' +
+      '<div id="closed"><img src="a.png" /></div><div data-floor-area="0 50 100 100"></div>' +
+      '<div id="items"><div data-floor-y="40"></div></div>';
+    expect(warningsOf(text)).toEqual([]);
+  });
+
+  it("doesn't warn outside 2.5D, where floor areas are already warned about", () => {
+    expect(templateMessages('<div><div data-floor-area="0 0 1 1"></div></div>', false).warnings).not.toContain(
+      warning("<div>"),
+    );
+  });
+});

@@ -221,6 +221,8 @@ export interface GameResetChallengeAction extends GameActionBase {
 export interface GameSoundAction extends GameActionBase {
   /** The resource's name, a key of the game's `resources`. */
   sound: string;
+  /** Stops the sound when its scene closes. By default it plays to its end, so a fanfare outlasts its scene. */
+  stopWithScene?: boolean;
 }
 
 /**

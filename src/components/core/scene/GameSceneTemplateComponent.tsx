@@ -28,7 +28,7 @@ import {
 } from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
 import { keepDebugControls } from "../video/VideoElements";
-import { keepSpeaking, layoutCaricatures, layoutOnLoad } from "./Caricature";
+import { keepSpeaking, layoutCaricatures, layoutOnLoad, stopDisconnected, stopSpeakingIn } from "./Caricature";
 import { sanitise } from "./TemplateSanitise";
 
 /** Props for {@link GameSceneTemplateComponent}. */
@@ -199,13 +199,23 @@ function useHover(
   return { over, out };
 }
 
+/** Stops the caricatures speaking in a template's body as its scene's run closes, once there is a body. */
+function useStopSpeakingOnClose(bodyRef: RefObject<HTMLDivElement | null>, bodyKey: string, hasBody: boolean) {
+  useEffect(() => {
+    const body = bodyRef.current;
+    return () => {
+      if (body) stopSpeakingIn(body);
+    };
+  }, [bodyRef, bodyKey, hasBody]);
+}
+
 /** Identifies a template by where it comes from, or its content when it is embedded. */
 const sourceKey = (source: GameSceneTemplateData | undefined): string =>
   JSON.stringify([source?.sourceType, source?.templateSource, source?.content]);
 
 /**
- * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders, and lays out
- * its caricatures again, as the patch rewrites their styles. Then tells the rules this run's template is in place, so they can check their selectors against it.
+ * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders, lays out
+ * its caricatures again, as the patch rewrites their styles, and stops those it removed speaking. Then tells the rules this run's template is in place, so they can check their selectors against it.
  */
 const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, mark: string): void => {
   Idiomorph.morph(body, sanitise(html), {
@@ -216,6 +226,7 @@ const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: 
     },
   });
   layoutCaricatures(body);
+  stopDisconnected();
   if (root === null) return;
   root.dataset.rendered = mark;
   root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
@@ -268,6 +279,8 @@ export default function GameSceneTemplateComponent({
     if (isDefined(html) && bodyRef.current)
       patchTemplate(bodyRef.current, rootRef.current, html, renderedMark(scope ?? "", run));
   }, [html, bodyKey, scope, run]);
+
+  useStopSpeakingOnClose(bodyRef, bodyKey, isDefined(html));
 
   useEffect(() => {
     getTemplate(templateSource)

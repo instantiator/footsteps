@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compileGameRules } from "../src/components/core/logic/GameRuleCompile";
 import { mediaReady, runMediaAction, skippedTo } from "../src/components/core/video/MediaActions";
+import { stopDisconnected, stopSpeakingIn } from "../src/components/core/scene/Caricature";
 import type { GameRule } from "../src/entities/data/scenes/GameSceneData";
 import type { GameMediaAction } from "../src/entities/data/scenes/GameVideoData";
 import { ResourceCache } from "../src/providers/ResourceCache";
@@ -162,6 +163,45 @@ describe("caricature speech", () => {
     expect(alien).not.toHaveAttribute("data-speaking");
   });
 
+  it("pauses and resumes speaking and its sound, each ending at once, and the speak once its sound ends", () => {
+    const { played, pause } = fakeAudio();
+    const alien = sceneCaricature();
+    const speak = run({ speak: "#alien", audio: "talk" });
+    expect(run({ pauseSpeaking: "#alien" })).toHaveBeenCalled();
+    expect(alien).toHaveAttribute("data-speaking", "paused");
+    expect(pause).toHaveBeenCalledTimes(1);
+    run({ pauseSpeaking: "#alien" }); // already paused
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(run({ resumeSpeaking: "#alien" })).toHaveBeenCalled();
+    expect(alien).toHaveAttribute("data-speaking", "");
+    expect(played).toHaveLength(2); // the same sound, played on from where it paused
+    expect(played[1]).toBe(played[0]);
+    expect(speak).not.toHaveBeenCalled();
+    played[0].dispatchEvent(new Event("ended"));
+    expect(speak).toHaveBeenCalledTimes(1);
+  });
+
+  it("neither pauses nor resumes a caricature that isn't speaking", () => {
+    const alien = sceneCaricature();
+    run({ pauseSpeaking: "#alien" });
+    run({ resumeSpeaking: "#alien" });
+    expect(alien).not.toHaveAttribute("data-speaking");
+  });
+
+  it("stops paused speech once its caricature leaves the page, or its template closes", () => {
+    fakeAudio();
+    const [alien, other] = [sceneCaricature(), sceneCaricature("other")];
+    const [first, second] = [run({ speak: "#alien", audio: "talk" }), run({ speak: "#other", audio: "talk" })];
+    run({ pauseSpeaking: "#alien, #other" });
+    alien.remove();
+    stopDisconnected();
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).not.toHaveBeenCalled();
+    stopSpeakingIn(document.body);
+    expect(other).not.toHaveAttribute("data-speaking");
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it("warns of a selector matching no caricature, and ends", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     sceneVideo();
@@ -179,6 +219,7 @@ describe("mediaReady", () => {
     expect(mediaReady(SCOPE, { speak: "#alien" })).toBe(false);
     sceneCaricature();
     expect(mediaReady(SCOPE, { stopSpeaking: "#alien" })).toBe(true);
+    expect(mediaReady(SCOPE, { resumeSpeaking: "#alien" })).toBe(true);
   });
 });
 
@@ -210,5 +251,9 @@ describe("compiling video rules", () => {
       'there is no resource "nope" to play',
     );
     expect(compile({ on: { start: true }, do: [{ stopSpeaking: "#[" }] })).toThrow("not a valid CSS selector");
+    expect(
+      compile({ on: { start: true }, do: [{ pauseSpeaking: "#alien" }, { resumeSpeaking: "#alien" }] }),
+    ).not.toThrow();
+    expect(compile({ on: { start: true }, do: [{ resumeSpeaking: "#[" }] })).toThrow("not a valid CSS selector");
   });
 });

@@ -143,12 +143,16 @@ describe("GameMusicProvider", () => {
     expect(playback.play).toHaveBeenCalledTimes(2); // the first track, then only the latest request
   });
 
-  it("does not record a track that fails to play", async () => {
-    playback.play.mockRejectedValue(new Error("blocked"));
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  it.each([
+    ["blocked", new Error("blocked"), /"track.mp3" didn't play \(the page may need a click first\)/],
+    ["in a format the browser can't play", new DOMException("no", "NotSupportedError"), /can't play "track.mp3"/],
+  ])("does not record a track that is %s, and says why", async (_, error, warning) => {
+    playback.play.mockRejectedValue(error);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     renderControls();
     fireEvent.click(screen.getByRole("button", { name: "play" }));
     await vi.waitFor(() => expect(playback.play).toHaveBeenCalled());
     expect(screen.getByText("now playing: nothing")).toBeInTheDocument();
+    expect(warn.mock.calls[0][0]).toMatch(warning);
   });
 });

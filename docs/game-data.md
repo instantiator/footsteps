@@ -205,8 +205,8 @@ element holds (colour, images, text) is drawn in perspective.
   its template (and, in a challenge's foreground, in front of the players) without taking the pointer. Transparent
   parts of a surface show what's behind it.
 - **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, and takes the
-  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces. What's inside it
-  still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
+  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces (the validator warns
+  about a wrapper of floor areas without it). What's inside it still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
   template outside a challenge's foreground is its own stacking context, so surfaces still paint above the scene's
   `backgroundStyle`.
 - **Walls among players.** In a challenge's foreground, the rear and side walls stand behind every player and the front
@@ -335,10 +335,12 @@ The figure is otherwise an ordinary element. With `data-floor-y` it is a [floor 
 scaled and sorted by depth, and [effects](special-effects.md) and `item-slide` move it as a whole. In a 2D scene,
 position it with CSS.
 
-Two actions make it speak:
+These actions make it speak:
 
 ```json
 { "speak": "#alien", "audio": "alien-talking" }
+{ "pauseSpeaking": "#alien" }
+{ "resumeSpeaking": "#alien" }
 { "stopSpeaking": "#alien" }
 ```
 
@@ -349,7 +351,10 @@ Two actions make it speak:
     back onto its mat) doesn't start it over.
 - **`stopSpeaking`** stops them, and their sound, at once. The parts go back to rest, and the `speak` it cut short
   ends.
-- A caricature that leaves the page with its scene stops speaking. Caricatures that start speaking together share
+- **`pauseSpeaking`** pauses them, and their sound: `data-speaking` becomes `"paused"`, and the parts rest. **`resumeSpeaking`**
+  carries on from where it paused. Both end at once, and do nothing to a caricature that isn't speaking (or, for
+  `pauseSpeaking`, is already paused); the `speak` ends once its sound does.
+- A caricature stops speaking, paused or not, as it leaves the page, or its scene closes. Caricatures that start speaking together share
   their sound, so stopping one stops it for all of them.
 - With reduced motion, the head flaps but the arms keep still.
 
@@ -497,7 +502,8 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - `every` waits at least 50 ms between firings.
 - In a plain `do` list, `sound` and `reward` don't hold anything up: the rule's other actions apply at once, and
   sounds and rewards from the same rule start together (or after their own `delayMs`), carrying on even if their
-  scene closes or resets. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once. Sounds play at full volume. With reduced
+  scene closes or resets, unless a `sound` has `"stopWithScene": true`: it then stops as its scene closes. Leave it off
+  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once. Sounds play at full volume. With reduced
   motion, rewards aren't shown but sounds still play. A reload drops effects still waiting to play.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
@@ -534,7 +540,7 @@ its own `delayMs`), and `actionEnd` as it ends. Each action ends:
 | `spawn`                                                                                                    | Once its copy is in place; `actionEnd` gets the copy as `event`, and its `target` filters on it |
 | `despawn`                                                                                                  | At once                                                                                         |
 | `speak`                                                                                                    | Once its `audio` has played, or failed to, or it is stopped; at once without `audio`            |
-| `stopSpeaking`                                                                                             | At once                                                                                         |
+| `stopSpeaking`, `pauseSpeaking`, `resumeSpeaking`                                                          | At once                                                                                         |
 | `series`, `parallel`                                                                                       | Once the last of its actions has ended                                                          |
 
 An indefinite effect ends when it is stopped. An action that can't happen (eg. a time that doesn't work out) is
@@ -762,6 +768,10 @@ is promoted.
 | `stageCompletedSoundResource` | A sound effect, when a stage is completed |
 
 For example, magic-trifle sets `"openingMusicResource": "music-opening"`, where `music-opening` is a `local` resource for `games/magic-trifle/music-1.mp3`.
+
+Sounds can be in any format the browser plays. MP3, M4A (AAC), WAV and FLAC play in every browser the game supports;
+the validator warns about others, such as Ogg, Opus and WebM audio. A sound the browser can't play is a console
+warning saying so as it fails.
 
 ## Reward
 

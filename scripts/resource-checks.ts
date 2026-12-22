@@ -6,6 +6,7 @@ import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/Ga
 import { templateMessages } from "../src/components/core/logic/TemplateChecks.ts";
 import { resolveNamedResets, unknownResetNames } from "../src/components/core/logic/NamedResets.ts";
 import { styleShorthandWarnings } from "./style-checks.ts";
+import { audioFormatWarning } from "./audio-checks.ts";
 
 /** True unless the value is undefined or null. */
 const isDefined = <T>(value: T | undefined | null): value is T => value !== undefined && value !== null;
@@ -388,7 +389,7 @@ export function createChecker(options: CheckOptions) {
     const checked: CheckCounts = { files: 0, urls: 0, names: 0 };
     const definitions = game.resources ?? {};
     const found = problems.map((problem) => ({ ...problem, path: at(prefix, problem.path) }));
-    const urlWarnings: ResourceProblem[] = [];
+    const targetWarnings: ResourceProblem[] = [];
 
     for (const reference of targets) {
       const { kind } = reference;
@@ -398,7 +399,9 @@ export function createChecker(options: CheckOptions) {
           ? await checkUrl(reference.target)
           : { problem: (await checkFile(kind, reference.target)) ?? (await checksumProblem(reference, options)) };
       if (isDefined(problem)) found.push({ path: at(prefix, reference.path), message: problem });
-      if (isDefined(warning)) urlWarnings.push({ path: at(prefix, reference.path), message: warning });
+      for (const message of [warning, audioFormatWarning(reference.target)].filter(isDefined)) {
+        targetWarnings.push({ path: at(prefix, reference.path), message });
+      }
     }
 
     for (const reference of names) {
@@ -416,7 +419,7 @@ export function createChecker(options: CheckOptions) {
     }));
     return {
       problems: [...found, ...textProblems, ...gameProblems],
-      warnings: [...urlWarnings, ...warnings, ...styleWarnings],
+      warnings: [...targetWarnings, ...warnings, ...styleWarnings],
       checked,
     };
   };

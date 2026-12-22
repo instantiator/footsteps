@@ -112,24 +112,30 @@ export const resolveEventTarget = <T extends string | undefined>(
   return undefined;
 };
 
+/** The keys whose values are the selectors of the videos or caricatures a media action acts on. */
+export const MEDIA_SELECTOR_KEYS: readonly string[] = [
+  "play",
+  "pause",
+  "resume",
+  "seek",
+  "speak",
+  "stopSpeaking",
+  "pauseSpeaking",
+  "resumeSpeaking",
+];
+
+/** The keys that tell media actions apart. */
+const MEDIA_ACTION_KEYS = [...MEDIA_SELECTOR_KEYS, "load", "unload"];
+
 /**
  * A video or caricature action with `"event"` made into a selector for the element its rule fired for; undefined (after logging)
  * if it can't be. Other media actions are as they are.
  */
 export const withEventVideo = (run: RuleRun, action: GameMediaAction, where: string): GameMediaAction | undefined => {
-  const swap = (selector: string, key: string, rebuild: (resolved: string) => GameMediaAction) => {
-    if (selector !== EVENT_TARGET) return action;
-    const resolved = resolveEventTarget(selector, run.event, `${where}.${key}`);
-    return isDefined(resolved) ? rebuild(resolved) : undefined;
-  };
-  if ("play" in action) return swap(action.play, "play", (play) => ({ ...action, play }));
-  if ("pause" in action) return swap(action.pause, "pause", (pause) => ({ ...action, pause }));
-  if ("resume" in action) return swap(action.resume, "resume", (resume) => ({ ...action, resume }));
-  if ("seek" in action) return swap(action.seek, "seek", (seek) => ({ ...action, seek }));
-  if ("speak" in action) return swap(action.speak, "speak", (speak) => ({ ...action, speak }));
-  if ("stopSpeaking" in action)
-    return swap(action.stopSpeaking, "stopSpeaking", (stopSpeaking) => ({ ...action, stopSpeaking }));
-  return action;
+  const [key, selector] = Object.entries(action).find(([name]) => MEDIA_SELECTOR_KEYS.includes(name)) ?? [];
+  if (key === undefined || selector !== EVENT_TARGET) return action;
+  const resolved = resolveEventTarget(selector, run.event, `${where}.${key}`);
+  return isDefined(resolved) ? { ...action, [key]: resolved } : undefined;
 };
 
 /** An effect with its target worked out for the rule's event; undefined (after logging) if it can't be. */
@@ -295,9 +301,6 @@ export const delayAction = (
     session: { ...state.session, delayedActions: [...delayedActions, delayed], nextEffectId: nextEffectId + 1 },
   };
 };
-
-/** The keys that tell media actions apart. */
-const MEDIA_ACTION_KEYS = ["play", "pause", "resume", "seek", "speak", "stopSpeaking", "load", "unload"] as const;
 
 /** Whether an action is one the game carries out on a video, a caricature or the resource cache. */
 export const isMediaAction = (action: GameAction): action is GameMediaAction =>

@@ -1,8 +1,8 @@
 import _ from "lodash";
 import { useReward } from "partycles";
 import { useMediaQuery } from "@uidotdev/usehooks";
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { GameOverviewScenePurpose } from "../../entities/data/scenes/GameSceneData";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import type { GameOverviewScenePurpose, GameSoundAction } from "../../entities/data/scenes/GameSceneData";
 import type { GameChallengeId } from "../../entities/data/GameChallengeData";
 import type { GameId, GameRewardData } from "../../entities/data/GameData";
 import type { GameChallengeAnswerValidation } from "../../entities/data/GameChallengeSolution";
@@ -179,14 +179,35 @@ const REWARD_END_MS = 2500;
 /** Reports a running action's end, once a sound has played or a reward has shown. */
 type OnActionEnd = (actionId: number) => void;
 
-/** Plays a sound, reporting its action's end (if one waits on it) once it has played, or failed to. */
-const playSound = async (resource: string, actionId: number | undefined, onActionEnd: OnActionEnd) => {
+/** For a sound that stops with its scene, whether that scene still shows; undefined for one that plays on. */
+const sceneShown = ({ stopWithScene }: GameSoundAction, { scope }: QueuedEffect, state: RefObject<GameState>) =>
+  stopWithScene ? () => getShownScenes(state.current).some((scene) => scene.scope === scope) : undefined;
+
+/**
+ * Plays a sound, reporting its action's end (if one waits on it) once it has played, or failed to. With `shown`, it
+ * stops, and ends, once that says its scene has closed.
+ */
+const playSound = async (
+  resource: string,
+  actionId: number | undefined,
+  onActionEnd: OnActionEnd,
+  shown?: () => boolean,
+) => {
   const playing = await playAudio(resource);
-  if (!isDefined(actionId)) return;
-  if (!isDefined(playing)) return onActionEnd(actionId);
-  const end = () => onActionEnd(actionId);
-  playing.audio.addEventListener("ended", end, { once: true });
-  playing.audio.addEventListener("error", end, { once: true });
+  const end = () => {
+    if (isDefined(actionId)) onActionEnd(actionId);
+  };
+  if (!isDefined(playing)) return end();
+  const { audio } = playing;
+  audio.addEventListener("ended", end, { once: true });
+  audio.addEventListener("error", end, { once: true });
+  if (shown)
+    audio.addEventListener("timeupdate", function stopWithScene() {
+      if (shown()) return;
+      audio.pause();
+      audio.removeEventListener("timeupdate", stopWithScene);
+      end();
+    });
 };
 
 /**
@@ -216,7 +237,8 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
       const { effect } = queued;
       const timer = setTimeout(() => {
         timersRef.current.delete(timer);
-        if ("sound" in effect) void playSound(resources[effect.sound], queued.actionId, onActionEnd);
+        if ("sound" in effect)
+          void playSound(resources[effect.sound], queued.actionId, onActionEnd, sceneShown(effect, queued, stateRef));
         else if (!reducedMotion) {
           const show = (frames: number) => {
             const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);

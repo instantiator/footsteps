@@ -54,14 +54,64 @@ const SURFACE_ATTRIBUTES = [
   { name: "data-floor-depth", on: ["floor-background"], does: "lowers the floor background" },
 ];
 
-/** Each start tag in a template's text: its name, its class names, whether it has an attribute, and its value. */
-const startTags = (text: string) =>
-  [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => ({
-    name: /^<([a-zA-Z][\w-]*)/.exec(tag)![1].toLowerCase(),
-    classes: /\bclass\s*=\s*["']([^"']*)["']/.exec(tag)?.[1].split(/\s+/) ?? [],
-    has: (name: string) => new RegExp(`\\s${name}(?=[\\s=/>])`).test(tag),
-    value: (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1],
-  }));
+/** A start tag's name, its class names, whether it has an attribute, and its value. */
+const parseTag = (tag: string) => ({
+  name: /^<([a-zA-Z][\w-]*)/.exec(tag)![1].toLowerCase(),
+  classes: /\bclass\s*=\s*["']([^"']*)["']/.exec(tag)?.[1].split(/\s+/) ?? [],
+  has: (name: string) => new RegExp(`\\s${name}(?=[\\s=/>])`).test(tag),
+  value: (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1],
+});
+
+/** Each start tag in a template's text. */
+const startTags = (text: string) => [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => parseTag(tag));
+
+/** Elements that have no end tag, so never wrap anything. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/**
+ * Elements that wrap floor areas without `noClicks`. Floor areas paint beneath the rest of their template, so the
+ * pointer and feet find the wrapper above them, and they aren't stepped on or clicked. Floor items paint above it.
+ */
+const wrapperWarnings = (text: string): string[] => {
+  const open: { tag: ReturnType<typeof parseTag>; warned: boolean }[] = [];
+  const warnings: string[] = [];
+  for (const [markup] of text.matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
+    const tag = parseTag(markup.replace("</", "<"));
+    if (markup.startsWith("</")) {
+      const at = open.map((element) => element.tag.name).lastIndexOf(tag.name);
+      if (at !== -1) open.length = at;
+      continue;
+    }
+    if (tag.has(FLOOR_AREA_ATTRIBUTE))
+      open
+        .filter((wrapper) => !wrapper.warned && !wrapper.tag.classes.includes("noClicks"))
+        .forEach((wrapper) => {
+          wrapper.warned = true;
+          const { name, classes, value } = wrapper.tag;
+          const label = value("id")
+            ? `#${value("id")}`
+            : `<${name}${classes.length ? ` class="${classes.join(" ")}"` : ""}>`;
+          warnings.push(
+            `${label} wraps floor areas, so give it class="noClicks", or it takes feet and clicks from them`,
+          );
+        });
+    if (!VOID_ELEMENTS.has(tag.name) && !markup.endsWith("/>")) open.push({ tag, warned: false });
+  }
+  return warnings;
+};
 
 /**
  * Why each caricature's parts can't be laid out, and caricatures without an id. A caricature's parts are the tags
@@ -142,7 +192,7 @@ const videoControlsWarnings = (text: string) =>
 
 /**
  * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, caricatures
- * whose parts can't be laid out, and floor items and surfaces where they do nothing.
+ * whose parts can't be laid out, floor items and surfaces where they do nothing, and wrappers that hide them from feet.
  * `can25D` says whether its scene can ever show in 2.5D.
  */
 export const templateMessages = (text: string, can25D: boolean): TemplateMessages => {
@@ -156,7 +206,9 @@ export const templateMessages = (text: string, can25D: boolean): TemplateMessage
       ...caricatures.problems,
     ],
     warnings: [
-      ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
+      ...(can25D
+        ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text), ...wrapperWarnings(text)]
+        : floorOnlyWarnings(text)),
       ...videoControlsWarnings(text),
       ...caricatures.warnings,
     ],

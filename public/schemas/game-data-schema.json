@@ -73,6 +73,12 @@
                     "$ref": "#/definitions/GameStopSpeakingAction"
                 },
                 {
+                    "$ref": "#/definitions/GamePauseSpeakingAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeSpeakingAction"
+                },
+                {
                     "$ref": "#/definitions/GameStartWeatherAction"
                 },
                 {
@@ -1376,6 +1382,30 @@
             ],
             "type": "object"
         },
+        "GamePauseSpeakingAction": {
+            "description": "Pauses the caricatures matching a selector speaking, and their sound: their parts rest. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "pauseSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pauseSpeaking"
+            ],
+            "type": "object"
+        },
         "GamePlayAction": {
             "description": "Plays the videos matching a selector, from a point if given, otherwise from where they are. It ends when they reach\ntheir end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.",
             "properties": {
@@ -2169,6 +2199,30 @@
             ],
             "type": "object"
         },
+        "GameResumeSpeakingAction": {
+            "description": "Resumes the caricatures matching a selector speaking, and their sound, where `pauseSpeaking` paused them. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "resumeSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "resumeSpeaking"
+            ],
+            "type": "object"
+        },
         "GameRewardAction": {
             "description": "Shows a celebration, as the game does for a completed stage; not shown to players who prefer reduced motion. It\ndoesn't hold up the rule, and plays alongside any other sounds and rewards.",
             "properties": {
@@ -2733,6 +2787,10 @@
                 "sound": {
                     "description": "The resource's name, a key of the game's `resources`.",
                     "type": "string"
+                },
+                "stopWithScene": {
+                    "description": "Stops the sound when its scene closes. By default it plays to its end, so a fanfare outlasts its scene.",
+                    "type": "boolean"
                 }
             },
             "required": [

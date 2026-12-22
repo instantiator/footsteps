@@ -1,6 +1,6 @@
 /*
  * Caricatures: the engine lays their parts out (Caricature.ts) in percent of the caricature's box, and these move
- * them while it speaks (data-speaking). Zero specificity, so a template's own styles win.
+ * them while it speaks (data-speaking), and rest them while it is paused (data-speaking="paused"). Zero specificity, so a template's own styles win.
  */
 :where([data-caricature]) {
   position: relative;
@@ -11,12 +11,12 @@
 }
 
 /* The top of the head flaps open and shut, cut-out style */
-[data-caricature][data-speaking] > [data-role="head-top"] {
+[data-caricature][data-speaking]:not([data-speaking="paused"]) > [data-role="head-top"] {
   animation: caricature-flap 240ms steps(1, end) infinite;
 }
 
 /* Arms jerk outwards about the shoulder, each on its own period, so they sometimes move together and sometimes not */
-[data-caricature][data-speaking] > [data-role="arm"] {
+[data-caricature][data-speaking]:not([data-speaking="paused"]) > [data-role="arm"] {
   animation: caricature-jerk var(--caricature-jerk, 900ms) steps(1, end) infinite;
 }
 

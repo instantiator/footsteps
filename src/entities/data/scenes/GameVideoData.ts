@@ -92,8 +92,21 @@ export interface GameStopSpeakingAction extends GameActionBase {
   stopSpeaking: string;
 }
 
+/** Pauses the caricatures matching a selector speaking, and their sound: their parts rest. Ends at once. */
+export interface GamePauseSpeakingAction extends GameActionBase {
+  /** CSS selector for the caricatures, or `"event"` for the one the rule fired for. */
+  pauseSpeaking: string;
+}
+
+/** Resumes the caricatures matching a selector speaking, and their sound, where `pauseSpeaking` paused them. Ends at once. */
+export interface GameResumeSpeakingAction extends GameActionBase {
+  /** CSS selector for the caricatures, or `"event"` for the one the rule fired for. */
+  resumeSpeaking: string;
+}
+
 /** Something a rule does to a caricature. */
-export type GameSpeechAction = GameSpeakAction | GameStopSpeakingAction;
+export type GameSpeechAction =
+  GameSpeakAction | GameStopSpeakingAction | GamePauseSpeakingAction | GameResumeSpeakingAction;
 
 /** Something a rule does to a video, a caricature or the resource cache, which the game carries out on screen. */
 export type GameMediaAction = GameVideoAction | GameSpeechAction | GameResourceAction;

@@ -588,3 +588,28 @@ describe("template text", () => {
     expect((await checkGame(inStage, optionsWith())).warnings).toEqual([]);
   });
 });
+
+describe("audio formats", () => {
+  it("warns about audio some browsers can't play, and passes audio they all play", async () => {
+    const game = gameWith({
+      resources: {
+        vorbis: { type: "local", target: "games/talk.OGG" },
+        opus: { type: "url", target: "https://example.com/talk.opus?v=2" },
+        ...Object.fromEntries(
+          ["mp3", "m4a", "wav", "flac"].map((format) => [format, { type: "local", target: `games/talk.${format}` }]),
+        ),
+      },
+    });
+    const files = ["ogg", "mp3", "m4a", "wav", "flac"].map((format) => `/site/games/talk.${format}`);
+
+    const result = await checkGame(game, optionsWith([...files, "/site/games/talk.OGG"], OK, true));
+
+    expect(result.problems).toEqual([]);
+    expect(result.warnings).toEqual(
+      ["vorbis", "opus"].map((name) => ({
+        path: `resources.${name}.target`,
+        message: expect.stringMatching(/^some browsers can't play \.(ogg|opus) audio: use mp3, m4a/),
+      })),
+    );
+  });
+});

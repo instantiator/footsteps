@@ -283,14 +283,21 @@ describe("video, caricature and resource actions", () => {
       playing([
         {
           on: { start: true },
-          do: [{ series: [{ speak: "event", audio: "talk" }, { set: { log: '"after"' } }] }, { stopSpeaking: "event" }],
+          do: [
+            { series: [{ speak: "event", audio: "talk" }, { set: { log: '"after"' } }] },
+            { pauseSpeaking: "event" },
+            { resumeSpeaking: "event" },
+            { stopSpeaking: "event" },
+          ],
         },
       ]),
       alien,
     );
-    const [speak, stop] = fired.session.visualEffects;
-    expect([speak.effect, stop.effect]).toEqual([
+    const [speak, ...others] = fired.session.visualEffects;
+    expect([speak, ...others].map(({ effect }) => effect)).toEqual([
       { speak: '[id="alien"]', audio: "talk" },
+      { pauseSpeaking: '[id="alien"]' },
+      { resumeSpeaking: '[id="alien"]' },
       { stopSpeaking: '[id="alien"]' },
     ]);
     expect(logOf(fired)).toBe("");

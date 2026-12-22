@@ -36,7 +36,7 @@ import { checkQrTrigger } from "./QrRuleCompile";
 import { checkManualTriggers } from "./ManualTriggerCompile";
 import { checkSceneWeather, weatherActionProblem } from "./WeatherRuleCompile";
 import { resetSceneOf, resolveNamedResets, unknownResetNames } from "./NamedResets";
-import { EVENT_TARGET, isMediaAction } from "./RuleActions";
+import { EVENT_TARGET, isMediaAction, MEDIA_SELECTOR_KEYS } from "./RuleActions";
 import { checkChunksAre2D, checkOneCameraPerChunk, declaredSceneMode } from "./ChunkChecks";
 
 /** Actions that act on the scene's own challenge, so only make sense on challenge scenes. */
@@ -274,12 +274,9 @@ const mediaProblem = (action: GameMediaAction, gameData: GameData): string | und
   return (point ?? 0) < 0 ? "a video's point can't be negative" : undefined;
 };
 
-/** The keys whose values are the selectors of the videos or caricatures an action acts on. */
-const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek", "speak", "stopSpeaking"];
-
 /** Checks the selector of the videos or caricatures an action acts on, if it is a video or caricature action. */
 const checkVideoSelector = (action: GameAction, where: string): void => {
-  const [key, selector] = Object.entries(action).find(([name]) => VIDEO_KEYS.includes(name)) ?? [];
+  const [key, selector] = Object.entries(action).find(([name]) => MEDIA_SELECTOR_KEYS.includes(name)) ?? [];
   if (typeof selector === "string" && selector !== EVENT_TARGET) checkSelector(selector, `${where}.${key}`);
 };
 
@@ -327,7 +324,7 @@ const actionSources = (
  */
 const targetsEvent = (action: GameAction): boolean =>
   ("target" in action && action.target === EVENT_TARGET) ||
-  Object.entries(action).some(([name, value]) => VIDEO_KEYS.includes(name) && value === EVENT_TARGET) ||
+  Object.entries(action).some(([name, value]) => MEDIA_SELECTOR_KEYS.includes(name) && value === EVENT_TARGET) ||
   ("despawn" in action && action.despawn === EVENT_TARGET) ||
   ("into" in action && action.into === EVENT_TARGET);
 

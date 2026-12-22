@@ -522,6 +522,22 @@ describe("Game sounds and reward", () => {
       expect(rewardSpy).toHaveBeenCalledTimes(1);
     });
 
+    it("stops a rule's sound that stops with its scene as the scene closes, and lets the others play on", async () => {
+      renderEffects([{ sound: "opened", stopWithScene: true }, { sound: "completed" }]);
+      await waitFor(() => expect(playedSources()).toHaveLength(2));
+      const audioOf = (name: string) =>
+        playback.play.mock.contexts.find(
+          (audio): audio is HTMLMediaElement => audio instanceof HTMLMediaElement && audio.src.endsWith(name),
+        )!;
+      const tick = () =>
+        ["/opened.mp3", "/completed.mp3"].forEach((name) => audioOf(name).dispatchEvent(new Event("timeupdate")));
+      tick();
+      expect(playback.pause.mock.contexts).toEqual([]);
+      await enterStage(1);
+      tick();
+      expect(playback.pause.mock.contexts).toEqual([audioOf("/opened.mp3")]);
+    });
+
     /**
      * Stands in for the Web Animations API, which jsdom lacks: each animation finishes straight away, as one of no
      * length does.

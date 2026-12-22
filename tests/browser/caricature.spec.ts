@@ -111,3 +111,19 @@ test("slides across the floor as one item, as any floor item does", async ({ pag
   };
   await expect.poll(centreOf).toBeLessThan(mat.x + mat.width / 2 - 100);
 });
+
+test("rests while its speech is paused, and talks on as it resumes", async ({ page }) => {
+  await openCaricature(page, {
+    actions: [
+      { speak: "#alien", audio: "alien-talking" },
+      { pauseSpeaking: "#alien", delayMs: 300 },
+      { resumeSpeaking: "#alien", delayMs: 1500 },
+    ],
+  });
+  const alien = page.locator("#alien");
+  await expect(alien).toHaveAttribute("data-speaking", "paused");
+  const resting = await alien.locator('[data-role="head-top"]').evaluate((head) => getComputedStyle(head).translate);
+  expect(resting).toBe("none");
+  await expect(alien).toHaveAttribute("data-speaking", "");
+  expect(await plays(page)).toBe(2); // its sound, played again from where it paused
+});
