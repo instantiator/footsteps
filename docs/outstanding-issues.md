@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 53** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -477,3 +477,10 @@ markdownlint, aislop), then the build, unit tests, and the slower suites.
 **Act when:** a run of the gate, the pre-push hook or `--comprehensive` spends minutes on tests after an earlier check
 has already failed. Then add the mode and reorder the checks in dev-qual (the submodule, so upstream), and use it in
 the pre-push hook and in CI's gate.
+
+## Caricatures move to fixed keyframes, and their legs keep still
+
+The head flaps and the arms jerk on fixed CSS keyframes (`Caricature.css`), whatever the sound's loudness, and legs
+don't move as a caricature slides.
+
+**Act when:** a prompt asks for motion that follows the audio's energy, or for walking legs.

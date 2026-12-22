@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import GameSceneTemplateComponent from "../src/components/core/scene/GameSceneTemplateComponent";
+import { runSpeechAction } from "../src/components/core/scene/Caricature";
 import { renderedMark, TEMPLATE_RENDERED_EVENT, type SceneDomEvent } from "../src/components/core/logic/TemplateUtils";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameSource } from "../src/entities/GameSource";
@@ -155,6 +156,66 @@ describe("GameSceneTemplateComponent", () => {
     rerender(shown("two", 2));
     expect(screen.getByText("two")).not.toBe(first);
     expect(container.querySelector(".templateBody")).toHaveAttribute("data-scene-run", "2");
+  });
+
+  it("lays out caricatures as their images load, and again after a re-render, which keeps them speaking", async () => {
+    const source = embedded(
+      `<div id="npc" data-caricature title="{{text}}">
+        <img id="torso" data-role="torso" style="opacity: 1" />
+        <img id="arm" data-role="arm" data-attach="torso left" />
+      </div>`,
+    );
+    const shown = (text: string) => (
+      <GameSceneTemplateComponent templateSource={source} templateData={{ text }} scope="s" run={1} />
+    );
+    const { container, rerender } = render(shown("one"), { wrapper: Wrapper });
+    await waitFor(() => expect(container.querySelector("#torso")).not.toBeNull());
+    const torso = container.querySelector<HTMLImageElement>("#torso")!;
+    expect(torso.style.left).toBe("");
+
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(10);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(10);
+    fireEvent.load(torso);
+    expect(torso.style.left).toBe("50%");
+
+    container.querySelector("#npc")!.setAttribute("data-speaking", "");
+    rerender(shown("two"));
+    expect(container.querySelector("#npc")).toHaveAttribute("title", "two");
+    expect(container.querySelector("#npc")).toHaveAttribute("data-speaking");
+    expect(torso.style.left).toBe("50%");
+    expect(torso.style.opacity).toBe("1");
+    vi.restoreAllMocks();
+  });
+
+  it("stops a caricature speaking as a re-render removes it, or as its scene closes", async () => {
+    const source = embedded('{{#if shown}}<div id="npc" data-caricature><img data-role="torso" /></div>{{/if}}');
+    const shown = (visible: boolean) => (
+      <GameSceneTemplateComponent templateSource={source} templateData={{ shown: visible }} scope="s" run={1} />
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    const speak = async () => {
+      await waitFor(() => expect(document.querySelector("#npc")).not.toBeNull());
+      const settle = vi.fn();
+      runSpeechAction({ scope: "s", action: { speak: "#npc", audio: "talk" }, where: "test" }, settle, {
+        talk: "t.wav",
+      });
+      runSpeechAction({ scope: "s", action: { pauseSpeaking: "#npc" }, where: "test" }, vi.fn(), {});
+      return settle;
+    };
+
+    const { rerender, unmount } = render(shown(true), { wrapper: Wrapper });
+    const removed = await speak();
+    rerender(shown(false));
+    expect(removed).toHaveBeenCalledTimes(1);
+
+    rerender(shown(true));
+    const closed = await speak();
+    unmount();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(pause).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it("renders children after the template", async () => {

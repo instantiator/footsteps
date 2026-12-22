@@ -205,8 +205,8 @@ element holds (colour, images, text) is drawn in perspective.
   its template (and, in a challenge's foreground, in front of the players) without taking the pointer. Transparent
   parts of a surface show what's behind it.
 - **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, and takes the
-  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces. What's inside it
-  still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
+  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces (the validator warns
+  about a wrapper of floor areas without it). What's inside it still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
   template outside a challenge's foreground is its own stacking context, so surfaces still paint above the scene's
   `backgroundStyle`.
 - **Walls among players.** In a challenge's foreground, the rear and side walls stand behind every player and the front
@@ -280,6 +280,86 @@ The avatar resolves most specific first:
 `avatar` and the rewrite: `requirement: "required"` is `mode: "camera"` with no fallback, `"enabled"` is
 `mode: "camera", fallback: "mouse"`, and `false` is `mode: "mouse"`. See [camera mode](camera-mode.md) for what the
 player sees and how the settings behave in practice.
+
+### Caricatures
+
+A caricature is a figure made of several images, which speaks: while its sound plays, the top of its head flaps and
+its arms jerk about the shoulder. It is a `div` with `data-caricature` and an `id`, and its parts are its children,
+each with a `data-role`:
+
+```html
+<div
+  id="alien"
+  data-caricature
+  data-floor-x="50"
+  data-floor-y="40"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 2 / 3)"
+>
+  <img data-role="torso" src="{{resources.alien-torso}}" alt="" />
+  <img
+    data-role="head-bottom"
+    src="{{resources.alien-head-bottom}}"
+    alt=""
+    data-attach="torso top"
+    data-offset="0 -24"
+  />
+  <img
+    data-role="head-top"
+    src="{{resources.alien-head-top}}"
+    alt=""
+    data-attach="head-bottom top"
+    data-offset="0 -2"
+  />
+  <img data-role="arm" src="{{resources.alien-arm}}" alt="" data-attach="torso left" data-offset="-18 3" />
+  <img data-role="arm" src="{{resources.alien-arm}}" alt="" data-attach="torso right" data-offset="17 3" data-mirror />
+  <img data-role="leg" src="{{resources.alien-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
+</div>
+```
+
+| Attribute                       | On     | Meaning                                                                                                                                                                                                                              |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-caricature`               | figure | Makes it a caricature. Give it an `id`, which rules use, and which keeps it through re-renders.                                                                                                                                      |
+| `data-role`                     | part   | `head-top` (flaps as it speaks), `arm` (jerks as it speaks), or `head-bottom`, `torso`, `leg` (keep still). Any number of each.                                                                                                      |
+| `data-attach="<target> <edge>"` | part   | Stands the part against an edge (`top`, `bottom`, `left` or `right`) of another part: a role only one part has, or `#id`. Its opposite edge meets that edge, centred on the top and bottom, top-aligned on the sides (the shoulder). |
+| `data-offset="x y"`             | part   | Nudges it from there, in the images' own pixels. Default `0 0`.                                                                                                                                                                      |
+| `data-mirror`                   | part   | Draws it flipped left to right, eg. the same arm image on both sides.                                                                                                                                                                |
+
+Exactly one part has no `data-attach`: the one the others hang from, usually the torso. Each part turns about where it
+attaches, so arms pivot at the shoulder. The parts are laid out from the images' natural sizes, as they load, and
+sized in percent of the figure, which takes their shape (`aspect-ratio`). So size the figure with one CSS `height` (or
+`width`), as any element, and its parts follow. The template checks report a role, an attachment or an offset that
+can't work, and a caricature without an `id`.
+
+The figure is otherwise an ordinary element. With `data-floor-y` it is a [floor item](#floor-placed-items), placed,
+scaled and sorted by depth, and [effects](special-effects.md) and `item-slide` move it as a whole. In a 2D scene,
+position it with CSS.
+
+These actions make it speak:
+
+```json
+{ "speak": "#alien", "audio": "alien-talking" }
+{ "pauseSpeaking": "#alien" }
+{ "resumeSpeaking": "#alien" }
+{ "stopSpeaking": "#alien" }
+```
+
+- **`speak`** sets `data-speaking` on the caricatures its selector matches, or the one the rule fired for (`"event"`).
+  - With `audio`, a sound resource, it plays that once and they stop as it ends (or fails to play), and so does the
+    action. `audioStart` and `audioStop`, in seconds, say only that part of it, so one recording can hold many lines:
+    `{ "speak": "#alien", "audio": "alien-lines", "audioStart": 3, "audioStop": 5.5 }`. Without `audio`, they speak until `stopSpeaking`, and the action ends at once.
+  - A caricature already speaking is left as it is, so a rule that fires again while it talks (a player stepping
+    back onto its mat) doesn't start it over.
+- **`stopSpeaking`** stops them, and their sound, at once. The parts go back to rest, and the `speak` it cut short
+  ends.
+- **`pauseSpeaking`** pauses them, and their sound: `data-speaking` becomes `"paused"`, and the parts rest. **`resumeSpeaking`**
+  carries on from where it paused. Both end at once, and do nothing to a caricature that isn't speaking (or, for
+  `pauseSpeaking`, is already paused); the `speak` ends once its sound does.
+- A caricature stops speaking, paused or not, as it leaves the page, or its scene closes. Caricatures that start speaking together share
+  their sound, so stopping one stops it for all of them.
+- With reduced motion, the head flaps but the arms keep still.
+
+The rules demo's Caricature stage has an alien who talks while a player stands on the mat at its feet.
 
 ### Rules and state
 
@@ -423,8 +503,14 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - `every` waits at least 50 ms between firings.
 - In a plain `do` list, `sound` and `reward` don't hold anything up: the rule's other actions apply at once, and
   sounds and rewards from the same rule start together (or after their own `delayMs`), carrying on even if their
-  scene closes or resets. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once. Sounds play at full volume. With reduced
-  motion, rewards aren't shown but sounds still play. A reload drops effects still waiting to play.
+  scene closes or resets, unless a `sound` has `"stopWithScene": true`: it then stops as its scene closes. Leave it off
+  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once.
+  Sounds play at full volume. With reduced motion, rewards aren't shown but sounds still play. A reload drops effects
+  still waiting to play.
+- `"start"` and `"stop"` on a `sound` play only that part of it, in seconds; it ends at `stop`. So one resource can
+  hold several clips: `{ "sound": "voices", "start": 4.5, "stop": 7 }`.
+- `{ "stopSound": "voices" }` stops the sounds rules are playing from that resource, at once; each one's action ends,
+  so a series waiting on it carries on.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative
@@ -454,11 +540,14 @@ its own `delayMs`), and `actionEnd` as it ends. Each action ends:
 | Action                                                                                                     | Ends                                                                                            |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `set`, `resetState`, `answer`, `completeChallenge`, `resetChallenge`, `enterStage`, `finishReset`, `raise` | At once                                                                                         |
-| `sound`                                                                                                    | Once it has played, or failed to                                                                |
+| `sound`                                                                                                    | Once it has played (to its `stop`), been stopped, or failed to                                  |
+| `stopSound`                                                                                                | At once                                                                                         |
 | `reward`                                                                                                   | Once its burst is over (2.5 s at most), or at once with reduced motion, as it isn't shown       |
 | `effect`                                                                                                   | Once it finishes, or is stopped, on its first element; at once if it found nothing to play on   |
 | `spawn`                                                                                                    | Once its copy is in place; `actionEnd` gets the copy as `event`, and its `target` filters on it |
 | `despawn`                                                                                                  | At once                                                                                         |
+| `speak`                                                                                                    | Once its `audio` has played, or failed to, or it is stopped; at once without `audio`            |
+| `stopSpeaking`, `pauseSpeaking`, `resumeSpeaking`                                                          | At once                                                                                         |
 | `series`, `parallel`                                                                                       | Once the last of its actions has ended                                                          |
 
 An indefinite effect ends when it is stopped. An action that can't happen (eg. a time that doesn't work out) is
@@ -686,6 +775,10 @@ is promoted.
 | `stageCompletedSoundResource` | A sound effect, when a stage is completed |
 
 For example, magic-trifle sets `"openingMusicResource": "music-opening"`, where `music-opening` is a `local` resource for `games/magic-trifle/music-1.mp3`.
+
+Sounds can be in any format the browser plays. MP3, M4A (AAC), WAV and FLAC play in every browser the game supports;
+the validator warns about others, such as Ogg, Opus and WebM audio. A sound the browser can't play is a console
+warning saying so as it fails.
 
 ## Reward
 

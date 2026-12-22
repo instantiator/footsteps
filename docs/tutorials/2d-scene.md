@@ -89,7 +89,8 @@ yet: they're off the screen.
 
 ## Step 3: the scene's data and state
 
-The scene's `data` holds the numbers the rules use, so they're easy to tune. Its state holds the score and lives.
+The scene's `data` holds the numbers the rules use, so they're easy to tune. Its state holds the score and lives, and
+`hit` names the last obstacle that cost a life.
 
 ```json [public/games/rules-demo.json]
 "data": {
@@ -101,6 +102,7 @@ The scene's `data` holds the numbers the rules use, so they're easy to tune. Its
 "initialState": {
   "score": 0,
   "lives": 3,
+  "hit": "",
   "over": false,
   "won": false
 },
@@ -109,14 +111,15 @@ The scene's `data` holds the numbers the rules use, so they're easy to tune. Its
 
 ## Step 4: spawn the obstacles and send them across
 
-An `every` rule adds an obstacle every second or two. `random(0, 1) < 0.5` picks its kind, and
+An `every` rule adds an obstacle every one and a half to two and a half seconds, which leaves a player who has just
+been hit time to jump or duck for the next. `random(0, 1) < 0.5` picks its kind, and
 [`spawn`](../game-data.md#spawn-and-despawn) adds a copy of the template to `#jd-lanes`. As the `set` comes first in
 the rule, the copy is rendered with it.
 
 ```json [public/games/rules-demo.json]
 {
   "on": {
-    "every": "random(900, 2200)"
+    "every": "random(1500, 2600)"
   },
   "if": "not state.over",
   "do": [
@@ -200,11 +203,12 @@ under bats.
     "target": ".jd-snowball",
     "threshold": 0.1
   },
-  "if": "not state.over",
+  "if": "not state.over and state.hit != event.id",
   "do": [
     {
       "set": {
-        "lives": "state.lives - 1"
+        "lives": "state.lives - 1",
+        "hit": "event.id"
       }
     },
     {
@@ -223,7 +227,8 @@ under bats.
   },
 ```
 
-- `despawn: "event"` pops the obstacle that hit, so it costs one life however often the player brushes against it.
+- `despawn: "event"` pops the obstacle that hit. It goes just after the rule, so `state.hit` remembers it until then:
+  an obstacle costs one life however often the player brushes against it.
 - `threshold` is how much of the body part must be inside the element: a tenth of the body for a snowball, which is
   small next to a whole silhouette, and almost a third of the head for a bat.
 - `mouse-enter` is the mouse's stand-in: moving the pointer onto an obstacle costs a life too, so the mouse player

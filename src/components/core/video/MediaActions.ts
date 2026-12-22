@@ -2,11 +2,13 @@ import type { GameTrigger } from "../../../entities/data/scenes/GameTriggerData"
 import type {
   GameMediaAction,
   GameResourceAction,
+  GameSpeechAction,
   GameVideoAction,
   GameVideoPassesTrigger,
 } from "../../../entities/data/scenes/GameVideoData";
 import type { ResourceCache } from "../../../providers/ResourceCache";
 import { sceneRoots } from "../logic/TemplateUtils";
+import { caricaturesIn, runSpeechAction, speechSelector } from "../scene/Caricature";
 
 /**
  * Where a seek that skips its passes left each video: the passes check starts from there, rather than from where the
@@ -24,12 +26,19 @@ export const videosIn = (scope: string, selector: string): HTMLVideoElement[] =>
     [...root.querySelectorAll(selector)].filter((element) => element instanceof HTMLVideoElement),
   );
 
+/** Whether a media action is one a caricature carries out. */
+const isSpeech = (action: GameMediaAction): action is GameSpeechAction =>
+  ["speak", "stopSpeaking", "pauseSpeaking", "resumeSpeaking"].some((key) => key in action);
+
 /**
- * Whether a media action can be carried out now: a resource action at once, a video action once its videos have
- * rendered, as a scene's run reaches the screen before its template's content does.
+ * Whether a media action can be carried out now: a resource action at once, a video or caricature action once its
+ * elements have rendered, as a scene's run reaches the screen before its template's content does.
  */
-export const mediaReady = (scope: string, action: GameMediaAction): boolean =>
-  "load" in action || "unload" in action || videosIn(scope, selectorOf(action)).length > 0;
+export const mediaReady = (scope: string, action: GameMediaAction): boolean => {
+  if ("load" in action || "unload" in action) return true;
+  if (isSpeech(action)) return caricaturesIn(scope, speechSelector(action)).length > 0;
+  return videosIn(scope, selectorOf(action)).length > 0;
+};
 
 /** Plays videos, ending (via `settle`) when the first reaches its end or is released; at once if none will play. */
 const playVideos = (videos: HTMLVideoElement[], settle: (element?: Element) => void, where: string): void => {
@@ -82,16 +91,19 @@ const runVideoAction = (
 };
 
 /**
- * Carries out a video or resource action on its scene's videos, or on the game's cache. `settle` ends the action:
- * once the resource is in for `load`, when a video ends for `play` and `resume`, and at once for the others.
+ * Carries out a video, caricature or resource action on its scene's videos or caricatures, or on the game's cache.
+ * `settle` ends the action: once the resource is in for `load`, when a video ends for `play` and `resume`, when its
+ * sound ends for `speak`, and at once for the others.
+ * @param resources resource names to their URLs, for the sounds caricatures say
  */
 export const runMediaAction = (
   queued: { scope: string; action: GameMediaAction; where: string },
   settle: (element?: Element) => void,
-  cache: ResourceCache | undefined,
+  { cache, resources }: { cache: ResourceCache | undefined; resources: Record<string, string> },
 ): void => {
   const { action } = queued;
   if ("load" in action || "unload" in action) runResourceAction(action, queued.where, () => settle(), cache);
+  else if (isSpeech(action)) runSpeechAction({ ...queued, action }, () => settle(), resources);
   else runVideoAction({ ...queued, action }, settle);
 };
 

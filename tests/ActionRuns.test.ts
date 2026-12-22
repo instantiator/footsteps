@@ -68,6 +68,13 @@ describe("named actions", () => {
     expect(endAction(env, ended, queued.actionId!)).toBe(ended);
   });
 
+  it("queue a stopSound for the game to carry out, after its delay, as a sound is", () => {
+    const fired = start(playing([{ on: { start: true }, do: [{ stopSound: "pop", delayMs: 300 }] }]));
+    expect(fired.session.effects.map(({ effect, delayMs }) => [effect, delayMs])).toEqual([
+      [{ stopSound: "pop", delayMs: 300 }, 300],
+    ]);
+  });
+
   it("fire actionStart once a delayed action's wait is over, not as its rule fires", () => {
     const fired = start(
       playing([
@@ -243,7 +250,7 @@ describe("groups", () => {
   });
 });
 
-describe("video and resource actions", () => {
+describe("video, caricature and resource actions", () => {
   it("queue for the game to carry out on screen, a series waiting for a video to play to its end", () => {
     const fired = start(
       playing([{ on: { start: true }, do: [{ series: [{ play: "#film", from: 2 }, { set: { log: '"after"' } }] }] }]),
@@ -275,6 +282,33 @@ describe("video and resource actions", () => {
     expect(fired.session.visualEffects).toEqual([]);
     expect(logOf(fired)).toBe("after");
     expect(error).toHaveBeenCalledWith(expect.stringContaining('.seek: "event" needs an element'));
+  });
+
+  it('queue caricature speech the same way, a series waiting for it to end, and "event" the caricature fired for', () => {
+    const alien: RuleEvent = { id: "alien", interaction: "click", player: 0 };
+    const fired = start(
+      playing([
+        {
+          on: { start: true },
+          do: [
+            { series: [{ speak: "event", audio: "talk" }, { set: { log: '"after"' } }] },
+            { pauseSpeaking: "event" },
+            { resumeSpeaking: "event" },
+            { stopSpeaking: "event" },
+          ],
+        },
+      ]),
+      alien,
+    );
+    const [speak, ...others] = fired.session.visualEffects;
+    expect([speak, ...others].map(({ effect }) => effect)).toEqual([
+      { speak: '[id="alien"]', audio: "talk" },
+      { pauseSpeaking: '[id="alien"]' },
+      { resumeSpeaking: '[id="alien"]' },
+      { stopSpeaking: '[id="alien"]' },
+    ]);
+    expect(logOf(fired)).toBe("");
+    expect(logOf(endAction(env, fired, speak.actionId!))).toBe("after");
   });
 
   it("queue a resource load the same way, and an unwatched pause without an action to end", () => {

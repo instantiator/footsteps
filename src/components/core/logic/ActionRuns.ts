@@ -10,6 +10,7 @@ import {
   applyAction,
   delayAction,
   evaluate,
+  isFeedback,
   isGroup,
   isMediaAction,
   queueOnScreen,
@@ -93,8 +94,7 @@ const play = (
   action: Exclude<GameAction, GameGroupAction>,
   { where, actionId }: { where: string; actionId?: number },
 ): [GameState, boolean] => {
-  if ("sound" in action || "reward" in action)
-    return [queueEffect(run, state, action, { delayMs: 0, actionId }), false];
+  if (isFeedback(action)) return [queueEffect(run, state, action, { delayMs: 0, actionId }), false];
   if ("effect" in action || "spawn" in action || "despawn" in action) {
     const at = { where, actionId };
     const queued = "effect" in action ? queueVisualEffect(run, state, action, at) : queueSpawn(run, state, action, at);
@@ -144,7 +144,7 @@ const startUnwatched = (
   const delayMs = timeOf(run, state, action.delayMs ?? 0, `${where}.delayMs`);
   if (!isDefined(delayMs)) return state;
   // Sounds and rewards wait in the game's own queue, so they carry on if their scene closes
-  if ("sound" in action || "reward" in action) return queueEffect(run, state, action, { delayMs });
+  if (isFeedback(action)) return queueEffect(run, state, action, { delayMs });
   if (delayMs > 0) return delayAction(run, state, { action, where, delayMs });
   return play(run, state, action, { where })[0];
 };

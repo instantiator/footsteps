@@ -86,7 +86,8 @@ and an area lies on the floor. The validator warns of an attribute on an element
 
 Surfaces paint beneath the rest of their template, back to front: screen background, horizon, floor background,
 backgrounds, floor areas, walls, screen foreground. In a challenge's foreground the rear and side walls stand behind every player and the front wall in front.
-Wrap them in an element with `noClicks` if the wrapper would otherwise take the pointer, and never `overflow: hidden`.
+Wrap them in an element with `noClicks` if the wrapper would otherwise take the pointer (the validator warns about a
+wrapper of floor areas without it), and never `overflow: hidden`.
 See [floor surfaces](game-data.md#floor-surfaces).
 
 ### Walls and backgrounds
@@ -168,6 +169,11 @@ A `<video>` is an element like any other: on a wall, or a floor item. It needs a
 itself. Its own attributes are `data-video-delay` (play after that many milliseconds), `data-video-start` (start that many seconds in) and
 `data-video-completes-scene` (completes the challenge, or finishes a reset, when it ends). See [videos](videos.md).
 
+### Caricatures
+
+A figure of several images that speaks is a `div` with `data-caricature`, whose parts attach to each other's edges.
+Give it `data-floor-y` to stand it on the floor like any item. See [caricatures](game-data.md#caricatures).
+
 ### Set by the engine
 
-You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), `data-airborne` and `data-cursor` on the mouse-feet avatar, and `data-qr-visible` on an element on a [QR code](camera-mode.md#qr-codes).
+You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), `data-airborne` and `data-cursor` on the mouse-feet avatar, `data-qr-visible` on an element on a [QR code](camera-mode.md#qr-codes), and `data-speaking` on a [caricature](game-data.md#caricatures) while it speaks (`paused` while paused).

@@ -28,6 +28,7 @@ import {
 } from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
 import { keepDebugControls } from "../video/VideoElements";
+import { keepSpeaking, layoutCaricatures, layoutOnLoad, stopDisconnected, stopSpeakingIn } from "./Caricature";
 import { sanitise } from "./TemplateSanitise";
 
 /** Props for {@link GameSceneTemplateComponent}. */
@@ -98,7 +99,10 @@ const isTemplateButtonActivation = (event: KeyboardEvent<HTMLElement>): boolean 
 /** Passes on the mouse moving over or out of an element in the template, with where it came from or went to. */
 type HoverHandler = (target: Element, related: Element | null) => void;
 
-/** The container's handlers, which pass events inside the template on to the scene, with the container they stop at. */
+/**
+ * The container's handlers, which pass events inside the template on to the scene, with the container they stop at, and
+ * lay out caricatures as their images load.
+ */
 const sceneEventHandlers = (
   onSceneEvent: GameSceneTemplateProps["onSceneEvent"],
   hover: { over: HoverHandler; out: HoverHandler },
@@ -122,6 +126,8 @@ const sceneEventHandlers = (
     onMouseOut: (event: MouseEvent<HTMLElement>) => emitMouse(event, hover.out),
     onAnimationEnd: (event: AnimationEvent<HTMLElement>) => emit(event, "animationEnd", event.animationName),
     onTransitionEnd: (event: TransitionEvent<HTMLElement>) => emit(event, "transitionEnd", event.propertyName),
+    // Images don't bubble their load, so a caricature whose parts arrive after its render hears of them on the way down
+    onLoadCapture: layoutOnLoad,
   };
 };
 
@@ -193,19 +199,34 @@ function useHover(
   return { over, out };
 }
 
+/** Stops the caricatures speaking in a template's body as its scene's run closes, once there is a body. */
+function useStopSpeakingOnClose(bodyRef: RefObject<HTMLDivElement | null>, bodyKey: string, hasBody: boolean) {
+  useEffect(() => {
+    const body = bodyRef.current;
+    return () => {
+      if (body) stopSpeakingIn(body);
+    };
+  }, [bodyRef, bodyKey, hasBody]);
+}
+
 /** Identifies a template by where it comes from, or its content when it is embedded. */
 const sourceKey = (source: GameSceneTemplateData | undefined): string =>
   JSON.stringify([source?.sourceType, source?.templateSource, source?.content]);
 
 /**
- * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders. Then tells the
- * rules this run's template is in place, so they can check their selectors against it.
+ * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders, lays out
+ * its caricatures again, as the patch rewrites their styles, and stops those it removed speaking. Then tells the rules this run's template is in place, so they can check their selectors against it.
  */
 const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, mark: string): void => {
   Idiomorph.morph(body, sanitise(html), {
     morphStyle: "innerHTML",
-    callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
+    callbacks: {
+      ...keepPlacement(),
+      beforeAttributeUpdated: (...change) => keepDebugControls(...change) && keepSpeaking(...change),
+    },
   });
+  layoutCaricatures(body);
+  stopDisconnected();
   if (root === null) return;
   root.dataset.rendered = mark;
   root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
@@ -258,6 +279,8 @@ export default function GameSceneTemplateComponent({
     if (isDefined(html) && bodyRef.current)
       patchTemplate(bodyRef.current, rootRef.current, html, renderedMark(scope ?? "", run));
   }, [html, bodyKey, scope, run]);
+
+  useStopSpeakingOnClose(bodyRef, bodyKey, isDefined(html));
 
   useEffect(() => {
     getTemplate(templateSource)

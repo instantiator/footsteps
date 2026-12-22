@@ -67,6 +67,18 @@
                     "$ref": "#/definitions/GameUnloadAction"
                 },
                 {
+                    "$ref": "#/definitions/GameSpeakAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStopSpeakingAction"
+                },
+                {
+                    "$ref": "#/definitions/GamePauseSpeakingAction"
+                },
+                {
+                    "$ref": "#/definitions/GameResumeSpeakingAction"
+                },
+                {
                     "$ref": "#/definitions/GameStartWeatherAction"
                 },
                 {
@@ -113,6 +125,9 @@
                 },
                 {
                     "$ref": "#/definitions/GameSoundAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStopSoundAction"
                 },
                 {
                     "$ref": "#/definitions/GameRewardAction"
@@ -1370,6 +1385,30 @@
             ],
             "type": "object"
         },
+        "GamePauseSpeakingAction": {
+            "description": "Pauses the caricatures matching a selector speaking, and their sound: their parts rest. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "pauseSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pauseSpeaking"
+            ],
+            "type": "object"
+        },
         "GamePlayAction": {
             "description": "Plays the videos matching a selector, from a point if given, otherwise from where they are. It ends when they reach\ntheir end, so a `series` waits for them (or at once, if they can't play). See docs/videos.md.",
             "properties": {
@@ -2163,6 +2202,30 @@
             ],
             "type": "object"
         },
+        "GameResumeSpeakingAction": {
+            "description": "Resumes the caricatures matching a selector speaking, and their sound, where `pauseSpeaking` paused them. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "resumeSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "resumeSpeaking"
+            ],
+            "type": "object"
+        },
         "GameRewardAction": {
             "description": "Shows a celebration, as the game does for a completed stage; not shown to players who prefer reduced motion. It\ndoesn't hold up the rule, and plays alongside any other sounds and rewards.",
             "properties": {
@@ -2727,6 +2790,18 @@
                 "sound": {
                     "description": "The resource's name, a key of the game's `resources`.",
                     "type": "string"
+                },
+                "start": {
+                    "description": "Seconds into the sound to start from; defaults to its beginning.",
+                    "type": "number"
+                },
+                "stop": {
+                    "description": "Seconds into the sound to stop at, and end; defaults to its end.",
+                    "type": "number"
+                },
+                "stopWithScene": {
+                    "description": "Stops the sound when its scene closes. By default it plays to its end, so a fanfare outlasts its scene.",
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -2760,6 +2835,42 @@
             "required": [
                 "into",
                 "spawn"
+            ],
+            "type": "object"
+        },
+        "GameSpeakAction": {
+            "description": "Makes the caricatures matching a selector speak: their head-tops flap and their arms jerk. With `audio`, it plays\nthat sound and they stop when it ends, as does the action; without, they speak until `stopSpeaking`, and it ends at\nonce. A caricature already speaking is left as it is. See docs/game-data.md.",
+            "properties": {
+                "audio": {
+                    "description": "The resource name of the sound they say.",
+                    "type": "string"
+                },
+                "audioStart": {
+                    "description": "Seconds into `audio` to start saying it from; defaults to its beginning.",
+                    "type": "number"
+                },
+                "audioStop": {
+                    "description": "Seconds into `audio` to stop saying it at; defaults to its end.",
+                    "type": "number"
+                },
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "speak": {
+                    "description": "CSS selector for the caricatures, eg. `#alien`, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "speak"
             ],
             "type": "object"
         },
@@ -3019,6 +3130,54 @@
             },
             "required": [
                 "effect"
+            ],
+            "type": "object"
+        },
+        "GameStopSoundAction": {
+            "description": "Stops the sounds rules are playing from one of the game's resources. Ends at once; each sound's own action ends too.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "stopSound": {
+                    "description": "The resource's name, as a `sound` action gave it.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "stopSound"
+            ],
+            "type": "object"
+        },
+        "GameStopSpeakingAction": {
+            "description": "Stops the caricatures matching a selector speaking, and their sound. Ends at once, as does the `speak` it cuts short.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "stopSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "stopSpeaking"
             ],
             "type": "object"
         },

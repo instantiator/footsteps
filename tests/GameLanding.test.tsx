@@ -130,10 +130,11 @@ describe("GameLanding for a game with 2.5D scenes", () => {
   it("lets the player start once the camera has a saved floor, drawn on the preview, until it's cleared", async () => {
     saveCalibration(cameraKeyOf({}), DEFAULT_CORNERS);
     permissionQuery("granted");
-    getUserMedia();
+    const media = getUserMedia();
     renderLanding(floorGame);
 
     await waitFor(() => expect(screen.getByRole("button", { name: "New game" })).toBeEnabled());
+    await waitFor(() => expect(media.enumerateDevices).toHaveBeenCalled()); // the picker has listed the cameras
     expect(screen.queryByText("Not yet calibrated")).toBeNull();
     expect(document.querySelector(".game-camera-preview polygon")).not.toBeNull();
 
@@ -162,9 +163,10 @@ describe("GameLanding for a game with 2.5D scenes", () => {
     saveCalibration(cameraKeyOf({ size: { width: 640, height: 480 } }), DEFAULT_CORNERS);
     vi.spyOn(window, "confirm").mockReturnValue(true);
     permissionQuery("granted");
-    getUserMedia();
+    const media = getUserMedia();
     renderLanding(floorGame);
     await waitFor(() => expect(screen.getByRole("button", { name: "New game" })).toBeEnabled());
+    await waitFor(() => expect(media.enumerateDevices).toHaveBeenCalled()); // the picker has listed the cameras
 
     const clearAll = screen.getByRole("button", { name: "Clear calibrations" });
     expect(clearAll.closest(".game-button-bar")).not.toBeNull();

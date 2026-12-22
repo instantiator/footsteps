@@ -26,6 +26,10 @@
     {
       "text": "Climate Resilience through Knowledge, Lightning Talk, Wikimania 2025 Nairobi, by Christopher Liberty, CC BY-SA 4.0; trimmed, cropped and background removed, and this adaptation shared under CC BY-SA 4.0",
       "url": "https://commons.wikimedia.org/wiki/File:Climate_Resilience_through_Knowledge_-_Lightning_Talk_-_Wikimania_Day_3_-_Nairobi.webm"
+    },
+    {
+      "text": "Aliens talking, by solarpsychedelic (CC0)",
+      "url": "https://freesound.org/people/solarpsychedelic/sounds/749875/"
     }
   ],
   "stylesheets": ["demo-css", "jd-css", "ndc-css", "videos-css", "qr-css", "weather-css"],
@@ -62,6 +66,12 @@
     "tick": { "type": "local", "target": "games/rules-demo/tick.wav" },
     "pop": { "type": "local", "target": "games/rules-demo/pop.wav" },
     "fanfare": { "type": "local", "target": "games/rules-demo/fanfare.wav" },
+    "caricature-head-top": { "type": "local", "target": "games/rules-demo/caricature/head-top.png" },
+    "caricature-head-bottom": { "type": "local", "target": "games/rules-demo/caricature/head-bottom.png" },
+    "caricature-torso": { "type": "local", "target": "games/rules-demo/caricature/torso.png" },
+    "caricature-arm": { "type": "local", "target": "games/rules-demo/caricature/arm.png" },
+    "caricature-legs": { "type": "local", "target": "games/rules-demo/caricature/legs.png" },
+    "alien-talking": { "type": "local", "target": "games/rules-demo/caricature/alien-talking.mp3" },
     "jd-css": { "type": "local", "target": "games/rules-demo/jump-and-duck/jump-and-duck.css" },
     "tile": { "type": "local", "target": "games/rules-demo/demo-no-camera/tile.svg" },
     "ndc-css": { "type": "local", "target": "games/rules-demo/demo-no-camera/demo-no-camera.css" },
@@ -123,7 +133,8 @@
             "doors": "Pick a door",
             "videos": "Videos",
             "qr": "QR codes",
-            "weather": "Weather"
+            "weather": "Weather",
+            "caricature": "Caricature"
           }
         },
         "initialState": { "leftLit": false, "rightLit": false },
@@ -215,6 +226,14 @@
           {
             "on": { "interact": ["hand-enter"], "target": "#stage-link-weather", "threshold": 0.5, "holdMs": 500 },
             "do": [{ "enterStage": "weather" }]
+          },
+          {
+            "on": { "interact": ["click"], "target": "#stage-link-caricature" },
+            "do": [{ "enterStage": "caricature" }]
+          },
+          {
+            "on": { "interact": ["hand-enter"], "target": "#stage-link-caricature", "threshold": 0.5, "holdMs": 500 },
+            "do": [{ "enterStage": "caricature" }]
           }
         ],
         "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" },
@@ -855,6 +874,7 @@
                 "initialState": {
                   "score": 0,
                   "lives": 3,
+                  "hit": "",
                   "over": false,
                   "won": false
                 },
@@ -862,7 +882,7 @@
                 "rules": [
                   {
                     "on": {
-                      "every": "random(900, 2200)"
+                      "every": "random(1500, 2600)"
                     },
                     "if": "not state.over",
                     "do": [
@@ -926,11 +946,12 @@
                       "target": ".jd-snowball",
                       "threshold": 0.1
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -947,11 +968,12 @@
                       "target": ".jd-bat",
                       "threshold": 0.3
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -1063,6 +1085,7 @@
                 "initialState": {
                   "score": 0,
                   "lives": 3,
+                  "hit": "",
                   "over": false,
                   "won": false
                 },
@@ -1070,7 +1093,7 @@
                 "rules": [
                   {
                     "on": {
-                      "every": "random(900, 2200)"
+                      "every": "random(1500, 2600)"
                     },
                     "if": "not state.over",
                     "do": [
@@ -1134,11 +1157,12 @@
                       "target": ".jd-snowball",
                       "threshold": 0.1
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -1155,11 +1179,12 @@
                       "target": ".jd-bat",
                       "threshold": 0.3
                     },
-                    "if": "not state.over",
+                    "if": "not state.over and state.hit != event.id",
                     "do": [
                       {
                         "set": {
-                          "lives": "state.lives - 1"
+                          "lives": "state.lives - 1",
+                          "hit": "event.id"
                         }
                       },
                       {
@@ -1691,6 +1716,55 @@
                 "foregroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/weather/weather.html"
+                },
+                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caricature",
+      "label": "Caricature",
+      "challenges": [
+        {
+          "id": "talk-to-the-alien",
+          "label": "Talk to the alien",
+          "solution": { "answers": [] },
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "avatar": { "mode": "camera", "fallback": "mouse-feet" },
+              "requiredResources": [
+                "caricature-head-top",
+                "caricature-head-bottom",
+                "caricature-torso",
+                "caricature-arm",
+                "caricature-legs",
+                "alien-talking"
+              ],
+              "component": {
+                "type": "template",
+                "data": {},
+                "manualTriggers": [
+                  {
+                    "id": "on-alien-mat",
+                    "name": "Player on the alien's mat",
+                    "order": 1,
+                    "overrides": [{ "interact": "foot", "target": "#alien-mat" }]
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": { "interact": ["foot-enter"], "target": "#alien-mat", "threshold": 0.3 },
+                    "do": [{ "speak": "#alien", "audio": "alien-talking" }]
+                  },
+                  { "on": { "interact": ["click"], "target": "#caricature-done" }, "do": [{ "completeChallenge": true }] }
+                ],
+                "foregroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/caricature/caricature.html"
                 },
                 "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
               }

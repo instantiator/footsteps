@@ -45,6 +45,7 @@ import {
   type LayeredGameSceneRenderData,
 } from "./logic/RenderDataUtils";
 import { playAudio } from "./sfx/AudioUtils";
+import { playRuleSound, stopRuleSound } from "./sfx/RuleSounds";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import { ManualTriggersContext } from "./ManualTriggersHook";
@@ -179,14 +180,9 @@ const REWARD_END_MS = 2500;
 /** Reports a running action's end, once a sound has played or a reward has shown. */
 type OnActionEnd = (actionId: number) => void;
 
-/** Plays a sound, reporting its action's end (if one waits on it) once it has played, or failed to. */
-const playSound = async (resource: string, actionId: number | undefined, onActionEnd: OnActionEnd) => {
-  const playing = await playAudio(resource);
-  if (!isDefined(actionId)) return;
-  if (!isDefined(playing)) return onActionEnd(actionId);
-  const end = () => onActionEnd(actionId);
-  playing.audio.addEventListener("ended", end, { once: true });
-  playing.audio.addEventListener("error", end, { once: true });
+/** Reports a queued effect's action's end, if one waits on it. */
+const ending = (actionId: number | undefined, onActionEnd: OnActionEnd) => () => {
+  if (isDefined(actionId)) onActionEnd(actionId);
 };
 
 /**
@@ -216,8 +212,13 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
       const { effect } = queued;
       const timer = setTimeout(() => {
         timersRef.current.delete(timer);
-        if ("sound" in effect) void playSound(resources[effect.sound], queued.actionId, onActionEnd);
-        else if (!reducedMotion) {
+        const end = ending(queued.actionId, onActionEnd);
+        const shown = () => getShownScenes(stateRef.current).some(({ scope }) => scope === queued.scope);
+        if ("sound" in effect) void playRuleSound(effect, resources[effect.sound], end, shown);
+        else if ("stopSound" in effect) {
+          stopRuleSound(effect.stopSound);
+          end();
+        } else if (!reducedMotion) {
           const show = (frames: number) => {
             const shownScopes = getShownScenes(stateRef.current).map((scene) => scene.scope);
             const context = { shownScopes, playerEffects };
@@ -226,9 +227,8 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
             else requestAnimationFrame(() => show(frames + 1));
           };
           show(0);
-          const { actionId } = queued;
-          if (isDefined(actionId)) timersRef.current.add(setTimeout(() => onActionEnd(actionId), REWARD_END_MS));
-        } else if (isDefined(queued.actionId)) onActionEnd(queued.actionId);
+          timersRef.current.add(setTimeout(end, REWARD_END_MS));
+        } else end();
       }, queued.delayMs);
       timersRef.current.add(timer);
     }

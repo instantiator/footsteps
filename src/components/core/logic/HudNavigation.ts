@@ -47,8 +47,8 @@ export interface SceneOption {
   target: SceneTarget;
 }
 
-/** Indents a challenge under its stage; a select can't style its options, so no-break spaces do it. */
-const INDENT = "    ";
+/** Indents a challenge under its stage: a select can't style its options, and collapses ordinary spaces, so no-break spaces do it. */
+const INDENT = "\u00a0".repeat(4);
 
 /** A stage or challenge's number, and its label if it has one, eg. "Stage 1: Ring collection". */
 const named = (kind: string, number: string, label: string | undefined): string =>

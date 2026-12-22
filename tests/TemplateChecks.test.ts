@@ -63,3 +63,61 @@ describe("QR position attributes", () => {
     expect(problems[1]).toMatch(/data-qr-position-match="\/\(\/" doesn't compile/);
   });
 });
+
+describe("caricatures", () => {
+  /** A caricature with a torso and the given parts after it. */
+  const caricature = (parts: string, id = ' id="alien"') =>
+    `<div${id} data-caricature><img data-role="torso" src="{{resources.torso}}" />${parts}</div>`;
+
+  it("finds nothing wrong with parts that attach, by role or id, with offsets", () => {
+    const parts =
+      '<img id="arm-l" data-role="arm" data-attach="torso left" data-offset="-18 3" />' +
+      '<img data-role="leg" data-attach="#arm-l bottom" data-mirror />';
+    expect(templateMessages(caricature(parts), true)).toEqual({ problems: [], warnings: [] });
+  });
+
+  it.each([
+    ['<img data-role="tail" data-attach="torso top" />', 'data-role="tail" should be one of'],
+    ['<img data-role="arm" />', "2 parts have no data-attach"],
+    ['<img data-role="arm" data-attach="neck left" />', 'names "neck", which no part is'],
+    ['<img data-role="arm" data-attach="torso under" />', 'data-attach="torso under" should be'],
+    ['<img data-role="arm" data-attach="torso left" data-offset="x" />', 'data-offset="x" should be two numbers'],
+  ])("reports a caricature whose parts can't be laid out: %s", (parts, reason) => {
+    expect(templateMessages(caricature(parts), true).problems).toEqual([expect.stringMatching(`^#alien: .*${reason}`)]);
+  });
+
+  it("checks each caricature's parts apart from the next one's, and warns of one without an id", () => {
+    const text = caricature("") + caricature('<img data-role="arm" data-attach="torso right" />', "");
+    expect(templateMessages(text, false)).toEqual({
+      problems: [],
+      warnings: [expect.stringContaining("a caricature has no id")],
+    });
+  });
+});
+
+describe("wrappers of floor areas", () => {
+  const warningsOf = (text: string) => templateMessages(text, true).warnings;
+  const warning = (label: string) =>
+    `${label} wraps floor areas, so give it class="noClicks", or it takes feet and clicks from them`;
+
+  it("warns once about each wrapper that would take feet and clicks from its floor areas", () => {
+    const text =
+      '<section id="room"><div class="tiles"><div data-floor-area="0 0 50 50"></div><br>' +
+      '<div data-floor-area="50 0 100 50"></div></div></section>';
+    expect(warningsOf(text)).toEqual([warning("#room"), warning('<div class="tiles">')]);
+  });
+
+  it("lets noClicks wrappers, closed wrappers, and wrapped floor items pass", () => {
+    const text =
+      '<div class="noClicks x"><div data-floor-area="0 0 50 50"></div></div>' +
+      '<div id="closed"><img src="a.png" /></div><div data-floor-area="0 50 100 100"></div>' +
+      '<div id="items"><div data-floor-y="40"></div></div>';
+    expect(warningsOf(text)).toEqual([]);
+  });
+
+  it("doesn't warn outside 2.5D, where floor areas are already warned about", () => {
+    expect(templateMessages('<div><div data-floor-area="0 0 1 1"></div></div>', false).warnings).not.toContain(
+      warning("<div>"),
+    );
+  });
+});
