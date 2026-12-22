@@ -10,11 +10,14 @@
   <div class="left-wall demo-wall"></div>
   <div class="right-wall demo-wall"></div>
 
-  <!-- A mat round the alien's feet: stepping onto it makes the alien talk, unless it already is -->
-  <div id="alien-mat" class="door-area" data-floor-area="35 32 65 55"></div>
+  <!--
+    A wide mat reaching well out in front of the alien: stepping onto it makes the alien talk, unless it already is,
+    while the player is still a comfortable distance from its toes
+  -->
+  <div id="alien-mat" class="door-area" data-floor-area="20 30 80 80"></div>
 
   <!--
-    The alien: a caricature drawn at the players' scale, as tall as a person. The torso is the part the rest hang from;
+    The alien: a caricature drawn at the players' scale, two thirds as tall as a person. The torso is the part the rest hang from;
     each other part attaches to an edge of another, nudged in the drawing's own pixels.
   -->
   <div
@@ -23,7 +26,7 @@
     data-floor-x="50"
     data-floor-y="40"
     data-floor-player-sized
-    style="height: calc(1cqw * {{scale.person}})"
+    style="height: calc(1cqw * {{scale.person}} * 2 / 3)"
   >
     <img data-role="torso" src="{{resources.caricature-torso}}" alt="" />
     <img data-role="head-bottom" src="{{resources.caricature-head-bottom}}" alt="" data-attach="torso top" data-offset="0 -24" />
@@ -33,6 +36,6 @@
     <img data-role="leg" src="{{resources.caricature-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
   </div>
 
-  <p class="noClicks demo-depth-hint">Step onto the mat at the alien's feet to hear what it has to say.</p>
+  <p class="noClicks demo-depth-hint">Step onto the mat in front of the alien to hear what it has to say.</p>
   <button id="caricature-done" type="button" class="demo-depth-done">Done</button>
 </div>

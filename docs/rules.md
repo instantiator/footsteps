@@ -141,6 +141,8 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `seek`              | Moves videos to `to` seconds; `skipPasses` stops the points jumped over firing `passes` rules.     | [Video actions](videos.md#actions)                            |
 | `load`              | Downloads a resource into the cache, so a later scene has it at once.                              | [Resources and caching](videos.md#resources-and-caching)      |
 | `unload`            | Lets go of a resource the cache holds in memory.                                                   | [Resources and caching](videos.md#resources-and-caching)      |
+| `speak`             | Makes caricatures speak, saying `audio` if given. Ends when it has been said.                      | [Caricatures](game-data.md#caricatures)                       |
+| `stopSpeaking`      | Stops caricatures speaking, and their sound.                                                       | [Caricatures](game-data.md#caricatures)                       |
 | `qrScanning`        | Turns reading QR codes on (`true`) or off (`false`) for this showing of the scene.                 | [QR codes](camera-mode.md#qr-codes)                           |
 | `startWeather`      | Starts weather, or changes its intensity and extent, for this showing of the scene.                | [Weather](weather.md#actions)                                 |
 | `stopWeather`       | Stops one type of weather, fading out over `fadeMs`.                                               | [Weather](weather.md#actions)                                 |

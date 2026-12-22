@@ -281,6 +281,80 @@ The avatar resolves most specific first:
 `mode: "camera", fallback: "mouse"`, and `false` is `mode: "mouse"`. See [camera mode](camera-mode.md) for what the
 player sees and how the settings behave in practice.
 
+### Caricatures
+
+A caricature is a figure made of several images, which speaks: while its sound plays, the top of its head flaps and
+its arms jerk about the shoulder. It is a `div` with `data-caricature` and an `id`, and its parts are its children,
+each with a `data-role`:
+
+```html
+<div
+  id="alien"
+  data-caricature
+  data-floor-x="50"
+  data-floor-y="40"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 2 / 3)"
+>
+  <img data-role="torso" src="{{resources.alien-torso}}" alt="" />
+  <img
+    data-role="head-bottom"
+    src="{{resources.alien-head-bottom}}"
+    alt=""
+    data-attach="torso top"
+    data-offset="0 -24"
+  />
+  <img
+    data-role="head-top"
+    src="{{resources.alien-head-top}}"
+    alt=""
+    data-attach="head-bottom top"
+    data-offset="0 -2"
+  />
+  <img data-role="arm" src="{{resources.alien-arm}}" alt="" data-attach="torso left" data-offset="-18 3" />
+  <img data-role="arm" src="{{resources.alien-arm}}" alt="" data-attach="torso right" data-offset="17 3" data-mirror />
+  <img data-role="leg" src="{{resources.alien-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
+</div>
+```
+
+| Attribute                       | On     | Meaning                                                                                                                                                                                                                              |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-caricature`               | figure | Makes it a caricature. Give it an `id`, which rules use, and which keeps it through re-renders.                                                                                                                                      |
+| `data-role`                     | part   | `head-top` (flaps as it speaks), `arm` (jerks as it speaks), or `head-bottom`, `torso`, `leg` (keep still). Any number of each.                                                                                                      |
+| `data-attach="<target> <edge>"` | part   | Stands the part against an edge (`top`, `bottom`, `left` or `right`) of another part: a role only one part has, or `#id`. Its opposite edge meets that edge, centred on the top and bottom, top-aligned on the sides (the shoulder). |
+| `data-offset="x y"`             | part   | Nudges it from there, in the images' own pixels. Default `0 0`.                                                                                                                                                                      |
+| `data-mirror`                   | part   | Draws it flipped left to right, eg. the same arm image on both sides.                                                                                                                                                                |
+
+Exactly one part has no `data-attach`: the one the others hang from, usually the torso. Each part turns about where it
+attaches, so arms pivot at the shoulder. The parts are laid out from the images' natural sizes, as they load, and
+sized in percent of the figure, which takes their shape (`aspect-ratio`). So size the figure with one CSS `height` (or
+`width`), as any element, and its parts follow. The template checks report a role, an attachment or an offset that
+can't work, and a caricature without an `id`.
+
+The figure is otherwise an ordinary element. With `data-floor-y` it is a [floor item](#floor-placed-items), placed,
+scaled and sorted by depth, and [effects](special-effects.md) and `item-slide` move it as a whole. In a 2D scene,
+position it with CSS.
+
+Two actions make it speak:
+
+```json
+{ "speak": "#alien", "audio": "alien-talking" }
+{ "stopSpeaking": "#alien" }
+```
+
+- **`speak`** sets `data-speaking` on the caricatures its selector matches, or the one the rule fired for (`"event"`).
+  - With `audio`, a sound resource, it plays that once and they stop as it ends (or fails to play), and so does the
+    action. Without `audio`, they speak until `stopSpeaking`, and the action ends at once.
+  - A caricature already speaking is left as it is, so a rule that fires again while it talks (a player stepping
+    back onto its mat) doesn't start it over.
+- **`stopSpeaking`** stops them, and their sound, at once. The parts go back to rest, and the `speak` it cut short
+  ends.
+- A caricature that leaves the page with its scene stops speaking. Caricatures that start speaking together share
+  their sound, so stopping one stops it for all of them.
+- With reduced motion, the head flaps but the arms keep still.
+
+The rules demo's Caricature stage has an alien who talks while a player stands on the mat at its feet.
+
 ### Rules and state
 
 Every component can keep its own **state**, and change it, or act on the game, with **rules**. Rules are data:
@@ -459,6 +533,8 @@ its own `delayMs`), and `actionEnd` as it ends. Each action ends:
 | `effect`                                                                                                   | Once it finishes, or is stopped, on its first element; at once if it found nothing to play on   |
 | `spawn`                                                                                                    | Once its copy is in place; `actionEnd` gets the copy as `event`, and its `target` filters on it |
 | `despawn`                                                                                                  | At once                                                                                         |
+| `speak`                                                                                                    | Once its `audio` has played, or failed to, or it is stopped; at once without `audio`            |
+| `stopSpeaking`                                                                                             | At once                                                                                         |
 | `series`, `parallel`                                                                                       | Once the last of its actions has ended                                                          |
 
 An indefinite effect ends when it is stopped. An action that can't happen (eg. a time that doesn't work out) is
