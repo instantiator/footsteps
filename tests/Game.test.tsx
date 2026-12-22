@@ -719,7 +719,7 @@ describe("Game sounds and reward", () => {
         </GameProviders>,
       );
       await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("a 1"));
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
       expect(screen.getByTestId("out")).toHaveTextContent("a 1");
     });
 
@@ -839,7 +839,7 @@ describe("Game sounds and reward", () => {
     it("waits each effect's delayMs before playing it", async () => {
       renderEffects([{ sound: "opened", delayMs: 300 }]);
       await screen.findByText("Small Game");
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
       expect(opened()).toEqual([]);
       await waitFor(() => expect(opened()).toHaveLength(1));
     });
