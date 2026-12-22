@@ -33,6 +33,7 @@ const layOut = (caricature: HTMLElement): void => {
       ...sizes[index]!,
       attach: element.dataset.attach,
       offset: element.dataset.offset,
+      mirror: element.hasAttribute("data-mirror"),
     })),
   );
   if (typeof layout === "string") {

@@ -64,6 +64,19 @@ describe("layoutCaricature", () => {
     });
   });
 
+  it("places a mirrored part so its flip, which turns about its pivot, lands it in place, pivoting at the shoulder", () => {
+    const parts = [
+      { role: "torso", width: 10, height: 10 },
+      { role: "arm", width: 5, height: 5, attach: "torso right" },
+    ];
+    const plain = layoutCaricature(parts);
+    const mirrored = layoutCaricature([parts[0], { ...parts[1], mirror: true }]);
+    if (typeof plain === "string" || typeof mirrored === "string") throw new Error("no layout");
+    expect(mirrored.aspectRatio).toBe(plain.aspectRatio);
+    expect(mirrored.parts[1].left).toBeCloseTo(plain.parts[1].left - plain.parts[1].width);
+    expect(mirrored.parts[1].pivot).toBe("100% 0%");
+  });
+
   it("lays out parts listed in any order, attached by role or by id", () => {
     const shuffled = [sample[5], sample[2], sample[4], sample[0], sample[3], sample[1]];
     const inOrder = layoutCaricature(sample);
@@ -130,10 +143,11 @@ describe("layoutCaricatures", () => {
     loaded(arm, 10, 20);
     layoutCaricatures(body);
     expect(figure.style.aspectRatio).toBe("1 / 1");
-    expect(arm.style.left).toBe("0%");
+    // Mirrored, its box sits a width to the right with its pivot on its left, so the flip lands it back in place
+    expect(arm.style.left).toBe("25%");
     expect(arm.style.width).toBe("25%");
     expect(arm.style.height).toBe("50%");
-    expect(arm.style.transformOrigin).toBe("100% 0%");
+    expect(arm.style.transformOrigin).toBe("0% 0%");
     expect(arm.style.getPropertyValue("scale")).toBe("-1 1");
     expect(arm.style.getPropertyValue("--caricature-jerk")).toBe("700ms");
     expect(torso.style.left).toBe("25%");

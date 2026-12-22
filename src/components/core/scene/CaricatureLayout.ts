@@ -10,13 +10,16 @@ export const CARICATURE_ROLES = ["head-top", "head-bottom", "torso", "arm", "leg
 const EDGES = ["top", "bottom", "left", "right"] as const;
 type Edge = (typeof EDGES)[number];
 
-/** Where a part attached at each edge turns about: where it meets its target, so arms pivot at the shoulder. */
-const PIVOTS: Record<Edge | "root", string> = {
-  top: "50% 100%",
-  bottom: "50% 0%",
-  left: "100% 0%",
-  right: "0% 0%",
-  root: "50% 50%",
+/**
+ * Where a part attached at each edge turns about, as fractions of its width and height: where it meets its target, so
+ * arms pivot at the shoulder.
+ */
+const PIVOTS: Record<Edge | "root", [number, number]> = {
+  top: [0.5, 1],
+  bottom: [0.5, 0],
+  left: [1, 0],
+  right: [0, 0],
+  root: [0.5, 0.5],
 };
 
 /** One part of a caricature, as its template gives it, with its size in the drawing's own pixels. */
@@ -33,6 +36,8 @@ export interface CaricaturePart {
   attach?: string;
   /** Its `data-offset`, `"x y"` in the drawing's pixels. */
   offset?: string;
+  /** Whether it has `data-mirror`, to be drawn flipped left to right. */
+  mirror?: boolean;
 }
 
 /** Where a part is drawn, in percent of the caricature's box, and how it turns. */
@@ -153,13 +158,19 @@ export const layoutCaricature = (parts: CaricaturePart[]): CaricatureLayout | st
   if (!(width > 0 && height > 0)) return "its parts have no size";
   return {
     aspectRatio: width / height,
-    parts: placed.map((box, index) => ({
-      left: (100 * (box.x - left)) / width,
-      top: (100 * (box.y - top)) / height,
-      width: (100 * box.width) / width,
-      height: (100 * box.height) / height,
-      pivot: PIVOTS[edges.get(index) ?? "root"],
-      side: edges.get(index) === "right" ? -1 : 1,
-    })),
+    parts: placed.map((box, index) => {
+      // A flip turns about the pivot too, so a flipped part's box sits where the flip lands it back in its place, with
+      // its pivot on the other side
+      const [across, down] = PIVOTS[edges.get(index) ?? "root"];
+      const shift = parts[index].mirror ? (2 * across - 1) * box.width : 0;
+      return {
+        left: (100 * (box.x + shift - left)) / width,
+        top: (100 * (box.y - top)) / height,
+        width: (100 * box.width) / width,
+        height: (100 * box.height) / height,
+        pivot: `${100 * (parts[index].mirror ? 1 - across : across)}% ${100 * down}%`,
+        side: edges.get(index) === "right" ? -1 : 1,
+      };
+    }),
   };
 };
