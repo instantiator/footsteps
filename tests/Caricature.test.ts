@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { layoutCaricature, layoutCaricatures, type CaricaturePart } from "../src/components/core/scene/Caricature";
+import { layoutCaricatures } from "../src/components/core/scene/Caricature";
+import { layoutCaricature, type CaricaturePart } from "../src/components/core/scene/CaricatureLayout";
 
 /** The sample caricature's parts, at their images' natural sizes, attached as the demo attaches them. */
 const sample: CaricaturePart[] = [

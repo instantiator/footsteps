@@ -4,6 +4,7 @@
  */
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
 import { codePattern } from "../../../vision/qr/QrGeometry.ts";
+import { layoutCaricature } from "../scene/CaricatureLayout.ts";
 
 /** What a template's text gets wrong. */
 export interface TemplateMessages {
@@ -53,13 +54,44 @@ const SURFACE_ATTRIBUTES = [
   { name: "data-floor-depth", on: ["floor-background"], does: "lowers the floor background" },
 ];
 
-/** Each start tag in a template's text: its name, its class names, and whether it has an attribute. */
+/** Each start tag in a template's text: its name, its class names, whether it has an attribute, and its value. */
 const startTags = (text: string) =>
   [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => ({
     name: /^<([a-zA-Z][\w-]*)/.exec(tag)![1].toLowerCase(),
     classes: /\bclass\s*=\s*["']([^"']*)["']/.exec(tag)?.[1].split(/\s+/) ?? [],
     has: (name: string) => new RegExp(`\\s${name}(?=[\\s=/>])`).test(tag),
+    value: (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1],
   }));
+
+/**
+ * Why each caricature's parts can't be laid out, and caricatures without an id. A caricature's parts are the tags
+ * with a `data-role` after it, up to the next caricature.
+ * ponytail: parts are found by order, not nesting; parse the markup if templates put other `data-role` tags after one.
+ */
+const caricatureMessages = (text: string): TemplateMessages => {
+  const tags = startTags(text);
+  const messages: TemplateMessages = { problems: [], warnings: [] };
+  tags.forEach((tag, index) => {
+    if (!tag.has("data-caricature")) return;
+    const next = tags.findIndex((other, at) => at > index && other.has("data-caricature"));
+    const parts = tags
+      .slice(index + 1, next === -1 ? undefined : next)
+      .filter((part) => part.has("data-role"))
+      .map((part) => ({
+        id: part.value("id"),
+        role: part.value("data-role") ?? "",
+        width: 1,
+        height: 1,
+        attach: part.value("data-attach"),
+        offset: part.value("data-offset"),
+      }));
+    const id = tag.value("id");
+    const layout = layoutCaricature(parts);
+    if (typeof layout === "string") messages.problems.push(`${id ? `#${id}` : "a caricature"}: ${layout}`);
+    if (!id) messages.warnings.push("a caricature has no id, which rules need to find it and re-renders to keep it");
+  });
+  return messages;
+};
 
 /** A surface attribute on an element it does nothing for, such as `data-fill-width` on a side wall. */
 const misplacedSurfaceAttributes = (text: string) =>
@@ -109,19 +141,24 @@ const videoControlsWarnings = (text: string) =>
     : [];
 
 /**
- * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, and floor
- * items and surfaces where they do nothing.
+ * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, caricatures
+ * whose parts can't be laid out, and floor items and surfaces where they do nothing.
  * `can25D` says whether its scene can ever show in 2.5D.
  */
-export const templateMessages = (text: string, can25D: boolean): TemplateMessages => ({
-  problems: [
-    ...(/\bdata-depth\b/.test(text)
-      ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
-      : []),
-    ...qrPositionProblems(text),
-  ],
-  warnings: [
-    ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
-    ...videoControlsWarnings(text),
-  ],
-});
+export const templateMessages = (text: string, can25D: boolean): TemplateMessages => {
+  const caricatures = caricatureMessages(text);
+  return {
+    problems: [
+      ...(/\bdata-depth\b/.test(text)
+        ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
+        : []),
+      ...qrPositionProblems(text),
+      ...caricatures.problems,
+    ],
+    warnings: [
+      ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
+      ...videoControlsWarnings(text),
+      ...caricatures.warnings,
+    ],
+  };
+};
