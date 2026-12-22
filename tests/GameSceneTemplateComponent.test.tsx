@@ -157,6 +157,34 @@ describe("GameSceneTemplateComponent", () => {
     expect(container.querySelector(".templateBody")).toHaveAttribute("data-scene-run", "2");
   });
 
+  it("lays out caricatures as their images load, and again after each re-render rewrites their styles", async () => {
+    const source = embedded(
+      `<div id="npc" data-caricature title="{{text}}">
+        <img id="torso" data-role="torso" style="opacity: 1" />
+        <img id="arm" data-role="arm" data-attach="torso left" />
+      </div>`,
+    );
+    const shown = (text: string) => (
+      <GameSceneTemplateComponent templateSource={source} templateData={{ text }} scope="s" run={1} />
+    );
+    const { container, rerender } = render(shown("one"), { wrapper: Wrapper });
+    await waitFor(() => expect(container.querySelector("#torso")).not.toBeNull());
+    const torso = container.querySelector<HTMLImageElement>("#torso")!;
+    expect(torso.style.left).toBe("");
+
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(10);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(10);
+    fireEvent.load(torso);
+    expect(torso.style.left).toBe("50%");
+
+    rerender(shown("two"));
+    expect(container.querySelector("#npc")).toHaveAttribute("title", "two");
+    expect(torso.style.left).toBe("50%");
+    expect(torso.style.opacity).toBe("1");
+    vi.restoreAllMocks();
+  });
+
   it("renders children after the template", async () => {
     render(
       <GameSceneTemplateComponent templateSource={embedded("<p>template</p>")} templateData={{}}>
