@@ -186,6 +186,17 @@ export class PlayerPositions {
   }
 }
 
+/** How far back a floor item outside the depth stack still sorts by its depth: well beyond the floor's back, where slides start. */
+const FURTHEST_ITEM_DEPTH = -500;
+
+/**
+ * The z-index that sorts a floor item outside the depth stack by its depth, from 1 to 601. It is positive, so the
+ * item paints, and takes clicks, over its template's own containers; template content that must stay over the items
+ * needs a higher z-index.
+ */
+export const layerItemZIndex = (depth: number): number =>
+  1 + Math.round(Math.min(Math.max(depth, FURTHEST_ITEM_DEPTH), 100)) - FURTHEST_ITEM_DEPTH;
+
 /** The z-index that sorts something at the given floor depth in the depth stack, kept to the floor. */
 export const depthZIndex = (depth: number): number =>
   DEPTH_Z_INDEX_BASE + Math.round(Math.min(Math.max(depth, 0), 100));

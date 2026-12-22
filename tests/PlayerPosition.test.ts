@@ -3,6 +3,7 @@ import { DEFAULT_CORNERS, screenFloorForImage } from "../src/components/camera/F
 import {
   depthLineOf,
   depthZIndex,
+  layerItemZIndex,
   groundPointOf,
   PlayerPositions,
   PositionFollower,
@@ -198,6 +199,17 @@ describe("depthZIndex", () => {
   it("keeps depths off the floor to its ends", () => {
     expect(depthZIndex(-20)).toBe(depthZIndex(0));
     expect(depthZIndex(130)).toBe(depthZIndex(100));
+  });
+});
+
+describe("layerItemZIndex", () => {
+  it("sorts items in order from well beyond the floor's back to its front, over the rest of their template", () => {
+    expect(layerItemZIndex(-500)).toBe(1);
+    expect(layerItemZIndex(-150)).toBeLessThan(layerItemZIndex(-100));
+    expect(layerItemZIndex(-1)).toBeLessThan(layerItemZIndex(0));
+    expect(layerItemZIndex(100)).toBe(601);
+    expect(layerItemZIndex(-900)).toBe(layerItemZIndex(-500));
+    expect(layerItemZIndex(130)).toBe(layerItemZIndex(100));
   });
 });
 
