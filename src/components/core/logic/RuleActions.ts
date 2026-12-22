@@ -113,7 +113,7 @@ export const resolveEventTarget = <T extends string | undefined>(
 };
 
 /**
- * A video action with `"event"` made into a selector for the element its rule fired for; undefined (after logging)
+ * A video or caricature action with `"event"` made into a selector for the element its rule fired for; undefined (after logging)
  * if it can't be. Other media actions are as they are.
  */
 export const withEventVideo = (run: RuleRun, action: GameMediaAction, where: string): GameMediaAction | undefined => {
@@ -126,6 +126,9 @@ export const withEventVideo = (run: RuleRun, action: GameMediaAction, where: str
   if ("pause" in action) return swap(action.pause, "pause", (pause) => ({ ...action, pause }));
   if ("resume" in action) return swap(action.resume, "resume", (resume) => ({ ...action, resume }));
   if ("seek" in action) return swap(action.seek, "seek", (seek) => ({ ...action, seek }));
+  if ("speak" in action) return swap(action.speak, "speak", (speak) => ({ ...action, speak }));
+  if ("stopSpeaking" in action)
+    return swap(action.stopSpeaking, "stopSpeaking", (stopSpeaking) => ({ ...action, stopSpeaking }));
   return action;
 };
 
@@ -294,9 +297,9 @@ export const delayAction = (
 };
 
 /** The keys that tell media actions apart. */
-const MEDIA_ACTION_KEYS = ["play", "pause", "resume", "seek", "load", "unload"] as const;
+const MEDIA_ACTION_KEYS = ["play", "pause", "resume", "seek", "speak", "stopSpeaking", "load", "unload"] as const;
 
-/** Whether an action is one the game carries out on a video or the resource cache. */
+/** Whether an action is one the game carries out on a video, a caricature or the resource cache. */
 export const isMediaAction = (action: GameAction): action is GameMediaAction =>
   MEDIA_ACTION_KEYS.some((key) => key in action);
 
@@ -308,7 +311,7 @@ export const isGroup = (action: GameAction): action is GameGroupAction => "serie
 
 /**
  * The actions {@link applyAction} applies at once: all but sounds, rewards, effects, spawns, raised events, groups,
- * and video and resource actions.
+ * and video, caricature and resource actions.
  */
 export type ImmediateAction = Exclude<
   GameAction,

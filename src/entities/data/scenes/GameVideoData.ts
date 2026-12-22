@@ -74,5 +74,26 @@ export type GameVideoAction = GamePlayAction | GamePauseAction | GameResumeActio
 /** Something a rule does to the game's resource cache. */
 export type GameResourceAction = GameLoadAction | GameUnloadAction;
 
-/** Something a rule does to a video or the resource cache, which the game carries out on screen. */
-export type GameMediaAction = GameVideoAction | GameResourceAction;
+/**
+ * Makes the caricatures matching a selector speak: their head-tops flap and their arms jerk. With `audio`, it plays
+ * that sound and they stop when it ends, as does the action; without, they speak until `stopSpeaking`, and it ends at
+ * once. A caricature already speaking is left as it is. See docs/game-data.md.
+ */
+export interface GameSpeakAction extends GameActionBase {
+  /** CSS selector for the caricatures, eg. `#alien`, or `"event"` for the one the rule fired for. */
+  speak: string;
+  /** The resource name of the sound they say. */
+  audio?: string;
+}
+
+/** Stops the caricatures matching a selector speaking, and their sound. Ends at once, as does the `speak` it cuts short. */
+export interface GameStopSpeakingAction extends GameActionBase {
+  /** CSS selector for the caricatures, or `"event"` for the one the rule fired for. */
+  stopSpeaking: string;
+}
+
+/** Something a rule does to a caricature. */
+export type GameSpeechAction = GameSpeakAction | GameStopSpeakingAction;
+
+/** Something a rule does to a video, a caricature or the resource cache, which the game carries out on screen. */
+export type GameMediaAction = GameVideoAction | GameSpeechAction | GameResourceAction;

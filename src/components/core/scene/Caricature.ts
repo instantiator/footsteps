@@ -1,3 +1,5 @@
+import type { GameSpeechAction } from "../../../entities/data/scenes/GameVideoData";
+import { sceneRoots } from "../logic/TemplateUtils";
 import "./Caricature.css";
 
 /** Marks a template element as a caricature: a figure made of parts, each a child with a `data-role`. */
@@ -226,3 +228,65 @@ export const layoutOnLoad = (event: { target: EventTarget | null }): void => {
   const caricature = event.target instanceof Element ? event.target.parentElement : null;
   if (caricature?.matches(CARICATURE_SELECTOR)) layOut(caricature as HTMLElement);
 };
+
+/** Set on a caricature while it speaks, which starts its parts' animation. */
+const SPEAKING_ATTRIBUTE = "data-speaking";
+
+/** Each speaking caricature's sound, if it has one, and how to end the `speak` action it belongs to. */
+const speeches = new WeakMap<Element, { audio?: HTMLAudioElement; end: () => void }>();
+
+/** The caricatures in a scene matching a selector. */
+export const caricaturesIn = (scope: string, selector: string): HTMLElement[] =>
+  sceneRoots(scope).flatMap((root) =>
+    [...root.querySelectorAll<HTMLElement>(selector)].filter((element) => element.matches(CARICATURE_SELECTOR)),
+  );
+
+/** Stops a caricature speaking: its parts go back to rest, its sound stops, and its `speak` action ends. */
+const stopSpeaking = (caricature: Element): void => {
+  const speech = speeches.get(caricature);
+  speeches.delete(caricature);
+  caricature.removeAttribute(SPEAKING_ATTRIBUTE);
+  speech?.audio?.pause();
+  speech?.end();
+};
+
+/**
+ * Makes a scene's caricatures speak, or stop. `speak` leaves those already speaking as they are, and plays its sound
+ * once for the rest, which stop as it ends, fails, or finds them gone with their scene; `settle` ends the action then,
+ * or at once if there's no sound or no one to say it.
+ * ponytail: caricatures that speak together share one sound, so stopping one of them stops it for all.
+ */
+export const runSpeechAction = (
+  { scope, action, where }: { scope: string; action: GameSpeechAction; where: string },
+  settle: () => void,
+  resources: Record<string, string>,
+): void => {
+  const selector = "speak" in action ? action.speak : action.stopSpeaking;
+  const caricatures = caricaturesIn(scope, selector);
+  if (caricatures.length === 0) console.warn(`${where}: "${selector}" matches no caricature in the scene`);
+  if ("stopSpeaking" in action) {
+    caricatures.forEach(stopSpeaking);
+    return settle();
+  }
+  const quiet = caricatures.filter((caricature) => !caricature.hasAttribute(SPEAKING_ATTRIBUTE));
+  quiet.forEach((caricature) => caricature.setAttribute(SPEAKING_ATTRIBUTE, ""));
+  const url = action.audio === undefined ? undefined : resources[action.audio];
+  if (quiet.length === 0 || url === undefined) return settle();
+
+  const audio = new Audio(url);
+  const finish = () => quiet.forEach(stopSpeaking);
+  quiet.forEach((caricature) => speeches.set(caricature, { audio, end: settle }));
+  audio.addEventListener("ended", finish, { once: true });
+  audio.addEventListener("error", finish, { once: true });
+  audio.addEventListener("timeupdate", () => {
+    if (!quiet.some((caricature) => caricature.isConnected)) finish();
+  });
+  audio.play().catch((error: unknown) => {
+    console.warn(`${where}: "${action.audio}" didn't play (the page may need a click first):`, error);
+    finish();
+  });
+};
+
+/** A morph callback: keeps a speaking caricature speaking, though its template doesn't say so. */
+export const keepSpeaking = (attribute: string, _node: Element, mutation: "update" | "remove"): boolean =>
+  !(mutation === "remove" && attribute === SPEAKING_ATTRIBUTE);

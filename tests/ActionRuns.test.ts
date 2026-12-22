@@ -243,7 +243,7 @@ describe("groups", () => {
   });
 });
 
-describe("video and resource actions", () => {
+describe("video, caricature and resource actions", () => {
   it("queue for the game to carry out on screen, a series waiting for a video to play to its end", () => {
     const fired = start(
       playing([{ on: { start: true }, do: [{ series: [{ play: "#film", from: 2 }, { set: { log: '"after"' } }] }] }]),
@@ -275,6 +275,26 @@ describe("video and resource actions", () => {
     expect(fired.session.visualEffects).toEqual([]);
     expect(logOf(fired)).toBe("after");
     expect(error).toHaveBeenCalledWith(expect.stringContaining('.seek: "event" needs an element'));
+  });
+
+  it('queue caricature speech the same way, a series waiting for it to end, and "event" the caricature fired for', () => {
+    const alien: RuleEvent = { id: "alien", interaction: "click", player: 0 };
+    const fired = start(
+      playing([
+        {
+          on: { start: true },
+          do: [{ series: [{ speak: "event", audio: "talk" }, { set: { log: '"after"' } }] }, { stopSpeaking: "event" }],
+        },
+      ]),
+      alien,
+    );
+    const [speak, stop] = fired.session.visualEffects;
+    expect([speak.effect, stop.effect]).toEqual([
+      { speak: '[id="alien"]', audio: "talk" },
+      { stopSpeaking: '[id="alien"]' },
+    ]);
+    expect(logOf(fired)).toBe("");
+    expect(logOf(endAction(env, fired, speak.actionId!))).toBe("after");
   });
 
   it("queue a resource load the same way, and an unwatched pause without an action to end", () => {

@@ -157,7 +157,7 @@ describe("GameSceneTemplateComponent", () => {
     expect(container.querySelector(".templateBody")).toHaveAttribute("data-scene-run", "2");
   });
 
-  it("lays out caricatures as their images load, and again after each re-render rewrites their styles", async () => {
+  it("lays out caricatures as their images load, and again after a re-render, which keeps them speaking", async () => {
     const source = embedded(
       `<div id="npc" data-caricature title="{{text}}">
         <img id="torso" data-role="torso" style="opacity: 1" />
@@ -178,8 +178,10 @@ describe("GameSceneTemplateComponent", () => {
     fireEvent.load(torso);
     expect(torso.style.left).toBe("50%");
 
+    container.querySelector("#npc")!.setAttribute("data-speaking", "");
     rerender(shown("two"));
     expect(container.querySelector("#npc")).toHaveAttribute("title", "two");
+    expect(container.querySelector("#npc")).toHaveAttribute("data-speaking");
     expect(torso.style.left).toBe("50%");
     expect(torso.style.opacity).toBe("1");
     vi.restoreAllMocks();

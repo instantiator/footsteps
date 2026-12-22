@@ -28,7 +28,7 @@ import {
 } from "../logic/TemplateUtils";
 import { keepPlacement } from "../layout/FloorPlacement";
 import { keepDebugControls } from "../video/VideoElements";
-import { layoutCaricatures, layoutOnLoad } from "./Caricature";
+import { keepSpeaking, layoutCaricatures, layoutOnLoad } from "./Caricature";
 import { sanitise } from "./TemplateSanitise";
 
 /** Props for {@link GameSceneTemplateComponent}. */
@@ -210,7 +210,10 @@ const sourceKey = (source: GameSceneTemplateData | undefined): string =>
 const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, mark: string): void => {
   Idiomorph.morph(body, sanitise(html), {
     morphStyle: "innerHTML",
-    callbacks: { ...keepPlacement(), beforeAttributeUpdated: keepDebugControls },
+    callbacks: {
+      ...keepPlacement(),
+      beforeAttributeUpdated: (...change) => keepDebugControls(...change) && keepSpeaking(...change),
+    },
   });
   layoutCaricatures(body);
   if (root === null) return;

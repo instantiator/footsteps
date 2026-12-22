@@ -67,6 +67,12 @@
                     "$ref": "#/definitions/GameUnloadAction"
                 },
                 {
+                    "$ref": "#/definitions/GameSpeakAction"
+                },
+                {
+                    "$ref": "#/definitions/GameStopSpeakingAction"
+                },
+                {
                     "$ref": "#/definitions/GameStartWeatherAction"
                 },
                 {
@@ -2930,6 +2936,34 @@
             ],
             "type": "object"
         },
+        "GameSpeakAction": {
+            "description": "Makes the caricatures matching a selector speak: their head-tops flap and their arms jerk. With `audio`, it plays\nthat sound and they stop when it ends, as does the action; without, they speak until `stopSpeaking`, and it ends at\nonce. A caricature already speaking is left as it is. See docs/game-data.md.",
+            "properties": {
+                "audio": {
+                    "description": "The resource name of the sound they say.",
+                    "type": "string"
+                },
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "speak": {
+                    "description": "CSS selector for the caricatures, eg. `#alien`, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "speak"
+            ],
+            "type": "object"
+        },
         "GameSpectatorFade": {
             "description": "Where a spectator's look fades in, in floor units outside the floor.",
             "properties": {
@@ -3186,6 +3220,30 @@
             },
             "required": [
                 "effect"
+            ],
+            "type": "object"
+        },
+        "GameStopSpeakingAction": {
+            "description": "Stops the caricatures matching a selector speaking, and their sound. Ends at once, as does the `speak` it cuts short.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "stopSpeaking": {
+                    "description": "CSS selector for the caricatures, or `\"event\"` for the one the rule fired for.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "stopSpeaking"
             ],
             "type": "object"
         },

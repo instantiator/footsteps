@@ -13,7 +13,7 @@ import {
   type GameTrigger,
   type GameWhenTrigger,
 } from "../../../entities/data/scenes/GameTriggerData";
-import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
+import type { GameMediaAction, GameSpeakAction } from "../../../entities/data/scenes/GameVideoData";
 import { type GameAvatarMode, type GameSceneAvatarData } from "../../../entities/data/scenes/GameAvatarData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { compileGameExpression, type GameExpression } from "./GameExpressionUtils";
@@ -250,14 +250,21 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
   return weatherActionProblem(action) ?? contentProblem(action, gameData);
 };
 
-/** Why a sound, reward, effect, or video or resource action can't be carried out, or undefined if it can. */
+/** Why a sound, reward, effect, or video, caricature or resource action can't be carried out, or undefined if it can. */
 const contentProblem = (action: GameAction, gameData: GameData): string | undefined => {
   if ("sound" in action || "reward" in action) return feedbackProblem(action, gameData);
+  if ("speak" in action) return speakProblem(action, gameData);
   if (isMediaAction(action)) return mediaProblem(action, gameData);
   return "effect" in action ? effectProblem(action) : undefined;
 };
 
-/** Why a video or resource action can't be carried out, or undefined if it can. */
+/** Why a caricature can't say its sound, or undefined if it can. */
+const speakProblem = ({ audio }: GameSpeakAction, gameData: GameData): string | undefined =>
+  !isDefined(audio) || Object.hasOwn(gameData.resources ?? {}, audio)
+    ? undefined
+    : `there is no resource "${audio}" to play`;
+
+/** Why a video, caricature or resource action can't be carried out, or undefined if it can. */
 const mediaProblem = (action: GameMediaAction, gameData: GameData): string | undefined => {
   const resource = "load" in action ? action.load : "unload" in action ? action.unload : undefined;
   if (isDefined(resource)) {
@@ -267,10 +274,10 @@ const mediaProblem = (action: GameMediaAction, gameData: GameData): string | und
   return (point ?? 0) < 0 ? "a video's point can't be negative" : undefined;
 };
 
-/** The keys whose values are the selectors of the videos an action acts on. */
-const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek"];
+/** The keys whose values are the selectors of the videos or caricatures an action acts on. */
+const VIDEO_KEYS: readonly string[] = ["play", "pause", "resume", "seek", "speak", "stopSpeaking"];
 
-/** Checks the selector of the videos an action acts on, if it is a video action. */
+/** Checks the selector of the videos or caricatures an action acts on, if it is a video or caricature action. */
 const checkVideoSelector = (action: GameAction, where: string): void => {
   const [key, selector] = Object.entries(action).find(([name]) => VIDEO_KEYS.includes(name)) ?? [];
   if (typeof selector === "string" && selector !== EVENT_TARGET) checkSelector(selector, `${where}.${key}`);
