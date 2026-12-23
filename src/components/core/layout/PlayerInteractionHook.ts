@@ -22,6 +22,7 @@ import { floorRegionOf, isInRegion } from "./FloorPlacement";
 import { SCENE_BOX_SELECTOR } from "../../camera/PlayerPosition";
 import type { FloorArea } from "../../camera/FloorSurfaces";
 import { sceneRoots } from "../logic/TemplateUtils";
+import { FLOOR_AREA_ATTRIBUTE } from "./FloorSurfaceClasses";
 import { drawHandMarkers, pressButton, pressTargets } from "./CameraPress";
 
 /** A rule the camera can fire: which scene it belongs to, and the elements and interactions it watches. */
@@ -121,15 +122,19 @@ const noTargets = (sources: FrameTargets["sources"], presses: FrameTargets["pres
   presses,
 });
 
-/** Whether an element is the topmost thing at a mask point, so a part over something covering it doesn't count. */
-const topmostTest =
-  (canvasRect: DOMRect, mask: PlayerFrame, mirrored: boolean) =>
-  (element: Element) =>
-  (point: { x: number; y: number }) => {
+/**
+ * Whether an element is the topmost thing at a mask point, so a part over something covering it doesn't count. A floor
+ * area is seen through whatever is drawn over it: the player stands on it, and the point need only be on its shape.
+ */
+const topmostTest = (canvasRect: DOMRect, mask: PlayerFrame, mirrored: boolean) => (element: Element) => {
+  const seeThrough = element.closest(`[${FLOOR_AREA_ATTRIBUTE}]`) !== null;
+  return (point: { x: number; y: number }) => {
     const { x, y } = screenPointForMaskPoint(point, canvasRect, mask, mirrored);
+    if (seeThrough) return document.elementsFromPoint(x, y).some((hit) => element.contains(hit));
     const hit = document.elementFromPoint(x, y);
     return hit !== null && element.contains(hit);
   };
+};
 
 /**
  * The targets as one player can reach them: a floor area, or a thick floor item, is out of reach unless they stand on

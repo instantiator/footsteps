@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 55** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -162,6 +162,19 @@ reading its layout and writing only what changed. It is O(items), and the games 
 
 **Act when:** profiling shows placement taking more than about 1 ms a frame, or a scene has more than about 50 floor
 items. Then place on resize, scene change and template mutation instead.
+
+## Rule targets are found every frame
+
+The camera (`frameTargets` in `PlayerInteractionHook.ts`, and `pressTargets` in `CameraPress.ts`) and the mouse's feet
+(`targetsAt` in `MouseFeetHook.ts`) run each rule's selector in its scene every frame, as do the hover hit test
+(`GameSceneTemplateComponent.tsx`, while a scene has mouse rules) and `useOutOfBounds`. Caching the element lists
+until a template renders would miss spawned copies, which are added outside a render, and classes an effect sets, so
+it needs those to signal too. The feet hit-test each footprint point inside a target's box; a floor-position gate
+(`floorRegionOf` against `viewportToFloor`) could skip the points off a floor area first.
+
+**Act when:** [plan 005.04.01](prompts/005.04.01.plan%20-%20unify%20scene%20layers.md)'s stage 10 or a later
+measurement shows one of these in the top three of a frame's script time. Then cache the lists, refreshed on
+`TEMPLATE_RENDERED_EVENT`, a spawn, a despawn, an effect and a `cameraRules` change, reading only rects each frame.
 
 ## Spectators still cost inference
 

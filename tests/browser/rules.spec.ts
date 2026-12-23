@@ -136,15 +136,18 @@ const startBalloons = async (page: Page) => {
 };
 
 /**
- * Clicks a balloon once it has fallen into view (each starts above the sky), again if it fell past the click before
- * it landed, as it can on a loaded machine.
+ * Clicks whichever balloon is falling, once it is in view (each starts above the sky), until one pops: on a loaded
+ * machine a balloon can fall past the click, and away, so the next one is tried. A missed balloon that falls away in
+ * the moment after the click passes too, but leaves the score short for the caller to catch.
  */
-const clickBalloon = async (page: Page, n: number) => {
-  const balloon = page.locator(`#balloon-${n}`);
-  await expect.poll(async () => (await balloon.boundingBox())?.y ?? -1).toBeGreaterThan(0);
+const clickBalloon = async (page: Page) => {
   await expect(async () => {
-    await clickNow(page, `#balloon-${n} .balloon-body`);
-    await expect(balloon).toHaveClass(/popping/, { timeout: 250 });
+    const id = await page.locator(".balloon:not(.popping)").getAttribute("id", { timeout: 1000 });
+    const balloon = page.locator(`#${id}`);
+    expect((await balloon.boundingBox())?.y ?? -1).toBeGreaterThan(0);
+    await clickNow(page, `#${id} .balloon-body`);
+    // Popping, or popped and gone already; the callers check the score
+    await expect(page.locator(`#${id}:not(.popping)`)).toHaveCount(0, { timeout: 250 });
   }).toPass({ timeout: 10_000 });
 };
 
@@ -336,7 +339,7 @@ test.describe("rules demo", () => {
     expect(await opacity(2)).toBeCloseTo(0.8);
 
     // Reaching the target completes the challenge, and the game goes back to the stages
-    await clickBalloon(page, 2);
+    await clickBalloon(page);
     await expect(page.locator("#stage-link-balloons")).toHaveClass(/completed/);
   });
 
@@ -345,7 +348,7 @@ test.describe("rules demo", () => {
       challengeOf(game, "balloons").data = { target: 5 };
     });
     await startBalloons(page);
-    await clickBalloon(page, 0);
+    await clickBalloon(page);
     await expect(page.locator("#score")).toHaveText("1 / 5");
 
     page.once("dialog", (dialog) => void dialog.accept());
@@ -656,16 +659,14 @@ test.describe("rules demo", () => {
     await expect(page.locator("#reset-message")).toHaveText("Stand on Start, or put your mouse on it");
   });
 
-  test("lets the mouse through empty foreground to the background, but not through something drawn over it", async ({
-    page,
-  }) => {
+  test("feet reach a pit through a cover drawn over it", async ({ page }) => {
     await openDemo(page, (game) => {
-      // A cover laid over the first pit, among the door; the rest of the interaction layer is empty
+      // A cover over the whole screen, among the door; even one that takes the pointer doesn't hide the floor
       challengeOf(game, "pits").interactionTemplate = {
         sourceType: "embedded",
         content:
-          '<div class="demo-screen" style="pointer-events: none">' +
-          '<div id="cover" data-floor-area="18 52 42 68" style="background: #0008; pointer-events: auto"></div>' +
+          '<div class="demo-screen">' +
+          '<div id="cover" class="takesClicks" style="position: absolute; inset: 0; background: #0004"></div>' +
           '<div id="door" class="pits-door" data-floor-x="82" data-floor-y="2" data-floor-thickness="24"></div>' +
           "</div>",
       };
@@ -675,9 +676,6 @@ test.describe("rules demo", () => {
     await expect(page.locator("#cover")).toBeVisible();
 
     await moveTo(page, "#pit-1");
-    await expect(page.locator("#door")).toBeVisible();
-
-    await moveTo(page, "#pit-2");
     await expect(page.locator("#reset-message")).toBeVisible();
   });
 });

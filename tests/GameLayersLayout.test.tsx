@@ -985,6 +985,7 @@ describe("GameLayersLayout camera rules", () => {
   });
   afterEach(() => {
     Reflect.deleteProperty(document, "elementFromPoint");
+    Reflect.deleteProperty(document, "elementsFromPoint");
   });
 
   /** Balloons, two with no id, in the overview scene, and a cover over them. */
@@ -1080,6 +1081,26 @@ describe("GameLayersLayout camera rules", () => {
     topmost = inner;
     handIn();
     expect(onPlayerInteraction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ element: balloon }));
+  });
+
+  it("sees a floor area through what's drawn over it, where the hand is on its shape", async () => {
+    const area = inInteraction({
+      overview: [
+        <div key="o" data-scene-scope={SCOPE}>
+          <span className="balloon" data-floor-area="0 0 50 50" />
+          <span id="cover" />
+        </div>,
+      ],
+    });
+    const { container, onPlayerInteraction } = await renderRules([balloonRule()], area);
+    topmost = container.querySelector("#cover");
+    let under: Element[] = [topmost!];
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: () => under });
+    handIn();
+    expect(onPlayerInteraction).not.toHaveBeenCalled();
+    under = [topmost!, container.querySelector(".balloon")!];
+    handIn(1100);
+    expect(onPlayerInteraction).toHaveBeenCalledOnce();
   });
 
   it("ignores covering for a rule with includeCovered", async () => {
