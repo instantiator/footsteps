@@ -11,6 +11,10 @@ const openGame = async (page: Page) => {
 /** The caption a scene's placeholder shows. */
 const caption = (page: Page) => page.locator(".unicornica-placeholder");
 
+/** How many stars have popped, from the sky's style. */
+const popped = (page: Page) =>
+  page.locator(".ledge-sky").evaluate((sky: HTMLElement) => Number(sky.style.getPropertyValue("--popped")));
+
 /** The island map, the stages' overview. */
 const islandMap = (page: Page) => page.locator(".map-island");
 
@@ -58,9 +62,14 @@ test("plays through every stage, returning to the map between the island's stage
   await goToScene(page, /Stage 6: Waterfall/);
   await expect(page.locator("#kitty")).toBeAttached();
   await completeChallenge(page);
-  await expect(caption(page)).toHaveText("Magic spell at the start");
+  await expect(page.locator("#rainbow-source")).toBeAttached();
+  await expect.poll(() => popped(page)).toBe(60);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/, { timeout: 10000 });
   await completeChallenge(page);
   await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
 });
 
 test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page }) => {
@@ -147,10 +156,6 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await fire(page, "Restart the launch");
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
-
-/** How many stars have popped, from the sky's style. */
-const popped = (page: Page) =>
-  page.locator(".ledge-sky").evaluate((sky: HTMLElement) => Number(sky.style.getPropertyValue("--popped")));
 
 test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
   test.slow();

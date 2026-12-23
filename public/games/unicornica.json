@@ -412,20 +412,30 @@
     },
     {
       "purpose": "game-overview-complete",
-      "scene": "2D",
+      "scene": "2.5D",
       "avatar": {
-        "mode": "mouse"
+        "mode": "camera",
+        "fallback": "mouse-feet"
       },
       "component": {
         "type": "template",
         "data": {},
         "backgroundTemplate": {
-          "sourceType": "embedded",
-          "content": "<div class=\"unicornica-backdrop\" style=\"background: #0b2a6b url('{{resources.ledge-image}}') center / cover;\"></div>"
+          "sourceType": "relative",
+          "templateSource": "unicornica/ledge/ledge.background.html"
         },
         "overlayTemplate": {
           "sourceType": "embedded",
           "content": "<p class=\"unicornica-placeholder\">Planet Unicornica is saved!</p>"
+        },
+        "interactionTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/ledge/ledge.html"
+        },
+        "initialState": {
+          "popped": 0,
+          "swelling": -1,
+          "dawn": true
         }
       }
     }
@@ -2084,14 +2094,12 @@
               },
               "component": {
                 "type": "template",
-                "data": {},
+                "data": {
+                  "spell": true
+                },
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "unicornica/ledge/ledge.background.html"
-                },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Magic spell at the start</p>"
                 },
                 "interactionTemplate": {
                   "sourceType": "relative",
@@ -2100,10 +2108,260 @@
                 "initialState": {
                   "popped": 60,
                   "swelling": -1,
-                  "dawn": false
+                  "dawn": false,
+                  "cast": false,
+                  "unpopping": false,
+                  "rainbow": false,
+                  "interval": 1000,
+                  "elapsed": 0
                 },
-                "resetStateOnShow": true
-              }
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "cast",
+                    "name": "Cast the spell",
+                    "order": 1
+                  },
+                  {
+                    "id": "reset",
+                    "name": "Reset the storm",
+                    "order": 2
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "cast"
+                    },
+                    "if": "not state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "cast": "true"
+                        }
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.5,
+                        "dy": 0.7,
+                        "durationMs": 12000,
+                        "rampInMs": 3000,
+                        "rampOutMs": 2000
+                      },
+                      {
+                        "sound": "music-closing",
+                        "stopWithScene": true
+                      },
+                      {
+                        "clearWeather": {
+                          "fadeMs": 3000
+                        }
+                      },
+                      {
+                        "raise": "spell-stars",
+                        "delayMs": 2000
+                      },
+                      {
+                        "raise": "spell-rainbow",
+                        "delayMs": 3000
+                      },
+                      {
+                        "raise": "spell-rainbow-end",
+                        "delayMs": 9000
+                      },
+                      {
+                        "raise": "spell-fireworks",
+                        "delayMs": 10000
+                      },
+                      {
+                        "raise": "spell-dawn",
+                        "delayMs": 11000
+                      },
+                      {
+                        "raise": "spell-dust",
+                        "delayMs": 12500
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-stars"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "unpopping": "true",
+                          "interval": "1000",
+                          "elapsed": "0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": "state.interval"
+                    },
+                    "if": "state.unpopping and state.popped > 0",
+                    "do": [
+                      {
+                        "set": {
+                          "popped": "state.popped - 1",
+                          "swelling": "state.popped - 1",
+                          "elapsed": "state.elapsed + state.interval / 1000",
+                          "interval": "1000 / (1 + state.elapsed)"
+                        }
+                      },
+                      {
+                        "sound": "pop"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-rainbow"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "rainbow": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-rainbow-end"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "rainbow": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 400
+                    },
+                    "if": "state.rainbow",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "crystals",
+                          "particleCount": 30
+                        },
+                        "target": "#rainbow-source"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-fireworks"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        },
+                        "delayMs": 800
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-dawn"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "dawn": "true",
+                          "swelling": "-1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-dust"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "magicdust"
+                        },
+                        "players": "all"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "reset"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "cast": "false",
+                          "unpopping": "false",
+                          "rainbow": "false",
+                          "popped": "60",
+                          "swelling": "-1",
+                          "dawn": "false"
+                        }
+                      },
+                      {
+                        "effect": "stop",
+                        "stop": "quake"
+                      },
+                      {
+                        "stopSound": "music-closing"
+                      },
+                      {
+                        "startWeather": {
+                          "type": "rain",
+                          "intensity": 0.6
+                        }
+                      },
+                      {
+                        "startWeather": {
+                          "type": "dark",
+                          "intensity": 0.5
+                        }
+                      },
+                      {
+                        "startWeather": {
+                          "type": "stormy",
+                          "intensity": 0.6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.6
+                },
+                {
+                  "type": "dark",
+                  "intensity": 0.5
+                },
+                {
+                  "type": "stormy",
+                  "intensity": 0.6
+                }
+              ]
             }
           ],
           "solution": {

@@ -564,3 +564,9 @@
   text-transform: uppercase;
   text-shadow: 0 0 2cqh #ffb300;
 }
+
+/* A point beyond the ledge for the rainbow's bursts to start from */
+.rainbow-source {
+  width: 1cqw;
+  height: 1cqw;
+}
