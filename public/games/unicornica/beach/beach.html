@@ -1,18 +1,17 @@
 <!-- A dungbeetle-corn leaning on the ball of dung it has rolled -->
 <div
   id="dungbeetle"
-  class="unicorn-critter critter-beetle"
   data-caricature
   data-floor-x="44"
   data-floor-y="45"
   data-floor-player-sized
   style="height: calc(1cqw * {{scale.person}} * 0.45)"
 >
-  <img data-role="torso" src="{{resources.caricature-torso}}" alt="" />
-  <img data-role="head-bottom" src="{{resources.caricature-head-bottom}}" alt="" data-attach="torso top" data-offset="0 -24" />
-  <img data-role="head-top" src="{{resources.caricature-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 -2" />
-  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso left" data-offset="-18 3" />
-  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso right" data-offset="17 3" data-mirror />
-  <img data-role="leg" src="{{resources.caricature-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
+  <img data-role="arm" src="{{resources.dungbeetle-arm-left}}" alt="" data-attach="torso left" data-offset="16 15" />
+  <img data-role="arm" src="{{resources.dungbeetle-arm-right}}" alt="" data-attach="torso right" data-offset="-16 15" />
+  <img data-role="leg" src="{{resources.dungbeetle-legs}}" alt="" data-attach="torso bottom" data-offset="0 -7" />
+  <img data-role="torso" src="{{resources.dungbeetle-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.dungbeetle-head-bottom}}" alt="" data-attach="torso top" data-offset="0 56" />
+  <img data-role="head-top" src="{{resources.dungbeetle-head-top}}" alt="" data-attach="head-bottom top" data-offset="-1 27" />
 </div>
 <div class="dung-ball" data-floor-x="58" data-floor-y="46"></div>

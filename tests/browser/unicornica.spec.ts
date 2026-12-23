@@ -67,7 +67,7 @@ test("plays through every stage, returning to the map between the island's stage
     { stage: /Stage 2: Forest/, creature: "#puppy-1", keyword: "BEACH" },
     { stage: /Stage 3: Beach/, creature: "#dungbeetle", keyword: "CAVES" },
     { stage: /Stage 4: Caves/, creature: "#spider-avery", keyword: "MOUNTAIN" },
-    { stage: /Stage 5: Mountain/, creature: "#dino-red", keyword: "WATERFALL" },
+    { stage: /Stage 5: Mountain/, creature: "#dino-striped", keyword: "WATERFALL" },
   ];
   let keyword = "FOREST";
   for (const { stage, creature, keyword: next } of island) {
@@ -386,6 +386,56 @@ test("gives each player a jetpack that fires past the ledge's edge", async ({ pa
   await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
 });
 
+/** The scenes with creatures, the ones each should have, and whether they must be brought in first. */
+const CREATURES = [
+  { scene: /Challenge 1\.4/, ids: ["reindeer-1", "reindeer-2"], arrive: true },
+  { scene: /Challenge 2\.1/, ids: ["puppy-1"], arrive: false },
+  { scene: /Challenge 3\.1/, ids: ["dungbeetle"], arrive: false },
+  {
+    scene: /Challenge 4\.1/,
+    ids: ["spider-guide", "spider-avery", "spider-eden", "spider-ernie", "spider-twins"],
+    arrive: true,
+  },
+  { scene: /Challenge 5\.1/, ids: ["dino-striped", "dino-cyan", "dino-yellow"], arrive: false },
+  { scene: /Challenge 6\.1/, ids: ["kitty"], arrive: false },
+];
+
+test("draws every creature from its own parts, all loaded, at rest and speaking", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  for (const { scene, ids, arrive } of CREATURES) {
+    await goToLockedScene(page, scene);
+    await expect(page.locator("[data-caricature]")).toHaveCount(ids.length);
+    if (arrive) await fire(page, "Bring them in");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    for (const id of ids) {
+      const parts = page.locator(`#${id} > img`);
+      await expect
+        .poll(() => parts.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.naturalWidth > 0)))
+        .toBe(true);
+      expect(await parts.count()).toBeGreaterThanOrEqual(5);
+    }
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: test.info().outputPath(`creatures-${ids[0]}.png`) });
+    for (const id of ids) await page.locator(`#${id}`).screenshot({ path: test.info().outputPath(`rest-${id}.png`) });
+    await page.locator(`#${ids[0]}`).evaluate((figure) => figure.setAttribute("data-speaking", ""));
+    await page.waitForTimeout(500);
+    await page.locator(`#${ids[0]}`).screenshot({ path: test.info().outputPath(`speaking-${ids[0]}.png`) });
+  }
+  await expect(page.locator("#puppy-2")).toHaveCount(0);
+});
+
+test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 2\.1/);
+  await expect(page.locator("#puppy-2")).toBeVisible();
+  await openMenu(page);
+  await page.getByRole("button", { name: /^Manual trigger:/ }).click();
+  const triggers = page.getByRole("listbox", { name: "Manual trigger" });
+  await expect(triggers.getByRole("option", { name: /puppy 1/ })).toBeVisible();
+  await expect(triggers.getByRole("option", { name: /puppy [23]/ })).toHaveCount(0);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);
@@ -395,8 +445,8 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     { creature: "reindeer-2", speak: "Speak: reindeer 2", arrive: true, keyword: "FOREST", stage: /Stage 2/ },
     { creature: "puppy-1", speak: "Speak: puppy 1", arrive: false, keyword: "BEACH", stage: /Stage 3/ },
     { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
-    { creature: "spider-eden", speak: "Speak: Eden's spider", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
-    { creature: "dino-green", speak: "Speak: green dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
+    { creature: "spider-guide", speak: "Speak: the guide", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
+    { creature: "dino-yellow", speak: "Speak: yellow dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
     { creature: "kitty", speak: "Speak", arrive: false },
   ]) {
     const figure = page.locator(`#${creature}`);
