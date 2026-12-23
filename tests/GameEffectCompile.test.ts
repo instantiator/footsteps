@@ -58,6 +58,7 @@ describe("effects when the game loads", () => {
       { effect: "stop", players: "all", stop: "player-static" },
       { effect: "item-move", target: "#a", end: { left: 0, top: 0 }, durationMs: "3000 - state.score * 10" },
       { effect: "quake", target: "#a", durationMs: "indefinite", cycleMs: "random(50, 150)" },
+      { effect: "quake", target: "#a", durationMs: 5000, rampInMs: 1000, rampOutMs: 1000 },
       { effect: "player-fall", durationMs: "state.ms", delayMs: "random(0, 500)" },
       { effect: "item-slide", target: "#a", to: { y: 115 }, durationMs: "max(1500, 4000 - state.n * 50)" },
       {
@@ -113,6 +114,12 @@ describe("effects when the game loads", () => {
       "an outline on a player",
       { effect: "highlight", target: ".player-2", sequence: [{ outline: "1px solid red" }] },
       "use filter: drop-shadow() instead",
+    ],
+    ["a negative quake ramp", { effect: "quake", rampInMs: -1 }, "can't be negative"],
+    [
+      "a ramp on an endless quake",
+      { effect: "quake", durationMs: "indefinite", rampOutMs: 500 },
+      'need a durationMs, not "indefinite"',
     ],
     ["stopping a fall", { effect: "stop", stop: "player-fall" }, "player-fall can't be stopped"],
     ["stopping a spin", { effect: "stop", stop: "player-spin-away" }, "player-spin-away can't be stopped"],

@@ -41,7 +41,7 @@ describe("GameRepositoryProvider", () => {
   it("loads every game in the site's repository", async () => {
     const repository = renderSource(source);
     await waitFor(() => expect(repository().ready).toBe(true));
-    expect(Object.keys(repository().games).sort()).toEqual(["magic-trifle", "party-games", "rules-demo"]);
+    expect(Object.keys(repository().games).sort()).toEqual(["magic-trifle", "party-games", "rules-demo", "unicornica"]);
     expect(repository().gameErrors).toEqual({});
   });
 

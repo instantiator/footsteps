@@ -1,0 +1,237 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/test";
+import { completeChallenge, fire, goToScene, submitKeyword } from "./fixtures/hudDriver";
+
+/** Unicornica blackout, played without the camera, with motion reduced so scene changes are immediate. */
+const openGame = async (page: Page) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/game/unicornica/play?noCamera=true");
+};
+
+/** The caption a scene's placeholder shows. */
+const caption = (page: Page) => page.locator(".unicornica-placeholder");
+
+/** How many stars have popped, from the sky's style. */
+const popped = (page: Page) =>
+  page.locator(".ledge-sky").evaluate((sky: HTMLElement) => Number(sky.style.getPropertyValue("--popped")));
+
+/** The island map, the stages' overview. */
+const islandMap = (page: Page) => page.locator(".map-island");
+
+/** The phone of the distress call, the first scene. */
+const callScreen = (page: Page) => page.locator(".call-screen");
+
+test("goes from the title straight into the landing stage, not the map", async ({ page }) => {
+  await openGame(page);
+  await page.locator("#title-start").click();
+  await expect(callScreen(page)).toBeVisible();
+});
+
+test("lets the operator start the game from the title", async ({ page }) => {
+  await openGame(page);
+  await fire(page, "Start the game");
+  await expect(callScreen(page)).toBeVisible();
+});
+
+test("plays through every stage, returning to the map between the island's stages", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await page.locator("#title-start").click();
+  await expect(callScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  await expect(viewScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  await expect(page.locator("#wizard")).toHaveCount(1);
+  await completeChallenge(page);
+  await expect(page.locator("#reindeer-1")).toBeAttached();
+  const island = [
+    { stage: /Stage 2: Forest/, creature: "#puppy-1", keyword: "BEACH" },
+    { stage: /Stage 3: Beach/, creature: "#dungbeetle", keyword: "CAVES" },
+    { stage: /Stage 4: Caves/, creature: "#spider-avery", keyword: "MOUNTAIN" },
+    { stage: /Stage 5: Mountain/, creature: "#dino-red", keyword: "WATERFALL" },
+  ];
+  let keyword = "FOREST";
+  for (const { stage, creature, keyword: next } of island) {
+    await submitKeyword(page, keyword);
+    await expect(islandMap(page)).toBeVisible();
+    await goToScene(page, stage);
+    await expect(page.locator(creature)).toBeAttached();
+    keyword = next;
+  }
+  await submitKeyword(page, keyword);
+  await goToScene(page, /Stage 6: Waterfall/);
+  await expect(page.locator("#kitty")).toBeAttached();
+  await completeChallenge(page);
+  await expect(page.locator("#rainbow-source")).toBeAttached();
+  await expect.poll(() => popped(page)).toBe(60);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/, { timeout: 10000 });
+  await completeChallenge(page);
+  await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+});
+
+test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  await expect(page.locator(".ledge-sky .star")).toHaveCount(60);
+  await expect(page.locator(".ledge-rocks").first()).toBeVisible();
+  for (const [name, size] of [
+    ["ledge-16x9", { width: 1280, height: 720 }],
+    ["ledge-4x3", { width: 1024, height: 768 }],
+  ] as const) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+  }
+});
+
+test("rings, answers and ends the distress call from the operator's triggers", async ({ page }) => {
+  await page.addInitScript(() => {
+    const played: string[] = [];
+    Object.assign(window, { played });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src);
+      return play.call(this);
+    };
+  });
+  await openGame(page);
+  await page.locator("#title-start").click();
+  const phone = page.locator(".phone");
+  await expect(phone).toBeHidden();
+  await fire(page, "Start call");
+  await expect(callScreen(page)).toHaveClass(/call-ringing/);
+  await expect(phone).toBeVisible();
+  await fire(page, "Call sound");
+  await fire(page, "Answer");
+  await expect(callScreen(page)).toHaveClass(/call-answered/);
+  await expect(callScreen(page)).not.toHaveClass(/call-ringing/);
+  await fire(page, "Call sound");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
+    .toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  await fire(page, "End call");
+  await expect(phone).toBeHidden();
+});
+
+/** The spaceship's view screen frame, whose class says what it shows. */
+const viewScreen = (page: Page) => page.locator(".ship-screen-frame");
+
+/** Jumps a playing video to just before its end. */
+const nearEnd = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((video: HTMLVideoElement) => {
+    video.currentTime = video.duration - 0.3;
+  });
+
+test("launches the spaceship through static, the three videos and static again, to the ledge", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await expect(viewScreen(page)).toHaveClass(/showing-house/);
+  await fire(page, "Player at seat 2 (off)");
+  await expect(page.locator(".seat-light.green")).toHaveCount(1);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  for (const id of ["launch", "travel", "landing"]) {
+    await expect(viewScreen(page)).toHaveClass(new RegExp(`showing-${id}`));
+    await expect.poll(() => page.locator(`#${id}`).evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
+    await nearEnd(page, id);
+  }
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
+});
+
+test("resets the launch mid-flight to static, and nothing carries on", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/);
+  await fire(page, "Reset to before the launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  await page.waitForTimeout(2500);
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  expect(await page.locator("#launch").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+  await fire(page, "Restart the launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/);
+});
+
+test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await expect(wizard).toHaveCount(1);
+  await fire(page, "Start the wizard");
+  await expect.poll(() => wizard.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
+  await nearEnd(page, "wizard");
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBeGreaterThan(0);
+  await expect.poll(() => popped(page), { timeout: 30000 }).toBe(60);
+  await fire(page, "Restart the wizard");
+  await expect(wizard).toHaveCount(1);
+  await expect.poll(() => popped(page)).toBe(0);
+  expect(await wizard.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
+});
+
+test("gives each player a jetpack that fires past the ledge's edge", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  await page.keyboard.press("Escape");
+  const jetpack = page.locator(".player-attachments .jetpack");
+  await expect(page.locator("#wizard")).toBeAttached();
+  await expect(async () => {
+    await page.mouse.move(640, 650);
+    await page.mouse.move(641, 650);
+    await expect(jetpack).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
+  await page.mouse.move(640, 400);
+  await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
+});
+
+test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await page.locator("#title-start").click();
+  for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
+  for (const { creature, speak, arrive, keyword, stage } of [
+    { creature: "reindeer-2", speak: "Speak: reindeer 2", arrive: true, keyword: "FOREST", stage: /Stage 2/ },
+    { creature: "puppy-1", speak: "Speak: puppy 1", arrive: false, keyword: "BEACH", stage: /Stage 3/ },
+    { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
+    { creature: "spider-eden", speak: "Speak: Eden's spider", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
+    { creature: "dino-green", speak: "Speak: green dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
+    { creature: "kitty", speak: "Speak", arrive: false },
+  ]) {
+    const figure = page.locator(`#${creature}`);
+    await expect(figure).toBeAttached();
+    if (arrive) await fire(page, "Bring them in");
+    await fire(page, speak);
+    await expect(figure).toHaveAttribute("data-speaking", /.*/);
+    await fire(page, "Pause speaking");
+    await expect(figure).toHaveAttribute("data-speaking", "paused");
+    await fire(page, "Resume speaking");
+    await expect(figure).not.toHaveAttribute("data-speaking", "paused");
+    if (!keyword || !stage) break;
+    await submitKeyword(page, keyword);
+    await expect(islandMap(page)).toBeVisible();
+    await goToScene(page, stage);
+  }
+});
+
+test("the map glows where to go next, names it when stood on, and the operator can go there", async ({ page }) => {
+  await openGame(page);
+  await page.locator("#title-start").click();
+  for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
+  await submitKeyword(page, "FOREST");
+  await expect(islandMap(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".map-next")).toHaveAttribute("id", "area-forest");
+  await expect(page.locator("#area-landing")).toHaveClass(/map-done/);
+  await expect(page.locator("#area-beach")).toHaveClass(/map-locked/);
+  const box = (await page.locator("#area-forest").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".map-name")).toHaveText("Forest");
+  await fire(page, "Go to FOREST");
+  await expect(page.locator("#puppy-1")).toBeAttached();
+});

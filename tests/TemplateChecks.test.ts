@@ -182,3 +182,19 @@ describe("stacking contexts", () => {
     expect(templateMessages('<div style="opacity: 0.5"><p>Score</p></div>', true, "overlay").problems).toEqual([]);
   });
 });
+
+describe("player attachments", () => {
+  it("accepts a torso attachment on a template", () => {
+    const text = '<template data-player-attachment="torso"><img class="jetpack"></template>';
+    expect(templateMessages(text, true).problems).toEqual([]);
+  });
+
+  it("rejects one on another element, or at a place on the body there isn't", () => {
+    expect(templateMessages('<div data-player-attachment="torso"></div>', true).problems).toEqual([
+      "data-player-attachment goes on a <template>, not a <div>",
+    ]);
+    expect(templateMessages('<template data-player-attachment="knee"></template>', true).problems).toEqual([
+      `data-player-attachment="knee" isn't a place on the body: use torso`,
+    ]);
+  });
+});

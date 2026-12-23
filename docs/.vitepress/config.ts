@@ -99,6 +99,13 @@ export default defineConfig({
         ],
       },
       {
+        text: "Games",
+        items: [
+          { text: "Unicornica blackout: host script", link: "/games/unicornica/host-script" },
+          { text: "Unicornica blackout: operator script", link: "/games/unicornica/operator-script" },
+        ],
+      },
+      {
         text: "Decisions",
         items: adrPages,
       },

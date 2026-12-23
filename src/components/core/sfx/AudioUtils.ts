@@ -30,6 +30,25 @@ export const clipAudio = (audio: HTMLAudioElement, { start, stop }: AudioRange):
   audio.addEventListener("pause", () => clearTimeout(timer));
 };
 
+/** How often a fade changes an audio element's volume. */
+const FADE_STEP_MS = 50;
+
+/**
+ * Moves an audio element's volume from `from` to `to` over `ms`, in steps, as `volume` can't be animated.
+ * @returns a promise settled once it gets there; at once for no time
+ */
+export const fadeAudio = (audio: HTMLAudioElement, from: number, to: number, ms: number): Promise<void> =>
+  new Promise((done) => {
+    const started = performance.now();
+    const step = () => {
+      const progress = ms > 0 ? Math.min(1, (performance.now() - started) / ms) : 1;
+      audio.volume = from + (to - from) * progress;
+      if (progress < 1) setTimeout(step, FADE_STEP_MS);
+      else done();
+    };
+    step();
+  });
+
 /**
  * Logs why a sound didn't play. A format this browser can't play (or a missing file) is told apart from the browser
  * blocking sound until the page is clicked.

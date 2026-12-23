@@ -13,47 +13,8 @@ import { isDefined } from "../../../util/ObjectUtils";
 import { easingFunction } from "./EasingProbe";
 import { startSlide } from "./ItemSlide";
 import { SCENE_FRAME_CLASS, centreOnScreen, sceneDistance, sceneRect, type ScreenPoint } from "./EffectTargets";
+import { quakeRamp, quakeSteps } from "./QuakeSteps";
 import { offscreenDistance, spinAwayKeyframes, spinAwayPath } from "./SpinAway";
-
-/** How far an item is shaken at some point in a quake, as a % of the scene. */
-export interface QuakeStep extends ScreenPoint {
-  /** How far through the quake this is (0–1). */
-  offset: number;
-}
-
-/** What {@link quakeSteps} works from. */
-interface QuakeShape {
-  dx: number;
-  dy: number;
-  /** How many times to shake there and back. */
-  cycles: number;
-  /** How much of `dx` and `dy` apply at each point through the quake (0–1). */
-  strength: (progress: number) => number;
-  /** A random number from 0 to 1. */
-  random?: () => number;
-}
-
-/** A shake's size each way, as a fraction of its full size, so they don't all look alike. */
-const shakeSize = (random: () => number): number => (0.6 + 0.4 * random()) * (random() < 0.5 ? -1 : 1);
-
-/**
- * The steps of a quake: each cycle goes one way, then the other, then back to the middle.
- * @returns steps from rest to rest
- */
-export const quakeSteps = ({ dx, dy, cycles, strength, random = Math.random }: QuakeShape): QuakeStep[] => {
-  const steps: QuakeStep[] = [{ offset: 0, x: 0, y: 0 }];
-  for (let cycle = 0; cycle < cycles; cycle++) {
-    const [sizeX, sizeY] = [shakeSize(random), shakeSize(random)];
-    const out = (cycle + 0.25) / cycles;
-    const back = (cycle + 0.75) / cycles;
-    steps.push(
-      { offset: out, x: dx * sizeX * strength(out), y: dy * sizeY * strength(out) },
-      { offset: back, x: -dx * sizeX * strength(back), y: -dy * sizeY * strength(back) },
-      { offset: (cycle + 1) / cycles, x: 0, y: 0 },
-    );
-  }
-  return steps;
-};
 
 /** The size of an item and of the scene it is in, each with its position. */
 type Bounds = Pick<DOMRect, "left" | "top" | "right" | "bottom" | "width" | "height">;
@@ -187,11 +148,13 @@ const timing = (durationMs: number | "indefinite", cycleMs: number): Pick<Effect
   durationMs === "indefinite" ? { duration: cycleMs, iterations: Infinity } : { duration: durationMs };
 
 /** What a quake's motion is worked out from: makes the steps of it, differently each time. */
-const quakeMotion = ({ dx = 0, dy = 0, durationMs = 1000, cycleMs = 100, easing }: Resolved<GameQuakeEffect>) => {
+const quakeMotion = (effect: Resolved<GameQuakeEffect>) => {
+  const { dx = 0, dy = 0, durationMs = 1000, cycleMs = 100, easing } = effect;
   const indefinite = durationMs === "indefinite";
   const cycles = indefinite || cycleMs <= 0 ? 1 : Math.max(1, Math.round(durationMs / cycleMs));
   const eased = !indefinite && easing !== undefined ? easingFunction(easing) : undefined;
-  const strength = (progress: number) => (eased === undefined ? 1 : Math.max(0, 1 - eased(progress)));
+  const ramp = indefinite ? () => 1 : quakeRamp(effect.rampInMs, effect.rampOutMs, durationMs);
+  const strength = (progress: number) => ramp(progress) * (eased === undefined ? 1 : Math.max(0, 1 - eased(progress)));
   return () => quakeSteps({ dx, dy, cycles, strength });
 };
 

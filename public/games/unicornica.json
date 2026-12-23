@@ -1,0 +1,2379 @@
+{
+  "$schema": "../schemas/game-data-schema.json",
+  "id": "unicornica",
+  "title": "Unicornica blackout",
+  "description": "Save Planet Unicornica!",
+  "tileGraphic": "ledge-image",
+  "promoted": true,
+  "modules": {
+    "scene": "2.5D",
+    "avatar": {
+      "mode": "camera",
+      "fallback": "mouse-feet"
+    }
+  },
+  "config": {
+    "sequential": true,
+    "autoAdvanceStages": false
+  },
+  "credits": [
+    {
+      "text": "Phone ringer by knova (Freesound)",
+      "url": "https://freesound.org/people/knova/sounds/197226/"
+    },
+    {
+      "text": "Mumbling 1 by so0rec (Freesound)",
+      "url": "https://freesound.org/people/so0rec/sounds/542590/"
+    },
+    {
+      "text": "Mumbling 2 by so0rec (Freesound)",
+      "url": "https://freesound.org/people/so0rec/sounds/542589/"
+    },
+    {
+      "text": "Rocket launch by Cell31_Sound_Productions (Freesound)",
+      "url": "https://freesound.org/people/Cell31_Sound_Productions/sounds/264185/"
+    },
+    {
+      "text": "Ding by Qvantor (Freesound)",
+      "url": "https://freesound.org/people/Qvantor/sounds/879806/"
+    },
+    {
+      "text": "Pop by theplax (Freesound)",
+      "url": "https://freesound.org/people/theplax/sounds/545201/"
+    },
+    {
+      "text": "TV static by tbh-1138 (DeviantArt)",
+      "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
+    },
+    {
+      "text": "Riding on a Sounding Rocket (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Riding_on_a_Sounding_Rocket.webm"
+    },
+    {
+      "text": "Orion Moves Solar Arrays for Perigee Raise Maneuver (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Artemis_1_-_Orion_Moves_Solar_Arrays_for_Perigee_Raise_Maneuver.webm"
+    },
+    {
+      "text": "Perseverance Entry, Descent and Landing (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Perseverance_Entry_Descent_Landing.webm"
+    },
+    {
+      "text": "Music from Nanny's Magic Trifle: Magical Christmas by Paul Yudin, Elves Workshop by Simon Folwar (uppbeat)",
+      "url": "https://uppbeat.io/"
+    }
+  ],
+  "stylesheets": [
+    "ship-css",
+    "unicornica-css"
+  ],
+  "sounds": {
+    "openingMusicResource": "music-opening",
+    "closingMusicResource": "music-closing"
+  },
+  "reward": {
+    "animation": "magicdust",
+    "particleCount": 150
+  },
+  "resources": {
+    "unicornica-css": {
+      "type": "local",
+      "target": "games/unicornica/unicornica.css"
+    },
+    "ledge-image": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocky-ledge.jpeg"
+    },
+    "map-image": {
+      "type": "local",
+      "target": "games/unicornica/map/map.jpeg"
+    },
+    "music-opening": {
+      "type": "local",
+      "target": "games/magic-trifle/music-1.mp3"
+    },
+    "music-closing": {
+      "type": "local",
+      "target": "games/magic-trifle/music-2.mp3"
+    },
+    "ringer": {
+      "type": "local",
+      "target": "games/unicornica/call/ringer.mp3"
+    },
+    "mumbling-1": {
+      "type": "local",
+      "target": "games/unicornica/shared/mumbling-1.mp3"
+    },
+    "mumbling-2": {
+      "type": "local",
+      "target": "games/unicornica/shared/mumbling-2.mp3"
+    },
+    "ding": {
+      "type": "local",
+      "target": "games/unicornica/shared/ding.mp3"
+    },
+    "pop": {
+      "type": "local",
+      "target": "games/unicornica/shared/pop.mp3"
+    },
+    "rocket": {
+      "type": "local",
+      "target": "games/unicornica/shared/rocket-launch.mp3"
+    },
+    "static": {
+      "type": "local",
+      "target": "games/unicornica/ship/static.gif"
+    },
+    "jetpack": {
+      "type": "local",
+      "target": "games/unicornica/ledge/jetpack.png"
+    },
+    "video-launch": {
+      "type": "local",
+      "target": "games/unicornica/ship/launch.mp4"
+    },
+    "video-travel": {
+      "type": "local",
+      "target": "games/unicornica/ship/travel.mp4"
+    },
+    "video-landing": {
+      "type": "local",
+      "target": "games/unicornica/ship/landing.mp4"
+    },
+    "video-wizard-hevc": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.mov"
+    },
+    "video-wizard-webm": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.webm"
+    },
+    "video-wizard-poster": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.webp"
+    },
+    "caricature-head-top": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/head-top.png"
+    },
+    "caricature-head-bottom": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/head-bottom.png"
+    },
+    "caricature-torso": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/torso.png"
+    },
+    "caricature-arm": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/arm.png"
+    },
+    "caricature-legs": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/legs.png"
+    },
+    "ledge-backdrop": {
+      "type": "local",
+      "target": "games/unicornica/ledge/backdrop.webp"
+    },
+    "ledge-stone": {
+      "type": "local",
+      "target": "games/unicornica/ledge/ledge-stone.jpg"
+    },
+    "ledge-rocks-left": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocks-left.webp"
+    },
+    "ledge-rocks-right": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocks-right.webp"
+    },
+    "ship-css": {
+      "type": "local",
+      "target": "games/rules-demo/videos/videos.css"
+    }
+  },
+  "scenes": [
+    {
+      "purpose": "game-overview-title",
+      "scene": "2D",
+      "avatar": {
+        "mode": "mouse"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "manualTriggers": [
+          {
+            "id": "start-game",
+            "name": "Start the game",
+            "order": 1
+          }
+        ],
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.ledge-image}}') center / cover;\"></div>"
+        },
+        "interactionTemplate": {
+          "sourceType": "embedded",
+          "content": "<button id=\"title-start\" class=\"unicornica-title\" type=\"button\"><span>Unicornica blackout</span><small>Save Planet Unicornica!</small></button>"
+        },
+        "rules": [
+          {
+            "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "music-opening",
+                "stopWithScene": true
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": [
+                "click"
+              ],
+              "target": "#title-start"
+            },
+            "do": [
+              {
+                "enterStage": "landing"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "start-game"
+            },
+            "do": [
+              {
+                "enterStage": "landing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "purpose": "game-overview-stages",
+      "scene": "2.5D",
+      "avatar": {
+        "mode": "camera",
+        "fallback": "mouse-feet"
+      },
+      "component": {
+        "type": "template",
+        "data": {
+          "areas": {
+            "landing": "-4.0 -44.0 41.0 12.0",
+            "mountain": "53.0 -37.6 87.5 4.0",
+            "forest": "47.0 7.2 101.0 52.0",
+            "beach": "50.0 56.8 107.0 80.8",
+            "caves": "17.0 23.2 45.5 55.2",
+            "waterfall": "-7.0 16.8 15.5 39.2"
+          }
+        },
+        "backgroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/map/map.background.html"
+        },
+        "overlayTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/map/map.overlay.html"
+        },
+        "initialState": {
+          "here": false
+        },
+        "resetStateOnShow": true,
+        "manualTriggers": [
+          {
+            "id": "stand-next",
+            "name": "Player on the next place",
+            "order": 1,
+            "overrides": [
+              {
+                "interact": "foot",
+                "target": ".map-next"
+              }
+            ]
+          },
+          {
+            "id": "go-forest",
+            "name": "Go to FOREST",
+            "order": 2
+          },
+          {
+            "id": "go-beach",
+            "name": "Go to BEACH",
+            "order": 3
+          },
+          {
+            "id": "go-caves",
+            "name": "Go to CAVES",
+            "order": 4
+          },
+          {
+            "id": "go-mountain",
+            "name": "Go to MOUNTAIN",
+            "order": 5
+          },
+          {
+            "id": "go-waterfall",
+            "name": "Go to WATERFALL",
+            "order": 6
+          }
+        ],
+        "rules": [
+          {
+            "on": {
+              "interact": [
+                "foot-enter"
+              ],
+              "target": ".map-next",
+              "threshold": 0.3
+            },
+            "do": [
+              {
+                "set": {
+                  "here": "true"
+                }
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": [
+                "foot-exit"
+              ],
+              "target": ".map-next",
+              "threshold": 0.3
+            },
+            "do": [
+              {
+                "set": {
+                  "here": "false"
+                }
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-forest"
+            },
+            "do": [
+              {
+                "enterStage": "forest"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-beach"
+            },
+            "do": [
+              {
+                "enterStage": "beach"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-caves"
+            },
+            "do": [
+              {
+                "enterStage": "caves"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-mountain"
+            },
+            "do": [
+              {
+                "enterStage": "mountain"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-waterfall"
+            },
+            "do": [
+              {
+                "enterStage": "waterfall"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "purpose": "game-overview-complete",
+      "scene": "2.5D",
+      "avatar": {
+        "mode": "camera",
+        "fallback": "mouse-feet"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "backgroundTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/ledge/ledge.background.html"
+        },
+        "overlayTemplate": {
+          "sourceType": "embedded",
+          "content": "<p class=\"unicornica-placeholder\">Planet Unicornica is saved!</p>"
+        },
+        "interactionTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/ledge/ledge.html"
+        },
+        "initialState": {
+          "popped": 0,
+          "swelling": -1,
+          "dawn": true
+        }
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "landing",
+      "label": "Landing",
+      "challenges": [
+        {
+          "id": "call",
+          "label": "Distress call",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2D",
+              "avatar": {
+                "mode": "mouse"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/call/call.html"
+                },
+                "initialState": {
+                  "ringing": false,
+                  "answered": false,
+                  "talking": false,
+                  "clip": 0
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "start-call",
+                    "name": "Start call",
+                    "order": 1
+                  },
+                  {
+                    "id": "answer",
+                    "name": "Answer",
+                    "order": 2
+                  },
+                  {
+                    "id": "call-sound",
+                    "name": "Call sound",
+                    "order": 3
+                  },
+                  {
+                    "id": "end-call",
+                    "name": "End call",
+                    "order": 4
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "start-call"
+                    },
+                    "if": "not state.ringing",
+                    "do": [
+                      {
+                        "set": {
+                          "ringing": "true",
+                          "answered": "false"
+                        }
+                      },
+                      {
+                        "sound": "ringer",
+                        "loop": true,
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "answer"
+                    },
+                    "if": "state.ringing",
+                    "do": [
+                      {
+                        "stopSound": "ringer"
+                      },
+                      {
+                        "set": {
+                          "ringing": "false",
+                          "answered": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "call-sound"
+                    },
+                    "if": "state.answered and not state.talking",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 0 and state.clip < 1",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-1",
+                            "start": 0,
+                            "stop": 5,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 1 and state.clip < 2",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-1",
+                            "start": 5,
+                            "stop": 11,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 2 and state.clip < 3",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-2",
+                            "start": 0,
+                            "stop": 7,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 3",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-2",
+                            "start": 8,
+                            "stop": 15,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "end-call"
+                    },
+                    "do": [
+                      {
+                        "stopSound": "ringer"
+                      },
+                      {
+                        "stopSound": "mumbling-1"
+                      },
+                      {
+                        "stopSound": "mumbling-2"
+                      },
+                      {
+                        "set": {
+                          "ringing": "false",
+                          "answered": "false",
+                          "talking": "false"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "launch",
+          "label": "Launch",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ship/ship.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ship/ship.html"
+                },
+                "initialState": {
+                  "view": "house",
+                  "launching": false,
+                  "seat1": false,
+                  "seat2": false,
+                  "seat3": false
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "launch",
+                    "name": "Launch",
+                    "order": 1
+                  },
+                  {
+                    "id": "reset",
+                    "name": "Reset to before the launch",
+                    "order": 2
+                  },
+                  {
+                    "id": "restart",
+                    "name": "Restart the launch",
+                    "order": 3
+                  },
+                  {
+                    "id": "at-seat-1",
+                    "name": "Player at seat 1",
+                    "order": 4,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-1"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "at-seat-2",
+                    "name": "Player at seat 2",
+                    "order": 5,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-2"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "at-seat-3",
+                    "name": "Player at seat 3",
+                    "order": 6,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-3"
+                      }
+                    ]
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-1",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat1",
+                    "do": [
+                      {
+                        "set": {
+                          "seat1": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-1",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat1": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-2",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat2",
+                    "do": [
+                      {
+                        "set": {
+                          "seat2": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-2",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat2": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-3",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat3",
+                    "do": [
+                      {
+                        "set": {
+                          "seat3": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-3",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat3": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "launch"
+                    },
+                    "if": "not state.launching",
+                    "do": [
+                      {
+                        "raise": "ship-launch"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "reset"
+                    },
+                    "do": [
+                      {
+                        "raise": "ship-reset"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "restart"
+                    },
+                    "do": [
+                      {
+                        "raise": "ship-reset"
+                      },
+                      {
+                        "raise": "ship-launch",
+                        "delayMs": 100
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-reset"
+                    },
+                    "do": [
+                      {
+                        "pause": "#launch, #travel, #landing"
+                      },
+                      {
+                        "seek": "#launch, #travel, #landing",
+                        "to": 0,
+                        "skipPasses": true
+                      },
+                      {
+                        "effect": "stop",
+                        "stop": "quake"
+                      },
+                      {
+                        "stopSound": "rocket"
+                      },
+                      {
+                        "set": {
+                          "launching": "false",
+                          "view": "\"static\""
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-launch"
+                    },
+                    "if": "not state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "launching": "true",
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "sound": "rocket",
+                        "loop": true,
+                        "fadeInMs": 1500,
+                        "stopWithScene": true
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.6,
+                        "dy": 0.8,
+                        "durationMs": 10000,
+                        "rampInMs": 1500,
+                        "rampOutMs": 3000
+                      },
+                      {
+                        "raise": "ship-launch-video",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-launch-video"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"launch\""
+                        }
+                      },
+                      {
+                        "play": "#launch",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#launch",
+                      "passes": 5
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "rocket",
+                        "fadeMs": 3000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.launch.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"travel\""
+                        }
+                      },
+                      {
+                        "play": "#travel",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.travel.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"landing\""
+                        }
+                      },
+                      {
+                        "play": "#landing",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#landing",
+                      "passes": 5
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "sound": "rocket",
+                        "loop": true,
+                        "fadeInMs": 2000,
+                        "stopWithScene": true
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.6,
+                        "dy": 0.8,
+                        "durationMs": 6000,
+                        "rampInMs": 2000,
+                        "rampOutMs": 1000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.landing.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "rocket",
+                        "fadeMs": 1000
+                      },
+                      {
+                        "set": {
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "raise": "ship-landed",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-landed"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"ledge\"",
+                          "launching": "false"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "requiredResources": [
+                "video-launch",
+                "video-travel",
+                "video-landing"
+              ]
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "wizard",
+          "label": "Wizard",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {
+                  "wizard": true
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 0,
+                  "swelling": -1,
+                  "dawn": false,
+                  "popping": false,
+                  "interval": 1000,
+                  "elapsed": 0
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "wizard-start",
+                    "name": "Start the wizard",
+                    "order": 1
+                  },
+                  {
+                    "id": "wizard-pause",
+                    "name": "Pause the wizard",
+                    "order": 2
+                  },
+                  {
+                    "id": "wizard-restart",
+                    "name": "Restart the wizard",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "after": 100
+                    },
+                    "do": [
+                      {
+                        "spawn": "#wizard-template",
+                        "into": "#wizard-spot"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-start"
+                    },
+                    "do": [
+                      {
+                        "play": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-pause"
+                    },
+                    "do": [
+                      {
+                        "pause": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-restart"
+                    },
+                    "do": [
+                      {
+                        "despawn": "#wizard"
+                      },
+                      {
+                        "set": {
+                          "popping": "false",
+                          "popped": "0",
+                          "swelling": "-1",
+                          "interval": "1000",
+                          "elapsed": "0"
+                        }
+                      },
+                      {
+                        "spawn": "#wizard-template",
+                        "into": "#wizard-spot",
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.wizard.ended"
+                    },
+                    "do": [
+                      {
+                        "pause": "#wizard"
+                      },
+                      {
+                        "effect": "item-spin-away",
+                        "target": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "effectEnd": "item-spin-away",
+                      "target": "#wizard"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "popping": "true",
+                          "swelling": "0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": "state.interval"
+                    },
+                    "if": "state.popping and state.popped < 60",
+                    "do": [
+                      {
+                        "set": {
+                          "popped": "state.popped + 1",
+                          "swelling": "state.popped + 1",
+                          "elapsed": "state.elapsed + state.interval / 1000",
+                          "interval": "1000 / (1 + state.elapsed)"
+                        }
+                      },
+                      {
+                        "sound": "pop"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "reindeer",
+          "label": "Reindeer-icorns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {
+                  "reindeer": true
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 60,
+                  "swelling": -1,
+                  "dawn": false
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "arrive",
+                    "name": "Bring them in",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-reindeer-1",
+                    "name": "Speak: reindeer 1",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-reindeer-2",
+                    "name": "Speak: reindeer 2",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "arrive"
+                    },
+                    "do": [
+                      {
+                        "effect": "item-slide",
+                        "target": "#reindeer-1",
+                        "to": {
+                          "x": 32
+                        },
+                        "durationMs": 2500,
+                        "easing": "ease-out"
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#reindeer-2",
+                        "to": {
+                          "x": 66
+                        },
+                        "durationMs": 2500,
+                        "easing": "ease-out",
+                        "delayMs": 400
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-reindeer-1"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#reindeer-1",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-reindeer-2"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#reindeer-2",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "FOREST"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "label": "Forest",
+      "challenges": [
+        {
+          "id": "puppies",
+          "label": "Puppy-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/forest/forest.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/forest/forest.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-puppy-1",
+                    "name": "Speak: puppy 1",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-puppy-2",
+                    "name": "Speak: puppy 2",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-puppy-3",
+                    "name": "Speak: puppy 3",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-puppy-1"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-1",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-puppy-2"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-2",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-puppy-3"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-3",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "BEACH"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "label": "Beach",
+      "challenges": [
+        {
+          "id": "dungbeetle",
+          "label": "Dungbeetle-corn",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/beach/beach.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/beach/beach.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-dungbeetle",
+                    "name": "Speak",
+                    "order": 1
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 2
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-dungbeetle"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dungbeetle",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.5
+                }
+              ]
+            }
+          ],
+          "solution": {
+            "answers": [
+              "CAVES"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "caves",
+      "label": "Caves",
+      "challenges": [
+        {
+          "id": "spiders",
+          "label": "Spidey-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/caves/caves.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/caves/caves.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "arrive",
+                    "name": "Bring them in",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-spider-avery",
+                    "name": "Speak: Avery's spider",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-spider-eden",
+                    "name": "Speak: Eden's spider",
+                    "order": 3
+                  },
+                  {
+                    "id": "speak-spider-ernie",
+                    "name": "Speak: Ernie's spider",
+                    "order": 4
+                  },
+                  {
+                    "id": "speak-spider-twins",
+                    "name": "Speak: the twins' spider",
+                    "order": 5
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 6
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 7
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "arrive"
+                    },
+                    "do": [
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-avery",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 0
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-eden",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 400
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-ernie",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 800
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-twins",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 1200
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-avery"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-avery",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-eden"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-eden",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-ernie"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-ernie",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-twins"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-twins",
+                        "audio": "mumbling-2",
+                        "audioStart": 6.5,
+                        "audioStop": 13,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "smoke",
+                  "intensity": 0.6
+                }
+              ]
+            }
+          ],
+          "solution": {
+            "answers": [
+              "MOUNTAIN"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mountain",
+      "label": "Mountain",
+      "challenges": [
+        {
+          "id": "dinos",
+          "label": "Dino-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/mountain/mountain.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/mountain/mountain.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-dino-red",
+                    "name": "Speak: red dino",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-dino-yellow",
+                    "name": "Speak: yellow dino",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-dino-green",
+                    "name": "Speak: green dino",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-dino-red"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-red",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-dino-yellow"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-yellow",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-dino-green"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-green",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "WATERFALL"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "label": "Waterfall",
+      "challenges": [
+        {
+          "id": "kitty",
+          "label": "Kitty-corn",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/waterfall/waterfall.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/waterfall/waterfall.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-kitty",
+                    "name": "Speak",
+                    "order": 1
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 2
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-kitty"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#kitty",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "spell",
+          "label": "Magic spell",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {
+                  "spell": true
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 60,
+                  "swelling": -1,
+                  "dawn": false,
+                  "cast": false,
+                  "unpopping": false,
+                  "rainbow": false,
+                  "interval": 1000,
+                  "elapsed": 0
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "cast",
+                    "name": "Cast the spell",
+                    "order": 1
+                  },
+                  {
+                    "id": "reset",
+                    "name": "Reset the storm",
+                    "order": 2
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "cast"
+                    },
+                    "if": "not state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "cast": "true"
+                        }
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.5,
+                        "dy": 0.7,
+                        "durationMs": 12000,
+                        "rampInMs": 3000,
+                        "rampOutMs": 2000
+                      },
+                      {
+                        "sound": "music-closing",
+                        "stopWithScene": true
+                      },
+                      {
+                        "clearWeather": {
+                          "fadeMs": 3000
+                        }
+                      },
+                      {
+                        "raise": "spell-stars",
+                        "delayMs": 2000
+                      },
+                      {
+                        "raise": "spell-rainbow",
+                        "delayMs": 3000
+                      },
+                      {
+                        "raise": "spell-rainbow-end",
+                        "delayMs": 9000
+                      },
+                      {
+                        "raise": "spell-fireworks",
+                        "delayMs": 10000
+                      },
+                      {
+                        "raise": "spell-dawn",
+                        "delayMs": 11000
+                      },
+                      {
+                        "raise": "spell-dust",
+                        "delayMs": 12500
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-stars"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "unpopping": "true",
+                          "interval": "1000",
+                          "elapsed": "0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": "state.interval"
+                    },
+                    "if": "state.unpopping and state.popped > 0",
+                    "do": [
+                      {
+                        "set": {
+                          "popped": "state.popped - 1",
+                          "swelling": "state.popped - 1",
+                          "elapsed": "state.elapsed + state.interval / 1000",
+                          "interval": "1000 / (1 + state.elapsed)"
+                        }
+                      },
+                      {
+                        "sound": "pop"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-rainbow"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "rainbow": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-rainbow-end"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "rainbow": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": 400
+                    },
+                    "if": "state.rainbow",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "crystals",
+                          "particleCount": 30
+                        },
+                        "target": "#rainbow-source"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-fireworks"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        },
+                        "delayMs": 800
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-dawn"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "dawn": "true",
+                          "swelling": "-1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-dust"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "reward": {
+                          "animation": "magicdust"
+                        },
+                        "players": "all"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "reset"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "cast": "false",
+                          "unpopping": "false",
+                          "rainbow": "false",
+                          "popped": "60",
+                          "swelling": "-1",
+                          "dawn": "false"
+                        }
+                      },
+                      {
+                        "effect": "stop",
+                        "stop": "quake"
+                      },
+                      {
+                        "stopSound": "music-closing"
+                      },
+                      {
+                        "startWeather": {
+                          "type": "rain",
+                          "intensity": 0.6
+                        }
+                      },
+                      {
+                        "startWeather": {
+                          "type": "dark",
+                          "intensity": 0.5
+                        }
+                      },
+                      {
+                        "startWeather": {
+                          "type": "stormy",
+                          "intensity": 0.6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.6
+                },
+                {
+                  "type": "dark",
+                  "intensity": 0.5
+                },
+                {
+                  "type": "stormy",
+                  "intensity": 0.6
+                }
+              ]
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        }
+      ]
+    }
+  ],
+  "gameContainerStyle": {
+    "fontFamily": "Avenir, Helvetica, Arial, sans-serif",
+    "backgroundColor": "#05060f",
+    "borderRadius": "20px"
+  }
+}

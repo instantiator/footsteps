@@ -2,7 +2,27 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 56** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+
+## Unicornica placeholders
+
+Unicornica blackout (006.00.01) is built with placeholder art and sounds, listed under "Outstanding placeholders" in
+`docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: outside the house, the launch, travel and landing
+videos (NASA clips), the wizard (a stand-in cut-out), the creatures (the rules demo's caricature recoloured), their
+speech (two mumbles, sliced), the places (drawn in CSS), the map's sections (rounded rectangles), the title page and
+both pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions.
+
+**Act when:** each real asset or line arrives. Replace the file or resource, and retime what depends on it: the
+launch quakes' lengths follow the 10 s clips; the wizard's `translate` follows the empty space under its feet; the
+map's `data.areas` follow the picture.
+
+## Unicornica needs a camera check
+
+The jetpacks (placed at 35% down each player's outline), the jet past the ledge's edge, the seat lights and standing
+on the map have only been tested with mouse-feet. Wizard playback is untested in Safari (HEVC with alpha), as are the
+rocket fades' volume levels.
+
+**Act when:** the next camera session. Add these as steps to its instructions.
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 

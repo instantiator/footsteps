@@ -163,7 +163,11 @@ export function completeChallenge(gameState: GameState, stageId: GameStageId, ch
     current: {
       ...gameState.current,
       stageId: newCurrentStageId,
-      overviewScene: allStagesComplete ? calcFinaleOverviewScene(gameState) : gameState.current.overviewScene,
+      overviewScene: allStagesComplete
+        ? calcFinaleOverviewScene(gameState)
+        : allStageChallengesComplete && !advance
+          ? "game-overview-stages" // even for a stage entered from the title
+          : gameState.current.overviewScene,
     },
   };
   // Once the focused chunk is solved (or the stage closes), the stage goes back to showing its challenges in order

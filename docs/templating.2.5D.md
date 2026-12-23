@@ -183,6 +183,30 @@ itself. Its own attributes are `data-video-delay` (play after that many millisec
 A figure of several images that speaks is a `div` with `data-caricature`, whose parts attach to each other's edges.
 Give it `data-floor-y` to stand it on the floor like any item. See [caricatures](game-data.md#caricatures).
 
+### Player attachments
+
+Something every player wears, such as a jetpack, is a `<template>` with `data-player-attachment="torso"` in the
+`interactionTemplate`. Its first element is copied onto each camera player, centred on their torso a little over a
+third of the way down their silhouette, inside the player's own wrapper. So it sorts among the floor items with them,
+mirrors with their image, and goes with them when an effect moves them. With `mouse-feet`, the copy stands over the
+pointer's feet, at a body about four footprints tall.
+
+```html
+<template data-player-attachment="torso">
+  <div class="jetpack"><img src="{{resources.jetpack}}" alt="" /><i class="jet"></i></div>
+</template>
+```
+
+Each copy is given:
+
+- `--player-height`: the player's height, as a % of their image's height (or in pixels at the pointer's feet). Size the
+  copy by height, eg. `height: calc(var(--player-height) * 0.3)`, as a % in `width` would measure the width instead.
+- `data-on`: the ids of the [floor areas](#floor-tiles-and-areas) the player stands on, separated by spaces, so CSS can
+  change it as they move: `.jetpack[data-on~="beyond-ledge"] .jet { display: block; }`. Only floor areas with an `id`
+  count.
+
+A copy is made once per player, when the scene shows, and is removed when no shown scene has the template.
+
 ### Set by the engine
 
-You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), `data-airborne` and `data-cursor` on the mouse-feet avatar, `data-qr-visible` on an element on a [QR code](camera-mode.md#qr-codes), and `data-speaking` on a [caricature](game-data.md#caricatures) while it speaks (`paused` while paused).
+You may select on, but don't write, `data-scene-scope` (marks a scene's root), `data-scene-run`, `data-spawned` (a spawned copy), `data-airborne` and `data-cursor` on the mouse-feet avatar, `data-qr-visible` on an element on a [QR code](camera-mode.md#qr-codes), `data-speaking` on a [caricature](game-data.md#caricatures) while it speaks (`paused` while paused), and `data-on`, `--player-height` and the `player-attachments` layer of a [player attachment](#player-attachments).

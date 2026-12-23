@@ -7,6 +7,7 @@ import { usePositionVariables, type PublishedPositions } from "../../camera/Posi
 import { PlayerRegistryContext } from "../../../providers/PlayerRegistryContext";
 import type { Point } from "../../../vision/VisionTypes";
 import type { FeetAt } from "./MouseFeetHook";
+import { attachToFeet, attachToPlayers, type AttachedPlayer } from "../scene/PlayerAttachments";
 
 /** Each camera player's position, by their number; players with no number or position have none. */
 const numberedPositions = (players: PlayerFrame[], registry: PlayerRegistry): Map<number, Point> =>
@@ -16,6 +17,13 @@ const numberedPositions = (players: PlayerFrame[], registry: PlayerRegistry): Ma
       return isDefined(number) && position !== null ? [[number, position] as const] : [];
     }),
   );
+
+/** Each camera player with a number, as their attachments need them. */
+const attachedPlayers = (players: PlayerFrame[], registry: PlayerRegistry): AttachedPlayer[] =>
+  players.flatMap(({ id, mask, width, height, position }) => {
+    const number = registry.numberOf(id);
+    return isDefined(number) ? [{ number, mask, width, height, position }] : [];
+  });
 
 /** What {@link usePositionReports} gives back. */
 interface PositionReports {
@@ -69,8 +77,10 @@ export function usePositionReports(
     (players: PlayerFrame[], timestamp: number) => {
       handlePlayers(players, timestamp);
       report(numberedPositions(players, registry));
+      const viewport = viewportRef.current;
+      if (viewport) attachToPlayers(viewport, attachedPlayers(players, registry));
     },
-    [handlePlayers, report, registry],
+    [handlePlayers, report, registry, viewportRef],
   );
   const onFeet = useCallback(
     (feet: FeetAt | null) => {
@@ -81,7 +91,9 @@ export function usePositionReports(
       const { point } = feet;
       const at = { x: (point.x - rect.left) / rect.width, y: (point.y - rect.top) / rect.height };
       const view = floorRef.current;
-      report(new Map([[1, view ? viewportToFloor(view, at) : { x: 100 * at.x, y: 100 * at.y }]]));
+      const position = view ? viewportToFloor(view, at) : { x: 100 * at.x, y: 100 * at.y };
+      report(new Map([[1, position]]));
+      if (viewportRef.current) attachToFeet(viewportRef.current, position);
     },
     [viewportRef, report],
   );

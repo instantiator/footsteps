@@ -1992,6 +1992,14 @@
                     "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
                     "type": "string"
                 },
+                "rampInMs": {
+                    "description": "Milliseconds over which it grows from still to full strength at its start. Needs a finite `durationMs`.",
+                    "type": "number"
+                },
+                "rampOutMs": {
+                    "description": "Milliseconds over which it dies down to still at its end. Needs a finite `durationMs`.",
+                    "type": "number"
+                },
                 "target": {
                     "description": "CSS selector for the elements. Defaults to every item in the shown scenes.",
                     "type": "string"
@@ -2747,6 +2755,14 @@
                         "number"
                     ]
                 },
+                "fadeInMs": {
+                    "description": "Milliseconds over which it rises from silent to full volume as it starts.",
+                    "type": "number"
+                },
+                "loop": {
+                    "description": "Plays the whole sound over and over, until a `stopSound` or (with `stopWithScene`) its scene closing ends it.",
+                    "type": "boolean"
+                },
                 "name": {
                     "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
                     "type": "string"
@@ -3106,6 +3122,10 @@
                         "string",
                         "number"
                     ]
+                },
+                "fadeMs": {
+                    "description": "Milliseconds over which each sound falls silent before it stops. Defaults to stopping at once.",
+                    "type": "number"
                 },
                 "name": {
                     "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
