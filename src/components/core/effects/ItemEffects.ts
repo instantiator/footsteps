@@ -187,13 +187,28 @@ const timing = (durationMs: number | "indefinite", cycleMs: number): Pick<Effect
   durationMs === "indefinite" ? { duration: cycleMs, iterations: Infinity } : { duration: durationMs };
 
 /** What a quake's motion is worked out from: makes the steps of it, differently each time. */
-const quakeMotion = ({ dx = 0, dy = 0, durationMs = 1000, cycleMs = 100, easing }: Resolved<GameQuakeEffect>) => {
+const quakeMotion = (effect: Resolved<GameQuakeEffect>) => {
+  const { dx = 0, dy = 0, durationMs = 1000, cycleMs = 100, easing } = effect;
   const indefinite = durationMs === "indefinite";
   const cycles = indefinite || cycleMs <= 0 ? 1 : Math.max(1, Math.round(durationMs / cycleMs));
   const eased = !indefinite && easing !== undefined ? easingFunction(easing) : undefined;
-  const strength = (progress: number) => (eased === undefined ? 1 : Math.max(0, 1 - eased(progress)));
+  const ramp = indefinite ? () => 1 : quakeRamp(effect.rampInMs, effect.rampOutMs, durationMs);
+  const strength = (progress: number) => ramp(progress) * (eased === undefined ? 1 : Math.max(0, 1 - eased(progress)));
   return () => quakeSteps({ dx, dy, cycles, strength });
 };
+
+/**
+ * How much of a quake's strength its ramps allow at each point through it (0–1): rising over `rampInMs` from its
+ * start, and falling over `rampOutMs` to its end.
+ */
+export const quakeRamp =
+  (rampInMs = 0, rampOutMs = 0, durationMs: number) =>
+  (progress: number): number => {
+    const ms = progress * durationMs;
+    const rising = rampInMs > 0 ? ms / rampInMs : 1;
+    const falling = rampOutMs > 0 ? (durationMs - ms) / rampOutMs : 1;
+    return Math.max(0, Math.min(1, rising, falling));
+  };
 
 /** A CSS property's name as a stylesheet writes it. */
 const cssName = (property: string): string => property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

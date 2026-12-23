@@ -44,7 +44,11 @@ describe("clipAudio", () => {
 
 describe("rule sounds", () => {
   /** Plays a rule's sound, returning the element playing it and its end. */
-  const play = async (sound: string, options: { start?: number; stopWithScene?: boolean } = {}, shown = () => true) => {
+  const play = async (
+    sound: string,
+    options: { start?: number; stopWithScene?: boolean; loop?: boolean; fadeInMs?: number } = {},
+    shown = () => true,
+  ) => {
     const { play: played } = stubMediaPlayback();
     const end = vi.fn();
     await playRuleSound({ sound, ...options }, `${sound}.mp3`, end, shown);
@@ -71,6 +75,39 @@ describe("rule sounds", () => {
     open = false;
     audio.dispatchEvent(new Event("timeupdate"));
     expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("loops until stopped, its action not ending at its end", async () => {
+    const { audio, end } = await play("ringer", { loop: true });
+    expect(audio.loop).toBe(true);
+    stopRuleSound("ringer");
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("fades in from silence as it starts", async () => {
+    vi.useFakeTimers();
+    const { audio } = await play("rocket", { fadeInMs: 1000 });
+    expect(audio.volume).toBe(0);
+    vi.advanceTimersByTime(500);
+    expect(audio.volume).toBeCloseTo(0.5, 1);
+    vi.advanceTimersByTime(600);
+    expect(audio.volume).toBe(1);
+  });
+
+  it("fades out before stopping when stopped with a fade, ending only once silent", async () => {
+    vi.useFakeTimers();
+    const { audio, end } = await play("rocket");
+    stopRuleSound("rocket", 1000);
+    vi.advanceTimersByTime(500);
+    expect(audio.volume).toBeCloseTo(0.5, 1);
+    expect(end).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(600);
+    expect(audio.volume).toBe(0);
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing when stopping, with a fade, a sound that isn't playing", () => {
+    expect(() => stopRuleSound("silence", 1000)).not.toThrow();
   });
 
   it("ends at once when its sound won't play", async () => {

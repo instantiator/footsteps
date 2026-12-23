@@ -216,7 +216,7 @@ function useRuleEffects(reducedMotion: boolean, playerEffects: PlayerEffects, on
         const shown = () => getShownScenes(stateRef.current).some(({ scope }) => scope === queued.scope);
         if ("sound" in effect) void playRuleSound(effect, resources[effect.sound], end, shown);
         else if ("stopSound" in effect) {
-          stopRuleSound(effect.stopSound);
+          stopRuleSound(effect.stopSound, effect.fadeMs);
           end();
         } else if (!reducedMotion) {
           const show = (frames: number) => {

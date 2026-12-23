@@ -11,6 +11,7 @@ import {
   type GameEffect,
   type GameEffectPosition,
   type GameHighlightStep,
+  type GameQuakeEffect,
 } from "../../../entities/data/scenes/GameEffectData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { floorValueSources } from "../layout/FloorValues";
@@ -157,6 +158,15 @@ const stopProblem = ({ stop }: Extract<GameEffect, { effect: "stop" }>): Problem
   return UNSTOPPABLE.includes(stop) ? `${stop} can't be stopped` : undefined;
 };
 
+/** Why a quake's ramps can't be used: negative, or on a quake with no end to fit them in. */
+const quakeProblem = ({ rampInMs, rampOutMs, durationMs }: GameQuakeEffect): Problem => {
+  const ramps = [rampInMs, rampOutMs].filter(isDefined);
+  if (ramps.some((ms) => ms < 0)) return "a quake's rampInMs and rampOutMs can't be negative";
+  return ramps.length > 0 && durationMs === "indefinite"
+    ? `a quake's rampInMs and rampOutMs need a durationMs, not "indefinite"`
+    : undefined;
+};
+
 /** The checks only one kind of effect has. */
 const ownProblem = (effect: GameEffect): Problem => {
   switch (effect.effect) {
@@ -173,6 +183,8 @@ const ownProblem = (effect: GameEffect): Problem => {
       return staticProblem(effect);
     case "stop":
       return stopProblem(effect);
+    case "quake":
+      return quakeProblem(effect);
     default:
       return undefined;
   }

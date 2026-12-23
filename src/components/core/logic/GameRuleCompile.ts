@@ -5,6 +5,7 @@ import {
   type GameAction,
   type GameSceneBase,
   type GameFeedbackAction,
+  type GameSoundAction,
   type GameRule,
   type GameSceneMode,
 } from "../../../entities/data/scenes/GameSceneData";
@@ -243,11 +244,25 @@ const rangeProblem = (start = 0, stop?: number): string | undefined => {
   return isDefined(stop) && stop <= start ? "a sound has to stop after it starts" : undefined;
 };
 
+/** Why a sound's fade can't be used: a negative time. */
+const fadeProblem = (ms: number | undefined, name: string): string | undefined =>
+  isDefined(ms) && ms < 0 ? `a sound's ${name} can't be negative` : undefined;
+
+/** Why a sound can't loop: only a whole sound loops. */
+const loopProblem = ({ loop, start, stop }: GameSoundAction): string | undefined =>
+  loop === true && (isDefined(start) || isDefined(stop)) ? "a looping sound can't have a start or stop" : undefined;
+
 /** Why a sound or reward can't be played, or a sound stopped, or undefined if it can. */
 const feedbackProblem = (feedback: GameFeedbackAction, gameData: GameData): string | undefined => {
   if ("reward" in feedback) return rewardProblem(feedback);
-  if ("stopSound" in feedback) return soundResourceProblem(feedback.stopSound, gameData, "stop");
-  return soundResourceProblem(feedback.sound, gameData) ?? rangeProblem(feedback.start, feedback.stop);
+  if ("stopSound" in feedback)
+    return soundResourceProblem(feedback.stopSound, gameData, "stop") ?? fadeProblem(feedback.fadeMs, "fadeMs");
+  return (
+    soundResourceProblem(feedback.sound, gameData) ??
+    rangeProblem(feedback.start, feedback.stop) ??
+    loopProblem(feedback) ??
+    fadeProblem(feedback.fadeInMs, "fadeInMs")
+  );
 };
 
 /** Why an action can't be used on this scene, or undefined if it can. */

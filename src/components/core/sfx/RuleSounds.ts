@@ -1,6 +1,6 @@
 import type { GameSoundAction } from "../../../entities/data/scenes/GameSceneData";
 import { isDefined } from "../../../util/ObjectUtils";
-import { playAudio } from "./AudioUtils";
+import { fadeAudio, playAudio } from "./AudioUtils";
 
 /** The sounds rules are playing, by resource name, so `stopSound` can find them. */
 const playing = new Map<string, Set<HTMLAudioElement>>();
@@ -11,15 +11,20 @@ const stopAudio = (audio: HTMLAudioElement): void => {
   audio.dispatchEvent(new Event("ended"));
 };
 
-/** Stops the sounds rules are playing from a resource; each one's action ends. */
-export const stopRuleSound = (name: string): void => playing.get(name)?.forEach(stopAudio);
+/** Stops the sounds rules are playing from a resource, each falling silent over `fadeMs` first; each one's action ends. */
+export const stopRuleSound = (name: string, fadeMs = 0): void =>
+  playing.get(name)?.forEach((audio) => {
+    if (fadeMs <= 0) return stopAudio(audio);
+    void fadeAudio(audio, audio.volume, 0, fadeMs).then(() => stopAudio(audio));
+  });
 
 /**
  * Plays a rule's sound, or its `start` to `stop`, calling `end` once it has played, been stopped, or failed to play.
- * With `stopWithScene`, it stops once `shown` says its scene has closed.
+ * A `loop` plays it again until stopped; `fadeInMs` rises from silence. With `stopWithScene`, it stops once
+ * `shown` says its scene has closed.
  */
 export const playRuleSound = async (
-  { sound, start, stop, stopWithScene }: GameSoundAction,
+  { sound, start, stop, stopWithScene, loop, fadeInMs }: GameSoundAction,
   url: string,
   end: () => void,
   shown: () => boolean,
@@ -27,6 +32,8 @@ export const playRuleSound = async (
   const started = await playAudio(url, { start, stop });
   if (!isDefined(started)) return end();
   const { audio } = started;
+  audio.loop = loop === true;
+  if (isDefined(fadeInMs)) void fadeAudio(audio, 0, 1, fadeInMs);
   const sounds = playing.get(sound) ?? new Set();
   playing.set(sound, sounds.add(audio));
   const finish = () => {

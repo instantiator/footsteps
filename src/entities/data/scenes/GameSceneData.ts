@@ -227,12 +227,18 @@ export interface GameSoundAction extends GameActionBase {
   start?: number;
   /** Seconds into the sound to stop at, and end; defaults to its end. */
   stop?: number;
+  /** Plays the whole sound over and over, until a `stopSound` or (with `stopWithScene`) its scene closing ends it. */
+  loop?: boolean;
+  /** Milliseconds over which it rises from silent to full volume as it starts. */
+  fadeInMs?: number;
 }
 
 /** Stops the sounds rules are playing from one of the game's resources. Ends at once; each sound's own action ends too. */
 export interface GameStopSoundAction extends GameActionBase {
   /** The resource's name, as a `sound` action gave it. */
   stopSound: string;
+  /** Milliseconds over which each sound falls silent before it stops. Defaults to stopping at once. */
+  fadeMs?: number;
 }
 
 /**

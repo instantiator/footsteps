@@ -41,6 +41,10 @@ export interface GameQuakeEffect extends GameItemEffectBase {
   dy?: number;
   /** Whether all the items shake with the same motion. If false, each item's motion is random. Defaults to true. */
   consistentMotion?: boolean;
+  /** Milliseconds over which it grows from still to full strength at its start. Needs a finite `durationMs`. */
+  rampInMs?: number;
+  /** Milliseconds over which it dies down to still at its end. Needs a finite `durationMs`. */
+  rampOutMs?: number;
 }
 
 /** Drops elements off the bottom of the scene, where they stay until it resets. */

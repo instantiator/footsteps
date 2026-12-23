@@ -275,6 +275,23 @@ describe("compiling video rules", () => {
     );
   });
 
+  it("accepts a looping sound with fades, and rejects a looped range or a negative fade", () => {
+    const actions = [
+      { sound: "film", loop: true, fadeInMs: 500 },
+      { stopSound: "film", fadeMs: 1000 },
+    ];
+    expect(compile({ on: { start: true }, do: actions })).not.toThrow();
+    expect(compile({ on: { start: true }, do: [{ sound: "film", loop: true, start: 1 }] })).toThrow(
+      "a looping sound can't have a start or stop",
+    );
+    expect(compile({ on: { start: true }, do: [{ sound: "film", fadeInMs: -1 }] })).toThrow(
+      "fadeInMs can't be negative",
+    );
+    expect(compile({ on: { start: true }, do: [{ stopSound: "film", fadeMs: -1 }] })).toThrow(
+      "fadeMs can't be negative",
+    );
+  });
+
   it("accepts caricature speech, and rejects an unknown sound or a bad selector", () => {
     expect(
       compile({ on: { start: true }, do: [{ speak: "#alien", audio: "film" }, { stopSpeaking: "#alien" }] }),

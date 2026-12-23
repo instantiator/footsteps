@@ -6,6 +6,7 @@ import {
   fallDistance,
   highlightKeyframes,
   moveOffsets,
+  quakeRamp,
   quakeSteps,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
@@ -517,5 +518,16 @@ describe("slidValues", () => {
     expect(slidValues([-100, -90], 200, 0.5)).toEqual([0, 10]);
     expect(slidValues([-100, -90], 200, 1)).toEqual([100, 110]);
     expect(slidValues([10], 20, 0)).toEqual([10]);
+  });
+});
+
+describe("quakeRamp", () => {
+  it("rises from still over rampInMs, and falls to still over rampOutMs", () => {
+    const ramp = quakeRamp(1000, 500, 4000);
+    expect([0, 0.125, 0.25, 0.5, 0.9375, 1].map(ramp)).toEqual([0, 0.5, 1, 1, 0.5, 0]);
+  });
+
+  it("is full strength throughout with no ramps", () => {
+    expect([0, 0.5, 1].map(quakeRamp(undefined, undefined, 1000))).toEqual([1, 1, 1]);
   });
 });

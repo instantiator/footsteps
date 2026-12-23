@@ -185,6 +185,8 @@ Any jump shakes the whole scene, with each item moving differently:
 | `durationMs`       | `number \| "indefinite"` | `1000`  | How long the shake lasts.                                                                                                         |
 | `cycleMs`          | number                   | `100`   | The time for one shake there and back.                                                                                            |
 | `easing`           | CSS easing function      | none    | How the strength fades, to nothing by the end. Without one, the full `dx` and `dy` apply throughout. Ignored when `"indefinite"`. |
+| `rampInMs`         | number                   | none    | Milliseconds over which it grows from still to full strength at its start. Needs a `durationMs` that isn't `"indefinite"`.        |
+| `rampOutMs`        | number                   | none    | Milliseconds over which it dies down to still at its end, as a quick fade-out. Needs a `durationMs` that isn't `"indefinite"`.    |
 
 An item reaching every edge of the scene is enlarged just enough while it shakes that no gap shows at the edge.
 

@@ -128,8 +128,8 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `resetChallenge`    | Makes this scene's challenge unsolved again, and resets its scenes' state (challenge scenes only). | [Rules](game-data.md#rules)                                   |
 | `enterStage`        | Opens a stage, unless it is locked or completed.                                                   | [Rules](game-data.md#rules)                                   |
 | `finishReset`       | Reveals the scene this reset scene stands in for (reset scenes only).                              | [Reset scenes](game-data.md#reset-scenes)                     |
-| `sound`             | Plays a sound resource, or its `start` to `stop`; `stopWithScene` stops it as its scene closes.    | [Sounds](game-data.md#sounds)                                 |
-| `stopSound`         | Stops the sounds rules are playing from a resource.                                                | [Sounds](game-data.md#sounds)                                 |
+| `sound`             | Plays a sound resource, or its `start` to `stop`, or `loop`s it; `fadeInMs`, `stopWithScene`.      | [Sounds](game-data.md#sounds)                                 |
+| `stopSound`         | Stops the sounds rules are playing from a resource, falling silent over `fadeMs` if given.         | [Sounds](game-data.md#sounds)                                 |
 | `reward`            | Shows a celebration from the middle of the game, an element (`target`) or players (`players`).     | [Rewards](special-effects.md#rewards)                         |
 | `spawn`             | Adds a copy of a `<template>`'s element to the element `into` selects.                             | [Spawn and despawn](game-data.md#spawn-and-despawn)           |
 | `despawn`           | Removes the spawned copies a selector matches.                                                     | [Spawn and despawn](game-data.md#spawn-and-despawn)           |

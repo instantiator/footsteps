@@ -507,13 +507,17 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - In a plain `do` list, `sound` and `reward` don't hold anything up: the rule's other actions apply at once, and
   sounds and rewards from the same rule start together (or after their own `delayMs`), carrying on even if their
   scene closes or resets, unless a `sound` has `"stopWithScene": true`: it then stops as its scene closes. Leave it off
-  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once.
-  Sounds play at full volume. With reduced motion, rewards aren't shown but sounds still play. A reload drops effects
+  a fanfare played as a challenge completes. To wait for one, put it in a [series](#series-and-parallel-groups). Each plays once,
+  unless it has `"loop": true`. Sounds play at full volume, unless fading. With reduced motion, rewards aren't shown but sounds still play. A reload drops effects
   still waiting to play.
 - `"start"` and `"stop"` on a `sound` play only that part of it, in seconds; it ends at `stop`. So one resource can
   hold several clips: `{ "sound": "voices", "start": 4.5, "stop": 7 }`.
 - `{ "stopSound": "voices" }` stops the sounds rules are playing from that resource, at once; each one's action ends,
-  so a series waiting on it carries on.
+  so a series waiting on it carries on. With `"fadeMs"`, each falls silent over that many milliseconds first, and its
+  action ends once it has.
+- `"loop": true` plays the whole sound over and over (so it can't have a `start` or `stop`), until a `stopSound`, or
+  its scene closing with `stopWithScene`, stops it. Its action doesn't end until then. `"fadeInMs"` makes any sound
+  rise from silence over that many milliseconds: `{ "sound": "rocket", "loop": true, "fadeInMs": 2000 }`.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative
@@ -543,7 +547,7 @@ its own `delayMs`), and `actionEnd` as it ends. Each action ends:
 | Action                                                                                                     | Ends                                                                                            |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `set`, `resetState`, `answer`, `completeChallenge`, `resetChallenge`, `enterStage`, `finishReset`, `raise` | At once                                                                                         |
-| `sound`                                                                                                    | Once it has played (to its `stop`), been stopped, or failed to                                  |
+| `sound`                                                                                                    | Once it has played (to its `stop`), been stopped, or failed to; a `loop` only once stopped      |
 | `stopSound`                                                                                                | At once                                                                                         |
 | `reward`                                                                                                   | Once its burst is over (2.5 s at most), or at once with reduced motion, as it isn't shown       |
 | `effect`                                                                                                   | Once it finishes, or is stopped, on its first element; at once if it found nothing to play on   |
