@@ -63,8 +63,27 @@ const parseTag = (tag: string) => ({
   value: (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1],
 });
 
+/** A parsed start tag. */
+type Tag = ReturnType<typeof parseTag>;
+
 /** Each start tag in a template's text. */
 const startTags = (text: string) => [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => parseTag(tag));
+
+/** Elements that have no end tag, so never wrap anything. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
 
 /** Classes that once let the pointer through an element, which scenes now do unless something takes it. */
 const POINTER_CLASSES = ["noClicks", "childClicksOnly"];
@@ -155,14 +174,116 @@ const videoControlsWarnings = (text: string) =>
     ? ["a video has controls, which players can't use; debug mode shows them anyway, so leave them off"]
     : [];
 
+/** The surfaces that stand among the players, or in front of them, rather than painting beneath them. */
+const STANDING_SURFACES = [...WALLS, "screen-foreground"];
+
+/** Elements that belong in one layer: what each is, where it belongs, why, and how to tell one. */
+const LAYER_KINDS: { what: string; belongs: LayerHint; why: string; is: (tag: Tag) => boolean }[] = [
+  {
+    what: "a floor item (data-floor-y)",
+    belongs: "interaction",
+    why: "only there does it sort among the players",
+    is: ({ has }) => has("data-floor-y"),
+  },
+  {
+    what: "a wall or screen-foreground",
+    belongs: "interaction",
+    why: "it stands among the players, or in front of them",
+    is: ({ classes }) => classes.some((name) => STANDING_SURFACES.includes(name)),
+  },
+  {
+    what: "a floor area or background surface",
+    belongs: "background",
+    why: "it paints beneath everything that stands on the floor",
+    is: ({ classes, has }) =>
+      has(FLOOR_AREA_ATTRIBUTE) ||
+      classes.some((name) => SURFACE_CLASSES.some((surface) => surface === name) && !STANDING_SURFACES.includes(name)),
+  },
+];
+
+/** The template field for each layer. */
+const LAYER_FIELDS: Record<LayerHint, string> = {
+  background: "backgroundTemplate",
+  interaction: "interactionTemplate",
+  overlay: "overlayTemplate",
+};
+
+/** Each kind of element in a layer it doesn't belong to, once, with the template it belongs in. */
+const wrongLayerProblems = (text: string, layer: LayerHint) => {
+  const tags = startTags(text);
+  return LAYER_KINDS.filter(({ belongs, is }) => belongs !== layer && tags.some(is)).map(
+    ({ what, belongs, why }) => `${what} is in ${LAYER_FIELDS[layer]}: move it to ${LAYER_FIELDS[belongs]}, as ${why}`,
+  );
+};
+
+/** An inline style that makes its element a stacking context, and so keeps floor items inside from the players. */
+const STACKING_STYLES: { property: string; unless: RegExp }[] = [
+  { property: "opacity", unless: /^1(\.0*)?$/ },
+  { property: "transform", unless: /^none$/ },
+  { property: "filter", unless: /^none$/ },
+  { property: "isolation", unless: /^auto$/ },
+  { property: "mix-blend-mode", unless: /^normal$/ },
+  { property: "will-change", unless: /^auto$/ },
+  { property: "contain", unless: /^none$/ },
+];
+
+/** The inline style property that makes an element a stacking context, if any. */
+const stackingProperty = ({ value }: Tag): string | undefined => {
+  const declarations = new Map(
+    (value("style") ?? "").split(";").flatMap((declaration) => {
+      const at = declaration.indexOf(":");
+      return at === -1 ? [] : [[declaration.slice(0, at).trim().toLowerCase(), declaration.slice(at + 1).trim()]];
+    }),
+  );
+  const property = STACKING_STYLES.find(({ property, unless }) => {
+    const set = declarations.get(property);
+    return set !== undefined && !unless.test(set);
+  })?.property;
+  const positioned = !/^(static)?$/.test(declarations.get("position") ?? "");
+  return property ?? (positioned && /^-?\d+$/.test(declarations.get("z-index") ?? "") ? "z-index" : undefined);
+};
+
+/** An element as a selector would name it: its tag, with its id, or else its first class. */
+const labelOf = ({ name, classes, value }: Tag) =>
+  `${name}${value("id") ? `#${value("id")}` : classes[0] ? `.${classes[0]}` : ""}`;
+
+/** Elements with an inline style that keeps a floor item inside them from sorting among the players. */
+const stackingProblems = (text: string): string[] => {
+  const open: Tag[] = [];
+  const problems = new Set<string>();
+  for (const [markup] of text.matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
+    const tag = parseTag(markup.replace("</", "<"));
+    if (markup.startsWith("</")) {
+      const at = open.map(({ name }) => name).lastIndexOf(tag.name);
+      if (at !== -1) open.length = at;
+      continue;
+    }
+    if (tag.has("data-floor-y"))
+      for (const wrapper of open) {
+        const property = stackingProperty(wrapper);
+        if (property)
+          problems.add(
+            `${labelOf(wrapper)} sets ${property}, so ${labelOf(tag)} can't sort among the players: move it onto the item itself`,
+          );
+      }
+    if (!VOID_ELEMENTS.has(tag.name) && !markup.endsWith("/>")) open.push(tag);
+  }
+  return [...problems];
+};
+
+/** What a template gets wrong for the layer it draws into, in a scene that can show in 2.5D. */
+const layerProblems = (text: string, layer: LayerHint | undefined): string[] =>
+  layer === undefined
+    ? []
+    : [...wrongLayerProblems(text, layer), ...(layer === "interaction" ? stackingProblems(text) : [])];
+
 /**
  * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, caricatures
- * whose parts can't be laid out, floor items and surfaces where they do nothing, and pointer classes no longer needed.
- * `can25D` says whether its scene can ever show in 2.5D, and `layer` which layer the template draws into, if known.
+ * whose parts can't be laid out, floor items and surfaces where they do nothing or in the wrong layer, wrappers that
+ * keep floor items from the players, and pointer classes no longer needed. `can25D` says whether its scene can ever
+ * show in 2.5D, and `layer` which layer the template draws into, if known.
  */
 export const templateMessages = (text: string, can25D: boolean, layer?: LayerHint): TemplateMessages => {
-  // Every layer is checked alike until there are checks for what belongs in which layer
-  void layer;
   const caricatures = caricatureMessages(text);
   return {
     problems: [
@@ -170,6 +291,7 @@ export const templateMessages = (text: string, can25D: boolean, layer?: LayerHin
         ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
         : []),
       ...qrPositionProblems(text),
+      ...(can25D ? layerProblems(text, layer) : []),
       ...caricatures.problems,
     ],
     warnings: [

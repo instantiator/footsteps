@@ -500,6 +500,18 @@ describe("template text", () => {
     expect(result.problems.map(({ path }) => path)).toEqual(["scenes[0].component.interactionTemplate.templateSource"]);
   });
 
+  it("checks each template for its own layer, at a path naming the layer", async () => {
+    const component = { type: "template" as const, data: {}, overlayTemplate: embedded(FLOOR_ITEM) };
+    const game = gameWith({ modules: { scene: "2.5D" }, scenes: [sceneWith(component)] });
+    const result = await checkGame(game, optionsWith());
+    expect(result.problems).toEqual([
+      {
+        path: "scenes[0].component.overlayTemplate",
+        message: expect.stringContaining("move it to interactionTemplate"),
+      },
+    ]);
+  });
+
   it("warns of floor items in a scene that never shows in 2.5D, without failing", async () => {
     const result = await checkGame(gameWith({ scenes: [templateScene(embedded(FLOOR_ITEM))] }), optionsWith());
     expect(result.problems).toEqual([]);

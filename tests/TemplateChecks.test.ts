@@ -112,3 +112,73 @@ describe("pointer classes", () => {
     expect(templateMessages(text, can25D).warnings).toEqual([warning("noClicks"), warning("childClicksOnly")]);
   });
 });
+
+describe("layers", () => {
+  const problemsIn = (text: string, layer: "background" | "interaction" | "overlay", can25D = true) =>
+    templateMessages(text, can25D, layer).problems;
+
+  it.each([
+    ['<div data-floor-y="40"></div>', "background", "a floor item (data-floor-y) is in backgroundTemplate"],
+    ['<div data-floor-y="40"></div>', "overlay", "a floor item (data-floor-y) is in overlayTemplate"],
+    ['<div class="rear-wall"></div>', "background", "a wall or screen-foreground is in backgroundTemplate"],
+    ['<div class="screen-foreground"></div>', "overlay", "a wall or screen-foreground is in overlayTemplate"],
+    ['<div data-floor-area="0 0 9 9"></div>', "interaction", "a floor area or background surface is in interaction"],
+    ['<div class="floor-background"></div>', "overlay", "a floor area or background surface is in overlayTemplate"],
+  ] as const)("%s in %s is a problem that says where it goes", (text, layer, start) => {
+    expect(problemsIn(text, layer)).toEqual([expect.stringContaining(start)]);
+  });
+
+  it("says which template to move it to, and why", () => {
+    expect(problemsIn('<div data-floor-y="40"></div>', "overlay")).toEqual([
+      "a floor item (data-floor-y) is in overlayTemplate: move it to interactionTemplate, as only there does it sort among the players",
+    ]);
+  });
+
+  it("finds nothing wrong with each kind in its own layer, or with plain HTML anywhere", () => {
+    expect(problemsIn('<div data-floor-y="40"></div><div class="left-wall"></div><p>Hi</p>', "interaction")).toEqual(
+      [],
+    );
+    expect(
+      problemsIn('<div data-floor-area="0 0 9 9"></div><div class="horizon-background"></div>', "background"),
+    ).toEqual([]);
+    expect(problemsIn("<p>Score</p><button>Go</button>", "overlay")).toEqual([]);
+  });
+
+  it("in 2D the floor warnings still apply, and no layer problems", () => {
+    const { problems, warnings } = templateMessages('<div data-floor-y="40"></div>', false, "overlay");
+    expect(problems).toEqual([]);
+    expect(warnings).toEqual(["data-floor-* does nothing here, as this scene never shows in 2.5D"]);
+  });
+});
+
+describe("stacking contexts", () => {
+  const problemsOf = (text: string) => templateMessages(text, true, "interaction").problems;
+
+  it("errors on an inline opacity on a floor item's ancestor", () => {
+    expect(
+      problemsOf('<div id="room" style="opacity: 0.5"><div><img id="post" data-floor-y="40" /></div></div>'),
+    ).toEqual(["div#room sets opacity, so img#post can't sort among the players: move it onto the item itself"]);
+  });
+
+  it.each([
+    ["transform: scale(2)", "transform"],
+    ["filter: blur(1px)", "filter"],
+    ["isolation: isolate", "isolation"],
+    ["position: relative; z-index: 3", "z-index"],
+  ])("errors on %s", (style, property) => {
+    expect(
+      problemsOf(`<section class="band" style="${style}"><i class="post" data-floor-y="9"></i></section>`),
+    ).toEqual([`section.band sets ${property}, so i.post can't sort among the players: move it onto the item itself`]);
+  });
+
+  it("lets the same styles pass on the item itself, on a closed sibling, when they do nothing, or a z-index unpositioned", () => {
+    const text =
+      '<div style="opacity: 1; transform: none; z-index: 2"><div data-floor-y="1" style="opacity: 0.5"></div></div>' +
+      '<div style="opacity: 0.5"></div><div data-floor-y="2"></div>';
+    expect(problemsOf(text)).toEqual([]);
+  });
+
+  it("only checks the interaction layer, where floor items sort", () => {
+    expect(templateMessages('<div style="opacity: 0.5"><p>Score</p></div>', true, "overlay").problems).toEqual([]);
+  });
+});

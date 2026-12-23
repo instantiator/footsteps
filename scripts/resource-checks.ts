@@ -4,6 +4,7 @@ import type { GameSceneBase } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks.ts";
+import type { LayerHint } from "../src/components/core/scene/GameSceneComponent.tsx";
 import { resolveNamedResets, unknownResetNames } from "../src/components/core/logic/NamedResets.ts";
 import { styleShorthandWarnings } from "./style-checks.ts";
 import { audioFormatWarning } from "./audio-checks.ts";
@@ -125,6 +126,8 @@ interface TemplateReference {
   file?: { kind: "local" | "relative"; target: string };
   /** Whether its scene can ever show in 2.5D, where floor items do something. */
   can25D: boolean;
+  /** The layer it draws into. */
+  layer: LayerHint;
 }
 
 /** Everything collected from one game, with paths relative to the game. */
@@ -175,8 +178,8 @@ function eachScene(game: GameData, visit: (scene: VisitedScene, path: string, ca
 }
 
 /** What a template's text gets wrong, located at the template's path. */
-const templateProblems = (text: string, { path, can25D }: TemplateReference) => {
-  const { problems, warnings } = templateMessages(text, can25D);
+const templateProblems = (text: string, { path, can25D, layer }: TemplateReference) => {
+  const { problems, warnings } = templateMessages(text, can25D, layer);
   const located = (message: string) => ({ path, message });
   return { problems: problems.map(located), warnings: warnings.map(located) };
 };
@@ -185,17 +188,17 @@ const templateProblems = (text: string, { path, can25D }: TemplateReference) => 
 const templateReferences = (
   template: GameSceneTemplateSourceData | undefined,
   path: string,
-  can25D: boolean,
+  scene: Pick<TemplateReference, "can25D" | "layer">,
 ): { target?: TargetReference; template?: TemplateReference; problem?: ResourceProblem } => {
   if (!isDefined(template)) return {};
-  if (template.sourceType === "embedded") return { template: { path, content: template.content ?? "", can25D } };
+  if (template.sourceType === "embedded") return { template: { path, content: template.content ?? "", ...scene } };
   const sourcePath = `${path}.templateSource`;
   if (!hasContent(template.templateSource))
     return { problem: { path: sourcePath, message: "templateSource is missing" } };
   const target = { path: sourcePath, kind: template.sourceType, target: template.templateSource };
   if (template.sourceType === "url") return { target };
   const file = { kind: template.sourceType, target: template.templateSource };
-  return { target, template: { path: sourcePath, file, can25D } };
+  return { target, template: { path: sourcePath, file, ...scene } };
 };
 
 /** The resources a scene lists to download: `requiredResources` and `cachedResources`. */
@@ -250,16 +253,13 @@ function collectReferences(game: GameData): GameReferences {
     addFeet(scene.avatar, `${scenePath}.avatar`);
     names.push(...sceneResourceNames(scene, scenePath));
 
-    const addTemplate = (template: GameSceneTemplateSourceData | undefined, path: string) => {
-      const found = templateReferences(template, path, can25D);
+    for (const layer of ["background", "interaction", "overlay"] as const) {
+      const field = `${layer}Template` as const;
+      const found = templateReferences(component[field], `${componentPath}.${field}`, { can25D, layer });
       if (found.target) targets.push(found.target);
       if (found.template) templates.push(found.template);
       if (found.problem) problems.push(found.problem);
-    };
-
-    addTemplate(component.backgroundTemplate, `${componentPath}.backgroundTemplate`);
-    addTemplate(component.interactionTemplate, `${componentPath}.interactionTemplate`);
-    addTemplate(component.overlayTemplate, `${componentPath}.overlayTemplate`);
+    }
 
     if (component.type === "dialog" && isDefined(component.imageResource)) {
       names.push({ path: `${componentPath}.imageResource`, name: component.imageResource });
