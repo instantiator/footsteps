@@ -1,0 +1,4 @@
+<!-- The name of the next place to go, while a player stands on it -->
+{{#if state.here}}
+<p class="map-name">{{#gameState.stages}}{{#showUnlocked}}{{stage.label}}{{/showUnlocked}}{{/gameState.stages}}</p>
+{{/if}}

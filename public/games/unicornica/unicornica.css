@@ -509,3 +509,58 @@
   border-radius: 50%;
   background: radial-gradient(#6aa8e8, #2a5a9a 70%, #1f3318 72%);
 }
+
+/* The island map: the sea, the island, and its sections */
+.map-sea {
+  background: radial-gradient(ellipse at 50% 70%, #1c3a62, #0a1830);
+}
+
+.map-island {
+  background-size: 100% 100%;
+}
+
+.map-area {
+  border: 0.4cqh solid transparent;
+  border-radius: 40%;
+  transition:
+    background 0.4s,
+    border-color 0.4s;
+}
+
+.map-locked {
+  background: #0a183088;
+}
+
+.map-done {
+  border-color: #ffffffaa;
+}
+
+.map-next {
+  border-color: #ffe27a;
+  background: #ffe27a33;
+  box-shadow: 0 0 3cqh #ffe27a;
+  animation: map-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.map-next.map-here {
+  background: #ffe27a77;
+}
+
+@keyframes map-pulse {
+  to {
+    box-shadow: 0 0 6cqh #fff2b0;
+  }
+}
+
+.map-name {
+  position: absolute;
+  inset: 6cqh 0 auto;
+  margin: 0;
+  color: #fff6d0;
+  font-size: 8cqh;
+  font-weight: bold;
+  letter-spacing: 1cqh;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 2cqh #ffb300;
+}

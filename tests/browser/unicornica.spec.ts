@@ -11,6 +11,9 @@ const openGame = async (page: Page) => {
 /** The caption a scene's placeholder shows. */
 const caption = (page: Page) => page.locator(".unicornica-placeholder");
 
+/** The island map, the stages' overview. */
+const islandMap = (page: Page) => page.locator(".map-island");
+
 /** The phone of the distress call, the first scene. */
 const callScreen = (page: Page) => page.locator(".call-screen");
 
@@ -46,7 +49,7 @@ test("plays through every stage, returning to the map between the island's stage
   let keyword = "FOREST";
   for (const { stage, creature, keyword: next } of island) {
     await submitKeyword(page, keyword);
-    await expect(caption(page)).toHaveText("The island map");
+    await expect(islandMap(page)).toBeVisible();
     await goToScene(page, stage);
     await expect(page.locator(creature)).toBeAttached();
     keyword = next;
@@ -171,8 +174,12 @@ test("gives each player a jetpack that fires past the ledge's edge", async ({ pa
   await goToScene(page, /Challenge 1\.3: Wizard/);
   await page.keyboard.press("Escape");
   const jetpack = page.locator(".player-attachments .jetpack");
-  await page.mouse.move(640, 650);
-  await expect(jetpack).toHaveCount(1);
+  await expect(page.locator("#wizard")).toBeAttached();
+  await expect(async () => {
+    await page.mouse.move(640, 650);
+    await page.mouse.move(641, 650);
+    await expect(jetpack).toHaveCount(1, { timeout: 500 });
+  }).toPass();
   await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
   await page.mouse.move(640, 400);
   await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
@@ -202,7 +209,24 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     await expect(figure).not.toHaveAttribute("data-speaking", "paused");
     if (!keyword || !stage) break;
     await submitKeyword(page, keyword);
-    await expect(caption(page)).toHaveText("The island map");
+    await expect(islandMap(page)).toBeVisible();
     await goToScene(page, stage);
   }
+});
+
+test("the map glows where to go next, names it when stood on, and the operator can go there", async ({ page }) => {
+  await openGame(page);
+  await page.locator("#title-start").click();
+  for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
+  await submitKeyword(page, "FOREST");
+  await expect(islandMap(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".map-next")).toHaveAttribute("id", "area-forest");
+  await expect(page.locator("#area-landing")).toHaveClass(/map-done/);
+  await expect(page.locator("#area-beach")).toHaveClass(/map-locked/);
+  const box = (await page.locator("#area-forest").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".map-name")).toHaveText("Forest");
+  await fire(page, "Go to FOREST");
+  await expect(page.locator("#puppy-1")).toBeAttached();
 });

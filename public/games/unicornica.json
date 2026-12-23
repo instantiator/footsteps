@@ -264,15 +264,150 @@
       },
       "component": {
         "type": "template",
-        "data": {},
+        "data": {
+          "areas": {
+            "landing": "-4.0 -44.0 41.0 12.0",
+            "mountain": "53.0 -37.6 87.5 4.0",
+            "forest": "47.0 7.2 101.0 52.0",
+            "beach": "50.0 56.8 107.0 80.8",
+            "caves": "17.0 23.2 45.5 55.2",
+            "waterfall": "-7.0 16.8 15.5 39.2"
+          }
+        },
         "backgroundTemplate": {
-          "sourceType": "embedded",
-          "content": "<div class=\"screen-background unicornica-night\"></div>"
+          "sourceType": "relative",
+          "templateSource": "unicornica/map/map.background.html"
         },
         "overlayTemplate": {
-          "sourceType": "embedded",
-          "content": "<p class=\"unicornica-placeholder\">The island map</p>"
-        }
+          "sourceType": "relative",
+          "templateSource": "unicornica/map/map.overlay.html"
+        },
+        "initialState": {
+          "here": false
+        },
+        "resetStateOnShow": true,
+        "manualTriggers": [
+          {
+            "id": "stand-next",
+            "name": "Player on the next place",
+            "order": 1,
+            "overrides": [
+              {
+                "interact": "foot",
+                "target": ".map-next"
+              }
+            ]
+          },
+          {
+            "id": "go-forest",
+            "name": "Go to FOREST",
+            "order": 2
+          },
+          {
+            "id": "go-beach",
+            "name": "Go to BEACH",
+            "order": 3
+          },
+          {
+            "id": "go-caves",
+            "name": "Go to CAVES",
+            "order": 4
+          },
+          {
+            "id": "go-mountain",
+            "name": "Go to MOUNTAIN",
+            "order": 5
+          },
+          {
+            "id": "go-waterfall",
+            "name": "Go to WATERFALL",
+            "order": 6
+          }
+        ],
+        "rules": [
+          {
+            "on": {
+              "interact": [
+                "foot-enter"
+              ],
+              "target": ".map-next",
+              "threshold": 0.3
+            },
+            "do": [
+              {
+                "set": {
+                  "here": "true"
+                }
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": [
+                "foot-exit"
+              ],
+              "target": ".map-next",
+              "threshold": 0.3
+            },
+            "do": [
+              {
+                "set": {
+                  "here": "false"
+                }
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-forest"
+            },
+            "do": [
+              {
+                "enterStage": "forest"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-beach"
+            },
+            "do": [
+              {
+                "enterStage": "beach"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-caves"
+            },
+            "do": [
+              {
+                "enterStage": "caves"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-mountain"
+            },
+            "do": [
+              {
+                "enterStage": "mountain"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "go-waterfall"
+            },
+            "do": [
+              {
+                "enterStage": "waterfall"
+              }
+            ]
+          }
+        ]
       }
     },
     {
