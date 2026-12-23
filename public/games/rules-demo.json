@@ -55,8 +55,7 @@
           },
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
-        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
-        "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" }
       }
     }
   },
@@ -110,8 +109,7 @@
       "component": {
         "type": "template",
         "data": {},
-        "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" }
       }
     },
     {
@@ -236,8 +234,7 @@
             "do": [{ "enterStage": "caricature" }]
           }
         ],
-        "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" }
       }
     }
   ],
@@ -291,11 +288,10 @@
                   },
                   { "on": { "when": "state.score >= data.target" }, "do": [{ "completeChallenge": true }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/balloons.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               },
               "resetScene": "start"
             }
@@ -370,8 +366,7 @@
                     ]
                   }
                 ],
-                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.html" },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.html" }
               },
               "resetScene": "start"
             }
@@ -451,8 +446,7 @@
                     "do": [{ "set": { "lit": "false" } }]
                   }
                 ],
-                "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" }
               },
               "resetScene": "start"
             }
@@ -631,12 +625,14 @@
                     "do": [{ "completeChallenge": true }]
                   }
                 ],
-                "backgroundStyle": { "background": "#1b2a41" },
-                "foregroundTemplate": {
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background\" style=\"background: #1b2a41\"></div>"
+                },
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/effects.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               },
               "resetScene": "start"
             }
@@ -835,12 +831,10 @@
                   "sourceType": "relative",
                   "templateSource": "rules-demo/bridge.html"
                 },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/bridge-front.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               },
               "resetScene": "start"
             }
@@ -1044,13 +1038,9 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/jump-and-duck/run.html"
-                },
-                "foregroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"
@@ -1255,13 +1245,9 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/jump-and-duck/run.html"
-                },
-                "foregroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"
@@ -1321,11 +1307,10 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/demo-no-camera/lamps.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1400,11 +1385,10 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/demo-no-camera/doors.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1467,11 +1451,10 @@
                   { "on": { "manual": "video-pause" }, "do": [{ "pause": "#viewscreen" }] },
                   { "on": { "manual": "video-restart" }, "do": [{ "play": "#viewscreen", "from": 0 }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/spaceship.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               },
               "resetScene": "start"
             }
@@ -1514,11 +1497,10 @@
                     "do": [{ "completeChallenge": true }]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/npc.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1540,8 +1522,7 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/cutscene.html"
-                },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1563,8 +1544,7 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/cutscene.html"
-                },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1611,8 +1591,7 @@
                     "do": [{ "set": { "open": "false" } }]
                   }
                 ],
-                "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/qr/qr.html" },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/qr/qr.html" }
               }
             }
           ]
@@ -1713,11 +1692,10 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/weather/weather.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1762,11 +1740,10 @@
                   },
                   { "on": { "interact": ["click"], "target": "#caricature-done" }, "do": [{ "completeChallenge": true }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/caricature/caricature.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]

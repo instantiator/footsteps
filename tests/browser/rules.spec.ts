@@ -637,14 +637,13 @@ test.describe("rules demo", () => {
   }) => {
     await openDemo(page, (game) => {
       // A cover laid over the first pit, in the foreground; the rest of the foreground is empty
-      challengeOf(game, "pits").foregroundTemplate = {
+      challengeOf(game, "pits").interactionTemplate = {
         sourceType: "embedded",
         content:
           '<div class="demo-screen" style="pointer-events: none">' +
           '<div id="cover" data-floor-area="18 52 42 68" style="background: #0008; pointer-events: auto"></div>' +
           "</div>",
       };
-      challengeOf(game, "pits").foregroundTemplateStyle = { width: "100%", height: "100%" };
     });
     await page.locator("#stage-link-pits").click();
     await returnToStart(page);

@@ -13,7 +13,7 @@
           "purpose": "game-overview-title",
           "component": {
             "type": "template",
-            "foregroundTemplate": {
+            "interactionTemplate": {
               "sourceType": "embedded",
               "content": "<h1 style='color: white;'>{{gameData.title}}</h1>"
             },

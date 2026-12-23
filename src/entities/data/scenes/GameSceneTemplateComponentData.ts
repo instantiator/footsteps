@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { GameSceneComponentBase } from "./GameSceneData";
 
 /**
@@ -7,21 +6,28 @@ import type { GameSceneComponentBase } from "./GameSceneData";
  */
 export type TemplateSourceType = "local" | "relative" | "url" | "embedded";
 
-/** A scene built from Handlebars templates, drawn as a background layer and a foreground layer. */
-export interface GameSceneTemplateComponentData extends GameSceneComponentBase {
-  type: "template";
-  /** Template for the background layer, drawn behind the game's other content. */
+/**
+ * A scene's templates, one for each of the layers it can draw into. Each layer spans every scene shown, overview to
+ * challenges, so what one scene draws can sit among what another draws.
+ */
+export interface GameSceneLayerTemplates {
+  /**
+   * Template for `scene-background`: what never comes in front of anything, such as the backdrop, the floor and its
+   * areas. Not sorted by depth; its surfaces paint back to front by class.
+   */
   backgroundTemplate?: GameSceneTemplateSourceData;
-  /** Template for the foreground layer, drawn in front of the game's other content. */
-  foregroundTemplate?: GameSceneTemplateSourceData;
-  /** CSS for the background layer's container. */
-  backgroundStyle?: CSSProperties;
-  /** CSS for the foreground layer's container. */
-  foregroundStyle?: CSSProperties;
-  /** CSS for the element wrapping the rendered background template. */
-  backgroundTemplateStyle?: CSSProperties;
-  /** CSS for the element wrapping the rendered foreground template. */
-  foregroundTemplateStyle?: CSSProperties;
+  /**
+   * Template for `scene-interaction`: what stands among the players, such as floor items, walls and the screen
+   * foreground, sorted by depth in a 2.5D scene.
+   */
+  interactionTemplate?: GameSceneTemplateSourceData;
+  /** Template for `scene-overlay`: 2D content in front of every player and all weather, such as scores and hints. */
+  overlayTemplate?: GameSceneTemplateSourceData;
+}
+
+/** A scene built from Handlebars templates, one for each layer. */
+export interface GameSceneTemplateComponentData extends GameSceneComponentBase, GameSceneLayerTemplates {
+  type: "template";
 }
 
 /** Says where to find a template's text. */

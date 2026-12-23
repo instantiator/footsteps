@@ -57,15 +57,17 @@
 }
 
 /*
- * The players and the challenge foreground, in one stacking context so they can be sorted among each other by depth.
- * Nothing between here and them may form a stacking context of its own.
+ * The interaction layer: every scene's interaction template and the players, in one stacking context so they sort
+ * among each other by depth. Nothing between here and them may form a stacking context of its own.
  */
-.depthStack {
+.scene-interaction {
+  isolation: isolate;
+}
+
+/* Each scene's grid lies over the others in its layer, the overview's at the back; none forms a stacking context */
+.sceneGrid {
   position: absolute;
   inset: 0;
-  z-index: 6;
-  isolation: isolate;
-  pointer-events: none;
 }
 
 /* The weather's canvases, each over the whole viewport, among the players by z-index */
@@ -77,13 +79,16 @@
   pointer-events: none;
 }
 
-/* Weather over the whole scene, players included, just above the depth stack: fog of war, darkness, a lightning flash */
+/*
+ * Weather over the whole scene, players included, between the interaction and overlay layers (2 and 4), so it never
+ * hides the overlay: fog of war, darkness, a lightning flash
+ */
 .weatherOverlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 6;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -135,7 +140,7 @@
 }
 
 /*
- * A 2.5D scene fills the screen. Each layer's grid of challenges is the scene box, where the floor's crop shows and the
+ * A 2.5D scene fills the screen. Each scene's grid of challenges, in each layer, is the scene box, where the floor's crop shows and the
  * author's HTML, %, cqw and cqh are laid out; surfaces reach past it to the screen's edges.
  */
 .floorScene .sceneBox {
@@ -186,11 +191,17 @@
 }
 
 /*
- * Surfaces paint beneath the rest of their template. Each template outside the depth stack is its own stacking
- * context, so they still paint above the scene's own background style.
+ * In the background and overlay layers, each template is its own stacking context, so the scenes paint in order, the
+ * overview's at the back, and a template's surfaces paint beneath the rest of it.
  */
-.templateContent:not(.depthStack .templateContent) {
+.templateContent:not(.scene-interaction .templateContent) {
   isolation: isolate;
+}
+
+/* A template fills its container */
+:where(.templateBody) {
+  width: 100%;
+  height: 100%;
 }
 
 /* One canvas per player, each in a wrapper, laid over each other; the bare canvas is only there to measure against */
@@ -322,14 +333,6 @@ img.mouse-feet-body {
   .gameViewportReshaping {
     animation: none;
   }
-}
-
-/*
- * An overview or stage scene showing a dialog or scroll comes in front of the players, as a challenge's does, so a
- * camera player can't stand in front of it. Its layer's z-index is set inline, so only an important rule lifts it.
- */
-:is(#overview-foreground-container, #stage-foreground-container):has(.dialogContainer) {
-  z-index: 8 !important;
 }
 
 /* A small circle on each tracked hand while there's a button a camera player can press, so they see where it is */

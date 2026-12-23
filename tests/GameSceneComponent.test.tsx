@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import GameSceneComponent from "../src/components/core/scene/GameSceneComponent";
+import GameSceneComponent, { type LayerHint } from "../src/components/core/scene/GameSceneComponent";
 import type { GameSceneComponentData } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneRenderData } from "../src/components/core/logic/RenderDataUtils";
 import { toGameSnapshot } from "../src/entities/state/GameSnapshot";
@@ -12,7 +12,7 @@ import { DEFAULT_FLOOR_SIZE, floorScale } from "../src/components/camera/FloorSi
 
 const renderScene = (
   component: GameSceneComponentData,
-  layerHint: "foreground" | "background",
+  layerHint: LayerHint,
   resources: Record<string, string> = {},
 ) => {
   const scene: GameSceneRenderData = {
@@ -46,70 +46,61 @@ const templateComponent: GameSceneComponentData = {
   type: "template",
   data: {},
   backgroundTemplate: { sourceType: "embedded", content: "<p>sky</p>" },
-  foregroundTemplate: { sourceType: "embedded", content: "<p>tree</p>" },
-  backgroundStyle: { color: "blue" },
-  foregroundStyle: { color: "green" },
-  backgroundTemplateStyle: { fontFamily: "Courier" },
-  foregroundTemplateStyle: { fontFamily: "Georgia" },
+  interactionTemplate: { sourceType: "embedded", content: "<p>tree</p>" },
+  overlayTemplate: { sourceType: "embedded", content: "<p>score</p>" },
 };
 
 describe("GameSceneComponent", () => {
-  it("renders a dialog whole in the foreground, on the game's image resource, and nothing in the background", async () => {
+  it("renders a dialog's pages in its overlay, on the game's image resource, and nothing in its other layers", async () => {
     const dialog: GameSceneComponentData = {
       type: "dialog",
       data: {},
       imageResource: "parchment",
       contents: [{ text: "A dialog page" }],
     };
-    const background = renderScene(dialog, "background", { parchment: "https://img.example/p.png" });
-    expect(background.container).toBeEmptyDOMElement();
-    background.unmount();
-    const { container } = renderScene(dialog, "foreground", { parchment: "https://img.example/p.png" });
+    for (const hint of ["background", "interaction"] as const) {
+      const other = renderScene(dialog, hint, { parchment: "https://img.example/p.png" });
+      expect(other.container).toBeEmptyDOMElement();
+      other.unmount();
+    }
+    const { container } = renderScene(dialog, "overlay", { parchment: "https://img.example/p.png" });
     expect(await screen.findByText("A dialog page")).toBeInTheDocument();
     await vi.waitFor(() => expect(container.querySelector("[style*='img.example/p.png']")).not.toBeNull());
   });
 
   it.each([
-    ["background", "sky", "blue", "Courier"],
-    ["foreground", "tree", "green", "Georgia"],
-  ] as const)(
-    "renders the %s template with that layer's container and template styles",
-    async (hint, text, colour, font) => {
-      renderScene(templateComponent, hint);
-      const element = await screen.findByText(text);
-      expect(element.parentElement!.style.fontFamily).toBe(font);
-      expect(element.parentElement!.parentElement!.style.color).toBe(colour);
-    },
-  );
-
-  it("renders only the layer it is asked for", async () => {
-    renderScene(templateComponent, "foreground");
-    await screen.findByText("tree");
-    expect(screen.queryByText("sky")).toBeNull();
+    ["background", "sky"],
+    ["interaction", "tree"],
+    ["overlay", "score"],
+  ] as const)("renders the %s template, filling its container, and no other", async (hint, text) => {
+    renderScene(templateComponent, hint);
+    const element = await screen.findByText(text);
+    expect(element.parentElement).toHaveClass("templateBody");
+    for (const other of ["sky", "tree", "score"].filter((t) => t !== text))
+      expect(screen.queryByText(other)).toBeNull();
   });
 
-  it("renders a scroll scene as a scroll, with its text in the foreground", async () => {
-    renderScene(
-      { type: "scroll", data: {}, contents: [{ text: "Once upon a time" }, { text: "The end" }] },
-      "foreground",
-    );
+  it("renders a scroll scene as a scroll, with its text in the overlay", async () => {
+    renderScene({ type: "scroll", data: {}, contents: [{ text: "Once upon a time" }, { text: "The end" }] }, "overlay");
     expect(await screen.findByText("Once upon a time")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeInTheDocument();
   });
 
-  it("uses a scroll's own foreground template and style when it has them", async () => {
-    renderScene(
-      {
-        type: "scroll",
-        data: {},
-        contents: [{ text: "ignored by the custom template" }],
-        foregroundTemplate: { sourceType: "embedded", content: "<em>custom</em>" },
-        foregroundStyle: { color: "purple" },
-      },
-      "foreground",
-    );
-    const custom = await screen.findByText("custom");
-    expect(custom.parentElement!.parentElement!.style.color).toBe("purple");
-    expect(screen.queryByText("ignored by the custom template")).toBeNull();
+  it("draws a scroll's own templates in their layers, and its pages in front of its overlay template", async () => {
+    const scroll: GameSceneComponentData = {
+      type: "scroll",
+      data: {},
+      contents: [{ text: "A page" }],
+      interactionTemplate: { sourceType: "embedded", content: "<p>a mat</p>" },
+      overlayTemplate: { sourceType: "embedded", content: "<p>a score</p>" },
+    };
+    const interaction = renderScene(scroll, "interaction");
+    expect(await screen.findByText("a mat")).toBeInTheDocument();
+    expect(screen.queryByText("A page")).toBeNull();
+    interaction.unmount();
+    renderScene(scroll, "overlay");
+    const score = await screen.findByText("a score");
+    const page = await screen.findByText("A page");
+    expect(score.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

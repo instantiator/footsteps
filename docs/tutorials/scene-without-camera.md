@@ -39,11 +39,10 @@ will complete it instead.
             "type": "template",
             "data": {},
 …
-            "foregroundTemplate": {
+            "interactionTemplate": {
               "sourceType": "relative",
               "templateSource": "rules-demo/demo-no-camera/lamps.html"
-            },
-            "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+            }
 ```
 
 The template draws three lamps. Each has an `id` for a rule to target, and is a button to screen readers and the

@@ -45,8 +45,7 @@
           },
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
-        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
-        "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" }
       }
     }
   },
@@ -154,10 +153,6 @@
         "backgroundTemplate": {
           "sourceType": "relative",
           "templateSource": "party-games/stages.html"
-        },
-        "backgroundTemplateStyle": {
-          "width": "100%",
-          "height": "100%"
         }
       }
     }
@@ -405,10 +400,6 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "party-games/rings.html"
-                },
-                "backgroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"
@@ -671,10 +662,6 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "party-games/sliding.html"
-                },
-                "backgroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"

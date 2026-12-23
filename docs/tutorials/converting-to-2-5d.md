@@ -84,15 +84,13 @@ wall, the forest just behind it, and the sky.
   horizon. The tiles are mirrored pictures, so they repeat without a seam.
 - `data-fill-width` stretches the bank and forest to the screen's sides.
 
-The surfaces are a background template, and the scene's background style is now plain:
+The surfaces are the scene's background template, with a plain black `screen-background` at the back of it:
 
 ```json [public/games/magic-trifle.json]
 "backgroundTemplate": {
   "sourceType": "relative",
   "templateSource": "magic-trifle/overview/background.html"
 },
-"backgroundTemplateStyle": { "width": "100%", "height": "100%" },
-"backgroundStyle": { "background": "black" },
 ```
 
 A title or other screen that shouldn't be on a floor can use `screen-background` instead: a picture filling the

@@ -28,7 +28,7 @@ export const smallGame: GameData = {
           on: { interact: "click", target: `#stage-link-${stageId}` },
           do: [{ enterStage: stageId }],
         })),
-        foregroundTemplate: {
+        interactionTemplate: {
           sourceType: "embedded",
           content:
             '<h1>{{gameState.gameData.title}}</h1>{{#gameState.stages}}<span id="stage-link-{{stage.id}}" role="button" tabindex="0">Stage {{oneIndex}}</span>{{/gameState.stages}}',

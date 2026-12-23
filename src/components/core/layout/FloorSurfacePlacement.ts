@@ -13,7 +13,7 @@ import {
   type FloorArea,
   type FloorSide,
 } from "../../camera/FloorSurfaces";
-import { DEPTH_STACK_CLASS, depthZIndex } from "../../camera/PlayerPosition";
+import { INTERACTION_LAYER_CLASS, depthZIndex } from "../../camera/PlayerPosition";
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "./FloorSurfaceClasses";
 
 /** A kind of floor surface: one of the classes, or a floor area. */
@@ -107,18 +107,18 @@ const PAINT_ORDER: readonly SurfaceKind[] = [
   "screen-foreground",
 ];
 
-/** The z-index of the furthest surface: below the depth stack's players and items. */
+/** The z-index of the furthest surface: below everything sorted by depth. */
 const PAINT_BASE = depthZIndex(0) - 100;
 
 /**
- * Where a surface paints. Surfaces paint beneath the rest of their template, back to front. In the challenge
- * foreground, where players sort by depth, the rear and side walls stand behind every player and the front wall in
- * front of them all. The screen foreground paints over the rest of its template, and in front of every player too.
+ * Where a surface paints. Surfaces paint beneath the rest of their template, back to front. In the interaction layer,
+ * where players sort by depth, the rear and side walls stand behind every player, and the front wall and the screen
+ * foreground in front of them all.
  */
-export const surfaceZIndex = (kind: SurfaceKind, inDepthStack: boolean): number => {
+export const surfaceZIndex = (kind: SurfaceKind, inInteraction: boolean): number => {
   if (kind === "screen-foreground") return depthZIndex(100) + 2;
-  if (inDepthStack && kind === "front-wall") return depthZIndex(100) + 1;
-  if (inDepthStack && kind.endsWith("-wall")) return depthZIndex(0) - 1;
+  if (inInteraction && kind === "front-wall") return depthZIndex(100) + 1;
+  if (inInteraction && kind.endsWith("-wall")) return depthZIndex(0) - 1;
   return PAINT_BASE + PAINT_ORDER.indexOf(kind);
 };
 
@@ -271,6 +271,10 @@ export const placeSurface = (element: HTMLElement, view: FloorView, size: MaskSi
   // Visible outright once drawn, over the stylesheet's hiding of surfaces not yet placed
   setStyle(element, "visibility", matrix ? "visible" : "hidden");
   if (matrix) setStyle(element, "transform", matrix);
-  setStyle(element, "z-index", String(surfaceZIndex(surface.kind, element.closest(`.${DEPTH_STACK_CLASS}`) !== null)));
+  setStyle(
+    element,
+    "z-index",
+    String(surfaceZIndex(surface.kind, element.closest(`.${INTERACTION_LAYER_CLASS}`) !== null)),
+  );
   return true;
 };

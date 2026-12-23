@@ -27,7 +27,7 @@ import {
   type Corners,
   type FloorView,
 } from "../../camera/FloorGeometry";
-import { DEPTH_STACK_CLASS, SCENE_25D_CLASS, UNSORTED_PLAYER_Z_INDEX } from "../../camera/PlayerPosition";
+import { SCENE_25D_CLASS, UNSORTED_PLAYER_Z_INDEX } from "../../camera/PlayerPosition";
 import type { PlayerFrame } from "../../camera/PlayerMonitor";
 import {
   cameraModeOf,
@@ -36,11 +36,12 @@ import {
   type ResolvedFeet,
 } from "../logic/AvatarModeUtils";
 import "./GameLayersLayout.css";
+import type { LayerHint } from "../scene/GameSceneComponent";
 import {
   CharacterCameraLayerWrapper,
   CharacterCanvasLayerWrapper,
   DebugLayerWrapper,
-  GameLayerWrapper,
+  SceneLayerWrapper,
   HudLayerWrapper,
 } from "./GameLayerWrappers";
 import { usePlayerInteractions, type CameraRuleEvent, type CameraRuleTarget } from "./PlayerInteractionHook";
@@ -111,30 +112,18 @@ const NO_QR_SCANNING: QrLayoutSettings = {
   onCodes: () => undefined,
 };
 
-/** The nodes for the background and foreground of the overview, the stage, and its challenges. */
-export interface GameLayers {
+/** One layer's scene nodes, from the overview up to the challenges, which paint in that order within it. */
+export interface LayerNodes {
   /** The overview scene, when no stage is open, or behind a stage that shows it. */
-  overview?: {
-    /** The background half of the scene. */
-    backgroundLayerNodes: ReactNode[] | undefined;
-    /** The foreground half; only the challenges' foreground sits above the camera character. */
-    foregroundLayerNodes: ReactNode[] | undefined;
-  };
+  overview?: ReactNode[];
   /** The open stage's shared scene. */
-  stage?: {
-    /** The background half of the scene. */
-    backgroundLayerNodes: ReactNode[] | undefined;
-    /** The foreground half; only the challenges' foreground sits above the camera character. */
-    foregroundLayerNodes: ReactNode[] | undefined;
-  };
+  stage?: ReactNode[];
   /** The active challenges' scenes, one node per challenge. */
-  challenges?: {
-    /** The background half of the scene. */
-    backgroundLayerNodes: ReactNode[] | undefined;
-    /** The foreground half; only the challenges' foreground sits above the camera character. */
-    foregroundLayerNodes: ReactNode[] | undefined;
-  };
+  challenges?: ReactNode[];
 }
+
+/** The scenes' nodes in each author layer. */
+export type GameLayers = Record<LayerHint, LayerNodes>;
 
 /** The given element's width-to-height ratio, if it has a size. */
 const aspectRatioOf = (element: Element | null | undefined): number | undefined => {
@@ -152,23 +141,8 @@ const viewportShapeOf = (
   cameraAspectRatio: number | undefined,
 ): ViewportTarget => (sceneMode === "2D" && camera.enabled ? cameraAspectRatio : "fill");
 
-/** Props for the groups of scene layers. */
-interface SceneLayersProps {
-  layers: GameLayers;
-}
-
-/** The overview, stage, and challenge background layers, which sit beneath the camera character. */
-function LowerSceneLayers({ layers: { overview, stage, challenges } }: SceneLayersProps) {
-  return (
-    <>
-      <GameLayerWrapper zIndex={1} nodes={[overview?.backgroundLayerNodes]} layer="overview" layerHint="background" />
-      <GameLayerWrapper zIndex={2} nodes={[overview?.foregroundLayerNodes]} layer="overview" layerHint="foreground" />
-      <GameLayerWrapper zIndex={3} nodes={[stage?.backgroundLayerNodes]} layer="stage" layerHint="background" />
-      <GameLayerWrapper zIndex={4} nodes={[stage?.foregroundLayerNodes]} layer="stage" layerHint="foreground" />
-      <GameLayerWrapper zIndex={5} nodes={challenges?.backgroundLayerNodes} layer="challenges" layerHint="background" />
-    </>
-  );
-}
+/** Where each author layer stacks, back to front: the scene-wide weather goes between interaction and overlay, at 3. */
+const LAYER_Z_INDEX = { background: 1, interaction: 2, overlay: 4 } as const;
 
 /** The webcam's video and stream, forgotten when no camera remains mounted so re-enabling starts fresh. */
 function useCameraMedia(cameraEnabled: boolean) {
@@ -273,8 +247,11 @@ const useShownFloor = (
   }, [is25D, corners, mirror, screen, imageAspect]);
 };
 
-/** The players and the challenge foreground, in one stacking context so they can be sorted among each other by depth. */
-function DepthStack({
+/**
+ * The interaction layer: every scene's interaction template, the players and the weather's depth bands, in one
+ * stacking context so they sort among each other by depth.
+ */
+function InteractionLayer({
   scene,
   media,
   aspectRatio,
@@ -290,7 +267,7 @@ function DepthStack({
   "scene" | "media" | "aspectRatio" | "canvasRef" | "handlePlayers" | "mirror" | "debug" | "floor" | "feet" | "weather"
 >) {
   return (
-    <div className={DEPTH_STACK_CLASS}>
+    <SceneLayerWrapper layerHint="interaction" nodes={scene.layers.interaction} zIndex={LAYER_Z_INDEX.interaction}>
       <WeatherLayer weather={weather} floor={floor} />
       {feet && <MouseFeetAvatar look={feet.look} floor={floor} drawRef={feet.drawRef} />}
       {scene.camera.enabled && (
@@ -307,28 +284,20 @@ function DepthStack({
           crop={floor?.crop}
         />
       )}
-      <GameLayerWrapper
-        nodes={scene.layers.challenges?.foregroundLayerNodes}
-        layer="challenges"
-        layerHint="foreground"
-      />
-    </div>
+    </SceneLayerWrapper>
   );
 }
 
 /**
- * The weather over the whole scene, once the scene shows; the pointer stands in for the player when neither the
- * camera nor feet do.
+ * The weather over the whole scene; the pointer stands in for the player when neither the camera nor feet do.
  */
 function SceneWeather({
-  shown,
   scene,
   weather,
   floor,
   feet,
   playersAt,
-}: Pick<SceneProps, "scene" | "weather" | "floor" | "feet" | "playersAt"> & { shown: boolean }) {
-  if (!shown) return null;
+}: Pick<SceneProps, "scene" | "weather" | "floor" | "feet" | "playersAt">) {
   return (
     <WeatherOverlay
       weather={weather}
@@ -360,9 +329,14 @@ function Scene(props: SceneProps) {
       inert={scene.transitioning}
       aria-busy={scene.transitioning}
     >
-      {show && <LowerSceneLayers layers={scene.layers} />}
-      {show && <DepthStack scene={scene} media={media} {...depth} />}
-      <SceneWeather shown={show} scene={scene} playersAt={playersAt} {...depth} />
+      {show && (
+        <>
+          <SceneLayerWrapper layerHint="background" nodes={scene.layers.background} zIndex={LAYER_Z_INDEX.background} />
+          <InteractionLayer scene={scene} media={media} {...depth} />
+          <SceneWeather scene={scene} playersAt={playersAt} {...depth} />
+          <SceneLayerWrapper layerHint="overlay" nodes={scene.layers.overlay} zIndex={LAYER_Z_INDEX.overlay} />
+        </>
+      )}
       <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
@@ -562,6 +536,9 @@ const useChangeOptions = (loading: GameLayersLayoutProps["loading"], transition:
   };
 };
 
+/** No scenes in any layer. */
+const NO_LAYERS: GameLayers = { background: {}, interaction: {}, overlay: {} };
+
 /** No weather. */
 const NO_WEATHER: ShownWeather = new Map();
 
@@ -573,7 +550,7 @@ const sceneSettingsOf = ({ qr, weather }: Pick<GameLayersLayoutProps, "qr" | "we
 
 /** Stacks the game's scene layers, the optional camera character, debug overlay, and HUD, and runs mouse-feet input. */
 export default function GameLayersLayout({
-  gameLayers = {},
+  gameLayers = NO_LAYERS,
   sceneKey = "default",
   loading,
   transition,

@@ -67,20 +67,13 @@
       "purpose": "game-overview-title",
       "component": {
         "type": "template",
-        "foregroundTemplate": {
+        "interactionTemplate": {
           "sourceType": "relative",
           "templateSource": "magic-trifle/title/foreground.html"
         },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
         "backgroundTemplate": {
           "sourceType": "embedded",
-          "content": "<div class=\"screen-background\" style=\"background: url('{{resources.title-background}}') center / cover; filter: blur(24px) brightness(0.5);\"></div>"
-        },
-        "backgroundStyle": {
-          "backgroundColor": "black",
-          "backgroundImage": "url('{{resources.title-background}}')",
-          "backgroundSize": "cover",
-          "backgroundPosition": "center"
+          "content": "<div class=\"screen-background\" style=\"background: black url('{{resources.title-background}}') center / cover;\"></div><div class=\"screen-background\" style=\"background: url('{{resources.title-background}}') center / cover; filter: blur(24px) brightness(0.5);\"></div>"
         },
         "data": {}
       }
@@ -89,17 +82,14 @@
       "purpose": "game-overview-stages",
       "component": {
         "type": "template",
-        "foregroundTemplate": {
+        "interactionTemplate": {
           "sourceType": "relative",
           "templateSource": "magic-trifle/overview/foreground.html"
         },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
         "backgroundTemplate": {
           "sourceType": "relative",
           "templateSource": "magic-trifle/overview/background.html"
         },
-        "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
-        "backgroundStyle": { "background": "black" },
         "data": {},
         "rules": [
           {
@@ -173,17 +163,14 @@
           "avatar": { "mode": "mouse" },
           "component": {
             "type": "template",
-            "foregroundTemplate": {
+            "interactionTemplate": {
               "sourceType": "relative",
               "templateSource": "magic-trifle/overview/foreground.html"
             },
-            "foregroundTemplateStyle": { "width": "100%", "height": "100%" },
             "backgroundTemplate": {
               "sourceType": "relative",
               "templateSource": "magic-trifle/overview/background.html"
             },
-            "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
-            "backgroundStyle": { "background": "black" },
             "data": {}
           }
         }

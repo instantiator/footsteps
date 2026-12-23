@@ -56,8 +56,7 @@ export const sceneRendererRepository = (
           component: {
             type: "template",
             data: {},
-            foregroundTemplate: { sourceType: "embedded", content: html },
-            foregroundTemplateStyle: { width: "100%", height: "100%" },
+            interactionTemplate: { sourceType: "embedded", content: html },
             rules,
             initialState,
           },

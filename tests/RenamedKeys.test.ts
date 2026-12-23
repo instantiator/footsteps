@@ -35,6 +35,20 @@ describe("renamedKeyProblems", () => {
     ]);
   });
 
+  it("says what to do instead of each removed template and style key", () => {
+    const scene = {
+      foregroundTemplate: "x",
+      backgroundStyle: {},
+      foregroundStyle: {},
+      backgroundTemplateStyle: {},
+      foregroundTemplateStyle: {},
+    };
+    const problems = renamedKeyProblems({ scenes: [scene] });
+    expect(problems).toHaveLength(5);
+    expect(problems[0]).toMatch(/^scenes\[0\]: "foregroundTemplate" is gone: .*interactionTemplate.*overlayTemplate/);
+    for (const problem of problems.slice(1)) expect(problem).toMatch(/is gone: .*backgroundTemplate/);
+  });
+
   it("names avatar for an old camera setting, with how to rewrite it", () => {
     expect(renamedKeyProblems({ modules: { camera: { requirement: "enabled" } } })).toEqual([
       `modules: "camera" is now "avatar"${CAMERA_HINT}`,

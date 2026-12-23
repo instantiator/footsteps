@@ -56,7 +56,7 @@ const openReadingGame = (page: Page, { photos = {}, qr = {}, content = LISTING, 
       title.component = {
         type: "template",
         data: {},
-        foregroundTemplate: {
+        interactionTemplate: {
           sourceType: "embedded",
           content,
         },

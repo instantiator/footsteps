@@ -1,4 +1,5 @@
 import type { GameSceneComponentData } from "../../../entities/data/scenes/GameSceneData";
+import type { GameSceneLayerTemplates } from "../../../entities/data/scenes/GameSceneTemplateComponentData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { triggerInteractions } from "../logic/GameRuleUtils";
 import type { GameAnswerFunction } from "../Game";
@@ -8,8 +9,18 @@ import GameSceneDialogComponent from "./GameSceneDialogComponent";
 import GameSceneScrollComponent from "./GameSceneScrollComponent";
 import GameSceneTemplateComponent from "./GameSceneTemplateComponent";
 
-/** Which half of a scene a component renders: the background behind the camera character, or the foreground in front of it. */
-export type LayerHint = "background" | "foreground";
+/**
+ * Which layer of a scene a component renders: `background` behind everything that stands, `interaction` among the
+ * players, or `overlay` in front of them and all weather.
+ */
+export type LayerHint = "background" | "interaction" | "overlay";
+
+/** Each layer's template field. */
+const TEMPLATE_OF = {
+  background: "backgroundTemplate",
+  interaction: "interactionTemplate",
+  overlay: "overlayTemplate",
+} as const satisfies Record<LayerHint, keyof GameSceneLayerTemplates>;
 
 /** Props for {@link GameSceneComponent}. */
 interface GameSceneComponentProps {
@@ -29,53 +40,47 @@ const followsMouse = ({ rules }: Pick<GameSceneComponentData, "rules">): boolean
   );
 
 /**
- * Renders one half (the layer hint) of a scene, using the template, dialog or scroll component to suit its type,
- * and the background or foreground source and styles to suit the hint.
+ * Renders one layer of a scene from that layer's template. A dialog or scroll draws only the layers it has templates
+ * for, and its pages in its overlay, in front of its overlay template.
  */
 export default function GameSceneComponent({ render, layerHint, onAnswer, onSceneEvent }: GameSceneComponentProps) {
   const component = render.component;
-  const background = layerHint === "background";
   const common = {
-    templateSource: background ? component.backgroundTemplate : component.foregroundTemplate,
-    containerStyle: background ? component.backgroundStyle : component.foregroundStyle,
-    templateStyle: background ? component.backgroundTemplateStyle : component.foregroundTemplateStyle,
-    templateData: render.templateData,
-    scope: render.scope,
-    run: render.run,
-    onSceneEvent,
-  };
-  if (component.type === "template")
-    return <GameSceneTemplateComponent {...common} watchPointer={followsMouse(component)} />;
-
-  // A dialog draws its paper and text together, in front of the players, so its background half is empty
-  if (background) return null;
-  const paged = {
-    paper: {
-      templateSource: component.backgroundTemplate,
-      containerStyle: component.backgroundStyle,
-      templateStyle: component.backgroundTemplateStyle,
-    },
-    text: {
-      templateSource: component.foregroundTemplate,
-      containerStyle: component.foregroundStyle,
-      templateStyle: component.foregroundTemplateStyle,
-    },
     templateData: render.templateData,
     scope: render.scope,
     run: render.run,
     onSceneEvent,
     watchPointer: followsMouse(component),
+  };
+  const templateSource = component[TEMPLATE_OF[layerHint]];
+  const template = <GameSceneTemplateComponent {...common} templateSource={templateSource} />;
+  if (component.type === "template") return template;
+
+  // A dialog's own layers draw only what it has templates for; its pages always draw in its overlay
+  const own = isDefined(templateSource) && template;
+  if (layerHint !== "overlay") return own || null;
+
+  const paged = {
+    ...common,
     contents: component.contents,
     stageId: render.stageId,
     challengeId: render.challengeId,
     onAnswer,
   };
-  if (component.type === "scroll") return <GameSceneScrollComponent {...paged} />;
   return (
-    <GameSceneDialogComponent
-      {...paged}
-      image={isDefined(component.imageResource) ? render.templateData.resources[component.imageResource] : undefined}
-      margins={component.imageMargins}
-    />
+    <>
+      {own}
+      {component.type === "scroll" ? (
+        <GameSceneScrollComponent {...paged} />
+      ) : (
+        <GameSceneDialogComponent
+          {...paged}
+          image={
+            isDefined(component.imageResource) ? render.templateData.resources[component.imageResource] : undefined
+          }
+          margins={component.imageMargins}
+        />
+      )}
+    </>
   );
 }

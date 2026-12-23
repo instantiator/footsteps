@@ -299,17 +299,14 @@ const createSceneComponents = (
       />
     ));
 
-/** Background and foreground nodes for the overview, stage, and challenge layers. */
+/** Each layer's nodes, from the overview up to the challenges. */
 const createLayers = (renderData: LayeredGameSceneRenderData, handlers: SceneHandlers): GameLayers => {
-  const layer = (data: (GameSceneRenderData | undefined)[] | undefined) => ({
-    backgroundLayerNodes: createSceneComponents(data, "background", handlers),
-    foregroundLayerNodes: createSceneComponents(data, "foreground", handlers),
+  const layer = (hint: LayerHint) => ({
+    overview: createSceneComponents([renderData.overviewRenderData], hint, handlers),
+    stage: createSceneComponents([renderData.stageRenderData], hint, handlers),
+    challenges: createSceneComponents(renderData.challengesRenderData, hint, handlers),
   });
-  return {
-    overview: layer([renderData.overviewRenderData]),
-    stage: layer([renderData.stageRenderData]),
-    challenges: layer(renderData.challengesRenderData),
-  };
+  return { background: layer("background"), interaction: layer("interaction"), overlay: layer("overlay") };
 };
 
 /**

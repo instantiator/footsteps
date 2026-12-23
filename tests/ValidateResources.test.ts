@@ -3,6 +3,7 @@ import { checkGame, resolveTargetOnDisk, type CheckOptions, type UrlRequest } fr
 import { checkRepository } from "../scripts/repository-checks.ts";
 import type { GameData, GameResourceDefinitions } from "../src/entities/data/GameData";
 import type { GameSceneComponentData, GameOverviewScene } from "../src/entities/data/scenes/GameSceneData";
+import type { GameSceneTemplateComponentData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameRepository } from "../src/entities/GameRepository";
 
 const SITE_ROOT = "/site";
@@ -48,9 +49,9 @@ const sceneWith = (component: GameSceneComponentData): GameOverviewScene => ({
   component,
 });
 
-/** A template scene with the given foreground template source. */
-const templateScene = (foreground: GameSceneComponentData["foregroundTemplate"]): GameOverviewScene =>
-  sceneWith({ type: "template", data: {}, foregroundTemplate: foreground });
+/** A template scene with the given interaction template source. */
+const templateScene = (interaction: GameSceneTemplateComponentData["interactionTemplate"]): GameOverviewScene =>
+  sceneWith({ type: "template", data: {}, interactionTemplate: interaction });
 
 describe("resolveTargetOnDisk", () => {
   it("resolves local targets against the site root and relative ones against the repository root", () => {
@@ -125,7 +126,7 @@ describe("checkGame", () => {
 
     const noSource = gameWith({ scenes: [templateScene({ sourceType: "local" })] });
     expect((await checkGame(noSource, optionsWith())).problems).toEqual([
-      { path: "scenes[0].component.foregroundTemplate.templateSource", message: "templateSource is missing" },
+      { path: "scenes[0].component.interactionTemplate.templateSource", message: "templateSource is missing" },
     ]);
   });
 
@@ -144,7 +145,7 @@ describe("checkGame", () => {
                   component: {
                     type: "template",
                     data: {},
-                    foregroundTemplate: { sourceType: "relative", templateSource: "views/challenge.html" },
+                    interactionTemplate: { sourceType: "relative", templateSource: "views/challenge.html" },
                   },
                 },
               ],
@@ -488,7 +489,7 @@ describe("template text", () => {
       optionsWith(),
     );
     expect(result.problems).toEqual([
-      { path: "scenes[0].component.foregroundTemplate", message: expect.stringContaining("data-floor-y") },
+      { path: "scenes[0].component.interactionTemplate", message: expect.stringContaining("data-floor-y") },
     ]);
   });
 
@@ -496,14 +497,14 @@ describe("template text", () => {
     const game = gameWith({ scenes: [templateScene({ sourceType: "relative", templateSource: "views/a.html" })] });
     const options = { ...optionsWith(["/repo/views/a.html"]), readText: async () => '<p data-depth="40"></p>' };
     const result = await checkGame(game, options);
-    expect(result.problems.map(({ path }) => path)).toEqual(["scenes[0].component.foregroundTemplate.templateSource"]);
+    expect(result.problems.map(({ path }) => path)).toEqual(["scenes[0].component.interactionTemplate.templateSource"]);
   });
 
   it("warns of floor items in a scene that never shows in 2.5D, without failing", async () => {
     const result = await checkGame(gameWith({ scenes: [templateScene(embedded(FLOOR_ITEM))] }), optionsWith());
     expect(result.problems).toEqual([]);
     expect(result.warnings).toEqual([
-      { path: "scenes[0].component.foregroundTemplate", message: expect.stringContaining("never shows in 2.5D") },
+      { path: "scenes[0].component.interactionTemplate", message: expect.stringContaining("never shows in 2.5D") },
     ]);
   });
 
@@ -526,7 +527,7 @@ describe("template text", () => {
     const result = await checkGame(gameWith({ scenes: [templateScene(embedded(content))] }), optionsWith());
     expect(result.problems).toEqual([]);
     expect(result.warnings).toEqual([
-      { path: "scenes[0].component.foregroundTemplate", message: expect.stringContaining("floor surfaces") },
+      { path: "scenes[0].component.interactionTemplate", message: expect.stringContaining("floor surfaces") },
     ]);
   });
 
@@ -554,7 +555,7 @@ describe("template text", () => {
     ['<div class="horizon-background" data-fill-height></div>', "data-fill-height"],
   ])("warns of a surface attribute on an element it does nothing for: %s", async (content, name) => {
     expect(await warningsIn25D(content)).toEqual([
-      { path: "scenes[0].component.foregroundTemplate", message: expect.stringContaining(`${name} does nothing`) },
+      { path: "scenes[0].component.interactionTemplate", message: expect.stringContaining(`${name} does nothing`) },
     ]);
   });
 

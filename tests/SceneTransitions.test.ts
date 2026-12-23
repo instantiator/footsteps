@@ -11,7 +11,7 @@ import { resolveTransition } from "../src/components/core/logic/AvatarModeUtils"
 import type { GameTransitionData, GameTransitionType } from "../src/entities/data/scenes/GameTransitionData";
 import { challenge, game, stage } from "./data/GameBuilders";
 
-/** A viewport holding a scene with a background, a player layer and a foreground in its depth stack, and a video. */
+/** A viewport holding a scene with a background, and a player layer and a scene's grid in its interaction layer, and a video. */
 const viewportWithScene = (): HTMLElement => {
   const viewport = document.createElement("div");
   viewport.innerHTML = `
@@ -19,9 +19,9 @@ const viewportWithScene = (): HTMLElement => {
       <div class="outerStyle scene-background" id="background-container" data-scene-scope="overview:x">
         <video id="film"></video>
       </div>
-      <div class="depthStack">
+      <div class="outerStyle scene-interaction">
         <div class="outerStyle characterCanvasStack"><canvas></canvas></div>
-        <div class="outerStyle scene-foreground" id="foreground-container"><div id="door"></div></div>
+        <div class="sceneGrid" id="interaction-grid"><div id="door"></div></div>
       </div>
     </div>`;
   document.body.append(viewport);
@@ -68,7 +68,7 @@ describe("playTransition", () => {
     expect(viewport.querySelectorAll(".sceneTransitionCover")).toHaveLength(0);
   });
 
-  it("covers the scene from the viewport with players included, and from the depth stack, players lifted, without", async () => {
+  it("covers the scene from the viewport with players included, and from the interaction layer, players lifted, without", async () => {
     const viewport = viewportWithScene();
     let host: Element | null | undefined;
     let lifted: boolean | undefined;
@@ -79,14 +79,14 @@ describe("playTransition", () => {
     await playTransition(viewport, quick("fade"), record);
     expect([host, lifted]).toEqual([viewport, false]);
     await playTransition(viewport, quick("fade", false), record);
-    expect([host, lifted]).toEqual([viewport.querySelector(".depthStack"), true]);
+    expect([host, lifted]).toEqual([viewport.querySelector(".scene-interaction"), true]);
     expect(viewport.hasAttribute(PLAYERS_OVER_ATTRIBUTE)).toBe(false);
   });
 
   it("moves the whole scene with the players, and only the scenery without them", () => {
     const scene = viewportWithScene().querySelector<HTMLElement>(".gameScene")!;
     expect(sceneryOf(scene, true)).toEqual([scene]);
-    expect(sceneryOf(scene, false).map(({ id }) => id)).toEqual(["background-container", "foreground-container"]);
+    expect(sceneryOf(scene, false).map(({ id }) => id)).toEqual(["background-container", "interaction-grid"]);
   });
 
   it("only waits, then shows, without a viewport", async () => {

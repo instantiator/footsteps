@@ -19,10 +19,8 @@ import GameTextInputComponent, { type GameTextInputComponentProps } from "./Game
 import { DIALOG_CONTAINER_CLASS, SCENE_FRAME_CLASS } from "../effects/EffectTargets";
 import useImageAspectRatio from "./ImageAspectRatioHook";
 
-/** One of a dialog's two templates: the paper (its scene's background) or the text (its foreground). */
+/** Extra style for one of a dialog's two parts: the paper or the text column. */
 export interface DialogPart {
-  /** Overrides the default template: nothing on the paper, and the page's text one paragraph per line. */
-  templateSource?: GameSceneTemplateSourceData;
   /** Style for the template's container: the image, or the text column. */
   containerStyle?: CSSProperties;
   /** Style for the rendered template. */
@@ -35,9 +33,9 @@ export interface GameSceneDialogComponentProps {
   image?: string;
   /** Where the text sits on the image. */
   margins?: GameSceneDialogMargins;
-  /** The paper: the image, under the scene's background template and styles. */
+  /** Extra style for the paper: the image. */
   paper?: DialogPart;
-  /** The text column: the scene's foreground template and styles, over the paper. */
+  /** Extra style for the text column, over the paper. */
   text?: DialogPart;
   /** Extra template data, which takes precedence over the page's `text` and `lines`. */
   templateData?: GameTemplateData;
@@ -59,7 +57,7 @@ export interface GameSceneDialogComponentProps {
   watchPointer?: boolean;
 }
 
-/** The default templates: nothing on the paper (just the image), and the text line by line. */
+/** The dialog's templates: nothing on the paper (just the image), and the page's text one paragraph per line. */
 const DEFAULT_PAPER: GameSceneTemplateSourceData = { sourceType: "embedded", content: "<!-- dialog -->" };
 const DEFAULT_TEXT: GameSceneTemplateSourceData = {
   sourceType: "embedded",
@@ -180,7 +178,7 @@ function PageControls({ content, input, onRetreat, onAdvance }: PageControlsProp
 /**
  * Pages of text on a background image, optionally with audio and an answer input on each page. The image
  * scales to fit the scene, and the text stays within its margins. The paper and the text are drawn together, in the
- * scene's foreground, so nothing (such as a player) comes between them.
+ * scene's overlay, so nothing (such as a player) comes between them.
  */
 export default function GameSceneDialogComponent({
   image,
@@ -213,13 +211,13 @@ export default function GameSceneDialogComponent({
     <div className={DIALOG_CONTAINER_CLASS} style={OUTER_STYLE}>
       <div className={SCENE_FRAME_CLASS} style={frameStyle(ratio)}>
         <GameSceneTemplateComponent
-          templateSource={paper.templateSource ?? DEFAULT_PAPER}
+          templateSource={DEFAULT_PAPER}
           containerStyle={paperStyle(image, paper.containerStyle)}
           templateStyle={paper.templateStyle}
           {...shared}
         />
         <GameSceneTemplateComponent
-          templateSource={text.templateSource ?? DEFAULT_TEXT}
+          templateSource={DEFAULT_TEXT}
           containerStyle={{ ...textColumnStyle(margins), ...text.containerStyle }}
           templateStyle={{ ...SCROLLING_TEXT_STYLE, ...text.templateStyle }}
           {...shared}

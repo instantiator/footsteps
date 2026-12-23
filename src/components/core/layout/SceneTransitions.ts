@@ -1,5 +1,6 @@
 import type { GameTransitionData, GameTransitionType } from "../../../entities/data/scenes/GameTransitionData";
 import { staticGrid, staticPixels } from "../../camera/DrawPeople";
+import { INTERACTION_LAYER_CLASS } from "../../camera/PlayerPosition";
 
 /** A transition with every setting filled in. */
 export type ResolvedTransition = Required<GameTransitionData>;
@@ -144,7 +145,7 @@ export const snapshotScene = (scene: HTMLElement, includePlayers: boolean): HTML
 /** The parts of the live scene a transition moves: all of it, or all but the players. */
 export const sceneryOf = (scene: HTMLElement, includePlayers: boolean): HTMLElement[] => {
   if (includePlayers) return [scene];
-  const depthStack = scene.querySelector<HTMLElement>(":scope > .depthStack");
+  const depthStack = scene.querySelector<HTMLElement>(`:scope > .${INTERACTION_LAYER_CLASS}`);
   return [...scene.children, ...(depthStack?.children ?? [])].filter(
     (part): part is HTMLElement =>
       part instanceof HTMLElement &&
@@ -240,7 +241,7 @@ export async function playTransition(
     show();
     return new Promise((resolve) => setTimeout(resolve, transition.durationMs / 2));
   }
-  const depthStack = scene.querySelector<HTMLElement>(":scope > .depthStack");
+  const depthStack = scene.querySelector<HTMLElement>(`:scope > .${INTERACTION_LAYER_CLASS}`);
   const host = !transition.includePlayers && depthStack ? depthStack : viewport;
   if (host !== viewport) viewport.setAttribute(PLAYERS_OVER_ATTRIBUTE, "");
   try {

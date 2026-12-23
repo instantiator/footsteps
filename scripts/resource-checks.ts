@@ -117,7 +117,7 @@ interface NameReference {
 
 /** A template whose text is checked: embedded in the data, or in a file. */
 interface TemplateReference {
-  /** Path within the game, e.g. `scenes[0].component.foregroundTemplate`. */
+  /** Path within the game, e.g. `scenes[0].component.interactionTemplate`. */
   path: string;
   /** The template's own text, if embedded. */
   content?: string;
@@ -258,7 +258,8 @@ function collectReferences(game: GameData): GameReferences {
     };
 
     addTemplate(component.backgroundTemplate, `${componentPath}.backgroundTemplate`);
-    addTemplate(component.foregroundTemplate, `${componentPath}.foregroundTemplate`);
+    addTemplate(component.interactionTemplate, `${componentPath}.interactionTemplate`);
+    addTemplate(component.overlayTemplate, `${componentPath}.overlayTemplate`);
 
     if (component.type === "dialog" && isDefined(component.imageResource)) {
       names.push({ path: `${componentPath}.imageResource`, name: component.imageResource });

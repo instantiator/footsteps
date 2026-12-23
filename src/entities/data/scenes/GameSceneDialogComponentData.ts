@@ -1,21 +1,12 @@
 import type { GameSceneComponentBase } from "./GameSceneData";
 import type { GameSceneMediaData } from "./GameSceneMediaData";
-import type { GameSceneTemplateSourceData } from "./GameSceneTemplateComponentData";
+import type { GameSceneLayerTemplates } from "./GameSceneTemplateComponentData";
 
-/** Fields of a scene that shows pages one at a time, each with optional audio and an answer input. */
-export interface GameScenePagedComponentBase extends GameSceneComponentBase {
-  /** Template for the background layer, drawn behind the game's other content. */
-  backgroundTemplate?: GameSceneTemplateSourceData;
-  /** Template for each page in the foreground layer, drawn in front of the game's other content. */
-  foregroundTemplate?: GameSceneTemplateSourceData;
-  /** CSS for the background layer's container. */
-  backgroundStyle?: React.CSSProperties;
-  /** CSS for the foreground layer's container: the column the pages are shown in. */
-  foregroundStyle?: React.CSSProperties;
-  /** CSS for the element wrapping the rendered background template. */
-  backgroundTemplateStyle?: React.CSSProperties;
-  /** CSS for the element wrapping the rendered foreground template. */
-  foregroundTemplateStyle?: React.CSSProperties;
+/**
+ * Fields of a scene that shows pages one at a time, each with optional audio and an answer input. The pages show in a
+ * box in `scene-overlay`, in front of its overlay template.
+ */
+export interface GameScenePagedComponentBase extends GameSceneComponentBase, GameSceneLayerTemplates {
   /** The pages, shown one at a time in order. */
   contents: GameScenePageData[];
 }
