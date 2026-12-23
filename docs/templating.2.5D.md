@@ -147,7 +147,7 @@ itself. See [floor-placed items](game-data.md#floor-placed-items).
 | Attribute                 | Meaning                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `data-floor-y`            | How far forward it stands: 0 at the back edge, 100 at the front. Its presence makes the element a floor item. Below 0 is behind the floor, towards the horizon (the floor background reaches -1000); past 100 is in front of it. [`item-slide`](special-effects.md#item-slide) moves it, and `data-floor-x` and `data-floor-height` too. |
-| `data-floor-x`            | Where across the floor, 0 at the left, 100 at the right. Default: where the layout puts it.                                                                                                                                                                                                                                              |
+| `data-floor-x`            | Where across the floor, 0 at the left, 100 at the right. Default: where the layout puts it. `beyond-viewport-left` and `beyond-viewport-right` stand it just out of sight past that edge of the screen at its depth, whatever the screen's shape, for an item to [slide](special-effects.md#item-slide) in from.                         |
 | `data-floor-height`       | How high its anchor sits above the floor, in floor units. Default 0.                                                                                                                                                                                                                                                                     |
 | `data-floor-anchor`       | The point on it that stands on the spot, in `transform-origin` syntax. Default `center bottom`.                                                                                                                                                                                                                                          |
 | `data-floor-thickness`    | The band of floor y a camera player must stand in for their interactions with it to count.                                                                                                                                                                                                                                               |
@@ -156,6 +156,9 @@ itself. See [floor-placed items](game-data.md#floor-placed-items).
 
 `data-floor-height` also fixes a wall's or background's height, as above. In a 2D scene these attributes do nothing and
 the validator warns; `data-depth`, which came before them, fails validation.
+
+These keywords are only for floor items. In 2D scenes and overlay layers, CSS already puts an element past an edge:
+`position: absolute` with `right: 100%` (left), `left: 100%` (right), `bottom: 100%` (top) or `top: 100%` (bottom).
 
 ### CSS variables and scale
 

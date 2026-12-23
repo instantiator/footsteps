@@ -2,7 +2,13 @@ import { useEffect, useMemo, type RefObject } from "react";
 import { chosenFloorSize } from "../../camera/FloorCalibration";
 import type { FloorSize } from "../../camera/FloorSize";
 import { matrix3dFor } from "../../camera/FloorSurfaces";
-import { uprightQuad } from "../../camera/UprightQuad";
+import {
+  BEYOND_VIEWPORT,
+  beyondViewportX,
+  uprightQuad,
+  type BeyondViewport,
+  type UprightSize,
+} from "../../camera/UprightQuad";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
 import { floorHomography, sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
@@ -22,6 +28,12 @@ import {
   SURFACE_SELECTOR,
 } from "./FloorSurfacePlacement";
 import { QR_PLACED_SELECTOR, QR_PROPERTIES } from "./QrProjection";
+
+/** Where placement last stood each item given a `beyond-viewport-*` x, in floor units, for a slide to start from. */
+const placedX = new WeakMap<Element, number>();
+
+/** Where placement last stood an item whose `data-floor-x` is a `beyond-viewport-*` keyword, if it has. */
+export const placedFloorX = (element: Element): number | undefined => placedX.get(element);
 
 /** The selector for items placed on the floor. */
 export const FLOOR_ITEM_SELECTOR = "[data-floor-y]";
@@ -45,6 +57,8 @@ export interface FloorItem {
   y: number;
   /** Where across it stands, 0–100 from the screen's left; where the layout puts it if not given. */
   x?: number;
+  /** The side of the screen it stands just past, in place of `x`. */
+  beyond?: BeyondViewport;
   /** How high above the floor its anchor sits, in floor x units. */
   height: number;
   /** The point on the item that stands there, in CSS `transform-origin` syntax. */
@@ -63,9 +77,11 @@ export const parseFloorItem = (element: Element): FloorItem | null => {
   const y = numberOf(element.getAttribute("data-floor-y"));
   if (!isDefined(y)) return null;
   const anchor = element.getAttribute("data-floor-anchor")?.trim();
+  const x = element.getAttribute("data-floor-x")?.trim();
   return {
     y,
-    x: numberOf(element.getAttribute("data-floor-x")),
+    x: numberOf(x ?? null),
+    beyond: BEYOND_VIEWPORT.find((side) => side === x),
     height: numberOf(element.getAttribute("data-floor-height")) ?? 0,
     anchor: anchor === undefined || anchor === "" ? DEFAULT_ANCHOR : anchor,
     thickness: numberOf(element.getAttribute("data-floor-thickness")),
@@ -149,6 +165,18 @@ interface PlacementSettings {
 /** The attribute that marks an item as sized for a person, so it is drawn at the players' scale (eg. a door). */
 export const PLAYER_SIZED_ATTRIBUTE = "data-floor-player-sized";
 
+/** Where an item given a `beyond-viewport-*` x stands, remembered for a slide to start from; undefined for others. */
+const beyondX = (
+  element: Element,
+  { beyond, y }: FloorItem,
+  { view, viewport, upright }: { view: FloorView; viewport: { width: number; height: number }; upright: UprightSize },
+): number | undefined => {
+  if (beyond === undefined) return undefined;
+  const x = beyondViewportX(view, viewport, { ...upright, y }, beyond);
+  placedX.set(element, x);
+  return x;
+};
+
 /**
  * Places one item on the floor, standing in the floor's perspective: its box is drawn onto the quad
  * {@link uprightQuad} finds, from where the layout put it. Its `transform-origin` is where its anchor is drawn, so
@@ -171,12 +199,8 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
   const box = { width: element.offsetWidth, height: element.offsetHeight };
   const scale = element.hasAttribute(PLAYER_SIZED_ATTRIBUTE) ? settings.playerScale : 1;
   const upright = { box, anchor: { x: originX, y: originY }, height: item.height * scale, rotate: item.rotate, scale };
-  const quad = uprightQuad(
-    view,
-    size,
-    { ...upright, floor: { x: item.x ?? 100 * across, y: item.y } },
-    settings.floorSize,
-  );
+  const floor = { x: item.x ?? beyondX(element, item, { view, viewport: size, upright }) ?? 100 * across, y: item.y };
+  const quad = uprightQuad(view, size, { ...upright, floor }, settings.floorSize);
   // From the viewport's pixels to the item's own, before its wrapper moves and scales them
   const shift = ({ x, y }: Point): Point => ({ x: (x - at.x) / drawnScale, y: (y - at.y) / drawnScale });
   const drawnQuad = {

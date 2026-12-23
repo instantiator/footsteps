@@ -1,4 +1,5 @@
 import type { GameFloorPlace } from "../../../entities/data/scenes/GameEffectData";
+import { placedFloorX } from "../layout/FloorPlacement";
 import { floorValue, type FloorAxis } from "../layout/FloorValues";
 import { wallsIn } from "../weather/WeatherExtent";
 import { easingFunction } from "./EasingProbe";
@@ -42,7 +43,11 @@ export interface SlideTiming {
 const axisSlide = (element: Element, axis: FloorAxis, place: GameFloorPlace): AxisSlide | undefined => {
   const attribute = ATTRIBUTES[axis];
   const items = [element, ...element.querySelectorAll(`[${attribute}]`)].filter((item) => item.hasAttribute(attribute));
-  const starts = items.map((item) => Number(item.getAttribute(attribute)));
+  // An x past the screen's edge is a keyword, which starts from wherever placement worked out it was
+  const starts = items.map((item) => {
+    const value = Number(item.getAttribute(attribute));
+    return Number.isFinite(value) || axis !== "x" ? value : (placedFloorX(item) ?? value);
+  });
   if (items.length === 0 || starts.some((start) => !Number.isFinite(start))) {
     console.warn(`item-slide: #${element.id} has no ${attribute} to slide`);
     return undefined;

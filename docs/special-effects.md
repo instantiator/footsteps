@@ -237,7 +237,8 @@ and of every [floor-placed item](game-data.md#floor-placed-items) inside it. The
 distances, so a shape and its shadow stay together; an item with no value on an axis stays as it is on that axis, so
 a shadow stays on the floor as its shape rises. Floor placement draws them where they now stand each frame: they grow
 as they come closer and sort among players by depth. The camera checks a player's depth (`data-floor-thickness`) at
-the depth the item has reached.
+the depth the item has reached. An item whose `data-floor-x` is `beyond-viewport-left` or `beyond-viewport-right`
+slides in from just past that edge of the screen.
 
 ```json
 { "effect": "item-slide", "target": "event", "to": { "y": 130 }, "durationMs": "max(2000, 5000 - state.score * 50)" }
