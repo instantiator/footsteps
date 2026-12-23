@@ -42,6 +42,26 @@
       "url": "https://freesound.org/people/theplax/sounds/545201/"
     },
     {
+      "text": "Elevator music by BlondPanda (Freesound)",
+      "url": "https://freesound.org/people/BlondPanda/sounds/659889/"
+    },
+    {
+      "text": "Magic by AnnaBaX01Q (Freesound)",
+      "url": "https://freesound.org/people/AnnaBaX01Q/sounds/813273/"
+    },
+    {
+      "text": "Magic appear by Qvantor (Freesound)",
+      "url": "https://freesound.org/people/Qvantor/sounds/880778/"
+    },
+    {
+      "text": "Keyword correct by Qvantor (Freesound)",
+      "url": "https://freesound.org/people/Qvantor/sounds/878622/"
+    },
+    {
+      "text": "Dun dun dun by copyc4t (Freesound)",
+      "url": "https://freesound.org/people/copyc4t/sounds/153405/"
+    },
+    {
       "text": "TV static by tbh-1138 (DeviantArt)",
       "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
     },
@@ -190,6 +210,30 @@
     "ship-css": {
       "type": "local",
       "target": "games/rules-demo/videos/videos.css"
+    },
+    "ship-front-door": {
+      "type": "local",
+      "target": "games/unicornica/ship/front-door.webp"
+    },
+    "elevator-music": {
+      "type": "local",
+      "target": "games/unicornica/map/elevator-music.mp3"
+    },
+    "magic": {
+      "type": "local",
+      "target": "games/unicornica/map/magic.mp3"
+    },
+    "magic-appear": {
+      "type": "local",
+      "target": "games/unicornica/shared/magic-appear.mp3"
+    },
+    "keyword-correct": {
+      "type": "local",
+      "target": "games/unicornica/shared/keyword-correct.mp3"
+    },
+    "dundundun": {
+      "type": "local",
+      "target": "games/unicornica/ledge/dundundun.mp3"
     }
   },
   "scenes": [
