@@ -79,12 +79,12 @@ describe("the scene renderer's layer tabs", () => {
     fireEvent.change(screen.getByLabelText("Interaction HTML"), { target: { value: '<div data-depth="2"></div>' } });
     fireEvent.click(tab(/^Overlay/));
     fireEvent.change(screen.getByLabelText("Overlay HTML"), {
-      target: { value: '<div class="left-wall" data-fill-width></div>' },
+      target: { value: "<video controls></video>" },
     });
 
     await waitFor(() => expect(tab(/^Overlay/).textContent).toBe("Overlay (HTML) · 1"));
     expect(items("Overlay messages").map((item) => item.textContent)).toEqual([
-      expect.stringMatching(/^Warning: data-fill-width does nothing here/),
+      expect.stringMatching(/^Warning: a video has controls/),
     ]);
     fireEvent.click(tab(/^Interaction/));
     expect(tab(/^Interaction/).textContent).toBe("Interaction (HTML) · 1");
