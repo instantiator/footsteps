@@ -76,7 +76,8 @@ test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page 
   await openGame(page);
   await goToScene(page, /Challenge 1\.3: Wizard/);
   await expect(page.locator(".ledge-sky .star")).toHaveCount(60);
-  await expect(page.locator(".ledge-rocks").first()).toBeVisible();
+  await expect(page.locator(".screen-foreground .ledge-rocks").first()).toBeVisible();
+  await expect(page.locator(".ledge-valley")).toHaveCount(0);
   for (const [name, size] of [
     ["ledge-16x9", { width: 1280, height: 720 }],
     ["ledge-4x3", { width: 1024, height: 768 }],
@@ -84,6 +85,33 @@ test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page 
     await page.setViewportSize(size);
     await page.waitForTimeout(500);
     await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+  }
+});
+
+test("keeps the reindeer-icorns past the screen's edges, at 16:9 and 4:3, until they're brought in", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await openGame(page);
+    await goToScene(page, /Reindeer-icorns/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".screen-foreground .ledge-rocks")).toHaveCount(2);
+    const screen = (await page.locator("#game-viewport").boundingBox())!;
+    /** How far each reindeer-icorn's far edge is inside the screen: negative while it is past that edge. */
+    const inside = async () => {
+      const [left, right] = [
+        await page.locator("#reindeer-1").boundingBox(),
+        await page.locator("#reindeer-2").boundingBox(),
+      ];
+      return [left!.x + left!.width - screen.x, screen.x + screen.width - right!.x].map(Math.round);
+    };
+    await expect.poll(async () => Math.max(...(await inside()))).toBeLessThanOrEqual(0);
+    await fire(page, "Bring them in");
+    await expect.poll(async () => Math.min(...(await inside())), { timeout: 10000 }).toBeGreaterThan(0);
   }
 });
 

@@ -50,6 +50,16 @@
   transition: background 6s ease;
 }
 
+/* Below the horizon, behind the mountains' peaks: the sky's lowest colour, so there is no seam */
+.ledge-below-sky {
+  background: #18234a;
+  transition: background 6s ease;
+}
+
+.ledge-below-sky.ledge-dawn {
+  background: #3d63c9;
+}
+
 .ledge-sky.ledge-dawn {
   background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
 }
@@ -82,16 +92,27 @@
 }
 
 /* The valley floor, far below the ledge, in the dark */
-.ledge-valley {
-  background:
-    radial-gradient(ellipse at 50% 0%, #3d5a34, transparent 70%),
-    linear-gradient(#2c4426, #16220f);
+/* The mountains and cliffs, their sky cut away, standing just behind the ledge's edge and up to the horizon */
+.ledge-backdrop {
+  background: center bottom / 100% 100% no-repeat;
 }
 
-/* The mountains and cliffs, their sky cut away, standing well back */
-.ledge-backdrop {
-  aspect-ratio: 1344 / 310;
-  background: center bottom / 100% 100% no-repeat;
+/* The rocks either side of the ledge, at the screen's bottom corners, nudged out a little */
+.ledge-rocks {
+  position: absolute;
+  bottom: 0;
+  height: 66cqh;
+  pointer-events: none;
+}
+
+.ledge-rocks-left {
+  left: 0;
+  translate: -30% 0;
+}
+
+.ledge-rocks-right {
+  right: 0;
+  translate: 30% 0;
 }
 
 /* The ledge's back edge is ragged rock, not a straight line */

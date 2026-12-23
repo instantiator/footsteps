@@ -1,6 +1,8 @@
-<!-- The rocks either side of the ledge, cut from the picture, standing at its back corners -->
-<img class="ledge-rocks" src="{{resources.ledge-rocks-left}}" alt="" data-floor-x="-45" data-floor-y="30" data-floor-anchor="left bottom" style="width: 60cqw" />
-<img class="ledge-rocks" src="{{resources.ledge-rocks-right}}" alt="" data-floor-x="145" data-floor-y="30" data-floor-anchor="right bottom" style="width: 56cqw" />
+<!-- The rocks either side of the ledge, cut from the picture: flat at the screen's bottom corners, in front of everyone -->
+<div class="screen-foreground">
+  <img class="ledge-rocks ledge-rocks-left" src="{{resources.ledge-rocks-left}}" alt="" />
+  <img class="ledge-rocks ledge-rocks-right" src="{{resources.ledge-rocks-right}}" alt="" />
+</div>
 {{#if data.wizard}}
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
@@ -22,12 +24,12 @@
 </template>
 {{/if}}
 {{#if data.reindeer}}
-<!-- Two reindeer-icorns, waiting out of sight either side until the operator brings them in -->
+<!-- Two reindeer-icorns, waiting just past either edge of the screen until the operator brings them in -->
 <div
   id="reindeer-1"
   class="unicorn-critter critter-reindeer"
   data-caricature
-  data-floor-x="-30"
+  data-floor-x="beyond-viewport-left"
   data-floor-y="45"
   data-floor-player-sized
   style="height: calc(1cqw * {{scale.person}} * 0.6)"
@@ -43,7 +45,7 @@
   id="reindeer-2"
   class="unicorn-critter critter-reindeer"
   data-caricature
-  data-floor-x="130"
+  data-floor-x="beyond-viewport-right"
   data-floor-y="50"
   data-floor-player-sized
   style="height: calc(1cqw * {{scale.person}} * 0.6)"
