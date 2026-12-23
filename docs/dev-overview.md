@@ -111,10 +111,16 @@ references one file per game, `public/games/<id>.json`, which the app fetches wh
 
 | Game           | Landing page                              | Play page                                      | Game data URL                                  |
 | -------------- | ----------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `unicornica`   | <http://localhost:5173/game/unicornica>   | <http://localhost:5173/game/unicornica/play>   | <http://localhost:5173/game/unicornica/json>   |
 | `magic-trifle` | <http://localhost:5173/game/magic-trifle> | <http://localhost:5173/game/magic-trifle/play> | <http://localhost:5173/game/magic-trifle/json> |
 | `rules-demo`   | <http://localhost:5173/game/rules-demo>   | <http://localhost:5173/game/rules-demo/play>   | <http://localhost:5173/game/rules-demo/json>   |
 | `party-games`  | <http://localhost:5173/game/party-games>  | <http://localhost:5173/game/party-games/play>  | <http://localhost:5173/game/party-games/json>  |
 
+- **`unicornica`** (Unicornica blackout, promoted, first in the list): save Planet Unicornica's stars, with a host
+  talking to the players and an operator driving every scene from the HUD's manual triggers and keywords
+  ([host script](games/unicornica/host-script.md), [operator script](games/unicornica/operator-script.md)). A distress
+  call (2D), a spaceship launch, a wizard on a rocky ledge (with jetpacks on the players), creatures on an island map,
+  and a spell, mostly 2.5D by camera or else mouse-feet. Its art and sounds are placeholders for now.
 - **`magic-trifle`** (Nanny's Magic Trifle): a rhyming Christmas treasure hunt in seven stages, played by mouse in
   2D, with dialogs, scrolls, typed answers and music. Its stages overview turns the camera on (falling back to the
   mouse). Its stage 3 shows two challenges side by side.

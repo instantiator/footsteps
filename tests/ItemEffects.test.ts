@@ -6,11 +6,10 @@ import {
   fallDistance,
   highlightKeyframes,
   moveOffsets,
-  quakeRamp,
-  quakeSteps,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
 import { slidValues } from "../src/components/core/effects/ItemSlide";
+import { quakeRamp, quakeSteps } from "../src/components/core/effects/QuakeSteps";
 
 const SCENE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
 
