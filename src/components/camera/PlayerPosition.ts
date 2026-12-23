@@ -9,16 +9,16 @@ const GROUND_STRAY_FRACTION = 0.01;
 const GROUND_BAND_FRACTION = 0.03;
 
 /**
- * The z-index of depth 0, the back of the floor, in the depth stack. Everything sorted by depth is negative, so
- * whatever in the foreground has no depth stays in front of it, as a challenge's foreground always has.
+ * The z-index of depth 0, the back of the floor, in the interaction layer. Everything sorted by depth is negative, so
+ * whatever in an interaction template has no depth stays in front of it.
  */
 const DEPTH_Z_INDEX_BASE = -1000;
 
 /** The z-index for a player who isn't sorted, as in a 2D scene: behind everything with a depth. */
 export const UNSORTED_PLAYER_Z_INDEX = DEPTH_Z_INDEX_BASE;
 
-/** The class of the element that players and foreground items are sorted within. */
-export const DEPTH_STACK_CLASS = "depthStack";
+/** The class of the interaction layer, the one stacking context that players and floor items are sorted within. */
+export const INTERACTION_LAYER_CLASS = "scene-interaction";
 
 /** The class of a viewport showing a 2.5D scene. */
 export const SCENE_25D_CLASS = "floorScene";
@@ -186,20 +186,19 @@ export class PlayerPositions {
   }
 }
 
-/** How far back a floor item outside the depth stack still sorts by its depth: well beyond the floor's back, where slides start. */
+/** How far back a floor item still sorts by its depth: well beyond the floor's back, where slides start. */
 const FURTHEST_ITEM_DEPTH = -500;
 
-/**
- * The z-index that sorts a floor item outside the depth stack by its depth, from 1 to 601. It is positive, so the
- * item paints, and takes clicks, over its template's own containers; template content that must stay over the items
- * needs a higher z-index.
- */
-export const layerItemZIndex = (depth: number): number =>
-  1 + Math.round(Math.min(Math.max(depth, FURTHEST_ITEM_DEPTH), 100)) - FURTHEST_ITEM_DEPTH;
-
-/** The z-index that sorts something at the given floor depth in the depth stack, kept to the floor. */
+/** The z-index that sorts something at the given floor depth in the interaction layer, kept to the floor. */
 export const depthZIndex = (depth: number): number =>
   DEPTH_Z_INDEX_BASE + Math.round(Math.min(Math.max(depth, 0), 100));
+
+/**
+ * The z-index that sorts a floor item by its depth: as {@link depthZIndex} on the floor, and beyond its back (behind
+ * the rear wall) as far as slides start, so items coming in from the horizon sort among each other too.
+ */
+export const itemZIndex = (depth: number): number =>
+  DEPTH_Z_INDEX_BASE + Math.round(Math.min(Math.max(depth, FURTHEST_ITEM_DEPTH), 100));
 
 /**
  * The line of a player's depth, in image fractions: from the floor's left edge to its right through their ground

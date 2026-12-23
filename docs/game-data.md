@@ -73,7 +73,7 @@ takes moves on to the stages overview. Clicks remain the keyboard-accessible rou
 
 | `scene` | Layout                                                                                                                                                                                                                                                 |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `2D`    | A full-screen background, the players, and a foreground. The default.                                                                                                                                                                                  |
+| `2D`    | A full-screen background, the players among the scene's content, and an overlay in front. The default.                                                                                                                                                 |
 | `2.5D`  | As `2D`, fitted to the floor the player [calibrated](camera-mode.md#calibrating-the-floor): the scene is laid out in a scene box at the floor's shape, so players' feet stay in view all over the floor, and its surfaces fill the rest of the screen. |
 
 A game with any `2.5D` scene asks a player using the camera to calibrate the floor before starting. In a `2.5D` scene,
@@ -137,22 +137,24 @@ can be a floor item too ([Videos](videos.md#in-a-25d-scene)). [Writing a 2.5D te
   effects that use the `translate`, `rotate` and `scale` properties still work, and pivot on it. An item is a flat
   card: it isn't drawn shorter at the top on a floor seen steeply from above. Give an inner element any `transform`
   of its own, as placement owns the outer one's.
-- **Layering.** Floor items in a challenge's foreground sort among the players by depth. Elsewhere, they are placed and
-  scaled, but stay behind the players (overview and stage foregrounds) or in front of them (anything in a challenge's
-  foreground that isn't floor-placed, like a dialog or a HUD). In every layer, floor items sort among each other by
-  their depth as it changes, so a sliding item passes behind those nearer it. Outside a challenge's foreground they
-  draw over the rest of their template (z-indexes 1–601): give text that must stay on top, like a score, `position`
-  and a `z-index` of 700.
-- **Wrappers may move or scale it, not turn it.** An item inside a wrapper that is moved or scaled (`transform`,
-  `translate`, `scale`) still stands on its spot. A turned or skewed wrapper throws it off.
+- **Layering.** Floor items go in `interactionTemplate`. There they sort among the players, and among each other, by
+  their depth as it changes, whichever scene draws them (overview, stage or challenge), so a sliding item passes
+  behind those nearer it. The validator says to move a floor item it finds in another template. Put scores, timers and
+  other HUD-style text in `overlayTemplate`, which is in front of every player and floor item with no `z-index`
+  needed. See [layers](#layers).
+- **Nothing around it may form a stacking context.** A wrapper between a floor item and its layer with an `opacity`,
+  `transform`, `filter` or the like keeps the item from sorting among the players. The validator gives an error for an
+  inline style that does this, naming the element and property, and the game warns in the console of any it finds
+  after rendering, from a stylesheet too. Put the property on the floor item itself. A turned or skewed wrapper also
+  throws the item off its spot.
 - **The back corners.** The floor narrows towards the back, so the back corners of a scene may be out of reach. Put
   anything a player must stand on onto the floor. In debug mode, what is off the floor is shaded.
 - **Thickness only counts for the camera's players.** The mouse, even as feet, points at an item rather than
   standing by it.
 - **In a 2D scene** the attributes do nothing, and validation warns of them. `data-depth`, which came before them,
   fails validation, naming `data-floor-y`.
-- A scene's `backgroundStyle` fills the scene box, not the whole screen, so a background picture stays lined up with
-  what is placed on it. Fill the rest of the screen with [surfaces](#floor-surfaces).
+- A scene's `backgroundTemplate` is laid out in the scene box, like its other templates, so a full-size background
+  picture stays lined up with what is placed on it. Fill the rest of the screen with [surfaces](#floor-surfaces).
 
 The demo's "Walk around" stage shows floor items, a mat that lights a post, and an item following a player's position.
 Its pits and bridge stages show doors with thickness, standing on a floor seen at an angle, and drawn at the players'
@@ -200,26 +202,27 @@ element holds (colour, images, text) is drawn in perspective.
   `data-floor-depth` lowers the floor background below the floor.
 - **Distance.** `data-wall-distance` is how far beyond the floor's edge an upright surface stands, in floor units: y
   units for the rear and front, x units for the sides. Walls default to `0`, on the edge; backgrounds to `50`.
+- **Which template.** The backgrounds (`screen-background`, `horizon-background`, `floor-background`, the rear, left
+  and right backgrounds) and floor areas go in `backgroundTemplate`; walls and `screen-foreground` stand among the
+  players, so go in `interactionTemplate`. The validator says which template to move one to.
 - **Painting order**, back to front: `screen-background`, `horizon-background`, `floor-background`, the rear, left and
-  right backgrounds, floor areas, walls, then `screen-foreground`, which covers the whole screen in front of the rest of
-  its template (and, in a challenge's foreground, in front of the players) without taking the pointer. Transparent
-  parts of a surface show what's behind it.
-- **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, and takes the
-  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces (the validator warns
-  about a wrapper of floor areas without it). What's inside it still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
-  template outside a challenge's foreground is its own stacking context, so surfaces still paint above the scene's
-  `backgroundStyle`.
-- **Walls among players.** In a challenge's foreground, the rear and side walls stand behind every player and the front
-  wall in front of them all. A front wall stands between the players and the camera and hides their legs, so it only
-  really works as a low fence. Floor areas and backgrounds there are behind the players too, and a background in the
-  foreground hides the challenge's background layer.
+  right backgrounds, floor areas, then, among the players, walls, and `screen-foreground`, which covers the whole
+  screen in front of the players without taking the pointer. Transparent parts of a surface show what's behind it.
+- **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, but lets the
+  pointer through to them, as all decoration does. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop
+  at the scene box. Each scene's background template is its own stacking context, so a stage's or challenge's
+  background paints over the overview's.
+- **Walls among players.** The rear and side walls stand behind every player and the front wall in front of them all,
+  whatever their depth. A front wall stands between the players and the camera and hides their legs, so it only really
+  works as a low fence.
 - **Upright means upright on screen.** That assumes the camera isn't rolled; a rolled camera makes walls lean slightly.
 - **The horizon line** is where the floor's side edges meet: with the default corners it is level, near the screen's
   top. It slants if the calibration isn't symmetrical, and every upright surface and the floor background slant with
   it.
 - **Standing on a floor area.** Feet interactions with a floor area (camera players and mouse-feet) count only where
-  the area is drawn, as its box on screen is wider than the area. A floor area is hit-tested where it is drawn, so
-  mouse moves and clicks on it are too.
+  the area is drawn, as its box on screen is wider than the area, and see through whatever is drawn over it: a mat
+  under a tree or a caricature still counts. A camera player must also stand on the area's part of the floor. Mouse
+  moves and clicks on a floor area are hit-tested where it is drawn, as on any element.
 - **Floor that holds a player up.** `data-floor-load-bearing` on a floor area says players stand on it. A player who
   falls sinks into load-bearing floor where they stand, or, standing anywhere else (a pit), drops behind the first
   load-bearing floor in front of them. The topmost area under their feet decides, so a pit laid over a load-bearing
@@ -415,7 +418,7 @@ a countdown before balloons fall. Until then, the scene's own rules, timers and 
       { "on": { "every": 1000 }, "do": [{ "set": { "count": "state.count - 1" } }] },
       { "on": { "after": 3000 }, "do": [{ "finishReset": true }] }
     ],
-    "foregroundTemplate": { "sourceType": "relative", "templateSource": "my-game/countdown.html" }
+    "overlayTemplate": { "sourceType": "relative", "templateSource": "my-game/countdown.html" }
   }
 }
 ```
@@ -519,7 +522,7 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
   a mistake in an [effect](special-effects.md) or a [manual trigger](rules.md#manual-triggers), a rule that no avatar
   mode the scene can have would fire, a `holdMs` on an interaction that isn't an `-enter`, `finishReset` outside a
   reset scene, a `sound` naming a resource the game doesn't have, or an old name (an interaction, eg. `hand`, now
-  `hand-enter`, or a layer class, `.display-foreground`, now `.scene-foreground`) stops the game loading, with a
+  `hand-enter`, or a layer class, `.display-background`, now `.scene-background`; `.scene-foreground` is gone) stops the game loading, with a
   message naming the scene and rule. A selector that matches nothing in the scene is a console warning (except in a
   scene that spawns, whose elements come and go; its `spawn` and `into` are still checked). So is an `actionStart` or
   `actionEnd` naming no action in the game, or a `raised` naming an event nothing raises.
@@ -660,11 +663,19 @@ camera rules for when there is a camera. In `mouse-feet` the pointer fires `foot
 
 #### What can be clicked or touched
 
-Only elements a template draws take clicks: empty space in a layer lets them through to whatever is beneath,
-including background layers. An element drawn over another covers it, so the one beneath gets neither the click
-nor the camera's touch, unless its rule sets `"includeCovered": true` (camera and mouse-feet interactions only). Give decorative
-elements, and wrappers around other elements, the `noClicks` class so they don't cover what's beneath them; what's
-inside a `noClicks` wrapper still takes clicks.
+Scenes let the pointer through, to whatever is beneath, except where something takes it, with its children:
+
+- controls: buttons, links, inputs, selects, text areas, `role="button"` and `data-camera-press`;
+- a dialog's or scroll's box;
+- whatever the title scene draws, as a click on it leaves the title;
+- the elements the shown scenes' interact rules target;
+- anything with the `takesClicks` class.
+
+So decoration never covers what's beneath it. An element that takes the pointer covers what's beneath it: that gets
+neither the click nor the camera's touch, unless its rule sets `"includeCovered": true` (camera and mouse-feet
+interactions only). Give decoration `takesClicks` to make it block the pointer. A floor area is the exception: feet
+see through whatever is drawn over it ([floor surfaces](#floor-surfaces)). The old `noClicks` and `childClicksOnly`
+classes are no longer needed, and the validator warns of them.
 
 #### Elements that animate or keep state
 
@@ -675,14 +686,39 @@ animations: a simple way to replace one. To have any number at once, [spawn](#sp
 
 ### Layers
 
-The screen is a stack of layers, and each scene renders into two of them: background and foreground. From back to front:
+Every scene, 2D or 2.5D, draws into three layers, each from a template of its own: `backgroundTemplate`,
+`interactionTemplate` and `overlayTemplate`. Each layer spans the scenes shown, painting the overview's template
+(while no stage is open, or behind a stage that sets `showOverview`), then the open stage's `shared` scene's, then the
+active challenges', side by side. Everything else on screen is the engine's. From back to front:
 
-1. overview, while no stage is open, or behind a stage that sets `showOverview`
-2. the open stage's `shared` scene
-3. the active challenges' backgrounds
-4. the camera silhouette
-5. the challenges' foregrounds
-6. the HUD
+| #   | Layer                   | Holds                                                                                                                                                          | Sorting and behaviour                                                                                                                                                                             |
+| --- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **`scene-background`**  | `backgroundTemplate`: what never comes in front of anything, such as a backdrop picture, the background surfaces and the floor areas.                          | Not sorted by depth: surfaces paint back to front by class, beneath the rest of their template. Feet reach its floor areas through whatever stands above them.                                    |
+| 2   | **`scene-interaction`** | `interactionTemplate`: what stands on the floor (floor items, caricatures, walls) and `screen-foreground`; spawned items, the players and the weather's bands. | One stacking context, sorted by depth in 2.5D. The rear and side walls stand behind every player; the front wall, `screen-foreground` and the weather in front of the floor in front of them all. |
+| 3   | **Scene-wide weather**  | Darkness, the lightning flash and the fog of war.                                                                                                              | Over the whole picture, players included, but never over the overlay.                                                                                                                             |
+| 4   | **`scene-overlay`**     | `overlayTemplate`: HUD-style content such as scores, timers, hints and labels; dialogs and scrolls.                                                            | Not sorted, and nothing in it is placed on the floor. In front of every player and all weather, so a camera player can't stand in front of a dialog, though their hands can still press it.       |
+| 5   | **QR codes**            | Code outlines, and elements placed on codes.                                                                                                                   | Hidden while a dialog or scroll shows; scanning carries on, so codes still count.                                                                                                                 |
+| 6   | **Camera preview**      | The small webcam preview, when shown.                                                                                                                          | Above all scene content.                                                                                                                                                                          |
+| 7   | **Hand markers**        | A circle on each tracked hand while there's a button to press.                                                                                                 | Above dialogs, so players see where their hands are.                                                                                                                                              |
+| 8   | **Transition covers**   | The covers and copies a [scene transition](videos.md#scene-transitions) paints over the outgoing scene.                                                        | Hide everything beneath them, players and dialogs included.                                                                                                                                       |
+| 9   | **Debug overlay**       | Player outlines, the floor's corners and crop.                                                                                                                 |                                                                                                                                                                                                   |
+| 10  | **Loading bar**         | Progress while a game loads.                                                                                                                                   |                                                                                                                                                                                                   |
+| 11  | **Game HUD**            | The HUD's controls, and the panel to type QR codes in.                                                                                                         |                                                                                                                                                                                                   |
+
+Each layer has a place of its own, `LAYER_ORDER` in `src/components/core/layout/LayerOrder.ts`, so their order never
+depends on where they sit in the page. The battery and wake-lock notices are over the whole page, outside the game.
+
+- **No z-index ranges to know.** Floor items sort among the players by depth, and HUD-style content is in front of them
+  in the overlay. In 2D, `scene-interaction` isn't sorted: its content sits behind the players, unless given a
+  `z-index` of its own.
+- **Which template.** In a scene that can show in 2.5D, the validator gives an error for a floor item (`data-floor-y`),
+  wall or `screen-foreground` outside `interactionTemplate`, and for a floor area or background surface outside
+  `backgroundTemplate`, saying which template to move it to. In 2D, they do nothing, and the validator warns of them.
+- **What a background can hide.** A stage's or challenge's opaque background hides only the backgrounds beneath it,
+  not the overview's or stage's interaction or overlay content. A stage that should hide the overview doesn't set
+  `showOverview`.
+- **Transitions** copy the whole scene, all three layers of every scene shown, and always hide the players with the
+  rest of it.
 
 The active challenges are the first chunk of `challengeChunking` challenges that still has one unsolved. They sit side by side.
 At most one challenge in a chunk may turn the camera on (its scenes' `avatar` mode or fallback is `camera`); the game
@@ -691,10 +727,8 @@ would split one floor between them: give each challenge's scene `"scene": "2D"` 
 2.5D. The game refuses to load otherwise, naming the challenge. The camera is on while a chunk with such a challenge shows, for every
 challenge in it, and follows the next chunk's setting when that one shows.
 
-A dialog or scroll draws its image and its text together in its scene's foreground, with nothing between them: its
-background templates and styles go on the image, and its background layer is empty. A dialog therefore sits in
-front of the camera silhouettes: a challenge's by its place among the layers, and an overview's or stage's because its
-layer comes forward while it shows a dialog or scroll.
+A dialog or scroll draws its image and its text together in `scene-overlay`, in front of its own `overlayTemplate`,
+with nothing between them, so it is always in front of the players.
 
 With the camera on, a player turns a dialog's pages by holding a hand over its arrow for a second: a ring round the
 arrow fills as they hold, and each tracked hand shows as a small circle while there is something to press. Any element
@@ -705,15 +739,15 @@ dialog, as in a template scene.
 
 ### Components
 
-Both component types carry `data`, a free-form object that templates see as `data` (and `componentData`), optional [state and rules](#rules-and-state), and a background and a foreground, each with:
+Every component type carries `data`, a free-form object that templates see as `data` (and `componentData`), optional [state and rules](#rules-and-state), and a template for each of its [layers](#layers), each a `GameSceneTemplateSourceData` (see [Templating](#templating)) and each optional:
 
-- `backgroundTemplate` / `foregroundTemplate`: a `GameSceneTemplateSourceData` (see [Templating](#templating))
-- `backgroundStyle` / `foregroundStyle`: CSS for the layer's container.
-- `backgroundTemplateStyle` / `foregroundTemplateStyle`: CSS for the rendered template.
+- `backgroundTemplate`: `scene-background`, the backdrop and the floor's surfaces and areas.
+- `interactionTemplate`: `scene-interaction`, what stands among the players.
+- `overlayTemplate`: `scene-overlay`, HUD-style content in front of them.
 
-String values in all four styles may use Handlebars over the [template data](#template-data), for example `"backgroundImage": "url('{{resources.bg}}')"`. Numbers pass through as they are. Any other kind of value is an error that names the style key.
+Each template fills the space its scene has: the scene box, in 2.5D. There are no style fields: put a background colour or image on a full-size element in `backgroundTemplate`. The old fields are errors that say what to do instead: `foregroundTemplate` (split it between `interactionTemplate` and `overlayTemplate`), `backgroundStyle`, `foregroundStyle`, `backgroundTemplateStyle` and `foregroundTemplateStyle`.
 
-Don't mix a CSS shorthand with its own longhands in one style, such as `background` with `backgroundImage`. When the style changes, React can drop the longhands while the shorthand stays, so an image can vanish or a size reset. Either use only the longhand you meant (`"backgroundColor": "black"`), or put everything in the shorthand (`"background": "black url(…) center / cover"`). The validator warns about any style, anywhere in the data, that mixes them.
+Don't mix a CSS shorthand with its own longhands in one style object, such as `gameContainerStyle`, eg. `background` with `backgroundImage`. When the style changes, React can drop the longhands while the shorthand stays, so an image can vanish or a size reset. Either use only the longhand you meant (`"backgroundColor": "black"`), or put everything in the shorthand (`"background": "black url(…) center / cover"`). The validator warns about any style, anywhere in the data, that mixes them.
 
 The **`template`** type renders those templates and nothing more. The **`dialog`** and **`scroll`** types show paged text on an image. Each entry in their `contents[]` is one page, with:
 
@@ -721,7 +755,7 @@ The **`template`** type renders those templates and nothing more. The **`dialog`
 - `showInput` and `label`: an answer box that checks the challenge's solution as the player types
 - `media`: a `GameSceneMediaData` audio clip, with optional `stillImageResource` and `motionImageResource` images that play and stop it, and an `audioDescription` for screen readers (default "audio")
 
-Without its own templates, a dialog or scroll shows the page text one paragraph per line. The text scrolls if it doesn't fit, and the page's audio, answer box and page arrows stay in view below it.
+A dialog or scroll shows the page text one paragraph per line, in a box in `scene-overlay`; its templates draw in their layers as a template scene's do. The text scrolls if it doesn't fit, and the page's audio, answer box and page arrows stay in view below it.
 
 A **`dialog`** draws its pages on the game's own image:
 
@@ -796,7 +830,7 @@ warning saying so as it fails.
 
 For 2.5D scenes, see [Writing a 2.5D template scene](templating.2.5D.md).
 
-Templates are [Handlebars](https://handlebarsjs.com/guide/), rendered to HTML. In templates, `{{value}}` is HTML-escaped as usual, so use `{{{value}}}` to insert markup. Values in styles are not escaped, so URLs in CSS stay intact.
+Templates are [Handlebars](https://handlebarsjs.com/guide/), rendered to HTML. In templates, `{{value}}` is HTML-escaped as usual, so use `{{{value}}}` to insert markup.
 
 Handlebars differs from Mustache in two ways that matter here:
 
@@ -820,7 +854,7 @@ The committed games name their template files `.html`. Any name works, but tools
 
 ### Template data
 
-Every template, and every Handlebars value in a style, is rendered with `GameTemplateData` (`src/components/core/logic/RenderDataUtils.ts`):
+Every template is rendered with `GameTemplateData` (`src/components/core/logic/RenderDataUtils.ts`):
 
 | Field            | What it holds                                                                                                                                             |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -841,22 +875,23 @@ Every template, and every Handlebars value in a style, is rendered with `GameTem
 - `showUnlocked`: the stage is unlocked and not complete
 - `showLocked`: the stage is locked
 
-A dialog's or scroll's templates also get `text`, the current page's text, and `lines`, its non-blank lines.
-
 ### Example
 
-The magic-trifle stages overview (`public/games/magic-trifle/overview/foreground.html`) draws a stepping stone per stage. A rule enters each stage when its stone is clicked:
+The magic-trifle stages overview draws the river in its background template (`public/games/magic-trifle/overview/background.html`), and a stepping stone per stage in its interaction template (`public/games/magic-trifle/overview/foreground.html`). A rule enters each stage when its stone is clicked. Simplified:
 
 ```json
 {
   "purpose": "game-overview-stages",
   "component": {
     "type": "template",
-    "foregroundTemplate": {
+    "interactionTemplate": {
       "sourceType": "relative",
       "templateSource": "magic-trifle/overview/foreground.html"
     },
-    "backgroundStyle": { "backgroundImage": "url('{{resources.blank-river}}')" },
+    "backgroundTemplate": {
+      "sourceType": "relative",
+      "templateSource": "magic-trifle/overview/background.html"
+    },
     "data": {},
     "rules": [{ "on": { "interact": "click", "target": "#stages-link-stage-1" }, "do": [{ "enterStage": "stage-1" }] }]
   }

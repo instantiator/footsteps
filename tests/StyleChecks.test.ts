@@ -5,13 +5,13 @@ import { styleShorthandWarnings } from "../scripts/style-checks.ts";
 describe("styleShorthandWarnings", () => {
   it("reports a shorthand mixed with its longhands: where, which keys, the impact and both fixes", () => {
     const game = {
-      scenes: [{ backgroundStyle: { background: "black", backgroundImage: "url(a.png)", backgroundSize: "cover" } }],
+      gameContainerStyle: { background: "black", backgroundImage: "url(a.png)", backgroundSize: "cover" },
     };
 
     const [warning, ...others] = styleShorthandWarnings(game);
 
     expect(others).toEqual([]);
-    expect(warning.path).toBe("scenes[0].backgroundStyle");
+    expect(warning.path).toBe("gameContainerStyle");
     expect(warning.message).toContain('the shorthand "background" together with backgroundImage, backgroundSize');
     expect(warning.message).toContain("may stop applying");
     expect(warning.message).toContain(

@@ -26,7 +26,8 @@ import {
   TEMPLATE_RENDERED_EVENT,
   type SceneDomEvent,
 } from "../logic/TemplateUtils";
-import { keepPlacement } from "../layout/FloorPlacement";
+import { FLOOR_ITEM_SELECTOR, keepPlacement } from "../layout/FloorPlacement";
+import { stackingContextWarnings } from "../layout/StackingContexts";
 import { keepDebugControls } from "../video/VideoElements";
 import { keepSpeaking, layoutCaricatures, layoutOnLoad, stopDisconnected, stopSpeakingIn } from "./Caricature";
 import { sanitise } from "./TemplateSanitise";
@@ -213,9 +214,25 @@ function useStopSpeakingOnClose(bodyRef: RefObject<HTMLDivElement | null>, bodyK
 const sourceKey = (source: GameSceneTemplateData | undefined): string =>
   JSON.stringify([source?.sourceType, source?.templateSource, source?.content]);
 
+/** Floor items already warned of, so each is warned of once however often its template renders. */
+const warnedOfContexts = new WeakSet<Element>();
+
+/** Warns once of each floor item in a template rendered in the interaction layer that can't sort among the players. */
+const warnOfStackingContexts = (root: HTMLElement): void => {
+  const layer = root.closest("#scene-interaction");
+  if (!layer) return;
+  for (const [item, warning] of stackingContextWarnings(root.querySelectorAll(FLOOR_ITEM_SELECTOR), layer)) {
+    if (warnedOfContexts.has(item)) continue;
+    warnedOfContexts.add(item);
+    console.warn(warning);
+  }
+};
+
 /**
  * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders, lays out
- * its caricatures again, as the patch rewrites their styles, and stops those it removed speaking. Then tells the rules this run's template is in place, so they can check their selectors against it.
+ * its caricatures again, as the patch rewrites their styles, and stops those it removed speaking. Then warns of floor
+ * items that can't sort among the players, and tells the rules this run's template is in place, so they can check
+ * their selectors against it.
  */
 const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: string, mark: string): void => {
   Idiomorph.morph(body, sanitise(html), {
@@ -229,6 +246,7 @@ const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: 
   stopDisconnected();
   if (root === null) return;
   root.dataset.rendered = mark;
+  warnOfStackingContexts(root);
   root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true }));
 };
 
@@ -254,7 +272,7 @@ export default function GameSceneTemplateComponent({
   // Kept with the source it was fetched for, so a new scene never renders the last scene's template while its own loads
   const [fetched, setFetched] = useState<{ source: string; render: GameSceneTemplateData | undefined }>();
   const source = sourceKey(templateSource);
-  const render = fetched?.source === source ? fetched.render : undefined;
+  const loaded = fetched?.source === source ? fetched : undefined;
 
   const { getTemplate } = useContentCache();
 
@@ -262,9 +280,10 @@ export default function GameSceneTemplateComponent({
 
   const containerStyleParsed = useMemo(() => renderStyle(containerStyle, templateData), [containerStyle, templateData]);
   const templateStyleParsed = useMemo(() => renderStyle(templateStyle, templateData), [templateStyle, templateData]);
+  // A layer the scene has no template for renders empty, so the scene still counts as rendered
   const template = useMemo(
-    () => (isDefined(render) ? Handlebars.compile(render.content ?? "", COMPILE_OPTIONS) : undefined),
-    [render],
+    () => (loaded ? Handlebars.compile(loaded.render?.content ?? "", COMPILE_OPTIONS) : undefined),
+    [loaded],
   );
   const html = useMemo(
     () => (isDefined(template) ? renderBody(template, templateData) : undefined),

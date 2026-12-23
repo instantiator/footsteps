@@ -7,6 +7,7 @@ import {
   floorCrop,
   floorToViewport,
   floorWidthRatio,
+  type Corners,
   type FloorView,
 } from "../../src/components/camera/FloorGeometry";
 import { MODEL_TIMEOUT, seedCalibration } from "./fixtures/cameraGame";
@@ -16,6 +17,7 @@ import { peoplePhotoUrls } from "./fixtures/people/people";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
 import { standOnStart } from "./fixtures/resetStart";
 import { patchGame } from "./fixtures/patchRepository";
+import { stackingContextOf } from "../../src/components/core/layout/StackingContexts";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -28,12 +30,18 @@ const VIEW: FloorView = {
  * Leaves out Walk around's start and its spring, which the fake camera's person can't step on or off: they would
  * hold the room back, or reset it again and again.
  */
-const withoutStartOrSpring = async (page: Page, spectators?: GameSpectatorsData) => {
+/** Changes to the demo for a test: how spectators are drawn, and whether the overview shows beneath Walk around. */
+interface WalkAroundPatch {
+  spectators?: GameSpectatorsData;
+  showOverview?: boolean;
+}
+
+const withoutStartOrSpring = async (page: Page, { spectators, showOverview }: WalkAroundPatch) => {
   await patchGame(page, "rules-demo", (game) => {
     if (spectators) game.modules = { ...game.modules, spectators };
-    const scene = game.stages
-      .find((stage) => stage.id === "depth")!
-      .challenges.find((challenge) => challenge.id === "walk-around")!.scenes[0];
+    const stage = game.stages.find(({ id }) => id === "depth")!;
+    if (showOverview) stage.showOverview = true;
+    const scene = stage.challenges.find((challenge) => challenge.id === "walk-around")!.scenes[0];
     delete scene.resetScene;
     scene.component.rules = scene.component.rules!.filter(
       ({ on }) => !("target" in on) || on.target !== "#depth-spring",
@@ -52,8 +60,8 @@ const openWalkAround = async (
     camera = true,
     query = "",
     corners = DEFAULT_CORNERS,
-    spectators = undefined as GameSpectatorsData | undefined,
-  } = {},
+    ...patch
+  }: WalkAroundPatch & { camera?: boolean; query?: string; corners?: Corners } = {},
 ) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   if (camera) {
@@ -61,7 +69,7 @@ const openWalkAround = async (
     await installFakeCamera(page, peoplePhotoUrls());
     await installCameraDrawCounter(page);
     await seedCalibration(page, corners);
-    await withoutStartOrSpring(page, spectators);
+    await withoutStartOrSpring(page, patch);
   }
   const params = new URLSearchParams(query);
   if (!camera) params.set("noCamera", "true");
@@ -162,22 +170,37 @@ test("sorts a player among the floor items, in one stacking context", async ({ p
   expect(player).toBeLessThan(near);
 
   // Nothing between them and the stack may form a stacking context, or the z-indexes wouldn't compare
-  const breaks = await page.evaluate(() => {
-    const stack = document.querySelector(".depthStack")!;
-    const ancestors = (element: Element) => {
-      const found: string[] = [];
-      for (let node = element.parentElement; node && node !== stack; node = node.parentElement) {
-        const style = getComputedStyle(node);
-        const positioned = style.position !== "static" && style.zIndex !== "auto";
-        if (positioned || style.transform !== "none" || style.opacity !== "1" || style.isolation === "isolate") {
-          found.push(node.id || node.className);
-        }
-      }
-      return found;
-    };
-    return [...ancestors(document.querySelector("#depth-far")!), ...ancestors(document.querySelector(".player")!)];
+  // The shared walk runs in the page, so it is self-contained
+  const stack = await page.locator("#scene-interaction").elementHandle();
+  const contextOf = (selector: string) => page.locator(selector).evaluate(stackingContextOf, stack);
+  expect(await contextOf("#depth-far")).toBeUndefined();
+  expect(await contextOf(canvas)).toBeUndefined();
+});
+
+test("sorts a floor item from the overview shown beneath a challenge among that challenge's player", async ({
+  page,
+  expectConsole,
+}) => {
+  // The intro scroll, shown over the overview, warns that a camera player can't type its answer
+  expectConsole(/a typed answer can't be given by camera/);
+  await page.route("**/games/rules-demo/stages.html", async (route) => {
+    const response = await route.fetch();
+    const post = '<div id="overview-post" class="demo-depth-item" data-floor-x="10" data-floor-y="90">Overview</div>';
+    await route.fulfill({ response, body: (await response.text()).replace(/<\/div>\s*$/, `${post}</div>`) });
   });
-  expect(breaks).toEqual([]);
+  await openWalkAround(page, { showOverview: true });
+  const canvas = "#character-canvas-container .player";
+  await expect.poll(() => zIndexOf(page, canvas), { timeout: MODEL_TIMEOUT }).toBeGreaterThan(-1000);
+
+  await expect(page.locator("#scene-interaction #overview-post")).toBeAttached();
+  const [far, post, player] = await Promise.all([
+    zIndexOf(page, "#depth-far"),
+    zIndexOf(page, "#overview-post"),
+    zIndexOf(page, canvas),
+  ]);
+  expect(post).toBe(-910);
+  expect(player).toBeGreaterThan(far);
+  expect(player).toBeLessThan(post);
 });
 
 test("paints a far post behind the player's canvas and a near one in front", async ({ page }) => {
@@ -190,10 +213,11 @@ test("paints a far post behind the player's canvas and a near one in front", asy
   const topmostAt = (selector: string) =>
     page.evaluate((target) => {
       const { left, top, width, height } = document.querySelector(target)!.getBoundingClientRect();
-      const canvasElement = document.querySelector<HTMLElement>("#character-canvas-container .player")!;
-      canvasElement.style.pointerEvents = "auto"; // the silhouette takes no clicks, so let this check find it
+      // Decoration and the silhouette take no clicks, so let this check find what's drawn
+      const seeAll = document.head.appendChild(document.createElement("style"));
+      seeAll.textContent = ".sceneLayer *, #character-canvas-container .player { pointer-events: auto !important; }";
       const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
-      canvasElement.style.pointerEvents = "";
+      seeAll.remove();
       return stack
         .map((element) => element.id || element.tagName)
         .filter((id) => id === target.slice(1) || id === "CANVAS");
@@ -424,26 +448,26 @@ test("lays Nanny's Magic Trifle's river on the floor, in the overview and in a s
   await expect(page.locator("#stages-link-stage-1")).toBeVisible();
 
   // The far bank stands on the floor's back edge, across the whole screen, with the forest just behind it, higher up
-  const bank = await surfaceBox(page, "#overview-background-container .rear-wall");
-  const forest = await surfaceBox(page, "#overview-background-container .rear-background");
+  const bank = await surfaceBox(page, "#overview-interaction-grid .rear-wall");
+  const forest = await surfaceBox(page, "#overview-background-grid .rear-background");
   expect(bank.bottom / bank.height).toBeCloseTo(floorToViewport(VIEW, { x: 0, y: 0 }).y, 2);
   expect(bank.left).toBeLessThan(0);
   expect(bank.right).toBeGreaterThan(bank.width);
   expect(forest.bottom).toBeLessThan(bank.bottom);
 
   // The river runs from the bottom of the screen back to the horizon, just behind the bank
-  const river = await surfaceBox(page, "#overview-background-container .floor-background");
+  const river = await surfaceBox(page, "#overview-background-grid .floor-background");
   expect(river.bottom).toBeGreaterThan(river.height);
   expect(river.left).toBeLessThan(0);
   expect(river.top).toBeLessThan(bank.bottom);
   expect(river.top).toBeGreaterThan(forest.bottom - 20);
-  await expect(page.locator("#overview-background-container .horizon-background")).toBeVisible();
+  await expect(page.locator("#overview-background-grid .horizon-background")).toBeVisible();
 
   // The open stone floats, so it never holds still for a normal click
   await page.locator("#stages-link-stage-1").click({ force: true });
-  const shared = page.locator("[id^='stage'][id$='-background-container'] .floor-background");
+  const shared = page.locator("#stage-background-grid .floor-background");
   await expect(shared).toBeVisible();
-  const stageRiver = await surfaceBox(page, "[id^='stage'][id$='-background-container'] .floor-background");
+  const stageRiver = await surfaceBox(page, "#stage-background-grid .floor-background");
   expect(stageRiver.top).toBeCloseTo(river.top, 0);
 });
 
@@ -456,7 +480,14 @@ const screenCovered = (page: Page) =>
       [top + 16, (top + bottom) / 2, bottom - 16],
     ];
     const drawn = ".screen-background, .horizon-background, .floor-background, .rear-background, .rear-wall";
-    return xs.flatMap((x) => ys.map((y) => document.elementsFromPoint(x, y).some((element) => element.matches(drawn))));
+    // Surfaces take no clicks, so let this check find what's drawn
+    const seeAll = document.head.appendChild(document.createElement("style"));
+    seeAll.textContent = ".sceneLayer * { pointer-events: auto !important; }";
+    const covered = xs.flatMap((x) =>
+      ys.map((y) => document.elementsFromPoint(x, y).some((element) => element.matches(drawn))),
+    );
+    seeAll.remove();
+    return covered;
   });
 
 for (const screen of [
@@ -598,13 +629,12 @@ test("the mouse's feet light the near post from its mat, through the ring that f
   await expect(near).not.toHaveClass(/demo-depth-lit/);
 });
 
-test("the mouse's feet stay on the mat behind the post's edge, and leave it once the post hides them", async ({
-  page,
-}) => {
+test("the mouse's feet stay on the mat behind the post, even where the post hides them", async ({ page }) => {
   await openWalkAround(page, { camera: false });
   const near = page.locator("#depth-near");
   await mouseToFloor(page, { x: 87, y: 67.5 }, 5); // the post is drawn over the footprint's left edge
   await expect(near).toHaveClass(/demo-depth-lit/);
   await mouseToFloor(page, { x: 82, y: 67.5 }, 5); // all behind the post
-  await expect(near).not.toHaveClass(/demo-depth-lit/);
+  await page.waitForTimeout(500);
+  await expect(near).toHaveClass(/demo-depth-lit/);
 });

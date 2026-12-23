@@ -17,11 +17,11 @@ export const SCENE_FRAME_CLASS = "sceneFrame";
 /** Marks a dialog or scroll's own size container, so `cq*` units inside it measure it, not the scene. */
 export const DIALOG_CONTAINER_CLASS = "dialogContainer";
 
-/** The classes targets can use to reach what isn't inside a scene's templates. */
-const OUTSIDE_TEMPLATES = ".player, .scene-foreground, .scene-background";
-
 /** The classes of the layers' containers, whose items an effect moves in their place. */
-const LAYER_CONTAINERS = ".scene-foreground, .scene-background";
+const LAYER_CONTAINERS = ".scene-background, .scene-interaction, .scene-overlay";
+
+/** The classes targets can use to reach what isn't inside a scene's templates. */
+const OUTSIDE_TEMPLATES = `.player, ${LAYER_CONTAINERS}`;
 
 /** An item with floor items inside it, which sort among players, and which a stacking context on the item would trap. */
 const holdsFloorItems = (element: Element): boolean => element.querySelector(FLOOR_ITEM_SELECTOR) !== null;

@@ -11,8 +11,8 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
   standing on the screen's bottom edge and centred. In camera mode, it is the part of the camera image that holds the
   floor. A screen wider than the scene has room at the sides; a taller one has sky above.
 - **Ordinary HTML** in a template lays out in the scene box. `%`, `cqw` and `cqh` are fractions of it, so `50cqw` is
-  half the scene box's width on any screen. A scene's `backgroundStyle` fills the scene box too, so a background
-  picture stays lined up with what is placed on it.
+  half the scene box's width on any screen. A full-size element in a scene's `backgroundTemplate` fills the scene box
+  too, so a background picture stays lined up with what is placed on it.
 - **Floor coordinates** run 0–100: x from the floor's left edge to its right, y from its back to its front. They can go
   outside 0–100, behind the back edge or off to the sides.
 - **Heights** (`data-floor-height`, `data-floor-depth`) and **distances** (`data-wall-distance`) are in floor units:
@@ -40,7 +40,7 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
 | `data-floor-load-bearing`                                | floor area                                   | The area holds a player up: a player who falls there sinks into it, and one falling elsewhere falls behind it.                                                                                       |
 | `data-floor-area="left back right front"`                | any element                                  | Lays the element flat on that floor rectangle. Feet count only where it's drawn. `"0 0 100 100"` is the floor.                                                                                       |
 | `screen-background`                                      | class                                        | Fills the whole screen, square on, behind everything. For a scene with no floor or horizon.                                                                                                          |
-| `screen-foreground`                                      | class                                        | Fills the whole screen, square on, in front of everything in its layer; it lets the pointer through. For a full-screen tint or overlay, in a foreground template to be in front of the players.      |
+| `screen-foreground`                                      | class                                        | Fills the whole screen, square on, in front of the players; it lets the pointer through. For a full-screen tint, in an interaction template.                                                         |
 | `horizon-background`                                     | class                                        | The furthest backdrop: upright, filling the screen above it. The floor background stops at it.                                                                                                       |
 | `floor-background`                                       | class                                        | The endless floor plane, across the screen, from the bottom back to the horizon.                                                                                                                     |
 | `data-floor-depth`                                       | `floor-background`                           | How far below the floor the plane lies (default 0).                                                                                                                                                  |
@@ -54,15 +54,16 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
 | `data-extent-rear`, `data-extent-front`                  | side walls and backgrounds                   | How far back and forward it reaches, in floor units; `rear` also takes `horizon` or `rear-wall`, `front` takes `fill` (to the screen's edge). Default: its own distance, and the floor's front edge. |
 | `data-extent-left`, `data-extent-right`                  | `rear-wall`, `front-wall`, `rear-background` | How far left and right it reaches, in floor units, or `left-wall` / `right-wall` (that wall's distance, so they meet), or `fill` (a one-sided `data-fill-width`). Default: its own distance.         |
 | `data-caricature`, `data-attach`, `data-offset`          | a caricature and its parts                   | A figure of parts that attach to each other's edges, nudged in the images' own pixels, and sized as one item. See [caricatures](game-data.md#caricatures).                                           |
-| `noClicks`                                               | class, any wrapper                           | Lets the pointer through to what's beneath; its children still take it.                                                                                                                              |
+| `takesClicks`                                            | class, any element                           | Takes the pointer, so it covers what's beneath; decoration otherwise lets it through.                                                                                                                |
 | `mouse-feet-avatar`                                      | class, set by the engine                     | The pointer's feet in [mouse-feet](camera-mode.md#mouse-feet), sized in floor units, with `data-airborne` mid-jump; restyle it in a game's stylesheet.                                               |
 
-Surfaces paint back to front: the screen background, the horizon, the floor background, the backgrounds, floor areas,
-then walls.
+Surfaces paint back to front: the screen background, the horizon, the floor background, the backgrounds and floor areas
+(all in `backgroundTemplate`), then walls and the screen foreground (in `interactionTemplate`).
 
 ## Examples
 
-Each example is a whole template: paste it into the scene renderer (`/scene-renderer`) to try it.
+Each example is a scene's templates, one file for each layer it uses: paste each into its tab (**Background** or
+**Interaction**) in the scene renderer (`/scene-renderer`) to try it.
 
 ### A fence of a given height
 
@@ -70,7 +71,11 @@ Each example is a whole template: paste it into the scene renderer (`/scene-rend
 sizes its box, so the slats and rails are sized with `--floor-unit`: a slat 1.5 units wide every 5 units, and rails 0.8
 units thick.
 
-```html [docs/tutorials/samples/fence.html]
+```html [docs/tutorials/samples/fence.background.html]
+<div class="floor-background" style="background: #6a4"></div>
+```
+
+```html [docs/tutorials/samples/fence.interaction.html]
 <div
   class="rear-wall"
   data-floor-height="8"
@@ -157,7 +162,7 @@ A floor area covering the whole floor (`0 0 100 100`) is 100 floor units square,
 (`aspect-ratio: 1`). Its box is the author's, with no `--floor-unit`, so the tiles are sized in `%`: a pattern repeat of
 20% holds two tiles, so each tile is 10 floor units, and there are ten across. The floor background beyond it is plain.
 
-```html [docs/tutorials/samples/tiled-floor.html]
+```html [docs/tutorials/samples/tiled-floor.background.html]
 <div class="floor-background" style="background: #333"></div>
 
 <div
@@ -174,7 +179,7 @@ The scene box keeps the floor's shape, so a screen wider than the scene has room
 fills the screen above the horizon whatever its shape, and the floor background reaches to the screen's edges, so
 nothing is left blank.
 
-```html [docs/tutorials/samples/wide-sky.html]
+```html [docs/tutorials/samples/wide-sky.background.html]
 <div
   class="horizon-background"
   data-wall-distance="200"

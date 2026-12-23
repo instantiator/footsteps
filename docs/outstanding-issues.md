@@ -27,7 +27,7 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - the demo's balloons, effects and overview candles;
 - session 2's fixes (G3–G14), each a step, and the bridge's new landing;
 - dialogs by hand;
-- videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
+- videos and transitions in Chrome and Safari (HEVC transparency, sound, a transition hiding the players);
 - QR and Aztec codes: reading distance, angles, a phone's screen, the demo's QR triggers (exits too), the fps cost,
   and the browser's own reader against zxing;
 - the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can
@@ -37,13 +37,6 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 
 **Act when:** before a game ships with camera mode, or when a camera, Safari and a phone are next to hand. Remove what
 passes from this list, and give anything that fails its own issue.
-
-## Only challenge foregrounds can be sorted by depth
-
-Overview and stage foregrounds always stay behind the player, because they must stay beneath challenge backgrounds.
-
-**Act when:** a game needs a player to pass behind something on an overview or a stage's shared scene. Sort those
-layers with the players while no challenge is showing.
 
 ## Gap filling is off by default
 
@@ -162,6 +155,19 @@ reading its layout and writing only what changed. It is O(items), and the games 
 
 **Act when:** profiling shows placement taking more than about 1 ms a frame, or a scene has more than about 50 floor
 items. Then place on resize, scene change and template mutation instead.
+
+## Rule targets are found every frame
+
+The camera (`frameTargets` in `PlayerInteractionHook.ts`, and `pressTargets` in `CameraPress.ts`) and the mouse's feet
+(`targetsAt` in `MouseFeetHook.ts`) run each rule's selector in its scene every frame, as do the hover hit test
+(`GameSceneTemplateComponent.tsx`, while a scene has mouse rules) and `useOutOfBounds`. Caching the element lists
+until a template renders would miss spawned copies, which are added outside a render, and classes an effect sets, so
+it needs those to signal too. The feet hit-test each footprint point inside a target's box; a floor-position gate
+(`floorRegionOf` against `viewportToFloor`) could skip the points off a floor area first.
+
+**Act when:** [plan 005.04.01](prompts/005.04.01.plan%20-%20unify%20scene%20layers.md)'s stage 10 or a later
+measurement shows one of these in the top three of a frame's script time. Then cache the lists, refreshed on
+`TEMPLATE_RENDERED_EVENT`, a spawn, a despawn, an effect and a `cameraRules` change, reading only rects each frame.
 
 ## Spectators still cost inference
 

@@ -2352,17 +2352,9 @@
         "GameSceneDialogComponentData": {
             "description": "A paged scene on a background image of the game's choosing, scaled to fit, with the text kept inside its margins.",
             "properties": {
-                "backgroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the background layer's container."
-                },
                 "backgroundTemplate": {
                     "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for the background layer, drawn behind the game's other content."
-                },
-                "backgroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered background template."
+                    "description": "Template for `scene-background`: what never comes in front of anything, such as the backdrop, the floor and its\nareas. Not sorted by depth; its surfaces paint back to front by class."
                 },
                 "contents": {
                     "description": "The pages, shown one at a time in order.",
@@ -2374,18 +2366,6 @@
                 "data": {
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "Extra values for this scene, passed through to its templates as `data` (and `componentData`)."
-                },
-                "foregroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the foreground layer's container: the column the pages are shown in."
-                },
-                "foregroundTemplate": {
-                    "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for each page in the foreground layer, drawn in front of the game's other content."
-                },
-                "foregroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered foreground template."
                 },
                 "imageMargins": {
                     "$ref": "#/definitions/GameSceneDialogMargins",
@@ -2399,6 +2379,10 @@
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "The scene's state when it is first shown, and after a reset. Templates and rules see it as `state`."
                 },
+                "interactionTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-interaction`: what stands among the players, such as floor items, walls and the screen\nforeground, sorted by depth in a 2.5D scene."
+                },
                 "keepRemovedPlayers": {
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
                     "type": "boolean"
@@ -2409,6 +2393,10 @@
                         "$ref": "#/definitions/GameManualTriggerData"
                     },
                     "type": "array"
+                },
+                "overlayTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-overlay`: 2D content in front of every player and all weather, such as scores and hints."
                 },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
@@ -2516,17 +2504,9 @@
         "GameSceneScrollComponentData": {
             "description": "A dialog on the app's old-paper image: see {@link GameScenePagedComponentBase} for its fields.",
             "properties": {
-                "backgroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the background layer's container."
-                },
                 "backgroundTemplate": {
                     "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for the background layer, drawn behind the game's other content."
-                },
-                "backgroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered background template."
+                    "description": "Template for `scene-background`: what never comes in front of anything, such as the backdrop, the floor and its\nareas. Not sorted by depth; its surfaces paint back to front by class."
                 },
                 "contents": {
                     "description": "The pages, shown one at a time in order.",
@@ -2539,21 +2519,13 @@
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "Extra values for this scene, passed through to its templates as `data` (and `componentData`)."
                 },
-                "foregroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the foreground layer's container: the column the pages are shown in."
-                },
-                "foregroundTemplate": {
-                    "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for each page in the foreground layer, drawn in front of the game's other content."
-                },
-                "foregroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered foreground template."
-                },
                 "initialState": {
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "The scene's state when it is first shown, and after a reset. Templates and rules see it as `state`."
+                },
+                "interactionTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-interaction`: what stands among the players, such as floor items, walls and the screen\nforeground, sorted by depth in a 2.5D scene."
                 },
                 "keepRemovedPlayers": {
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
@@ -2565,6 +2537,10 @@
                         "$ref": "#/definitions/GameManualTriggerData"
                     },
                     "type": "array"
+                },
+                "overlayTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-overlay`: 2D content in front of every player and all weather, such as scores and hints."
                 },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
@@ -2595,39 +2571,23 @@
             "type": "object"
         },
         "GameSceneTemplateComponentData": {
-            "description": "A scene built from Handlebars templates, drawn as a background layer and a foreground layer.",
+            "description": "A scene built from Handlebars templates, one for each layer.",
             "properties": {
-                "backgroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the background layer's container."
-                },
                 "backgroundTemplate": {
                     "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for the background layer, drawn behind the game's other content."
-                },
-                "backgroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered background template."
+                    "description": "Template for `scene-background`: what never comes in front of anything, such as the backdrop, the floor and its\nareas. Not sorted by depth; its surfaces paint back to front by class."
                 },
                 "data": {
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "Extra values for this scene, passed through to its templates as `data` (and `componentData`)."
                 },
-                "foregroundStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the foreground layer's container."
-                },
-                "foregroundTemplate": {
-                    "$ref": "#/definitions/GameSceneTemplateSourceData",
-                    "description": "Template for the foreground layer, drawn in front of the game's other content."
-                },
-                "foregroundTemplateStyle": {
-                    "$ref": "#/definitions/React.CSSProperties",
-                    "description": "CSS for the element wrapping the rendered foreground template."
-                },
                 "initialState": {
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
                     "description": "The scene's state when it is first shown, and after a reset. Templates and rules see it as `state`."
+                },
+                "interactionTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-interaction`: what stands among the players, such as floor items, walls and the screen\nforeground, sorted by depth in a 2.5D scene."
                 },
                 "keepRemovedPlayers": {
                     "description": "Whether players stay removed when this scene resets. Moving to another scene restores them anyway. Defaults to false.",
@@ -2639,6 +2599,10 @@
                         "$ref": "#/definitions/GameManualTriggerData"
                     },
                     "type": "array"
+                },
+                "overlayTemplate": {
+                    "$ref": "#/definitions/GameSceneTemplateSourceData",
+                    "description": "Template for `scene-overlay`: 2D content in front of every player and all weather, such as scores and hints."
                 },
                 "resetStateOnShow": {
                     "description": "Whether state returns to `initialState` each time the scene is shown. Defaults to false.",
@@ -3256,10 +3220,6 @@
                     "description": "How long the whole transition takes, in milliseconds. Defaults to 2000.",
                     "minimum": 0,
                     "type": "number"
-                },
-                "includePlayers": {
-                    "description": "Whether the players go with the old scene and come with the new; false keeps them in view. Defaults to true.",
-                    "type": "boolean"
                 },
                 "type": {
                     "description": "`fade` (the default): fades to `colour`, then to the new scene. `fade-direct`: fades straight from one scene to\nthe other. `slide`: the new scene slides in, pushing the old one out. `static`: blocks of static in `colour` take\nover, then clear to the new scene. `static-direct`: the old scene breaks up into static, showing the new one.",

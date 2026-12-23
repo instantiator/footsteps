@@ -8,7 +8,7 @@ usage() {
 Usage: scripts/video-alpha.sh <in> <out-stem> [options]
 
   --key green|blue|<hex>  Key out a flat colour with ffmpeg chromakey (+ despill).
-  --matte rembg|rvm       Remove the background with a matting tool (default: rembg).
+  --matte rvm|rembg       Remove the background with a matting tool (default: rvm).
   --model <name>          rembg model, eg. u2net_human_seg (people only).
   --keep-alpha            Source already has alpha (ProRes 4444, PNG sequence
                           pattern, WebM alpha): re-encode only, no matting.
@@ -54,7 +54,8 @@ for tool in ffmpeg ffprobe; do
 done
 [[ -z $key || -z $matte ]] || die "Use only one of --key and --matte"
 [[ $keep -eq 0 || ( -z $key && -z $matte ) ]] || die "--keep-alpha takes no --key or --matte"
-if [[ -z $key && $keep -eq 0 ]]; then matte=${matte:-rembg}; fi
+if [[ -z $key && $keep -eq 0 ]]; then matte=${matte:-rvm}; fi
+mkdir -p "$(dirname "$stem")"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -75,7 +76,7 @@ if [[ $keep -eq 1 ]]; then
   pix=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=nw=1:nk=1 "$in")
   tag=$(ffprobe -v error -select_streams v:0 -show_entries stream_tags=alpha_mode -of default=nw=1:nk=1 "$in")
   [[ $pix == *a* || $tag == 1 ]] ||
-    die "$in has no alpha channel; use --key green|blue|<hex> or --matte rembg instead"
+    die "$in has no alpha channel; use --key green|blue|<hex> or --matte rvm instead"
   ffmpeg -y -v error ${decoder[@]+"${decoder[@]}"} -i "$in" -pix_fmt rgba "$tmp/alpha/%05d.png"
 elif [[ -n $key ]]; then
   case $key in
@@ -112,20 +113,18 @@ fi
 
 # Optional audio from the source, mixed in at encode time.
 audio=()
-audio_args=()
 if [[ -n $has_audio && -f $in ]]; then
-  audio=(-i "$in")
-  audio_args=(-map 0:v -map 1:a -c:a libopus -shortest)
+  audio=(-i "$in" -map 0:v -map 1:a -shortest)
 fi
 frames=(-framerate "$fps" -start_number "$first" -i "$tmp/alpha/$pattern")
 # shellcheck disable=SC2059 # $pattern is the frame-name format.
 poster=$(printf "$tmp/alpha/$pattern" "$first")
 
-ffmpeg -y -v error "${frames[@]}" ${audio[@]+"${audio[@]}"} ${audio_args[@]+"${audio_args[@]}"} \
+ffmpeg -y -v error "${frames[@]}" ${audio[@]+"${audio[@]}"} -c:a libopus \
   -c:v libvpx-vp9 -pix_fmt yuva420p -auto-alt-ref 0 -crf 35 -b:v 0 "$stem.webm"
 
 if [[ $(uname) == Darwin ]]; then
-  ffmpeg -y -v error "${frames[@]}" -c:v hevc_videotoolbox -alpha_quality 0.75 \
+  ffmpeg -y -v error "${frames[@]}" ${audio[@]+"${audio[@]}"} -c:a aac -c:v hevc_videotoolbox -alpha_quality 0.75 \
     -tag:v hvc1 -allow_sw 1 "$stem.mov"
 else
   echo "Skipping $stem.mov: HEVC with alpha needs macOS (hevc_videotoolbox)." >&2

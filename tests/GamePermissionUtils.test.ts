@@ -50,7 +50,7 @@ const gameWithStageScene: GameData = {
             {
               purpose: "shared",
               avatar: { mode: "camera" },
-              component: { type: "template", data: {}, foregroundTemplate: { sourceType: "embedded", content: "" } },
+              component: { type: "template", data: {}, interactionTemplate: { sourceType: "embedded", content: "" } },
             },
           ],
         }

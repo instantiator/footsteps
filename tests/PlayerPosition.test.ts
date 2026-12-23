@@ -3,7 +3,7 @@ import { DEFAULT_CORNERS, screenFloorForImage } from "../src/components/camera/F
 import {
   depthLineOf,
   depthZIndex,
-  layerItemZIndex,
+  itemZIndex,
   groundPointOf,
   PlayerPositions,
   PositionFollower,
@@ -202,14 +202,18 @@ describe("depthZIndex", () => {
   });
 });
 
-describe("layerItemZIndex", () => {
-  it("sorts items in order from well beyond the floor's back to its front, over the rest of their template", () => {
-    expect(layerItemZIndex(-500)).toBe(1);
-    expect(layerItemZIndex(-150)).toBeLessThan(layerItemZIndex(-100));
-    expect(layerItemZIndex(-1)).toBeLessThan(layerItemZIndex(0));
-    expect(layerItemZIndex(100)).toBe(601);
-    expect(layerItemZIndex(-900)).toBe(layerItemZIndex(-500));
-    expect(layerItemZIndex(130)).toBe(layerItemZIndex(100));
+describe("itemZIndex", () => {
+  it("sorts items from well beyond the floor's back to its front, as players sort on the floor", () => {
+    expect(itemZIndex(-150)).toBeLessThan(itemZIndex(-100));
+    expect(itemZIndex(-1)).toBeLessThan(itemZIndex(0));
+    expect(itemZIndex(-10)).toBeLessThan(depthZIndex(0) - 1);
+    for (const depth of [0, 37, 100]) expect(itemZIndex(depth)).toBe(depthZIndex(depth));
+    expect(itemZIndex(-900)).toBe(itemZIndex(-500));
+    expect(itemZIndex(130)).toBe(itemZIndex(100));
+  });
+
+  it("keeps every item behind content with no z-index", () => {
+    expect(itemZIndex(100)).toBeLessThan(0);
   });
 });
 

@@ -21,7 +21,7 @@ The game uses one system for positions and distances. In a 2.5D scene, "the whol
 
 Positions mean the same at any scale, in any column of a stage's challenges, and whether or not the camera is mirrored, as mirroring only flips the players' canvases.
 
-Use `cqw` and `cqh` to position items in template CSS too. `%` only matches in a template that fills the scene, and with challenges side by side the parent is one column. Give highlight styles such as `shadow` in `cqw`, so they scale with the scene. Other author-supplied lengths work in any CSS unit, but the same applies: `backgroundStyle`, `foregroundStyle`, `backgroundTemplateStyle`, `foregroundTemplateStyle`, `gameContainerStyle`, and `initialState` or `set` values used as positions in a template.
+Use `cqw` and `cqh` to position items in template CSS too. `%` only matches in a template that fills the scene, and with challenges side by side the parent is one column. Give highlight styles such as `shadow` in `cqw`, so they scale with the scene. Other author-supplied lengths work in any CSS unit, but the same applies: `gameContainerStyle`, and `initialState` or `set` values used as positions in a template.
 
 These measure something else, so they differ:
 
@@ -126,15 +126,17 @@ Every action takes an optional `delayMs`.
 
 A `target` looks inside the scene whose rule fired, so two challenges side by side can use the same ids. It can also use these classes, which are outside any scene:
 
-| Class                         | Elements                                                                                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `.player`                     | Every player.                                                                                                                             |
-| `.player-N` (eg. `.player-1`) | One player. See [player numbers](player-tracking.md#player-numbers). `N` is read as the effect starts, and it stays with that player.     |
-| `.scene-foreground`           | The scene foreground containers: `#overview-foreground-container`, `#stage-foreground-container`, and `#challenges-foreground-container`. |
-| `.scene-background`           | The scene background containers, named the same way.                                                                                      |
+| Class                         | Elements                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `.player`                     | Every player.                                                                                                                         |
+| `.player-N` (eg. `.player-1`) | One player. See [player numbers](player-tracking.md#player-numbers). `N` is read as the effect starts, and it stays with that player. |
+| `.scene-background`           | The background layer, `#scene-background`: every shown scene's `backgroundTemplate`.                                                  |
+| `.scene-interaction`          | The interaction layer, `#scene-interaction`: every shown scene's `interactionTemplate`.                                               |
+| `.scene-overlay`              | The overlay layer, `#scene-overlay`: every shown scene's `overlayTemplate`, dialogs and scrolls included.                             |
 
-- **Items move, not layers.** An effect on `.scene-foreground` or `.scene-background`, or with no `target`, applies to each top-level item (`.templateBody > *`), never to a container. Moving a container would make it a stacking context, so items inside it could no longer sit between players.
-- **Wrappers around floor items.** A top-level item holding [floor-placed](game-data.md#floor-placed-items) items gives its children instead, recursively, for the same reason. A `target` that names one directly logs a warning, and those items can't sort among players during the effect.
+- **Items move, not layers.** An effect on `.scene-background`, `.scene-interaction` or `.scene-overlay`, or with no `target`, applies to each top-level item (`.templateBody > *`) of the shown scenes in that layer, never to the layer itself.
+- **Wrappers around floor items.** A top-level item holding [floor-placed](game-data.md#floor-placed-items) items gives its children instead, recursively: moving the wrapper would make it a stacking context, so items inside it could no longer sit between players. A `target` that names one directly logs a warning, and those items can't sort among players during the effect.
+- **Old layer names are errors.** A `target` naming `.scene-foreground` or an old container such as `#challenges-foreground-container` fails validation, naming the three layers to use instead.
 - **Dialogs and scrolls** give their whole frame, keeping the image, text and controls together, as one motion even with `consistentMotion: false`.
 - **`"event"`:** the element the rule fired for, by its `event.id`: the one clicked or entered, the copy a named
   [spawn](game-data.md#spawn-and-despawn) has just added, or the element an `effectEnd` or `animationEnd` fired for.

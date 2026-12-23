@@ -49,6 +49,33 @@ const shadowOnFloor = async (page: Page): Promise<string> => {
 };
 
 test.describe("sliding things hero", () => {
+  test("the timer, in the overlay, draws over a shape that slides under it, with no z-index set by the game", async ({
+    page,
+  }) => {
+    await openStage(page);
+    await expect(page.locator(".sceneTransitionCover")).toHaveCount(0);
+    const timer = await drawn(page, ".sliding-timer");
+    const shape = page.locator(".slide-shape").first();
+    const { x, y } = await drawn(page, ".slide-shape >> nth=0");
+    // Carried over the timer, as a slide would carry it at the front of the floor
+    await shape.evaluate((element, by) => (element.style.translate = `${by.x}px ${by.y}px`), {
+      x: timer.x - x,
+      y: timer.y - y,
+    });
+    await page.addStyleTag({ content: "* { pointer-events: auto !important; }" });
+    const order = await page.evaluate(
+      ({ x, y }) =>
+        document
+          .elementsFromPoint(x, y)
+          .map((element) => element.className)
+          .filter((name) => /sliding-timer|slide-shape/.test(String(name))),
+      timer,
+    );
+    expect(order[0]).toMatch(/sliding-timer/);
+    expect(order.some((name) => /slide-shape/.test(String(name)))).toBe(true);
+    expect(await page.locator(".sliding-timer").evaluate((element) => getComputedStyle(element).zIndex)).toBe("auto");
+  });
+
   test("four rails run from the front of the floor back towards the horizon", async ({ page }) => {
     await openStage(page);
     const floor = (await page.locator(".rings-floor").boundingBox())!;

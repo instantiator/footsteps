@@ -56,8 +56,9 @@ const demo = (change: (game: GameData) => void, gameId = "rules-demo"): GameData
     ...game.stages.flatMap((stage) => stage.challenges.flatMap((challenge) => challenge.scenes)),
   ].flatMap(withResets)) {
     if (scene.component.type !== "template") continue;
-    scene.component.foregroundTemplate = inline(scene.component.foregroundTemplate);
+    scene.component.interactionTemplate = inline(scene.component.interactionTemplate);
     scene.component.backgroundTemplate = inline(scene.component.backgroundTemplate);
+    scene.component.overlayTemplate = inline(scene.component.overlayTemplate);
   }
   return game;
 };

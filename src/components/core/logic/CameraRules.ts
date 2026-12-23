@@ -1,4 +1,4 @@
-import type { GameState } from "../../../entities/state/GameState";
+import type { GameState, SceneScope } from "../../../entities/state/GameState";
 import {
   DEFAULT_INTERACTION_THRESHOLD,
   GAME_INTERACTIONS,
@@ -11,6 +11,7 @@ import { sceneConditions } from "../ManualTriggersHook";
 import { sceneRun } from "./GameStateUtils";
 import { triggerInteractions } from "./GameRuleUtils";
 import { getShownScenes } from "./RenderDataUtils";
+import { isDefined } from "../../../util/ObjectUtils";
 import { presenceOf } from "./PresenceOverrides";
 
 /** Whether an interaction comes from a mouse or pointer, so the camera ignores it. */
@@ -53,3 +54,35 @@ export const getCameraRules = (state: GameState): CameraRuleTarget[] =>
       ];
     }),
   );
+
+/** An element an interact rule watches, by its selector, in the scene the rule belongs to. */
+export interface WatchedSelector {
+  /** The scene whose rule watches the element. */
+  scope: SceneScope;
+  /** The rule's `target`, a CSS selector. */
+  selector: string;
+}
+
+/** Every element the shown scenes' interact rules watch, whether by pointer, camera or feet. */
+export const getWatchedSelectors = (state: GameState): WatchedSelector[] =>
+  getShownScenes(state).flatMap(({ scope, component }) =>
+    (component.rules ?? []).flatMap(({ on }) =>
+      "interact" in on && isDefined(on.target) ? [{ scope, selector: on.target }] : [],
+    ),
+  );
+
+/**
+ * A stylesheet giving each watched element the pointer, which scene layers otherwise let through, so the browser's
+ * hit tests find it. Zero specificity, so an author's own `pointer-events` wins. A selector that could break out of
+ * its rule is left out.
+ */
+export const watchedSelectorsStyle = (watched: WatchedSelector[]): string =>
+  [
+    ...new Set(
+      watched
+        .filter(({ selector }) => !/[{}]/.test(selector))
+        .map(({ scope, selector }) => `:where([data-scene-scope=${JSON.stringify(scope)}] :is(${selector}))`),
+    ),
+  ]
+    .map((rule) => `${rule} { pointer-events: auto; }`)
+    .join("\n");

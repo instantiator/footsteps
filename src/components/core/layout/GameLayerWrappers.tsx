@@ -7,8 +7,10 @@ import FloorOverlay from "../../camera/FloorOverlay";
 import type { PlayerFrame } from "../../camera/PlayerMonitor";
 import HeadsUpDisplay from "../HeadsUpDisplay";
 import type { LayerHint } from "../scene/GameSceneComponent";
+import type { LayerNodes } from "./GameLayersLayout";
 import GameChallengeGrid from "./GameChallengeGrid";
 import { SCENE_BOX_CLASS } from "../../camera/PlayerPosition";
+import { LAYER_ORDER } from "./LayerOrder";
 
 /** The vision models, loaded only once a game turns the camera on, so mouse-played games never download them. */
 const CharacterCanvas = lazy(() => import("../../camera/CharacterCanvas"));
@@ -56,31 +58,47 @@ export interface LayerNodeProps {
   onToggleDebug?: () => void;
   /** Takes a keyword typed in the HUD. */
   onKeyword?: (keyword: string) => void;
-  /** The scene components to render in the layer, one per grid column. */
-  nodes?: ReactNode[];
-  /** Name of the layer (overview, stage or challenges). */
-  layer?: string;
-  /** Whether this is the layer's background or foreground. */
-  layerHint?: LayerHint;
 }
 
+/** The scenes of a layer, back to front. */
+const SCENES = ["overview", "stage", "challenges"] as const satisfies (keyof LayerNodes)[];
+
 /**
- * A background or foreground layer of the overview, stage or challenges: its scene components in a
- * {@link GameChallengeGrid}. The layer lets pointer events through; each scene handles its own.
+ * An author layer: each scene's template for it, the overview's, then the stage's, then the challenges' side by side,
+ * each in a {@link GameChallengeGrid} over the others, and any of the engine's own content for the layer after them.
+ * Nothing between a scene's template and the layer forms a stacking context, so in `scene-interaction` everything
+ * sorts together. The layer lets pointer events through; each scene handles its own.
  */
-export const GameLayerWrapper = ({ nodes, style, zIndex, layer, layerHint }: LayerNodeProps) => (
-  <div
-    id={`${layer!}-${layerHint!}-container`}
-    className={`outerStyle noClicks scene-${layerHint!}`}
-    style={{ ...style, zIndex: zIndex }}
-  >
-    {isDefined(nodes) && (
-      <GameChallengeGrid layer={layer!} layerHint={layerHint!} className={`innerStyle noClicks ${SCENE_BOX_CLASS}`}>
-        {nodes.map((node, index) => (
-          <Fragment key={`${layer!}-${layerHint!}-grid-content-${index}`}>{node}</Fragment>
-        ))}
-      </GameChallengeGrid>
-    )}
+export const SceneLayerWrapper = ({
+  layerHint,
+  nodes,
+  zIndex,
+  children,
+}: {
+  layerHint: LayerHint;
+  nodes: LayerNodes;
+  zIndex: number;
+  children?: ReactNode;
+}) => (
+  <div id={`scene-${layerHint}`} className={`outerStyle sceneLayer scene-${layerHint}`} style={{ zIndex: zIndex }}>
+    {SCENES.map((scene) => {
+      const sceneNodes = nodes[scene];
+      return (
+        isDefined(sceneNodes) && (
+          <GameChallengeGrid
+            key={scene}
+            layer={scene}
+            layerHint={layerHint}
+            className={`innerStyle sceneGrid ${SCENE_BOX_CLASS}`}
+          >
+            {sceneNodes.map((node, index) => (
+              <Fragment key={`${scene}-${layerHint}-grid-content-${index}`}>{node}</Fragment>
+            ))}
+          </GameChallengeGrid>
+        )
+      );
+    })}
+    {children}
   </div>
 );
 
@@ -186,7 +204,7 @@ export const CharacterCanvasLayerWrapper = ({
  * beneath as `--hud-height`, so the camera preview sits below it; that bar's width as `--hud-width`, and the top-left
  * bar's as `--hud-left`, so the debug readouts run along the top between them.
  */
-export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword }: LayerNodeProps) => {
+export const HudLayerWrapper = ({ style, debug, onToggleDebug, onKeyword }: LayerNodeProps) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const hud = ref.current;
@@ -212,7 +230,12 @@ export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword
     };
   }, []);
   return (
-    <div ref={ref} id="hud-layer-container" className="hudStyle childClicksOnly" style={{ ...style, zIndex: zIndex }}>
+    <div
+      ref={ref}
+      id="hud-layer-container"
+      className="hudStyle childClicksOnly"
+      style={{ ...style, zIndex: LAYER_ORDER.hud }}
+    >
       <HeadsUpDisplay debug={debug === true} onToggleDebug={onToggleDebug} onKeyword={onKeyword} />
     </div>
   );

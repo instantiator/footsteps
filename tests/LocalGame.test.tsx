@@ -76,7 +76,7 @@ describe("LocalGame", () => {
       expect(container.querySelector("#game-container")).not.toBeNull();
     });
     await waitFor(() =>
-      expect(container.querySelector("#overview-foreground-container #magic-trifle-title")).not.toBeNull(),
+      expect(container.querySelector("#overview-interaction-grid #magic-trifle-title")).not.toBeNull(),
     );
   });
 

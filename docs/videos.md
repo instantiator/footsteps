@@ -35,7 +35,7 @@ A video is an element like any other, so it can be put on a wall or stood on the
 - **On a wall:** put it inside the wall (`rear-wall` and so on), sized in `%` or `var(--floor-unit)`. The wall's perspective carries it.
 - **On the floor:** give it `data-floor-y` (and `data-floor-x`, `data-floor-player-sized`, `data-floor-rotate` as for any item).
 
-**Depth.** Players pass in front of and behind a floor-placed video only if it is in a **challenge's foreground template**, as for any item: only that layer is sorted among the players by depth. A video in a background template is always behind them, and a wall is behind everyone. Don't wrap a floor-placed video in an element with its own `transform` inside the foreground, as nothing between the depth stack and its items may form a stacking context. Safari can flicker drawing a video in 3D perspective: check it there.
+**Depth.** Players pass in front of and behind a floor-placed video in a scene's **interaction template**, as for any floor item: that layer sorts everything in it among the players by depth. A video in a background template is always behind them, and one in an overlay template in front. Don't wrap a floor-placed video in an element with its own `transform`, as nothing between the interaction layer and its items may form a stacking context (the validator and the game both say so). Safari can flicker drawing a video in 3D perspective: check it there.
 
 ## Cut-scenes
 
@@ -53,7 +53,7 @@ A cut-scene is a scene whose template is a video filling the screen. Use a 2D sc
   "component": {
     "type": "template",
     "data": {},
-    "foregroundTemplate": { "sourceType": "local", "templateSource": "games/my-game/cutscene.html" }
+    "interactionTemplate": { "sourceType": "local", "templateSource": "games/my-game/cutscene.html" }
   }
 }
 ```
@@ -135,13 +135,12 @@ From the moment a game's landing page opens, every resource any scene lists that
 
 How the game moves to a scene is its `transition`: set on the game's `modules`, a stage, or a scene, with a reset scene's over its parent's. The scene being moved to decides, and each key it leaves out comes from the broader setting.
 
-| Key              | Means                                                                                                                                                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `type`           | `fade` (the default): to `colour`, then to the new scene. `fade-direct`: straight from one scene to the other. `slide`: the new scene pushes the old one out. `static`: blocks of static in `colour` take over, then clear. `static-direct`: the old scene breaks up into static, showing the new one. |
-| `colour`         | The colour `fade` and `static` go through. Default: `white`.                                                                                                                                                                                                                                           |
-| `direction`      | The way a `slide` moves: `left` (the default), `right`, `up` or `down`.                                                                                                                                                                                                                                |
-| `includePlayers` | Whether players go with the old scene and come with the new. `false` keeps them in view throughout. Default: `true`.                                                                                                                                                                                   |
-| `durationMs`     | How long the whole transition takes. Default: `2000`.                                                                                                                                                                                                                                                  |
+| Key          | Means                                                                                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type`       | `fade` (the default): to `colour`, then to the new scene. `fade-direct`: straight from one scene to the other. `slide`: the new scene pushes the old one out. `static`: blocks of static in `colour` take over, then clear. `static-direct`: the old scene breaks up into static, showing the new one. |
+| `colour`     | The colour `fade` and `static` go through. Default: `white`.                                                                                                                                                                                                                                           |
+| `direction`  | The way a `slide` moves: `left` (the default), `right`, `up` or `down`.                                                                                                                                                                                                                                |
+| `durationMs` | How long the whole transition takes. Default: `2000`.                                                                                                                                                                                                                                                  |
 
 ```json
 "modules": { "transition": { "type": "fade", "colour": "black" } }
@@ -187,8 +186,8 @@ ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt:stream_tags=al
 `scripts/video-alpha.sh` makes a transparent video from any file ffmpeg reads, writing `<stem>.webm`, `<stem>.mov` (on macOS only, as only it can encode HEVC with transparency; elsewhere Safari shows the poster) and a `<stem>.webp` poster.
 
 - **Green or blue screen:** `scripts/video-alpha.sh in.mp4 out/npc --key green` keys out the colour with ffmpeg's `chromakey`, the same every time, on every OS. `--key <hex>` keys any flat colour.
-- **Any other background:** `--matte rembg` (the default) removes it frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
-- **People, more steadily:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. Use `--matte rvm`; the script fetches the model through torch hub (cached in `~/.cache/torch/hub`) and runs it on the CPU. It is GPL-3.0, which applies to the tool, not to videos made with it.
+- **People:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. `--matte rvm` (the default) is quick; the script fetches the model through torch hub (cached in `~/.cache/torch/hub`) and runs it on the CPU. It is GPL-3.0, which applies to the tool, not to videos made with it.
+- **Anything else:** `--matte rembg` removes the background frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
 - **Other tools:** [BackgroundRemover](https://github.com/nadermx/backgroundremover) (video in, video out), and hosted or desktop options such as Replicate's RVM, Runway, CapCut or DaVinci Resolve's Magic Mask.
 
 Claude (Opus, Sonnet or Haiku) can read pictures but can't make them, so it can't remove a background itself.

@@ -41,7 +41,7 @@ const openWith = async (
       type: "template",
       data: {},
       initialState: { n: 0 },
-      foregroundTemplate: { sourceType: "embedded", content: ITEMS },
+      interactionTemplate: { sourceType: "embedded", content: ITEMS },
       rules: [{ on: { interact: ["click"], target: "#finish" }, do: [{ completeChallenge: true }] }, ...rules],
     };
     change(game);
@@ -123,7 +123,7 @@ test("a move in a second column still places its centre by the whole scene", asy
           avatar: { mode: "mouse" as const },
           component: {
             ...scene.component,
-            foregroundTemplate: {
+            interactionTemplate: {
               sourceType: "embedded" as const,
               content:
                 '<div id="right" style="position: absolute; left: 60cqw; top: 40cqh; width: 5cqw; height: 5cqh; background: pink"></div><button id="right-go" style="position: absolute; left: 60cqw; top: 30cqh">Go</button>',
@@ -288,7 +288,7 @@ test("a quake moves each item and ends, leaving it where it was", async ({ page 
 test("a quake enlarges a full-size item so no gap shows", async ({ page }) => {
   await openWith(page, [onGo([{ effect: "quake", target: "#sky", dx: 2, durationMs: 300 }])], (game) => {
     const [scene] = game.stages.find(({ id }) => id === "balloons")!.challenges[0].scenes;
-    scene.component.foregroundTemplate = {
+    scene.component.interactionTemplate = {
       sourceType: "embedded",
       content: `<div id="sky" style="position: absolute; inset: 0"></div>${ITEMS}`,
     };
@@ -358,7 +358,7 @@ test("an effect's end fires a rule once per element, with its id", async ({ page
     ],
     (game) => {
       const [scene] = game.stages.find(({ id }) => id === "balloons")!.challenges[0].scenes;
-      scene.component.foregroundTemplate = {
+      scene.component.interactionTemplate = {
         sourceType: "embedded",
         content: `${ITEMS}<p id="last">{{state.last}}</p>`,
       };
@@ -440,7 +440,7 @@ test("the demo's effects stage removes a player, says who, and starts again once
     const stage = game.stages.find(({ id }) => id === "effects")!;
     delete stage.challenges[0].scenes[0].resetScene;
   });
-  await page.route("**/games/rules-demo/effects.html", async (route) => {
+  await page.route("**/games/rules-demo/effects.background.html", async (route) => {
     const response = await route.fetch();
     const template = (await response.text()).replace('data-floor-area="10 14 28 32"', 'data-floor-area="0 0 100 100"');
     await route.fulfill({ response, body: template });
@@ -469,7 +469,7 @@ test.describe("on players, with a fake camera", () => {
       rules,
       (game) => {
         const [scene] = game.stages.find(({ id }) => id === "balloons")!.challenges[0].scenes;
-        scene.component.foregroundTemplate = { sourceType: "embedded", content: `${ITEMS}${PLAYERS}` };
+        scene.component.interactionTemplate = { sourceType: "embedded", content: `${ITEMS}${PLAYERS}` };
       },
       { camera: true },
     );

@@ -16,9 +16,13 @@ test("renders the starter scene's floor item on the floor, and lists problems in
     .toBeLessThan(0.95);
   if (process.env.SCENE_RENDERER_SHOT) await page.screenshot({ path: process.env.SCENE_RENDERER_SHOT });
 
-  await page.getByLabel("Scene HTML").fill('<div id="stone" data-depth="2">A stone</div>');
+  // Each tab's messages are listed under it
+  const messages = page.getByRole("list", { name: "Interaction messages" });
+  await page.getByRole("tab", { name: "Interaction (HTML)" }).click();
+  await page.getByLabel("Interaction HTML").fill('<div id="stone" data-depth="2">A stone</div>');
   await expect(page.locator("#scene-pane #stone")).toHaveText("A stone");
-  await expect(page.locator("#scene-messages .problem")).toContainText("data-depth is no longer supported");
+  await expect(messages.locator(".problem")).toContainText("data-depth is no longer supported");
+  await expect(page.getByRole("tab", { name: "Interaction (HTML) · 1" })).toBeVisible();
 
   // The floor outline is the debug overlay, off until asked for
   const overlay = page.locator('#scene-pane [data-testid="floor-overlay"]');
@@ -27,12 +31,31 @@ test("renders the starter scene's floor item on the floor, and lists problems in
   await expect(overlay).toBeVisible();
 
   const wrap = page.getByRole("checkbox", { name: "Wrap lines" });
-  await expect(page.getByLabel("Scene HTML")).toHaveCSS("white-space", "pre");
+  await expect(page.getByLabel("Interaction HTML")).toHaveCSS("white-space", "pre");
   await wrap.check();
-  await expect(page.getByLabel("Scene HTML")).toHaveCSS("white-space", "pre-wrap");
+  await expect(page.getByLabel("Interaction HTML")).toHaveCSS("white-space", "pre-wrap");
 
-  await page.getByLabel("Scene HTML").fill('<div class="left-wall" data-fill-width></div>');
-  await expect(page.locator("#scene-messages .warning")).toContainText("data-fill-width does nothing here");
+  await page.getByLabel("Interaction HTML").fill('<div class="left-wall" data-fill-width></div>');
+  await expect(messages.locator(".warning")).toContainText("data-fill-width does nothing here");
+});
+
+test("lists the game's warning of a floor item in a stacking context of its own under the Interaction tab", async ({
+  page,
+  expectConsole,
+}) => {
+  const warning = "div.fade sets opacity, so div#post can't sort among the players: move it onto the item itself";
+  expectConsole(new RegExp(warning));
+  await page.goto("/scene-renderer");
+  await expect(page.locator("#scene-pane #far-door")).toBeVisible();
+
+  // Set by the stylesheet, so only the game sees it as it plays
+  await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
+  await page.getByLabel("Scene CSS").fill(".fade { opacity: 0.5 }");
+  await page.getByRole("tab", { name: "Interaction (HTML)" }).click();
+  await page.getByLabel("Interaction HTML").fill('<div class="fade"><div id="post" data-floor-y="50">Post</div></div>');
+  await expect(page.getByRole("list", { name: "Interaction messages" }).locator(".warning")).toHaveText(
+    `Warning: ${warning}`,
+  );
 });
 
 test("restyles the playing scene from the Stylesheet tab, keeping both texts across tabs", async ({ page }) => {
@@ -48,8 +71,8 @@ test("restyles the playing scene from the Stylesheet tab, keeping both texts acr
   // The same element, so the scene wasn't started again
   expect(await before!.evaluate((element) => element.isConnected)).toBe(true);
 
-  await page.getByRole("tab", { name: "Template (HTML)" }).click();
-  await expect(page.getByLabel("Scene HTML")).toHaveValue(/id="far-door"/);
+  await page.getByRole("tab", { name: "Interaction (HTML)" }).click();
+  await expect(page.getByLabel("Interaction HTML")).toHaveValue(/id="far-door"/);
   await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
   await expect(page.getByLabel("Scene CSS")).toHaveValue(/rgb\(1, 2, 3\)/);
 });
@@ -58,8 +81,9 @@ test("plays rules and starting state from the rules tab, and keeps the last that
   page,
 }) => {
   await page.goto("/scene-renderer");
+  await page.getByRole("tab", { name: "Overlay (HTML)" }).click();
   await page
-    .getByLabel("Scene HTML")
+    .getByLabel("Overlay HTML")
     .fill('<button id="add" style="position: absolute; left: 10%; top: 10%">Add</button><p id="count">{{state.n}}</p>');
   await page.getByRole("tab", { name: "Rules (JSON)" }).click();
   const rules = {
@@ -73,6 +97,6 @@ test("plays rules and starting state from the rules tab, and keeps the last that
   await expect(count).toHaveText("6");
 
   await page.getByLabel("Scene rules").fill("{ broken");
-  await expect(page.locator("#scene-messages")).toContainText("Problem in the rules");
+  await expect(page.getByRole("list", { name: "Rules messages" })).toContainText("the rules don't work");
   await expect(count).toHaveText("6"); // still playing, not started again
 });

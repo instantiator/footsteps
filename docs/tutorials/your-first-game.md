@@ -3,7 +3,9 @@
 This tutorial builds a small game, played with the mouse, from an empty entry in the game repository up to a title, a
 list of stages, and a challenge that takes an answer. It follows the **Demo (no camera)** game as it was when it stood alone, so the snippets are quoted from commit
 `140d903e` of `public/game-repository.json` and `public/games/demo-no-camera/`. Its stages have since joined the
-**Demo scenes** game (`/game/rules-demo`), under `public/games/rules-demo/demo-no-camera/`.
+**Demo scenes** game (`/game/rules-demo`), under `public/games/rules-demo/demo-no-camera/`. A scene's templates have
+changed shape since that commit, so the snippets that name them show them as you'd write them now, without a file
+name.
 
 You'll need the app running locally (`npm run dev`; see the [developer overview](../dev-overview.md)), and a text
 editor. You don't need to know how Footsteps works inside.
@@ -21,6 +23,14 @@ A game has:
 A **scene** says when it shows (its `purpose`) and how it's drawn (its `component`). Most scenes are **templates**:
 HTML, with values filled in by [Handlebars](https://handlebarsjs.com/guide/). [Game data](../game-data.md#structure)
 has the whole structure.
+
+A template scene draws into three layers, each from a template of its own, and needs only the ones it uses:
+
+- `backgroundTemplate`: the backdrop, behind everything;
+- `interactionTemplate`: what the players interact with, and the players themselves;
+- `overlayTemplate`: text, scores and hints, in front of everything, like a HUD.
+
+Each layer's template fills the scene.
 
 ## Step 1: an entry in the repository
 
@@ -50,18 +60,17 @@ A game also needs `scenes` and `stages`, which the next steps add. Until it has 
 
 ## Step 2: a title
 
-The first overview scene is the title. Its template is a file next to the game's other files, so its `sourceType` is
-`relative`: relative to the repository file.
+The first overview scene is the title. It's text to read, so it goes in the overlay. Its template is a file next to
+the game's other files, so its `sourceType` is `relative`: relative to the repository file.
 
-```json [git:140d903e:public/game-repository.json]
+```json
 "scenes": [
   {
     "purpose": "game-overview-title",
     "component": {
       "type": "template",
       "data": {},
-      "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/demo-no-camera/title.html" },
-      "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+      "overlayTemplate": { "sourceType": "relative", "templateSource": "games/demo-no-camera/title.html" }
     }
   },
 ```
@@ -77,7 +86,7 @@ The template shows the game's own title and description. `gameState` is one of t
 </div>
 ```
 
-A click on the title that no rule takes moves on to the list of stages, so the title needs no rules.
+A click on what the title draws moves on to the list of stages, so the title needs no rules.
 `role="button"` and `tabindex="0"` let keyboard players start the game too.
 
 **Look for:** open `/game/<your-game-id>/play`. The title and description show, in the browser's plain style for now.
@@ -175,9 +184,10 @@ that asks a question and takes an answer.
 ## Step 6: a list of stages
 
 The second overview scene, `game-overview-stages`, lists the stages and lets the player open one. Its `data` holds a
-name for each stage, and its rules open a stage when its link is clicked.
+name for each stage, and its rules open a stage when its link is clicked. The links are for the player to interact
+with, so its template is the interaction template.
 
-```json [git:140d903e:public/game-repository.json]
+```json
 {
   "purpose": "game-overview-stages",
   "component": {
@@ -188,15 +198,16 @@ name for each stage, and its rules open a stage when its link is clicked.
       { "on": { "interact": "click", "target": "#stage-link-riddle" }, "do": [{ "enterStage": "riddle" }] },
       { "on": { "interact": "click", "target": "#stage-link-doors" }, "do": [{ "enterStage": "doors" }] }
     ],
-    "foregroundTemplate": { "sourceType": "relative", "templateSource": "games/demo-no-camera/stages.html" },
-    "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+    "interactionTemplate": { "sourceType": "relative", "templateSource": "games/demo-no-camera/stages.html" }
   }
 }
 ```
 
 The template draws a link for each stage. `{{#each gameState.stages}}` repeats for every stage, and inside it,
 `@root.data` reaches the scene's `data` ([templating](../game-data.md#templating)). Each link's `id` is what a rule
-targets.
+targets. A scene lets clicks through to whatever is beneath, except on controls and the elements its rules target, so
+the links take clicks and the rest of the screen doesn't
+([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)).
 
 <!-- prettier-ignore -->
 ```html [git:140d903e:public/games/demo-no-camera/stages.html]
@@ -238,7 +249,8 @@ Validation successful for public/game-repository.json.
 ```
 
 A misspelt resource name, a missing file, or a rule with a mistake in it is reported with its path in the file, such
-as `games.rules-demo.scenes[0].component.foregroundTemplate.templateSource`.
+as `games.rules-demo.scenes[0].component.overlayTemplate.templateSource`. So is a key from an older shape of game
+data, such as `foregroundTemplate`, with what to use instead.
 
 ## Next
 

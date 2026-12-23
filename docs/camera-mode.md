@@ -282,8 +282,9 @@ enlarges, so they work unchanged.
   character: everything that is not them is removed. It is flipped if the player chose to mirror the picture.
 - **A small preview** in the top-right corner, flipped the same way, so they can line themselves up.
   It can be hidden with `preview: false`.
-- **The game's artwork** behind them, and a challenge's foreground in front of them, or around them if its items are
-  [on the floor](#sorting-players-among-floor-items) of a 2.5D scene.
+- **The game's artwork** behind them; what stands in the scene in front of them, or around them if it is
+  [on the floor](#sorting-players-among-floor-items) of a 2.5D scene; and HUD-style text, dialogs and scrolls in front
+  of everything.
 - **The HUD** in the top corners: the menu and its pop-out on the left; full screen and Close on the right ([the HUD](game-play.md#the-hud)).
 
 An ordinary scene change plays the new scene's [transition](videos.md#scene-transitions): by default a 2s fade
@@ -300,7 +301,8 @@ is logged in the browser console.
 ## How the view is layered
 
 The game is a stack of layers. A larger `zIndex` paints later, so it covers the smaller ones.
-`GameLayersLayout` builds the stack and `GameLayerWrappers` makes each layer.
+`GameLayersLayout` builds the stack and `GameLayerWrappers` makes each layer. Each layer has one place, in
+`LayerOrder.ts`, which the viewport also sets as `--layer-*` custom properties for the stylesheets.
 
 Without the camera, the stack fills the game container. With the camera, it is fitted to the
 camera's aspect ratio and centred, so the whole game is inside what the camera can see. A 2.5D scene fills the
@@ -309,25 +311,39 @@ container's background shows in any space around the view. The game view is a si
 templates can use `cqw` and `cqh` to follow it; `vw` and `vh` still follow the browser window. See the
 [coordinate system](special-effects.md#coordinate-system).
 
-The scene and camera layers sit inside one `.gameScene` wrapper, which a transition covers or moves as a whole (or,
-with `includePlayers: false`, all but the players); the HUD sits outside it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
+The scene and camera layers sit inside one `.gameScene` wrapper, which a transition moves as a whole, players
+included. A transition's cover sits in the viewport over all of it, players and dialogs included; only the debug
+overlay, the loading bar and the HUD are above it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
 keyframe between the current shape and the camera's or container's shape, keeping the old scene
 visible until the swap.
 
-| `zIndex` | Layer                 | What it holds                                          |
-| -------- | --------------------- | ------------------------------------------------------ |
-| 1        | overview background   | the title or stages artwork, behind everything         |
-| 2        | overview foreground   | its clickable parts, still behind the player           |
-| 3        | stage background      | the open stage's shared artwork                        |
-| 4        | stage foreground      | its clickable parts, still behind the player           |
-| 5        | challenge backgrounds | the active challenges, side by side                    |
-| 6        | depth stack           | the players and challenge foregrounds, sorted together |
-| 7        | webcam preview        | the small video (`CharacterCamera`)                    |
-| 9        | debug overlay         | the floor and body-part markers; only when debugging   |
-| 10       | HUD                   | the application's buttons (`HeadsUpDisplay`)           |
+| `zIndex` | Layer               | What it holds                                                                                       |
+| -------- | ------------------- | --------------------------------------------------------------------------------------------------- |
+| 1        | `scene-background`  | every shown scene's `backgroundTemplate`: the backdrop, and the floor's surfaces and areas          |
+| 2        | `scene-interaction` | every shown scene's `interactionTemplate`, the players and the weather's particles, sorted together |
+| 3        | scene-wide weather  | darkness, lightning and fog over the scene, players included ([weather](weather.md#layering))       |
+| 4        | `scene-overlay`     | every shown scene's `overlayTemplate`: HUD-style text, dialogs and scrolls                          |
+| 5        | QR                  | the outlines on QR codes, hidden while a dialog or scroll shows; scanning carries on                |
+| 6        | webcam preview      | the small video (`CharacterCamera`), over everything in the scene                                   |
+| 7        | hand markers        | the circles on camera players' hands, over dialogs                                                  |
+| 8        | transition covers   | a [transition](videos.md#scene-transitions)'s cover, which hides everything beneath it              |
+| 9        | debug overlay       | the floor and body-part markers; only when debugging                                                |
+| 10       | loading bar         | progress while the next scene's resources load                                                      |
+| 11       | HUD                 | the application's buttons (`HeadsUpDisplay`), and the panel to type QR codes in                     |
 
-Backgrounds sit behind the player, so they seem to stand inside the scene. A challenge's foreground
-sits in front, which lets a game put a doorway over them, for example, unless an item is on the floor of a 2.5D scene.
+The battery and wake-lock notices are outside the viewport, fixed over the whole page at 1000, so they show whatever
+the game is doing.
+
+Each author layer spans the scenes shown: the overview's template, then the stage's, then the challenges' side by
+side. So a challenge's opaque background hides only the backgrounds beneath it, not the overview's or stage's
+interaction or overlay content. The background sits behind the players, so they seem to stand inside the scene. The
+interaction layer's content sits in front of them, which lets a game put a doorway over them, for example, unless an
+item is on the floor of a 2.5D scene. Nothing a game draws comes in front of the overlay.
+
+**The pointer** goes through the scene layers, so decoration never blocks a click, the camera or the feet. Only
+controls (buttons, links and form fields), a dialog's box, elements marked `takesClicks`, and the elements the scenes'
+rules watch take it, with their children. [Floor areas](templating.2.5D.md#floor-tiles-and-areas) count for the feet and the camera
+through anything drawn over them, so a player can stand on a mat under a post.
 
 ## Player positions
 
@@ -353,16 +369,17 @@ tracking](player-tracking.md#where-players-stand)), so templates don't re-render
 
 ### Sorting players among floor items
 
-In a 2.5D scene, a player passes in front of and behind the challenge foreground's floor-placed items: each is sorted
-by its floor y, and each player by theirs. Items that aren't floor-placed stay in front of every player, like a HUD.
-2D scenes don't sort players at all.
+In a 2.5D scene, a player passes in front of and behind the floor-placed items in `scene-interaction`, from any
+shown scene: each is sorted by its floor y, and each player by theirs. The weather's depth bands sort among them too.
+The rear and side walls stay behind every player, and the front wall and `screen-foreground` in front of them all.
+Items that aren't floor-placed stay in front of every player. 2D scenes don't sort players at all: they sit behind
+the interaction layer's content.
 
-- **Only challenge foregrounds are sorted.** Overview and stage foregrounds stay behind the players, because they
-  must stay beneath challenge backgrounds. Their floor items are still placed and scaled.
-- **Don't wrap floor items in a layer of their own.** If something in the template around an item creates a CSS
-  stacking context (for example with `transform`, `opacity` below 1, or `isolation`), the item can't be sorted with
-  the players. Placement sets the item's own `transform`, to stand it in the floor's perspective, so put any of yours
-  on an element inside it.
+- **Don't wrap floor items in a layer of their own.** The interaction layer is one stacking context. If something in
+  the template around an item creates another (for example with `transform`, `opacity` below 1, or `isolation`), the
+  item can't be sorted with the players: the validator gives an error for an inline style that does it, and the
+  engine warns about any it finds after each render. Placement sets the item's own `transform`, to stand it in the
+  floor's perspective, so put any of yours on an element inside it.
 - **It assumes a camera looking down at a flat floor.** Someone whose legs are hidden will seem further away than they
   are.
 

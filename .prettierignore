@@ -10,6 +10,8 @@ test-results/
 docs-static/
 docs/.vitepress/cache/
 docs/tsdoc/
+# Sub-agents' git worktrees: each is checked in its own right
+.claude/
 
 # <!-- dev-qual:submodules:start -->
 dev-qual

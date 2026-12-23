@@ -7,7 +7,12 @@
   height: var(--scene-height, 100%);
   overflow: visible;
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--layer-qr);
+}
+
+/* A dialog or scroll is the players' focus, so outlines hide while one shows; scanning carries on beneath */
+.gameViewport:has(.dialogContainer) .qrLayer {
+  visibility: hidden;
 }
 
 /* An outline's stroke width is in screen pixels, however the scene box is stretched */
@@ -26,7 +31,7 @@
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  z-index: 20;
+  z-index: var(--layer-hud);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

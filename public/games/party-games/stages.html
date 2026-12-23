@@ -1,7 +1,6 @@
-<div class="noClicks demo-screen">
+<div class="demo-screen">
   <div class="screen-background party-backdrop"></div>
   <div class="party-floor" data-floor-area="0 0 100 100"></div>
-  <h1 class="party-title">Party games</h1>
   <!-- A tile at the back of the floor for each stage, where its area in data says: stand on one to play it -->
   {{#each gameState.stages}}
   <div
@@ -13,5 +12,4 @@
     {{lookup @root.data.names stage.id}}{{#if showCompleted}} ✓{{/if}}
   </div>
   {{/each}}
-  <p class="party-hint">Stand on a game's tile to play it</p>
 </div>

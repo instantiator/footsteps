@@ -107,15 +107,14 @@ describe("GameSceneDialogComponent with a resting pointer", () => {
       <GameProviders repository={smallRepository} gameId={SMALL_GAME_ID}>
         <GameSceneDialogComponent
           contents={[{ text: "Hello" }]}
-          text={{ templateSource: { sourceType: "embedded", content: '<p id="line">{{text}}</p>' } }}
           scope="overview:game-overview-title"
           onSceneEvent={onSceneEvent}
           watchPointer
         />
       </GameProviders>,
     );
-    await waitFor(() => expect(container.querySelector("#line")).not.toBeNull());
-    under = container.querySelector("#line");
+    await waitFor(() => expect(container.querySelector(".templateBody p")).not.toBeNull());
+    under = container.querySelector(".templateBody p");
     vi.advanceTimersToNextFrame();
     expect(onSceneEvent).toHaveBeenCalledWith(expect.objectContaining({ kind: "mouseOver", target: under }));
   });

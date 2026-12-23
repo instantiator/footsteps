@@ -1,5 +1,6 @@
 import type { GameTransitionData, GameTransitionType } from "../../../entities/data/scenes/GameTransitionData";
 import { staticGrid, staticPixels } from "../../camera/DrawPeople";
+import { LAYER_ORDER } from "./LayerOrder";
 
 /** A transition with every setting filled in. */
 export type ResolvedTransition = Required<GameTransitionData>;
@@ -9,7 +10,6 @@ export const DEFAULT_TRANSITION: ResolvedTransition = {
   type: "fade",
   colour: "white",
   direction: "left",
-  includePlayers: true,
   durationMs: 2000,
 };
 
@@ -31,12 +31,6 @@ export const safeTransition = (transition: ResolvedTransition): ResolvedTransiti
   type: SAFE_TYPES[transition.type] ?? transition.type,
   durationMs: Math.max(transition.durationMs, SAFE_TRANSITION_MS),
 });
-
-/** The players' layers: kept out of a transition that leaves them alone. */
-const PLAYER_LAYERS = ".characterCanvasStack, .mouse-feet-avatar";
-
-/** Marks the viewport while players stay above a transition, so CSS can lift them over its cover. */
-export const PLAYERS_OVER_ATTRIBUTE = "data-players-over";
 
 /** How big a block of transition static is, as a % of the scene's width. */
 const STATIC_BLOCK_PERCENT = 2.5;
@@ -109,10 +103,9 @@ const staticCanvas = (
 
 /**
  * A frozen copy of the scene on screen, to animate as the old scene while the live one shows the new: ids and scene
- * scopes stripped (so nothing finds it), canvases copied, videos drawn as their current frame, players left out unless
- * included, and inert.
+ * scopes stripped (so nothing finds it), canvases copied, videos drawn as their current frame, and inert.
  */
-export const snapshotScene = (scene: HTMLElement, includePlayers: boolean): HTMLElement => {
+export const snapshotScene = (scene: HTMLElement): HTMLElement => {
   const copy = scene.cloneNode(true);
   if (!(copy instanceof HTMLElement)) throw new Error("a scene copies as an element");
   const sources = [...scene.querySelectorAll<HTMLCanvasElement | HTMLVideoElement>("canvas, video")];
@@ -129,7 +122,6 @@ export const snapshotScene = (scene: HTMLElement, includePlayers: boolean): HTML
     if (canvas.width > 0 && canvas.height > 0)
       canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
   });
-  if (!includePlayers) copy.querySelectorAll(PLAYER_LAYERS).forEach((layer) => layer.remove());
   [copy, ...copy.querySelectorAll("[id], [data-scene-scope]")].forEach((element) => {
     element.removeAttribute("id");
     element.removeAttribute("data-scene-scope");
@@ -137,21 +129,8 @@ export const snapshotScene = (scene: HTMLElement, includePlayers: boolean): HTML
   copy.classList.add("sceneTransitionCover");
   copy.inert = true;
   copy.setAttribute("aria-hidden", "true");
-  Object.assign(copy.style, { opacity: "1", zIndex: "8", pointerEvents: "none" });
+  Object.assign(copy.style, { opacity: "1", zIndex: String(LAYER_ORDER.covers), pointerEvents: "none" });
   return copy;
-};
-
-/** The parts of the live scene a transition moves: all of it, or all but the players. */
-export const sceneryOf = (scene: HTMLElement, includePlayers: boolean): HTMLElement[] => {
-  if (includePlayers) return [scene];
-  const depthStack = scene.querySelector<HTMLElement>(":scope > .depthStack");
-  return [...scene.children, ...(depthStack?.children ?? [])].filter(
-    (part): part is HTMLElement =>
-      part instanceof HTMLElement &&
-      part !== depthStack &&
-      !part.matches(PLAYER_LAYERS) &&
-      !part.classList.contains("sceneTransitionCover"),
-  );
 };
 
 /** Where a slide starts the new scene from, as a translate: the side opposite the way it moves. */
@@ -162,30 +141,28 @@ const slideFrom = (direction: ResolvedTransition["direction"]): string =>
 const slideTo = (direction: ResolvedTransition["direction"]): string =>
   ({ left: "-100% 0", right: "100% 0", up: "0 -100%", down: "0 100%" })[direction];
 
-/** What a transition works on: the viewport, its live scene, where covers go, and how to show the new scene. */
+/** What a transition works on: the viewport, which holds its covers, its live scene, and how to show the new scene. */
 interface TransitionStage {
   viewport: HTMLElement;
   scene: HTMLElement;
-  host: HTMLElement;
   swap: () => Promise<void>;
 }
 
 /** Fades or breaks up to a colour over the old scene, swaps, then clears to the new. */
-const throughColour = async ({ viewport, host, swap }: TransitionStage, transition: ResolvedTransition) => {
+const throughColour = async ({ viewport, swap }: TransitionStage, transition: ResolvedTransition) => {
   const half = transition.durationMs / 2;
-  const zIndex = host === viewport ? 8 : 1;
   if (transition.type === "fade") {
-    const cover = coverLayer("div", zIndex);
+    const cover = coverLayer("div", LAYER_ORDER.covers);
     cover.style.background = transition.colour;
-    host.append(cover);
+    viewport.append(cover);
     await animate(cover, [{ opacity: 0 }, { opacity: 1 }], { duration: half, fill: "forwards" });
     await swap();
     await animate(cover, [{ opacity: 1 }, { opacity: 0 }], { duration: half, fill: "forwards" });
     return cover.remove();
   }
-  const cover = staticCanvas(viewport, 1, coverLayer("canvas", zIndex));
+  const cover = staticCanvas(viewport, 1, coverLayer("canvas", LAYER_ORDER.covers));
   cover.style.imageRendering = "pixelated";
-  host.append(cover);
+  viewport.append(cover);
   await eachFrameFor(half, (progress) => paintStatic(cover, transition.colour, progress));
   await swap();
   await eachFrameFor(half, (progress) => paintStatic(cover, transition.colour, 1 - progress));
@@ -193,20 +170,18 @@ const throughColour = async ({ viewport, host, swap }: TransitionStage, transiti
 };
 
 /** Swaps at once under a copy of the old scene, then fades, slides or breaks up the copy to show the new scene. */
-const direct = async ({ viewport, scene, host, swap }: TransitionStage, transition: ResolvedTransition) => {
-  const { type, durationMs: duration, includePlayers, direction } = transition;
-  const copy = snapshotScene(scene, includePlayers);
-  if (host !== viewport) copy.style.zIndex = "1";
-  host.append(copy);
+const direct = async ({ viewport, scene, swap }: TransitionStage, transition: ResolvedTransition) => {
+  const { type, durationMs: duration, direction } = transition;
+  const copy = snapshotScene(scene);
+  viewport.append(copy);
   await swap();
   if (type === "fade-direct") await animate(copy, [{ opacity: 1 }, { opacity: 0 }], { duration, fill: "forwards" });
   if (type === "slide") {
-    const moving = sceneryOf(scene, includePlayers).map((part) =>
-      animate(part, [{ translate: slideFrom(direction) }, { translate: "0 0" }], { duration, easing: "ease-in-out" }),
-    );
-    const leaving = [{ translate: "0 0" }, { translate: slideTo(direction) }];
-    moving.push(animate(copy, leaving, { duration, easing: "ease-in-out", fill: "forwards" }));
-    await Promise.all(moving);
+    const easing = "ease-in-out";
+    await Promise.all([
+      animate(scene, [{ translate: slideFrom(direction) }, { translate: "0 0" }], { duration, easing }),
+      animate(copy, [{ translate: "0 0" }, { translate: slideTo(direction) }], { duration, easing, fill: "forwards" }),
+    ]);
   }
   if (type === "static-direct") {
     const mask = staticCanvas(viewport, MASK_BLOCK_PX);
@@ -221,9 +196,9 @@ const direct = async ({ viewport, scene, host, swap }: TransitionStage, transiti
 };
 
 /**
- * Plays a transition from the scene on screen to the next, calling `swap` to show the next at the right moment.
- * Players left out of it are lifted over its cover, which then goes in the depth stack under them. Without a viewport
- * (as in tests), it only waits as long as the transition would take.
+ * Plays a transition from the scene on screen to the next, calling `swap` to show the next at the right moment. Its
+ * cover hides everything, players and dialogs included. Without a viewport (as in tests), it only waits as long as the
+ * transition would take.
  */
 export async function playTransition(
   viewport: HTMLElement | null,
@@ -240,15 +215,11 @@ export async function playTransition(
     show();
     return new Promise((resolve) => setTimeout(resolve, transition.durationMs / 2));
   }
-  const depthStack = scene.querySelector<HTMLElement>(":scope > .depthStack");
-  const host = !transition.includePlayers && depthStack ? depthStack : viewport;
-  if (host !== viewport) viewport.setAttribute(PLAYERS_OVER_ATTRIBUTE, "");
   try {
-    const stage = { viewport, scene, host, swap };
+    const stage = { viewport, scene, swap };
     if (transition.type === "fade" || transition.type === "static") await throughColour(stage, transition);
     else await direct(stage, transition);
   } finally {
-    viewport.removeAttribute(PLAYERS_OVER_ATTRIBUTE);
     viewport.querySelectorAll(".sceneTransitionCover").forEach((cover) => cover.remove());
   }
 }

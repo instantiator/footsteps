@@ -117,7 +117,8 @@ const targetsAt = (rules: CameraRuleTarget[], points: ClientPoint[]): Map<string
     for (const element of sceneRoots(rule.scope).flatMap((root) => Array.from(root.querySelectorAll(selector)))) {
       const on = points.filter((point) => isOn(element, point));
       if (on.length === 0 || on.length < Math.min(rule.threshold, 1) * points.length) continue;
-      if (!rule.includeCovered && !isOnTopAmong(element, on)) continue;
+      // Feet stand on a floor area whatever is drawn over it, so only other targets can be covered
+      if (!rule.includeCovered && !element.closest(`[${FLOOR_AREA_ATTRIBUTE}]`) && !isOnTopAmong(element, on)) continue;
       found.set(`${rule.scope}#${rule.ruleIndex}#${elementKey(element)}`, {
         source: { scope: rule.scope, ruleIndex: rule.ruleIndex, element },
         interactions,

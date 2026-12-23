@@ -88,7 +88,7 @@ export const TEMPLATE_RENDERED_EVENT = "footsteps-template-rendered";
 /** The `data-rendered` mark of a template container rendered for a run of a scene. */
 export const renderedMark = (scope: string, run: number): string => `${scope}#${run}`;
 
-/** The template containers of a scene (its background and foreground), by its scope. */
+/** The template containers of a scene (one per layer), by its scope. */
 export const sceneRoots = (scope: string): Element[] =>
   Array.from(document.querySelectorAll("[data-scene-scope]")).filter(
     (element) => element instanceof HTMLElement && element.dataset.sceneScope === scope,

@@ -446,8 +446,19 @@ describe("the camera when the game loads", () => {
   });
 
   it("rejects an old layer class as a target, naming the new one", () => {
-    expect(compilingEffect({ effect: "quake", target: ".display-foreground" })).toThrow(
-      `${RULE}.do[0]: target: ".display-foreground" is now ".scene-foreground"`,
+    expect(compilingEffect({ effect: "quake", target: ".display-background" })).toThrow(
+      `${RULE}.do[0]: target: ".display-background" is now ".scene-background"`,
+    );
+  });
+
+  it.each([
+    ".scene-foreground",
+    ".display-foreground",
+    "#overview-foreground-container",
+    "#stage-background-container",
+  ])("rejects a layer that is gone, %s, naming the layers there are", (target) => {
+    expect(compilingEffect({ effect: "quake", target })).toThrow(
+      `${RULE}.do[0]: target: "${target}" is gone: the layers are now .scene-background, .scene-interaction and .scene-overlay`,
     );
   });
 });

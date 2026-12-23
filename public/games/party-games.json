@@ -46,7 +46,7 @@
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
         "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
-        "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.overlay.html" }
       }
     }
   },
@@ -155,9 +155,9 @@
           "sourceType": "relative",
           "templateSource": "party-games/stages.html"
         },
-        "backgroundTemplateStyle": {
-          "width": "100%",
-          "height": "100%"
+        "overlayTemplate": {
+          "sourceType": "relative",
+          "templateSource": "party-games/stages.overlay.html"
         }
       }
     }
@@ -406,9 +406,13 @@
                   "sourceType": "relative",
                   "templateSource": "party-games/rings.html"
                 },
-                "backgroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/rings.interaction.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/rings.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -672,9 +676,13 @@
                   "sourceType": "relative",
                   "templateSource": "party-games/sliding.html"
                 },
-                "backgroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/sliding.interaction.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/sliding.overlay.html"
                 }
               },
               "resetScene": "start"

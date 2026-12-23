@@ -56,7 +56,7 @@
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
         "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
-        "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.overlay.html" }
       }
     }
   },
@@ -110,8 +110,8 @@
       "component": {
         "type": "template",
         "data": {},
-        "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" },
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/backdrop.html" }
       }
     },
     {
@@ -236,8 +236,9 @@
             "do": [{ "enterStage": "caricature" }]
           }
         ],
-        "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" },
-        "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" },
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/backdrop.html" },
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.overlay.html" }
       }
     }
   ],
@@ -291,11 +292,18 @@
                   },
                   { "on": { "when": "state.score >= data.target" }, "do": [{ "completeChallenge": true }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/balloons.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/backdrop.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/balloons.overlay.html"
+                }
               },
               "resetScene": "start"
             }
@@ -371,7 +379,8 @@
                   }
                 ],
                 "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.html" },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.interaction.html" },
+                "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.overlay.html" }
               },
               "resetScene": "start"
             }
@@ -451,8 +460,9 @@
                     "do": [{ "set": { "lit": "false" } }]
                   }
                 ],
-                "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" },
+                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.background.html" },
+                "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.overlay.html" }
               },
               "resetScene": "start"
             }
@@ -631,12 +641,18 @@
                     "do": [{ "completeChallenge": true }]
                   }
                 ],
-                "backgroundStyle": { "background": "#1b2a41" },
-                "foregroundTemplate": {
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/effects.background.html"
+                },
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/effects.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/effects.overlay.html"
+                }
               },
               "resetScene": "start"
             }
@@ -835,12 +851,14 @@
                   "sourceType": "relative",
                   "templateSource": "rules-demo/bridge.html"
                 },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" },
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/bridge-front.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/bridge.overlay.html"
+                }
               },
               "resetScene": "start"
             }
@@ -1044,13 +1062,9 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/jump-and-duck/run.html"
-                },
-                "foregroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"
@@ -1255,13 +1269,9 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/jump-and-duck/run.html"
-                },
-                "foregroundTemplateStyle": {
-                  "width": "100%",
-                  "height": "100%"
                 }
               },
               "resetScene": "start"
@@ -1321,11 +1331,10 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/demo-no-camera/lamps.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1400,11 +1409,10 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/demo-no-camera/doors.html"
-                },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1467,11 +1475,18 @@
                   { "on": { "manual": "video-pause" }, "do": [{ "pause": "#viewscreen" }] },
                   { "on": { "manual": "video-restart" }, "do": [{ "play": "#viewscreen", "from": 0 }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/spaceship.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/spaceship.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/spaceship.overlay.html"
+                }
               },
               "resetScene": "start"
             }
@@ -1487,7 +1502,7 @@
               "scene": "2.5D",
               "avatar": { "mode": "camera", "fallback": "mouse-feet" },
               "requiredResources": ["video-npc-hevc", "video-npc-webm", "video-npc-poster"],
-              "transition": { "type": "static", "colour": "black", "includePlayers": false },
+              "transition": { "type": "static", "colour": "black" },
               "component": {
                 "type": "template",
                 "data": {},
@@ -1514,11 +1529,18 @@
                     "do": [{ "completeChallenge": true }]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/npc.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/npc.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/npc.overlay.html"
+                }
               }
             }
           ]
@@ -1540,8 +1562,7 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/cutscene.html"
-                },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1556,15 +1577,14 @@
               "scene": "2D",
               "avatar": { "mode": "camera", "fallback": "mouse" },
               "requiredResources": ["video-cutscene"],
-              "transition": { "type": "static-direct", "includePlayers": false },
+              "transition": { "type": "static-direct" },
               "component": {
                 "type": "template",
                 "data": { "caption": "A cut-scene with the camera on: walk around while it plays." },
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/cutscene.html"
-                },
-                "backgroundTemplateStyle": { "width": "100%", "height": "100%" }
+                }
               }
             }
           ]
@@ -1611,8 +1631,7 @@
                     "do": [{ "set": { "open": "false" } }]
                   }
                 ],
-                "foregroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/qr/qr.html" },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/qr/qr.html" }
               }
             }
           ]
@@ -1713,11 +1732,18 @@
                     ]
                   }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/weather/weather.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/weather/weather.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/weather/weather.overlay.html"
+                }
               }
             }
           ]
@@ -1762,11 +1788,18 @@
                   },
                   { "on": { "interact": ["click"], "target": "#caricature-done" }, "do": [{ "completeChallenge": true }] }
                 ],
-                "foregroundTemplate": {
+                "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/caricature/caricature.html"
                 },
-                "foregroundTemplateStyle": { "width": "100%", "height": "100%" }
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/caricature/caricature.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/caricature/caricature.overlay.html"
+                }
               }
             }
           ]

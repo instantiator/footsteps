@@ -1,4 +1,4 @@
-/* The editor's tabs take the height left in the column, and each editor fills its panel */
+/* The editor's tabs take the height left in the column, and each editor fills its panel, above its messages */
 .scene-editor {
   flex: 1;
   min-height: 0;
@@ -8,6 +8,8 @@
 
 .scene-editor .tabs-panel:not([hidden]) {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
   padding: 0;
 }
 
@@ -17,7 +19,9 @@
   line-height: 1.3;
 }
 
+/* The tabs wrap onto a second row rather than widen the column, so the preview keeps its size */
 .scene-editor .tabs-list {
+  flex-wrap: wrap;
   gap: 0.3em;
   padding-left: 0.3em;
 }
@@ -37,6 +41,7 @@
 /* The editors' column, on the left of the preview */
 .scene-editor-column {
   flex: 0 0 35%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 8px;

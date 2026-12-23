@@ -18,7 +18,7 @@ const page = (html = '<div id="door" class="item"></div><p class="item"></p>') =
     <div id="stage" class="scene-background">
       <div data-scene-scope="${A}"><div class="templateBody"><div id="sky"></div></div></div>
     </div>
-    <div id="challenges" class="scene-foreground">
+    <div id="challenges" class="scene-interaction">
       <div data-scene-scope="${A}"><div class="templateBody">${html}</div></div>
       <div data-scene-scope="${B}"><div class="templateBody">${html}</div></div>
     </div>
@@ -55,7 +55,7 @@ describe("resolveTargets", () => {
   it("gives the items inside a layer's containers, not the containers", () => {
     page();
     expect(ids(resolveTargets(A, ".scene-background", [A]))).toEqual(["sky"]);
-    expect(ids(resolveTargets(A, ".scene-foreground", [A]))).toEqual(["door", "P", "door", "P"]);
+    expect(ids(resolveTargets(A, ".scene-interaction", [A]))).toEqual(["door", "P", "door", "P"]);
   });
 
   it("without a target, gives each top-level item in the shown scenes' templates", () => {

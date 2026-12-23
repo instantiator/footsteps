@@ -35,6 +35,26 @@ describe("renamedKeyProblems", () => {
     ]);
   });
 
+  it("says what to do instead of each removed template and style key", () => {
+    const scene = {
+      foregroundTemplate: "x",
+      backgroundStyle: {},
+      foregroundStyle: {},
+      backgroundTemplateStyle: {},
+      foregroundTemplateStyle: {},
+    };
+    const problems = renamedKeyProblems({ scenes: [scene] });
+    expect(problems).toHaveLength(5);
+    expect(problems[0]).toMatch(/^scenes\[0\]: "foregroundTemplate" is gone: .*interactionTemplate.*overlayTemplate/);
+    for (const problem of problems.slice(1)) expect(problem).toMatch(/is gone: .*backgroundTemplate/);
+  });
+
+  it("says a transition's includePlayers is gone, as players now always go with the scene", () => {
+    expect(renamedKeyProblems({ modules: { transition: { includePlayers: false } } })).toEqual([
+      'modules.transition: "includePlayers" is gone: a transition now always hides the players with the rest of the scene; remove it',
+    ]);
+  });
+
   it("names avatar for an old camera setting, with how to rewrite it", () => {
     expect(renamedKeyProblems({ modules: { camera: { requirement: "enabled" } } })).toEqual([
       `modules: "camera" is now "avatar"${CAMERA_HINT}`,

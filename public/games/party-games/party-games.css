@@ -77,7 +77,6 @@
 }
 
 .rings-scroll {
-  z-index: 700; /* over the floor items, which sort by depth up to 601 */
   position: absolute;
   inset: 3cqh 0 auto;
   margin: 0 auto;
@@ -91,7 +90,6 @@
   pointer-events: none;
 }
 .rings-timer {
-  z-index: 700;
   position: absolute;
   right: 4cqw;
   bottom: 4cqh;
@@ -106,7 +104,6 @@
 }
 /* The final score, large and central */
 .rings-final {
-  z-index: 700;
   position: absolute;
   inset: 25cqh 0 auto;
   margin: 0;
@@ -235,7 +232,6 @@
 }
 /* The time left, in a pale box at the bottom right */
 .sliding-timer {
-  z-index: 700;
   position: absolute;
   right: 4cqw;
   bottom: 4cqh;

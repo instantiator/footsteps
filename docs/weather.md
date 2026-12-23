@@ -56,14 +56,14 @@ smoke sits) is its bottom 8%.
 
 ## Layering
 
-Weather is drawn on canvases over the scene's own layers, at the scene box's size.
+Rain, snow, sparks and smoke are drawn on canvases inside the [interaction layer](camera-mode.md#how-the-view-is-layered), at the scene box's size, sorted among the players and the scene's items.
 
 - **2D:** one canvas behind the players and one in front of them, which a particle is placed on at random, about 30% in front.
 - **2.5D:** the floor is cut into 5 depth bands of 20 floor units, and each band's particles are drawn just in front
   of the players inside it. A player at depth 50 is in front of the far bands' rain and behind the near bands'. A
   back canvas holds weather beyond the rear, behind the walls, and a front canvas weather in front of the floor.
   Smoke in a player's own band is drawn over their feet: that hides the ankles, as intended.
-- **The overlay**, at z-index 6, draws `dark`, lightning and `fog` over everything in the depth stack, under the QR, debug and HUD layers. Dark is a black layer's opacity rather than a CSS filter, as a filter would break the depth bands. Template content (a `foregroundTemplate`'s text, say) sits under the overlay, so dark and fog dim it too.
+- **Scene-wide weather**, a layer of its own between `scene-interaction` and `scene-overlay`, draws `dark`, lightning and `fog` over the backdrop, the floor, every item and the players. Dark is a black layer's opacity rather than a CSS filter, as a filter would break the depth bands. It never hides the overlay: an `overlayTemplate`'s text, dialogs and scrolls stay clear of dark and fog, while an `interactionTemplate`'s content is dimmed with the rest of the scene.
 
 ## Declaring weather in a scene
 

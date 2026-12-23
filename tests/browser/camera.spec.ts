@@ -135,6 +135,18 @@ test("turns a dialog's page when a camera player holds a hand over its arrow, an
 
   await expect(page.locator(".camera-hand-marker:not([hidden])").first()).toBeAttached({ timeout: MODEL_TIMEOUT });
   await expect(page.getByLabel("Previous page")).toBeVisible({ timeout: MODEL_TIMEOUT });
+
+  // The dialog is in the overlay; the camera preview draws over it, and the hand markers over both
+  const zIndex = (selector: string) =>
+    page.locator(selector).evaluate((element) => Number(getComputedStyle(element).zIndex));
+  await expect(page.locator("#scene-overlay .dialogContainer")).toBeAttached();
+  const [overlay, preview, markers] = await Promise.all([
+    zIndex("#scene-overlay"),
+    zIndex("#character-camera-layer"),
+    zIndex(".camera-hand-markers"),
+  ]);
+  expect(preview).toBeGreaterThan(overlay);
+  expect(markers).toBeGreaterThan(preview);
 });
 
 test("draws a challenge's scroll, paper and text, in front of the players", async ({ page }) => {
@@ -145,7 +157,7 @@ test("draws a challenge's scroll, paper and text, in front of the players", asyn
   await stageLink.click({ force: true });
   await expect(characterLayer(page)).toBeAttached();
 
-  const text = page.locator(".scene-foreground p").first();
+  const text = page.locator("#scene-overlay p").first();
   await expect(text).toBeVisible();
   const box = (await text.boundingBox())!;
   // Top first: the text, then the paper, and only then the players' canvas. Hit-testing skips what takes no pointer
@@ -331,15 +343,16 @@ test("lays each player's canvas exactly over the others", async ({ page }) => {
   await expect(silhouetteCanvas(page)).toHaveCount(0, { timeout: 10_000 });
 });
 
-test("brings an overview scene's dialog in front of the players while it shows", async ({ page }) => {
+test("draws an overview scene's dialog in the overlay, in front of the players", async ({ page }) => {
   await patchGame(page, "magic-trifle", (game) => {
     const title = game.scenes.find(({ purpose }) => purpose === "game-overview-title")!;
     title.component = { type: "scroll", data: {}, contents: [{ text: "A welcome" }] };
   });
   await page.goto("/game/magic-trifle/play?noCamera=true");
   await expect(page.getByText("A welcome")).toBeVisible();
+  await expect(page.locator("#scene-overlay").getByText("A welcome")).toBeVisible();
   const zIndex = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).zIndex);
-  expect(Number(await zIndex("#overview-foreground-container"))).toBeGreaterThan(Number(await zIndex(".depthStack")));
+  expect(Number(await zIndex("#scene-overlay"))).toBeGreaterThan(Number(await zIndex("#scene-interaction")));
 });
 
 test("switches camera from the HUD by saving the choice and reloading the game where it was", async ({ page }) => {

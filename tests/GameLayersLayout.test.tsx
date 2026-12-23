@@ -6,7 +6,7 @@ import { cameraKeyOf, saveCalibration } from "../src/components/camera/FloorCali
 import type CharacterCamera from "../src/components/camera/CharacterCamera";
 import type CharacterCanvas from "../src/components/camera/CharacterCanvas";
 import type { PlayerFrame } from "../src/components/camera/PlayerMonitor";
-import GameLayersLayout from "../src/components/core/layout/GameLayersLayout";
+import GameLayersLayout, { type GameLayers, type LayerNodes } from "../src/components/core/layout/GameLayersLayout";
 import { SCENE_FADE_MS } from "../src/components/core/layout/useSceneTransition";
 import type { AppConfig } from "../src/config/AppConfig";
 import type { CameraRuleTarget } from "../src/components/core/layout/PlayerInteractionHook";
@@ -66,17 +66,17 @@ afterEach(() => {
 /** The scope the test layers' overview scene has, so camera rules can find its elements. */
 const SCOPE = "overview:game-overview-stages";
 
-const layers = {
-  overview: {
-    backgroundLayerNodes: undefined,
-    foregroundLayerNodes: [
-      <div key="o" data-scene-scope={SCOPE}>
-        <span id="overview-thing" />
-      </div>,
-    ],
-  },
-  challenges: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key="c" id="challenge-thing" />] },
-};
+/** Scene nodes in the interaction layer only. */
+const inInteraction = (interaction: LayerNodes): GameLayers => ({ background: {}, interaction, overlay: {} });
+
+const layers = inInteraction({
+  overview: [
+    <div key="o" data-scene-scope={SCOPE}>
+      <span id="overview-thing" />
+    </div>,
+  ],
+  challenges: [<span key="c" id="challenge-thing" />],
+});
 
 /** The layout under test, in the provider stack a game supplies. */
 const layout = (props: Partial<ComponentProps<typeof GameLayersLayout>> = {}, config: Partial<AppConfig> = {}) => (
@@ -139,11 +139,27 @@ const handOnThing = (container: HTMLElement) => ({
 const stubRect = (element: Element, rect: DOMRect) => vi.spyOn(element, "getBoundingClientRect").mockReturnValue(rect);
 
 describe("GameLayersLayout", () => {
-  it("lets pointer events through the scene layers, so scenes handle their own", () => {
-    const { container } = renderLayout();
-    expect(container.querySelectorAll('[id$="ground-container"]').length).toBeGreaterThan(0);
-    for (const layer of container.querySelectorAll('[id$="ground-container"], [id*="-grid"]')) {
-      expect(layer.className, layer.id).toContain("noClicks");
+  it("renders each scene into all three layers, back to front, overview then stage then challenges", () => {
+    const nodes = (hint: string): LayerNodes => ({
+      overview: [<i key="o">{`${hint} overview`}</i>],
+      stage: [<i key="s">{`${hint} stage`}</i>],
+      challenges: [<i key="c">{`${hint} challenge`}</i>],
+    });
+    const gameLayers = {
+      background: nodes("background"),
+      interaction: nodes("interaction"),
+      overlay: nodes("overlay"),
+    };
+    const { container } = renderLayout({ gameLayers });
+    const layers = [...container.querySelectorAll(".sceneLayer")];
+    expect(layers.map((layer) => layer.id)).toEqual(["scene-background", "scene-interaction", "scene-overlay"]);
+    for (const layer of layers) {
+      const hint = layer.id.replace("scene-", "");
+      expect([...layer.querySelectorAll("i")].map((item) => item.textContent)).toEqual([
+        `${hint} overview`,
+        `${hint} stage`,
+        `${hint} challenge`,
+      ]);
     }
   });
 
@@ -173,13 +189,13 @@ describe("GameLayersLayout", () => {
     const viewport = () => container.querySelector("#game-viewport");
     expect(viewport()).not.toBeNull();
     expect(viewport()).not.toHaveStyle({ aspectRatio: "1.5" });
-    expect(viewport()?.querySelector("#overview-foreground-container")).not.toBeNull();
+    expect(viewport()?.querySelector("#overview-interaction-grid")).not.toBeNull();
 
     rerender(layout({ avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS } }));
     await screen.findByTestId("canvas");
 
     expect(viewport()).toHaveStyle({ aspectRatio: "1.5" });
-    expect(viewport()?.querySelector("#overview-foreground-container")).not.toBeNull();
+    expect(viewport()?.querySelector("#overview-interaction-grid")).not.toBeNull();
   });
 
   it("tints the camera silhouette by body part when debugging", async () => {
@@ -243,7 +259,7 @@ describe("GameLayersLayout", () => {
     const { container } = renderLayout({
       avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS },
     });
-    expect(container.querySelector("#overview-foreground-container")).toBeNull();
+    expect(container.querySelector("#overview-interaction-grid")).toBeNull();
     expect(screen.queryByTestId("canvas")).toBeNull();
   });
 });
@@ -341,7 +357,7 @@ describe("GameLayersLayout without a working camera", () => {
       avatar: { mode: "camera", fallback: "mouse", preview: true, feet: FEET_DEFAULTS },
     });
 
-    await waitFor(() => expect(container.querySelector("#overview-foreground-container")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#overview-interaction-grid")).not.toBeNull());
     expect(container.querySelector("#character-camera-layer")).toBeNull();
     expect(screen.queryByTestId("canvas")).toBeNull();
   });
@@ -410,10 +426,8 @@ describe("GameLayersLayout without a working camera", () => {
   it("moves on to a camera scene, without the camera, when it can't start", async () => {
     setReducedMotion(true);
     settings.fail = true;
-    const title = { overview: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key="t">title</span>] } };
-    const stages = {
-      overview: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key="s">stages</span>] },
-    };
+    const title = inInteraction({ overview: [<span key="t">title</span>] });
+    const stages = inInteraction({ overview: [<span key="s">stages</span>] });
     const { container, rerender } = renderLayout({ gameLayers: title, sceneKey: "title" });
 
     rerender(
@@ -432,9 +446,7 @@ describe("GameLayersLayout without a working camera", () => {
 
 describe("GameLayersLayout scene transitions", () => {
   /** A single overview layer, labelled so tests can tell scenes apart. */
-  const sceneLayers = (text: string) => ({
-    overview: { backgroundLayerNodes: undefined, foregroundLayerNodes: [<span key={text}>{text}</span>] },
-  });
+  const sceneLayers = (text: string) => inInteraction({ overview: [<span key={text}>{text}</span>] });
 
   /** The scene wrapper that fades the scene and camera layers together. */
   const sceneOf = (container: HTMLElement) => container.querySelector<HTMLElement>(".gameScene")!;
@@ -973,13 +985,13 @@ describe("GameLayersLayout camera rules", () => {
   });
   afterEach(() => {
     Reflect.deleteProperty(document, "elementFromPoint");
+    Reflect.deleteProperty(document, "elementsFromPoint");
   });
 
   /** Balloons, two with no id, in the overview scene, and a cover over them. */
-  const balloons = (count = 2) => ({
-    overview: {
-      backgroundLayerNodes: undefined,
-      foregroundLayerNodes: [
+  const balloons = (count = 2) =>
+    inInteraction({
+      overview: [
         <div key="o" data-scene-scope={SCOPE}>
           {Array.from({ length: count }, (_, i) => (
             <span key={i} className="balloon" data-n={i} />
@@ -987,8 +999,7 @@ describe("GameLayersLayout camera rules", () => {
           <span id="cover" />
         </div>,
       ],
-    },
-  });
+    });
 
   const renderRules = async (cameraRules: CameraRuleTarget[], gameLayers = balloons()) => {
     const onPlayerInteraction = vi.fn();
@@ -1070,6 +1081,26 @@ describe("GameLayersLayout camera rules", () => {
     topmost = inner;
     handIn();
     expect(onPlayerInteraction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ element: balloon }));
+  });
+
+  it("sees a floor area through what's drawn over it, where the hand is on its shape", async () => {
+    const area = inInteraction({
+      overview: [
+        <div key="o" data-scene-scope={SCOPE}>
+          <span className="balloon" data-floor-area="0 0 50 50" />
+          <span id="cover" />
+        </div>,
+      ],
+    });
+    const { container, onPlayerInteraction } = await renderRules([balloonRule()], area);
+    topmost = container.querySelector("#cover");
+    let under: Element[] = [topmost!];
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: () => under });
+    handIn();
+    expect(onPlayerInteraction).not.toHaveBeenCalled();
+    under = [topmost!, container.querySelector(".balloon")!];
+    handIn(1100);
+    expect(onPlayerInteraction).toHaveBeenCalledOnce();
   });
 
   it("ignores covering for a rule with includeCovered", async () => {

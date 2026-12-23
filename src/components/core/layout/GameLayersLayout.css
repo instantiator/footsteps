@@ -11,16 +11,27 @@
 }
 
 /*
- * Only what a template draws, and a scene's own controls, take pointer events, so a click (or the camera)
- * reaches whatever is drawn beneath empty space. :where() keeps this at zero specificity, so an author's
- * pointer-events: none on a decorative element wins.
+ * Scenes let the pointer through, so a click, the camera or the feet reach whatever is beneath decoration. Only
+ * controls, a dialog's box, whatever the title draws (a click on it leaves the title), what an author marks
+ * takesClicks, and the elements the scenes' rules watch (a stylesheet the game writes) take it, with their children.
+ * :where() keeps these at zero specificity, so an author's own pointer-events wins.
  */
-.templateContent,
-.templateBody {
+:where(.sceneLayer) {
   pointer-events: none;
 }
-:where(.templateBody *),
-:where(.templateContent > :not(.templateBody)) {
+:where(.sceneLayer)
+  :where(
+    .takesClicks,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [data-camera-press],
+    .dialogContainer .sceneFrame,
+    [data-scene-scope="overview:game-overview-title"] .templateBody *
+  ) {
   pointer-events: auto;
 }
 
@@ -57,15 +68,17 @@
 }
 
 /*
- * The players and the challenge foreground, in one stacking context so they can be sorted among each other by depth.
- * Nothing between here and them may form a stacking context of its own.
+ * The interaction layer: every scene's interaction template and the players, in one stacking context so they sort
+ * among each other by depth. Nothing between here and them may form a stacking context of its own.
  */
-.depthStack {
+.scene-interaction {
+  isolation: isolate;
+}
+
+/* Each scene's grid lies over the others in its layer, the overview's at the back; none forms a stacking context */
+.sceneGrid {
   position: absolute;
   inset: 0;
-  z-index: 6;
-  isolation: isolate;
-  pointer-events: none;
 }
 
 /* The weather's canvases, each over the whole viewport, among the players by z-index */
@@ -77,13 +90,16 @@
   pointer-events: none;
 }
 
-/* Weather over the whole scene, players included, just above the depth stack: fog of war, darkness, a lightning flash */
+/*
+ * Weather over the whole scene, players included, between the interaction and overlay layers, so it never hides the
+ * overlay: fog of war, darkness, a lightning flash
+ */
 .weatherOverlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 6;
+  z-index: var(--layer-scene-weather);
   pointer-events: none;
 }
 
@@ -135,7 +151,7 @@
 }
 
 /*
- * A 2.5D scene fills the screen. Each layer's grid of challenges is the scene box, where the floor's crop shows and the
+ * A 2.5D scene fills the screen. Each scene's grid of challenges, in each layer, is the scene box, where the floor's crop shows and the
  * author's HTML, %, cqw and cqh are laid out; surfaces reach past it to the screen's edges.
  */
 .floorScene .sceneBox {
@@ -171,11 +187,6 @@
   visibility: hidden;
 }
 
-/* An overlay over the whole screen lets the pointer through to the scene, unless its author says otherwise */
-:where(.screen-foreground) {
-  pointer-events: none;
-}
-
 /* Each challenge's column clips its scene, except in a 2.5D scene, whose surfaces reach the screen's edges */
 .challengeColumn {
   overflow: hidden;
@@ -186,11 +197,17 @@
 }
 
 /*
- * Surfaces paint beneath the rest of their template. Each template outside the depth stack is its own stacking
- * context, so they still paint above the scene's own background style.
+ * In the background and overlay layers, each template is its own stacking context, so the scenes paint in order, the
+ * overview's at the back, and a template's surfaces paint beneath the rest of it.
  */
-.templateContent:not(.depthStack .templateContent) {
+.templateContent:not(.scene-interaction .templateContent) {
   isolation: isolate;
+}
+
+/* A template fills its container */
+:where(.templateBody) {
+  width: 100%;
+  height: 100%;
 }
 
 /* One canvas per player, each in a wrapper, laid over each other; the bare canvas is only there to measure against */
@@ -218,12 +235,6 @@
 .hudStyle {
   position: absolute;
   inset: 0 0 auto;
-}
-
-/* While a transition leaves the players out, they show over its cover, which goes in the depth stack */
-.gameViewport[data-players-over] .characterCanvasStack,
-.gameViewport[data-players-over] .mouse-feet-avatar {
-  z-index: 2 !important;
 }
 
 /* The scene and camera layers, faded together as the viewport reshapes */
@@ -324,19 +335,11 @@ img.mouse-feet-body {
   }
 }
 
-/*
- * An overview or stage scene showing a dialog or scroll comes in front of the players, as a challenge's does, so a
- * camera player can't stand in front of it. Its layer's z-index is set inline, so only an important rule lifts it.
- */
-:is(#overview-foreground-container, #stage-foreground-container):has(.dialogContainer) {
-  z-index: 8 !important;
-}
-
 /* A small circle on each tracked hand while there's a button a camera player can press, so they see where it is */
 .camera-hand-markers {
   position: absolute;
   inset: 0;
-  z-index: 9;
+  z-index: var(--layer-hand-markers);
   pointer-events: none;
 }
 

@@ -52,10 +52,30 @@ floor, are drawn: faded and grey, and never playing.
 
 ## Step 2: sky, ground and hills
 
-The room's template starts with the surfaces furthest away. Each is an element with a surface class, drawn by the
+A scene draws into three layers, each from a template of its own ([layers](../game-data.md#layers)):
+
+- `backgroundTemplate`: what never comes in front of anything: the sky, the ground and the other background surfaces,
+  and the floor areas;
+- `interactionTemplate`: what stands on the floor, the floor items and walls, which sort by depth among the players;
+- `overlayTemplate`: text, scores, hints and buttons, in front of the players and the weather, like a HUD.
+
+The room has one of each:
+
+<!-- prettier-ignore -->
+```json [public/games/rules-demo.json]
+"interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" },
+"backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.background.html" },
+"overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.overlay.html" }
+```
+
+The validator gives an error for anything in the wrong one: a floor item, wall or `screen-foreground` outside
+`interactionTemplate`, or a floor area or background surface outside `backgroundTemplate`. The error says which
+template to move it to.
+
+The background template starts with the surfaces furthest away. Each is an element with a surface class, drawn by the
 engine in the floor's perspective, out to the screen's edges ([floor surfaces](../game-data.md#floor-surfaces)).
 
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div class="horizon-background demo-horizon"></div>
 <div class="floor-background demo-ground"></div>
 <div class="rear-background demo-hills" data-fill-width></div>
@@ -95,7 +115,7 @@ outlines the floor in blue and shades what's off it.
 A floor area lies flat on a rectangle of the floor: `data-floor-area="left back right front"`. The room has sixteen
 tiles, each 25 units square, and one of them is a spring:
 
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div class="demo-tile" data-floor-area="0 0 25 25"></div>
 <div class="demo-tile demo-tile-dark" data-floor-area="25 0 50 25"></div>
 …
@@ -118,8 +138,8 @@ The tiles are see-through, so a camera player's room shows through them:
 }
 ```
 
-The spring is a target for a rule. Feet only count on a floor area where it's drawn
-([standing on a floor area](../game-data.md#floor-surfaces)):
+The spring is a target for a rule. Feet only count on a floor area where it's drawn, and they reach it through
+anything drawn over it, such as a post standing in front ([standing on a floor area](../game-data.md#floor-surfaces)):
 
 ```json [public/games/rules-demo.json]
 {
@@ -146,8 +166,9 @@ pause.
 
 ## Step 4: walls
 
-Walls stand on the floor's edges. Like the hills, these take their height from their shape: a box 12% as high as it
-is wide makes a wall 12 floor units high, knee height on a floor a few metres wide.
+Walls stand on the floor's edges, so they go in the interaction template. Like the hills, these take their height from
+their shape: a box 12% as high as it is wide makes a wall 12 floor units high, knee height on a floor a few metres
+wide.
 
 ```html [public/games/rules-demo/depth.html]
 <div class="rear-wall demo-wall"></div>
@@ -163,13 +184,14 @@ is wide makes a wall 12 floor units high, knee height on a floor a few metres wi
 ```
 
 Surfaces paint back to front, whatever order they're written in: sky, ground, backgrounds, floor areas, then walls.
-In a challenge's foreground, the rear and side walls stay behind every player. [Sample elements](sample-elements.md)
+The rear and side walls stay behind every player, and the front wall in front of them all. [Sample elements](sample-elements.md)
 shows walls at a set height, and walls that fill the screen.
 
 ## Step 5: posts on the floor
 
 A **floor item** stands on a floor spot, scaled for its distance ([floor-placed items](../game-data.md#floor-placed-items)).
-Size it as it would look at the front of the floor, and give it `data-floor-x` and `data-floor-y`:
+It goes in the interaction template. Size it as it would look at the front of the floor, and give it `data-floor-x`
+and `data-floor-y`:
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
@@ -195,15 +217,18 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
   `data-floor-player-sized`. When the [calibration page](../camera-mode.md#drawing-players-smaller-a-spike) draws
   players smaller or larger than life, it is drawn at their scale too, so it stays in reach. Floor tiles and areas
   never change size, as they must cover their places on the floor.
-- **Depth sorting.** Floor items in a challenge's foreground sort among the players by their floor y: a player
-  further back than a post walks behind it, and one further forward walks in front
+- **Depth sorting.** Floor items sort among the players by their floor y, in any scene: a player further back than a
+  post walks behind it, and one further forward walks in front
   ([sorting players](../camera-mode.md#sorting-players-among-floor-items)). Don't wrap floor items in an element with
-  a `transform`, `opacity` or `isolation`, which would stop them sorting.
+  a `transform`, `opacity`, `filter` or `isolation`, which would stop them sorting. The validator gives an error for
+  one in a wrapper's inline style, and the game warns in the browser's console of any it finds as it plays,
+  stylesheets included.
 - **Standing by an item.** A player's feet only overlap a post on screen when they stand behind it, so to light the
-  post from anywhere around it, give it a floor area round its base, a mat, and watch feet on that instead:
+  post from anywhere around it, give it a floor area round its base, a mat, and watch feet on that instead. The mat
+  goes in the background template, and feet reach it through the post:
 
 <!-- prettier-ignore -->
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div id="depth-near-mat" class="door-area" data-floor-area="56 55 94 105"></div>
 ```
 
@@ -229,13 +254,15 @@ post turns yellow; move off it, and it goes dark.
 
 ## Step 6: text and buttons over the scene
 
-Anything that isn't floor-placed or a surface is plain HTML in the scene box, in front of the players, like a HUD.
-The hint and the player's position are text over the scene; `noClicks` lets the pointer through them, so they don't
-cover the floor for the mouse.
+Anything that isn't floor-placed or a surface is plain HTML. Put it in the overlay template, in front of the players
+and the weather, like a HUD. The hint and the player's position are text over the scene. Like any decoration they let
+the pointer through, so they don't cover the floor for the mouse; only controls, like the button, and the elements the
+scene's rules target take it ([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)). Give
+anything else that should block the pointer the `takesClicks` class.
 
 <!-- prettier-ignore -->
-```html [public/games/rules-demo/depth.html]
-<p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
+```html [public/games/rules-demo/depth.overlay.html]
+<p class="demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
 …
 <button id="depth-done" type="button" class="demo-depth-done">Done</button>
 ```
@@ -257,9 +284,14 @@ Like the other stages, this one shares the demo's **grid reset**, a reset scene 
 Start before the room appears ([reset scenes](../game-data.md#reset-scenes)). Its template is a dark grid, with the
 front-left cell lit up:
 
-<!-- prettier-ignore -->
 ```html [public/games/rules-demo/reset.html]
 <div id="reset-start" class="grid-start" data-floor-area="0 80 20 100">Start</div>
+```
+
+Its message is in its overlay template, over everything else:
+
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/reset.overlay.html]
 <p id="reset-message" class="grid-message">{{#if state.ready}}Get ready!{{else}}Stand on Start, or put your mouse on it{{/if}}</p>
 ```
 
@@ -280,12 +312,12 @@ countdown from 3, and then the posts appear.
 
 The last stage puts these pieces to work. The whole floor background is lava, except a zig-zag bridge, about a
 person's width, from the Start cell to a stone landing where a life-size door stands. The bridge is five SVG paths in one floor area covering the whole floor, so the SVG's coordinates are
-floor percentages. The template is the challenge's **background**, so everything in it, bridge included, stays behind
+floor percentages. This is the challenge's **background** template, so everything in it, bridge included, stays behind
 the player.
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/bridge.html]
-<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+<div class="demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
   <div class="screen-background cavern-dark"></div>
   <div class="rear-background cavern-rock" data-fill-width></div>
   <div id="lava" class="floor-background lava"></div>
@@ -294,6 +326,16 @@ the player.
   <div class="bridge-floor" data-floor-area="0 0 100 100" data-floor-load-bearing>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
 …
+```
+
+The door stands on the floor, so it's in the interaction template, with the red glow that warns a player on the lava.
+A `screen-foreground` covers the screen in front of every player:
+
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/bridge-front.html]
+<div id="door" class="bridge-door" data-floor-player-sized data-floor-x="82" data-floor-y="2" data-floor-thickness="24" role="button" tabindex="0"></div>
+…
+{{#if state.warning}}<div class="screen-foreground bridge-glow"></div>{{/if}}
 ```
 
 The lava's glow is sized in floor units, so it keeps one size from the front of the floor to the horizon, and the cavern
@@ -334,8 +376,8 @@ only the paths' painted shapes catch it, so the lava shows through everywhere el
     { "set": { "on": "2" } },
 ```
 
-The bridge covers the lava, so standing on it isn't standing on the lava: an element drawn over another takes the
-touch ([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)). Once a section has gone, the
+The bridge covers the lava, so standing on it isn't standing on the lava. The lava is a surface, not a floor area, so
+an element drawn over it that takes the pointer, as the bridge's sections do, takes the touch ([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)). Once a section has gone, the
 lava shows through where it was.
 
 **Floor that holds a player up.** The bridge's floor area has `data-floor-load-bearing`. A player who falls

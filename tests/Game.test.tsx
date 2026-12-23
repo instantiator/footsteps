@@ -82,6 +82,16 @@ const enterStage = async (n: 1 | 2) => {
 
 const answer = (text: string) => fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
 
+/** Adds markup to the small game's overview, keeping the stage links its rules watch. */
+const addToOverview = (data: GameData, markup: string): void => {
+  const { component } = data.scenes[0];
+  if (component.type !== "template") throw new Error("the small game's overview is a template");
+  component.interactionTemplate = {
+    sourceType: "embedded",
+    content: `${component.interactionTemplate?.content ?? ""}${markup}`,
+  };
+};
+
 describe("Game", () => {
   it("shows the stages overview first, when the game has no title scene", async () => {
     renderGame();
@@ -572,7 +582,7 @@ describe("Game sounds and reward", () => {
       /** The stages overview, with the lane template, whose start rule does `actions`, with more rules after it. */
       const renderLane = (actions: GameAction[], rules: GameRule[] = []) => {
         const data = withEffects(actions);
-        data.scenes[0].component.foregroundTemplate = { sourceType: "embedded", content: LANE };
+        data.scenes[0].component.interactionTemplate = { sourceType: "embedded", content: LANE };
         data.scenes[0].component.rules!.push(...rules);
         function Controls() {
           const { gameState, setGameState } = useGameState();
@@ -649,7 +659,7 @@ describe("Game sounds and reward", () => {
           ],
         },
       ]);
-      data.scenes[0].component.foregroundTemplate = { sourceType: "embedded", content: '<p id="a"></p><p id="b"></p>' };
+      addToOverview(data, '<p id="a"></p><p id="b"></p>');
       function Done() {
         const { gameState } = useGameState();
         return (
@@ -676,10 +686,7 @@ describe("Game sounds and reward", () => {
         },
       ]);
       data.scenes[0].component.rules!.push({ on: { actionEnd: "glide" }, do: [{ set: { glided: "event.id" } }] });
-      data.scenes[0].component.foregroundTemplate = {
-        sourceType: "embedded",
-        content: '<p id="a" data-floor-y="0"></p>',
-      };
+      addToOverview(data, '<p id="a" data-floor-y="0"></p>');
       function Done() {
         const { gameState } = useGameState();
         const { done, glided } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
@@ -694,6 +701,10 @@ describe("Game sounds and reward", () => {
       expect(screen.getByTestId("done")).toHaveTextContent("undefined undefined");
       await waitFor(() => expect(screen.getByTestId("done")).toHaveTextContent("a true"));
       expect(document.getElementById("a")).toHaveAttribute("data-floor-y", "50");
+      expect(
+        document.getElementById("a")?.closest("#scene-interaction"),
+        "the overview's item sorts among the players",
+      ).not.toBeNull();
     });
 
     it("fires an outOfBounds rule once, for the element, as a slide takes it past the area's front", async () => {
@@ -703,10 +714,7 @@ describe("Game sounds and reward", () => {
         do: [{ set: { out: "event.id", times: "state.times + 1" } }],
       });
       Object.assign(data.scenes[0].component, { data: { edge: 100 }, initialState: { times: 0 } });
-      data.scenes[0].component.foregroundTemplate = {
-        sourceType: "embedded",
-        content: '<p id="a" class="item" data-floor-y="0"></p><p id="b" class="item" data-floor-y="50"></p>',
-      };
+      addToOverview(data, '<p id="a" class="item" data-floor-y="0"></p><p id="b" class="item" data-floor-y="50"></p>');
       function Out() {
         const { gameState } = useGameState();
         const { out, times } = gameState.sceneStates["overview:game-overview-stages"] ?? {};
@@ -771,10 +779,7 @@ describe("Game sounds and reward", () => {
       /** A template that gives the targeted elements, on the scene whose rule asks for the reward. */
       const renderTargeted = (target: string) => {
         const data = withEffects([{ reward: { animation: "stars" }, target, delayMs: 50 }]);
-        data.scenes[0].component.foregroundTemplate = {
-          sourceType: "embedded",
-          content: '<div class="spot" id="spot-1"></div><div class="spot" id="spot-2"></div>',
-        };
+        addToOverview(data, '<div class="spot" id="spot-1"></div><div class="spot" id="spot-2"></div>');
         return render(
           <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
             <Game />
@@ -809,7 +814,7 @@ describe("Game sounds and reward", () => {
           return this.classList.contains("copy") ? new DOMRect(100, 200, 10, 20) : new DOMRect(0, 0, 10, 10);
         });
         const data = withEffects([{ spawn: "#t", into: "#lane", name: "made" }]);
-        data.scenes[0].component.foregroundTemplate = {
+        data.scenes[0].component.interactionTemplate = {
           sourceType: "embedded",
           content: '<div id="lane"></div><template id="t"><i class="copy"></i></template>',
         };
@@ -827,8 +832,12 @@ describe("Game sounds and reward", () => {
         expect([burst.style.position, burst.style.left, burst.style.top]).toEqual(["fixed", "105px", "210px"]);
       });
 
-      it("starts from the middle of the game if the element has gone", async () => {
+      it("starts from the middle of the game if the element has gone, warning that it matches nothing", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const { container } = renderTargeted("#nothing");
+        await waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('"#nothing" matches nothing in the scene')),
+        );
         await waitFor(() => expect(burstsOf("stars")).toHaveLength(1));
         const burst = container.querySelector<HTMLElement>('[id^="reward-burst-"]')!;
         expect(burst.style.position).toBe("absolute");
@@ -892,10 +901,7 @@ describe("Game's person-scale sizes", () => {
   /** Renders the small game's overview with a template that shows a door's height in floor units. */
   const renderDoorHeight = () => {
     const data: GameData = structuredClone(smallGame);
-    data.scenes[0].component.foregroundTemplate = {
-      sourceType: "embedded",
-      content: '<p id="door">{{scale.door}}</p>',
-    };
+    addToOverview(data, '<p id="door">{{scale.door}}</p>');
     render(
       <GameProviders repository={{ games: { [SMALL_GAME_ID]: data } }} gameId={SMALL_GAME_ID}>
         <Game />

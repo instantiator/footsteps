@@ -16,8 +16,6 @@ export interface GameTransitionData {
   colour?: string;
   /** The way `slide` moves: the new scene comes in from the other side. Defaults to `left`. */
   direction?: "left" | "right" | "up" | "down";
-  /** Whether the players go with the old scene and come with the new; false keeps them in view. Defaults to true. */
-  includePlayers?: boolean;
   /**
    * How long the whole transition takes, in milliseconds. Defaults to 2000.
    *
