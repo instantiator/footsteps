@@ -438,7 +438,8 @@ test("leaves the still puppies out of the forest's speaking triggers", async ({ 
 
 /** The spell's lines, as the scene's data gives them. */
 const SPELL = [
-  "Blend the colours of Unicornica to bring our magic back,",
+  "Blend the colours of Unicornica",
+  "to bring our magic back,",
   "Cure the wizard's headache",
   "With a magical snack!",
   "Wave your hands and give a clap,",
