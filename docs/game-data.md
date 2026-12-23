@@ -840,7 +840,8 @@ Templates are [Handlebars](https://handlebarsjs.com/guide/), rendered to HTML. I
 Handlebars differs from Mustache in two ways that matter here:
 
 - Inside a block such as `{{#gameState.stages}}`, names resolve against the current item only. To reach the top-level template data, prefix the name with `@root.`, for example `{{@root.resources.star}}`.
-- Only Handlebars' built-in helpers (`if`, `unless`, `each`, `with`, `lookup`, `log`) can be used. A template that calls any other helper fails to compile, is logged, and renders nothing.
+- Only Handlebars' built-in helpers (`if`, `unless`, `each`, `with`, `lookup`, `log`) and `chars` can be used. A template that calls any other helper fails to compile, is logged, and renders nothing.
+- `chars` splits text into its characters, to style each letter on its own: `{{#each (chars line)}}<span style="--i: {{@index}}">{{this}}</span>{{/each}}`. Spaces become no-break spaces, so a span holding one keeps its width.
 
 Game repositories may be remote, so the rendered HTML is sanitised with [DOMPurify](https://github.com/cure53/DOMPurify): scripts, event-handler attributes such as `onclick`, `javascript:` URLs and `<form>` elements are removed.
 

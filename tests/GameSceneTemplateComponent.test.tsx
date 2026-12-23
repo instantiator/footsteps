@@ -302,6 +302,20 @@ describe("GameSceneTemplateComponent", () => {
     expect(screen.queryByText("hidden")).toBeNull();
   });
 
+  it("splits a line into a span per letter with the chars helper", async () => {
+    const { container } = render(
+      <GameSceneTemplateComponent
+        templateSource={embedded('<p>{{#each (chars line)}}<span style="--i: {{@index}}">{{this}}</span>{{/each}}</p>')}
+        templateData={{ line: "Hi you" }}
+      />,
+      { wrapper: Wrapper },
+    );
+    await screen.findByText("H");
+    const spans = [...container.querySelectorAll("span")];
+    expect(spans.map((span) => span.textContent)).toEqual(["H", "i", "\u00a0", "y", "o", "u"]);
+    expect(spans[5].getAttribute("style")).toBe("--i: 5");
+  });
+
   it("reaches top-level data from inside a block with @root, but not without it", async () => {
     render(
       <GameSceneTemplateComponent
