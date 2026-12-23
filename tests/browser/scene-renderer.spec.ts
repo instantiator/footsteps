@@ -39,6 +39,25 @@ test("renders the starter scene's floor item on the floor, and lists problems in
   await expect(messages.locator(".warning")).toContainText("data-fill-width does nothing here");
 });
 
+test("lists the game's warning of a floor item in a stacking context of its own under the Interaction tab", async ({
+  page,
+  expectConsole,
+}) => {
+  const warning = "div.fade sets opacity, so div#post can't sort among the players: move it onto the item itself";
+  expectConsole(new RegExp(warning));
+  await page.goto("/scene-renderer");
+  await expect(page.locator("#scene-pane #far-door")).toBeVisible();
+
+  // Set by the stylesheet, so only the game sees it as it plays
+  await page.getByRole("tab", { name: "Stylesheet (CSS)" }).click();
+  await page.getByLabel("Scene CSS").fill(".fade { opacity: 0.5 }");
+  await page.getByRole("tab", { name: "Interaction (HTML)" }).click();
+  await page.getByLabel("Interaction HTML").fill('<div class="fade"><div id="post" data-floor-y="50">Post</div></div>');
+  await expect(page.getByRole("list", { name: "Interaction messages" }).locator(".warning")).toHaveText(
+    `Warning: ${warning}`,
+  );
+});
+
 test("restyles the playing scene from the Stylesheet tab, keeping both texts across tabs", async ({ page }) => {
   await page.goto("/scene-renderer");
   const door = page.locator("#scene-pane #far-door");

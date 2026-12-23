@@ -1,6 +1,9 @@
 import { useIsClient } from "@uidotdev/usehooks";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { templateMessages, type TemplateMessages } from "../components/core/logic/TemplateChecks";
+import { TEMPLATE_RENDERED_EVENT } from "../components/core/logic/TemplateUtils";
+import { FLOOR_ITEM_SELECTOR } from "../components/core/layout/FloorPlacement";
+import { stackingContextWarnings } from "../components/core/layout/StackingContexts";
 import Game from "../components/core/Game";
 import Tabs, { type Tab } from "../components/landing/Tabs";
 import AppConfigProvider from "../providers/AppConfigProvider";
@@ -253,13 +256,42 @@ const rulesMessages = (problem?: string): TemplateMessages =>
     ? { problems: [`the rules don't work, so the last ones that worked play: ${problem}`], warnings: [] }
     : NO_MESSAGES;
 
-/** What the validator would say about each layer's HTML, as a scene that shows in 2.5D, as the renderer plays it. */
-const useLayerMessages = (html: SceneHtml) =>
-  useMemo(() => {
+/**
+ * What the game warns of as the interaction layer renders, and as the CSS changes: floor items that can't sort among
+ * the players. Kept as they are while they stay the same, as templates can render often.
+ */
+const useStackingWarnings = (css: string): string[] => {
+  const [warnings, setWarnings] = useState<string[]>([]);
+  useEffect(() => {
+    const check = () => {
+      const layer = document.getElementById("scene-interaction");
+      const found = layer
+        ? [...stackingContextWarnings(layer.querySelectorAll(FLOOR_ITEM_SELECTOR), layer).values()]
+        : [];
+      setWarnings((shown) => (shown.join("\n") === found.join("\n") ? shown : found));
+    };
+    check();
+    document.addEventListener(TEMPLATE_RENDERED_EVENT, check);
+    return () => document.removeEventListener(TEMPLATE_RENDERED_EVENT, check);
+  }, [css]);
+  return warnings;
+};
+
+/**
+ * What the validator would say about each layer's HTML, as a scene that shows in 2.5D, as the renderer plays it, with
+ * the game's own warnings about the interaction layer as it plays, unless the validator already says the same.
+ */
+const useLayerMessages = (html: SceneHtml, css: string) => {
+  const stacking = useStackingWarnings(css);
+  return useMemo(() => {
     const messages = { background: NO_MESSAGES, interaction: NO_MESSAGES, overlay: NO_MESSAGES };
     for (const [layer] of LAYERS) messages[layer] = templateMessages(html[layer], true, layer);
+    const { problems, warnings } = messages.interaction;
+    const played = stacking.filter((warning) => !problems.includes(warning) && !warnings.includes(warning));
+    messages.interaction = { problems, warnings: [...warnings, ...played] };
     return messages;
-  }, [html]);
+  }, [html, stacking]);
+};
 
 /**
  * A split screen for game authors: a scene's HTML for each layer, CSS, rules and starting state, and weather, on the
@@ -273,7 +305,7 @@ export default function SceneRenderer() {
   const rendered = useSettled(html);
   const renderedCss = useSettled(css);
   const { rules, problem } = useSceneRules(useSettled(rulesText), rendered);
-  const layerMessages = useLayerMessages(rendered);
+  const layerMessages = useLayerMessages(rendered, renderedCss);
   const [switches, setSwitches] = useState(NO_SWITCHES);
   const { weather, picker } = useWeatherPicker();
   const [cameraChoice, setCameraChoice] = useState<CameraChoice>();

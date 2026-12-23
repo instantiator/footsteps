@@ -17,6 +17,7 @@ import { peoplePhotoUrls } from "./fixtures/people/people";
 import type { GameSpectatorsData } from "../../src/entities/data/scenes/GameSpectatorsData";
 import { standOnStart } from "./fixtures/resetStart";
 import { patchGame } from "./fixtures/patchRepository";
+import { stackingContextOf } from "../../src/components/core/layout/StackingContexts";
 
 /** The floor the demo shows with the default calibration, unmirrored, as a new camera choice is, in its scene box. */
 const VIEW: FloorView = {
@@ -169,22 +170,11 @@ test("sorts a player among the floor items, in one stacking context", async ({ p
   expect(player).toBeLessThan(near);
 
   // Nothing between them and the stack may form a stacking context, or the z-indexes wouldn't compare
-  const breaks = await page.evaluate(() => {
-    const stack = document.querySelector("#scene-interaction")!;
-    const ancestors = (element: Element) => {
-      const found: string[] = [];
-      for (let node = element.parentElement; node && node !== stack; node = node.parentElement) {
-        const style = getComputedStyle(node);
-        const positioned = style.position !== "static" && style.zIndex !== "auto";
-        if (positioned || style.transform !== "none" || style.opacity !== "1" || style.isolation === "isolate") {
-          found.push(node.id || node.className);
-        }
-      }
-      return found;
-    };
-    return [...ancestors(document.querySelector("#depth-far")!), ...ancestors(document.querySelector(".player")!)];
-  });
-  expect(breaks).toEqual([]);
+  // The shared walk runs in the page, so it is self-contained
+  const stack = await page.locator("#scene-interaction").elementHandle();
+  const contextOf = (selector: string) => page.locator(selector).evaluate(stackingContextOf, stack);
+  expect(await contextOf("#depth-far")).toBeUndefined();
+  expect(await contextOf(canvas)).toBeUndefined();
 });
 
 test("sorts a floor item from the overview shown beneath a challenge among that challenge's player", async ({
