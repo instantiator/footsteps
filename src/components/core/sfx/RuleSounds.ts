@@ -11,12 +11,18 @@ const stopAudio = (audio: HTMLAudioElement): void => {
   audio.dispatchEvent(new Event("ended"));
 };
 
-/** Stops the sounds rules are playing from a resource, each falling silent over `fadeMs` first; each one's action ends. */
-export const stopRuleSound = (name: string, fadeMs = 0): void =>
-  playing.get(name)?.forEach((audio) => {
+/**
+ * Stops the sounds rules are playing from a resource, each falling silent over `fadeMs` first; each one's action ends.
+ * A fading sound is no longer counted as playing, so its scene closing doesn't cut the fade short.
+ */
+export const stopRuleSound = (name: string, fadeMs = 0): void => {
+  const sounds = playing.get(name);
+  sounds?.forEach((audio) => {
     if (fadeMs <= 0) return stopAudio(audio);
+    sounds.delete(audio);
     void fadeAudio(audio, audio.volume, 0, fadeMs).then(() => stopAudio(audio));
   });
+};
 
 /**
  * Plays a rule's sound, or its `start` to `stop`, calling `end` once it has played, been stopped, or failed to play.

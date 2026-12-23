@@ -106,6 +106,20 @@ describe("rule sounds", () => {
     expect(end).toHaveBeenCalledTimes(1);
   });
 
+  it("finishes fading out after its scene closes, though it stops with its scene", async () => {
+    vi.useFakeTimers();
+    let open = true;
+    const { audio, end } = await play("music", { stopWithScene: true }, () => open);
+    stopRuleSound("music", 1000);
+    open = false;
+    audio.dispatchEvent(new Event("timeupdate"));
+    vi.advanceTimersByTime(500);
+    expect(end).not.toHaveBeenCalled();
+    expect(audio.volume).toBeCloseTo(0.5, 1);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
   it("does nothing when stopping, with a fade, a sound that isn't playing", () => {
     expect(() => stopRuleSound("silence", 1000)).not.toThrow();
   });

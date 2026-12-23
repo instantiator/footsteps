@@ -282,6 +282,10 @@
             },
             "do": [
               {
+                "stopSound": "music-opening",
+                "fadeMs": 4000
+              },
+              {
                 "enterStage": "landing"
               }
             ]
@@ -291,6 +295,10 @@
               "manual": "start-game"
             },
             "do": [
+              {
+                "stopSound": "music-opening",
+                "fadeMs": 4000
+              },
               {
                 "enterStage": "landing"
               }
