@@ -87,12 +87,8 @@
     "unicornica-css"
   ],
   "sounds": {
-    "openingMusicResource": "music-opening",
+    "stageCompletedSoundResource": "keyword-correct",
     "closingMusicResource": "music-closing"
-  },
-  "reward": {
-    "animation": "magicdust",
-    "particleCount": 150
   },
   "resources": {
     "unicornica-css": {
@@ -391,6 +387,19 @@
         "rules": [
           {
             "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "elevator-music",
+                "loop": true,
+                "fadeInMs": 1000,
+                "stopWithScene": true
+              }
+            ]
+          },
+          {
+            "on": {
               "interact": [
                 "foot-enter"
               ],
@@ -431,7 +440,21 @@
             },
             "do": [
               {
-                "enterStage": "forest"
+                "stopSound": "elevator-music",
+                "fadeMs": 2000
+              },
+              {
+                "sound": "magic"
+              },
+              {
+                "effect": "player-static",
+                "players": "all",
+                "proportion": 1,
+                "easeMs": 3000
+              },
+              {
+                "enterStage": "forest",
+                "delayMs": 3500
               }
             ]
           },
@@ -441,7 +464,21 @@
             },
             "do": [
               {
-                "enterStage": "beach"
+                "stopSound": "elevator-music",
+                "fadeMs": 2000
+              },
+              {
+                "sound": "magic"
+              },
+              {
+                "effect": "player-static",
+                "players": "all",
+                "proportion": 1,
+                "easeMs": 3000
+              },
+              {
+                "enterStage": "beach",
+                "delayMs": 3500
               }
             ]
           },
@@ -451,7 +488,21 @@
             },
             "do": [
               {
-                "enterStage": "caves"
+                "stopSound": "elevator-music",
+                "fadeMs": 2000
+              },
+              {
+                "sound": "magic"
+              },
+              {
+                "effect": "player-static",
+                "players": "all",
+                "proportion": 1,
+                "easeMs": 3000
+              },
+              {
+                "enterStage": "caves",
+                "delayMs": 3500
               }
             ]
           },
@@ -461,7 +512,21 @@
             },
             "do": [
               {
-                "enterStage": "mountain"
+                "stopSound": "elevator-music",
+                "fadeMs": 2000
+              },
+              {
+                "sound": "magic"
+              },
+              {
+                "effect": "player-static",
+                "players": "all",
+                "proportion": 1,
+                "easeMs": 3000
+              },
+              {
+                "enterStage": "mountain",
+                "delayMs": 3500
               }
             ]
           },
@@ -471,7 +536,21 @@
             },
             "do": [
               {
-                "enterStage": "waterfall"
+                "stopSound": "elevator-music",
+                "fadeMs": 2000
+              },
+              {
+                "sound": "magic"
+              },
+              {
+                "effect": "player-static",
+                "players": "all",
+                "proportion": 1,
+                "easeMs": 3000
+              },
+              {
+                "enterStage": "waterfall",
+                "delayMs": 3500
               }
             ]
           }

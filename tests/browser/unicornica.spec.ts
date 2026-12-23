@@ -245,5 +245,7 @@ test("the map lights up where to go next only when stood on, names it, coins the
   await expect.poll(() => outline("#area-forest")).toBe("rgb(255, 246, 192)");
   await page.screenshot({ path: test.info().outputPath("map.png") });
   await fire(page, "Go to FOREST");
-  await expect(page.locator("#puppy-1")).toBeAttached();
+  await page.waitForTimeout(2000);
+  await expect(islandMap(page)).toBeVisible(); // the players dissolve into static first
+  await expect(page.locator("#puppy-1")).toBeAttached({ timeout: 10000 });
 });
