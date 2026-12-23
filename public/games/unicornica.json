@@ -210,6 +210,30 @@
       "type": "local",
       "target": "games/unicornica/ship/front-door.webp"
     },
+    "forest-art": {
+      "type": "local",
+      "target": "games/unicornica/forest/forest.webp"
+    },
+    "beach-art": {
+      "type": "local",
+      "target": "games/unicornica/beach/beach.webp"
+    },
+    "caves-art": {
+      "type": "local",
+      "target": "games/unicornica/caves/caves.webp"
+    },
+    "mountain-art": {
+      "type": "local",
+      "target": "games/unicornica/mountain/mountain.webp"
+    },
+    "waterfall-art": {
+      "type": "local",
+      "target": "games/unicornica/waterfall/waterfall.webp"
+    },
+    "rumble": {
+      "type": "local",
+      "target": "games/unicornica/shared/rumble.mp3"
+    },
     "elevator-music": {
       "type": "local",
       "target": "games/unicornica/map/elevator-music.mp3"
