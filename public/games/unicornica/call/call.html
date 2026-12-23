@@ -1,0 +1,22 @@
+<!--
+  The intergalactic distress call: a black screen until the call comes in, then a phone ringing with a call from
+  Unicornica. Its handset jiggles while it rings; answered, the knob slides across and the handset turns green.
+-->
+<div
+  class="unicornica-backdrop call-screen {{#if state.ringing}}call-ringing{{/if}} {{#if state.answered}}call-answered{{/if}}"
+>
+  <div class="phone">
+    <p class="phone-alert"><span class="phone-warning">⚠</span> Incoming emergency call</p>
+    <p class="phone-caller"><i class="phone-planet"></i> UNICORNICA</p>
+    <svg class="phone-handset" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 10 Q12 2 20 10" />
+      <rect x="1.5" y="9" width="6" height="4" rx="1.5" />
+      <rect x="16.5" y="9" width="6" height="4" rx="1.5" />
+    </svg>
+    <p class="phone-swipe-label">Swipe to answer</p>
+    <div class="phone-swipe">
+      <span class="phone-chevrons">‹‹</span>
+      <i class="phone-knob"></i>
+    </div>
+  </div>
+</div>

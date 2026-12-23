@@ -11,23 +11,28 @@ const openGame = async (page: Page) => {
 /** The caption a scene's placeholder shows. */
 const caption = (page: Page) => page.locator(".unicornica-placeholder");
 
+/** The phone of the distress call, the first scene. */
+const callScreen = (page: Page) => page.locator(".call-screen");
+
 test("goes from the title straight into the landing stage, not the map", async ({ page }) => {
   await openGame(page);
   await page.locator("#title-start").click();
-  await expect(caption(page)).toHaveText("Intergalactic distress call");
+  await expect(callScreen(page)).toBeVisible();
 });
 
 test("lets the operator start the game from the title", async ({ page }) => {
   await openGame(page);
   await fire(page, "Start the game");
-  await expect(caption(page)).toHaveText("Intergalactic distress call");
+  await expect(callScreen(page)).toBeVisible();
 });
 
 test("plays through every stage, returning to the map between the island's stages", async ({ page }) => {
   test.slow();
   await openGame(page);
   await page.locator("#title-start").click();
-  for (const scene of ["Intergalactic distress call", "Spaceship launch", "Wizard encounter"]) {
+  await expect(callScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  for (const scene of ["Spaceship launch", "Wizard encounter"]) {
     await expect(caption(page)).toHaveText(scene);
     await completeChallenge(page);
   }
@@ -68,4 +73,33 @@ test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page 
     await page.waitForTimeout(500);
     await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
   }
+});
+
+test("rings, answers and ends the distress call from the operator's triggers", async ({ page }) => {
+  await page.addInitScript(() => {
+    const played: string[] = [];
+    Object.assign(window, { played });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src);
+      return play.call(this);
+    };
+  });
+  await openGame(page);
+  await page.locator("#title-start").click();
+  const phone = page.locator(".phone");
+  await expect(phone).toBeHidden();
+  await fire(page, "Start call");
+  await expect(callScreen(page)).toHaveClass(/call-ringing/);
+  await expect(phone).toBeVisible();
+  await fire(page, "Call sound");
+  await fire(page, "Answer");
+  await expect(callScreen(page)).toHaveClass(/call-answered/);
+  await expect(callScreen(page)).not.toHaveClass(/call-ringing/);
+  await fire(page, "Call sound");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
+    .toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  await fire(page, "End call");
+  await expect(phone).toBeHidden();
 });

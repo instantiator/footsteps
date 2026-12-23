@@ -309,13 +309,212 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"unicornica-backdrop unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/call/call.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Intergalactic distress call</p>"
-                }
+                "initialState": {
+                  "ringing": false,
+                  "answered": false,
+                  "talking": false,
+                  "clip": 0
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "start-call",
+                    "name": "Start call",
+                    "order": 1
+                  },
+                  {
+                    "id": "answer",
+                    "name": "Answer",
+                    "order": 2
+                  },
+                  {
+                    "id": "call-sound",
+                    "name": "Call sound",
+                    "order": 3
+                  },
+                  {
+                    "id": "end-call",
+                    "name": "End call",
+                    "order": 4
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "start-call"
+                    },
+                    "if": "not state.ringing",
+                    "do": [
+                      {
+                        "set": {
+                          "ringing": "true",
+                          "answered": "false"
+                        }
+                      },
+                      {
+                        "sound": "ringer",
+                        "loop": true,
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "answer"
+                    },
+                    "if": "state.ringing",
+                    "do": [
+                      {
+                        "stopSound": "ringer"
+                      },
+                      {
+                        "set": {
+                          "ringing": "false",
+                          "answered": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "call-sound"
+                    },
+                    "if": "state.answered and not state.talking",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 0 and state.clip < 1",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-1",
+                            "start": 0,
+                            "stop": 5,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 1 and state.clip < 2",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-1",
+                            "start": 5,
+                            "stop": 11,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 2 and state.clip < 3",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-2",
+                            "start": 0,
+                            "stop": 7,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "call-talk"
+                    },
+                    "if": "state.clip >= 3",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "sound": "mumbling-2",
+                            "start": 8,
+                            "stop": 15,
+                            "stopWithScene": true
+                          },
+                          {
+                            "set": {
+                              "talking": "false"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "end-call"
+                    },
+                    "do": [
+                      {
+                        "stopSound": "ringer"
+                      },
+                      {
+                        "stopSound": "mumbling-1"
+                      },
+                      {
+                        "stopSound": "mumbling-2"
+                      },
+                      {
+                        "set": {
+                          "ringing": "false",
+                          "answered": "false",
+                          "talking": "false"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],
