@@ -50,18 +50,35 @@ export const spinAwayPath = (
   return { degrees, turn };
 };
 
+/** Keyframes per whole turn, when it turns about a point other than its origin. */
+const STEPS_PER_TURN = 36;
+
 /**
- * The movement of a spin away, from rest: `distance` pixels in the direction of `degrees`, turning `turn` degrees and
- * growing to `zoom`. Callers add how it fades.
+ * The movement of a spin away, from rest: `distance` pixels along its path's direction, turning as far as it says, and
+ * growing to `zoom`. It turns and grows about its origin, or, given `pivot`, about that point instead, as an offset
+ * from its origin: each keyframe then moves it back by as much as turning about the origin moved the pivot, with
+ * enough keyframes that it never strays between them. Callers add how it fades.
  */
-export const spinAwayKeyframes = (degrees: number, turn: number, distance: number, zoom: number): Keyframe[] => {
+export const spinAwayKeyframes = (
+  { degrees, turn }: SpinAwayPath,
+  distance: number,
+  zoom: number,
+  pivot: ScreenPoint = { x: 0, y: 0 },
+): Keyframe[] => {
   const radians = (degrees * Math.PI) / 180;
-  return [
-    { translate: "0 0", rotate: "0deg", scale: "1" },
-    {
-      translate: `${Math.sin(radians) * distance}px ${-Math.cos(radians) * distance}px`,
-      rotate: `${turn}deg`,
-      scale: String(zoom),
-    },
-  ];
+  const pivoting = pivot.x !== 0 || pivot.y !== 0;
+  const steps = pivoting ? Math.max(1, Math.ceil((Math.abs(turn) / 360) * STEPS_PER_TURN)) : 1;
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const progress = step / steps;
+    const angle = (turn * progress * Math.PI) / 180;
+    const scale = 1 + (zoom - 1) * progress;
+    // Where turning and growing about the origin takes the pivot, less where it was
+    const moved = {
+      x: scale * (pivot.x * Math.cos(angle) - pivot.y * Math.sin(angle)) - pivot.x,
+      y: scale * (pivot.x * Math.sin(angle) + pivot.y * Math.cos(angle)) - pivot.y,
+    };
+    const x = Math.sin(radians) * distance * progress - moved.x;
+    const y = -Math.cos(radians) * distance * progress - moved.y;
+    return { translate: `${x}px ${y}px`, rotate: `${turn * progress}deg`, scale: String(scale) };
+  });
 };

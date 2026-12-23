@@ -1372,7 +1372,15 @@
                       },
                       {
                         "effect": "item-spin-away",
-                        "target": "#wizard"
+                        "target": "#wizard",
+                        "durationMs": 3000,
+                        "easing": "ease-in",
+                        "pivot": "centre",
+                        "rotations": 1,
+                        "angle": {
+                          "min": 50,
+                          "max": 75
+                        }
                       }
                     ]
                   },
@@ -1383,10 +1391,14 @@
                     },
                     "do": [
                       {
+                        "sound": "dundundun"
+                      },
+                      {
                         "set": {
                           "popping": "true",
                           "swelling": "0"
-                        }
+                        },
+                        "delayMs": 1000
                       }
                     ]
                   },

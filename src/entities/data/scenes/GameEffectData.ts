@@ -205,6 +205,11 @@ export interface GamePlayerSpinAwayEffect extends GamePlayerEffectBase, GameSpin
 export interface GameItemSpinAwayEffect extends GameItemEffectBase, GameSpinAwayOptions {
   /** Which effect this is. */
   effect: "item-spin-away";
+  /**
+   * The point they turn about: `anchor`, the point a floor item stands on (or a 2D element's own origin), or `centre`,
+   * the middle of how they are drawn. Defaults to `anchor`.
+   */
+  pivot?: "anchor" | "centre";
 }
 
 /** Hides players, or shows them again. They are still active, and can still interact. */

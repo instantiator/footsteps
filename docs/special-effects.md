@@ -280,7 +280,7 @@ naming a wall the scene lacks logs an error, and that axis doesn't move.
 ### Item spin away
 
 Knocks an element off the scene, turning as it goes, like [`player-spin-away`](#spin-away) for players. It stays
-off-screen until its scene resets. A floor item turns and grows about the point it stands on, and an effect on one
+off-screen until its scene resets. A floor item turns and grows about the point it stands on (or its middle, with `pivot`), and an effect on one
 that has just appeared waits for it to be placed on the floor.
 
 ```json
@@ -296,8 +296,11 @@ that has just appeared waits for it to be placed on the floor.
 | `opacity`    | number, 0–1                        | `1`                         | How opaque it is by the time it is off-screen.                                            |
 | `rotations`  | number                             | `2`                         | How many times it turns on the way. The direction of spin is random.                      |
 | `easing`     | CSS easing function                | `ease-out`                  | How the movement slows.                                                                   |
+| `pivot`      | `"anchor"`, `"centre"`             | `"anchor"`                  | The point it turns and grows about.                                                       |
 
-It turns about the element's transform origin: its centre, or its anchor if it is a floor item. It fades with a
+It turns about the element's transform origin: its centre, or its anchor if it is a floor item. With
+`"pivot": "centre"`, a floor item turns about its drawn middle instead, so it seems to tumble on the spot as it goes,
+rather than swing round its feet; an `"easing": "ease-in"` then makes it set off slowly. It fades with a
 `filter`, which adds to any filter it has. A player can't be its target: use `player-spin-away`.
 
 ### Highlight

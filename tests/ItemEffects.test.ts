@@ -3,6 +3,7 @@ import { SCENE_FRAME_CLASS } from "../src/components/core/effects/EffectTargets"
 import {
   ItemEffects,
   coverScale,
+  drawnBy,
   fallDistance,
   highlightKeyframes,
   moveOffsets,
@@ -52,6 +53,21 @@ describe("quakeSteps", () => {
 
   it("moves only the way asked", () => {
     expect(quakeSteps({ ...shape, dy: 0 }).every(({ y }) => y === 0)).toBe(true);
+  });
+});
+
+describe("drawnBy", () => {
+  it("leaves a point where it is with no transform", () => {
+    expect(drawnBy("none", { x: 3, y: 4 })).toEqual({ x: 3, y: 4 });
+  });
+
+  it("moves and scales a point by a 2D matrix", () => {
+    expect(drawnBy("matrix(2, 0, 0, 2, 10, -5)", { x: 3, y: 4 })).toEqual({ x: 16, y: 3 });
+  });
+
+  it("projects a point through a matrix3d's perspective", () => {
+    const transform = "matrix3d(1, 0, 0, 0.01, 0, 1, 0, 0, 0, 0, 1, 0, 20, 0, 0, 1)";
+    expect(drawnBy(transform, { x: 100, y: 50 })).toEqual({ x: 60, y: 25 });
   });
 });
 
@@ -215,11 +231,33 @@ describe("ItemEffects", () => {
       ended,
     );
     const [start, end] = animate.mock.calls[0][0] as Keyframe[];
-    expect(start).toMatchObject({ translate: "0 0", rotate: "0deg", filter: "opacity(1)" });
+    expect(start).toMatchObject({ translate: "0px 0px", rotate: "0deg", filter: "opacity(1)" });
     expect(end).toMatchObject({ filter: "opacity(0)" });
     expect(String(end.rotate)).toMatch(/^-?360deg$/);
     expect(String(end.translate)).toMatch(/^[\d.]+px -?0px$/); // straight right, to the edge
     expect(optionsOf(0)).toMatchObject({ composite: "add", duration: 600, fill: "forwards" });
+  });
+
+  it("turns about the element's centre with pivot centre, fading through every keyframe", () => {
+    const target = element();
+    Object.defineProperty(target, "offsetHeight", { value: 200 });
+    Object.defineProperty(target, "offsetWidth", { value: 100 });
+    target.style.transformOrigin = "50px 200px"; // its feet, as floor placement anchors it
+    new ItemEffects().spinAway(
+      { effect: "item-spin-away", angle: { min: 0, max: 0 }, rotations: 1, opacity: 0, pivot: "centre" },
+      [target],
+      run(),
+    );
+    const frames = animate.mock.calls[0][0] as Keyframe[];
+    expect(frames.length).toBeGreaterThan(30);
+    const half = frames[(frames.length - 1) / 2];
+    expect(Math.abs(parseFloat(String(half.rotate)))).toBe(180);
+    // Turned half way about its feet, its centre would be 200px lower: it is moved back up by that, on its way up
+    const rise = (frame: Keyframe) => String(frame.translate).split(" ").map(parseFloat);
+    const [, end] = rise(frames[frames.length - 1]);
+    expect(rise(half)[0]).toBeCloseTo(0);
+    expect(rise(half)[1]).toBeCloseTo(end / 2 - 200);
+    expect(half.filter).toBe("opacity(0.5)");
   });
 
   it("adds to what the element has, so its template's positioning still applies", () => {

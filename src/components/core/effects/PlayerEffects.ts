@@ -241,7 +241,7 @@ export class PlayerEffects {
   /** Knocks a player off the scene, turning about the centre of their body. */
   private spin(wrapper: HTMLElement, id: number, effect: Resolved<GamePlayerSpinAwayEffect>, run: EffectRun): void {
     const { zoom = 1, opacity = 1, easing = "ease-out", durationMs = 1000 } = effect;
-    const { degrees, turn } = spinAwayPath(effect);
+    const path = spinAwayPath(effect);
     const rect = wrapper.getBoundingClientRect();
     const centre = this.bodyCentre(wrapper);
     const fromCorner = { x: centre.x - rect.left, y: centre.y - rect.top };
@@ -249,8 +249,8 @@ export class PlayerEffects {
     const person = this.players.lastOf(id);
     const size = this.players.frameSize();
     const radius = this.reachOf(person?.mask, size, rect) * zoom;
-    const distance = offscreenDistance(fromCorner, radius, degrees, rect);
-    const [from, to] = spinAwayKeyframes(degrees, turn, distance, zoom);
+    const distance = offscreenDistance(fromCorner, radius, path.degrees, rect);
+    const [from, to] = spinAwayKeyframes(path, distance, zoom);
     const keyframes = [
       { ...from, opacity: 1 },
       { ...to, opacity },
