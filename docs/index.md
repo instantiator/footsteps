@@ -33,6 +33,9 @@ Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API re
 - [API reference](/tsdoc/){target="_blank"}: generated from the TSDoc comments in `src/` by `npm run docs:api`, and rendered as HTML by TypeDoc.
 - [Code formatting](code-formatting.md): prettier and ESLint setup, and editor integration.
 - [Outstanding issues](outstanding-issues.md): deferred work and when to act on it.
+- Unicornica blackout ([host script](games/unicornica/host-script.md),
+  [operator script](games/unicornica/operator-script.md)): drafts for running the game, by the host who talks to the
+  players and the operator who works the HUD.
 
 ## ADRs
 
