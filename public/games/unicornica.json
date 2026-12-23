@@ -862,6 +862,7 @@
                 "initialState": {
                   "view": "house",
                   "launching": false,
+                  "dim": false,
                   "seat1": false,
                   "seat2": false,
                   "seat3": false
@@ -1084,7 +1085,8 @@
                       {
                         "set": {
                           "launching": "false",
-                          "view": "\"static\""
+                          "view": "\"static\"",
+                          "dim": "false"
                         }
                       }
                     ]
@@ -1148,6 +1150,11 @@
                       {
                         "stopSound": "rocket",
                         "fadeMs": 3000
+                      },
+                      {
+                        "set": {
+                          "dim": "true"
+                        }
                       }
                     ]
                   },
@@ -1205,6 +1212,20 @@
                         "durationMs": 6000,
                         "rampInMs": 2000,
                         "rampOutMs": 1000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#landing",
+                      "passes": 8
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "dim": "false"
+                        }
                       }
                     ]
                   },

@@ -153,6 +153,26 @@ const nearEnd = (page: Page, id: string) =>
     video.currentTime = video.duration - 0.3;
   });
 
+test("shows a big view screen of the front door, at 16:9 and 4:3", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".view-house")).toBeVisible();
+  for (const [name, size] of [
+    ["ship-16x9", { width: 1280, height: 720 }],
+    ["ship-4x3", { width: 1024, height: 768 }],
+  ] as const) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+    const screen = (await page.locator("#game-viewport").boundingBox())!;
+    const view = (await page.locator(".ship-view").boundingBox())!;
+    expect(view.width / screen.width).toBeGreaterThan(0.45);
+    expect((view.y - screen.y) / screen.height).toBeLessThan(0.15);
+    expect(view.y).toBeGreaterThanOrEqual(screen.y);
+  }
+});
+
 test("launches the spaceship through static, the three videos and static again, to the ledge", async ({ page }) => {
   test.slow();
   await openGame(page);
@@ -169,6 +189,47 @@ test("launches the spaceship through static, the three videos and static again, 
   }
   await expect(viewScreen(page)).toHaveClass(/showing-static/);
   await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
+});
+
+test("dims the room half way through the launch, but not its lights, and lights it again as it lands", async ({
+  page,
+}) => {
+  test.slow();
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  const room = page.locator(".ship-room");
+  await expect(room).not.toHaveClass(/dim/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/, { timeout: 10000 });
+  await page.locator("#launch").evaluate((video: HTMLVideoElement) => {
+    video.currentTime = 5.5;
+  });
+  await expect(room).toHaveClass(/dim/);
+  await expect(page.locator(".ship-floor")).toHaveClass(/dim/);
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: test.info().outputPath("ship-dim.png") });
+  await nearEnd(page, "launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-travel/, { timeout: 10000 });
+  await nearEnd(page, "travel");
+  await expect(viewScreen(page)).toHaveClass(/showing-landing/, { timeout: 10000 });
+  await page.locator("#landing").evaluate((video: HTMLVideoElement) => {
+    video.currentTime = 8.5;
+  });
+  await expect(room).not.toHaveClass(/dim/);
+});
+
+test("lights a seat for a player standing behind or in front of its chair", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await page.keyboard.press("Escape");
+  const light = page.locator(".seat-light").first();
+  for (const y of [0.15, 0.85]) {
+    const pad = (await page.locator("#seat-1").boundingBox())!;
+    await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height * y);
+    await expect(light).toHaveClass(/green/);
+    await page.mouse.move(5, 5);
+    await expect(light).not.toHaveClass(/green/);
+  }
 });
 
 test("resets the launch mid-flight to static, and nothing carries on", async ({ page }) => {

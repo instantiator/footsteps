@@ -263,12 +263,53 @@
   right: calc(100% - 5.7cqh);
 }
 
-/* The spaceship: the bridge comes from the rules demo's videos.css; the view screen shows one view at a time */
+/*
+ * The spaceship: the bridge comes from the rules demo's videos.css. Here the view screen fills the rear wall under its
+ * (smaller) lights, as large as fits at 16 by 9, whatever the screen's shape; it shows one view at a time.
+ */
+.ship-room .ship-wall {
+  position: relative;
+  gap: calc(var(--m) * 0.04);
+  padding-top: calc(var(--m) * 0.1);
+  padding-bottom: calc(var(--m) * 0.12);
+}
+
+/* The rear wall's trim stays at waist height, meeting the side walls', behind the screen */
+.ship-room .ship-wall > .ship-trim {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--m) * 0.55);
+  left: 0;
+}
+
+.ship-room .ship-screen-frame {
+  display: grid;
+  flex: 1 1 0;
+  place-items: start center;
+  align-self: stretch;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  container-type: size;
+}
+
+.ship-room .ship-lights i {
+  width: calc(var(--m) * 0.06);
+}
+
 .ship-view {
   position: relative;
+  width: min(100cqw - 2 * var(--m) * 0.06, (100cqh - 2 * var(--m) * 0.06) * 16 / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border: calc(var(--m) * 0.04) solid #232b36;
+  border-radius: calc(var(--m) * 0.04);
   background: #05070a;
+  box-shadow:
+    0 0 0 calc(var(--m) * 0.02) #59d8ff55,
+    0 0 calc(var(--m) * 0.2) #59d8ff66;
 }
 
 .ship-view > * {
@@ -289,25 +330,7 @@
   visibility: visible;
 }
 
-/* Outside the house, at night: a placeholder until the real photo comes */
-.view-house {
-  background:
-    linear-gradient(#0b1026 55%, #26302a 55%),
-    #0b1026;
-}
-
-.house-door {
-  position: absolute;
-  bottom: 20%;
-  left: 42%;
-  width: 16%;
-  height: 40%;
-  border: 0.4cqh solid #7a5a3a;
-  background: #3d2a1a;
-  box-shadow: 0 0 3cqh #ffd27a66;
-}
-
-/* A seat's light, above its chair: red, or green with a soft glow while a player stands on its pad */
+/* A seat's light, above its chair: red, or green, glowing softly in its own colour */
 .seat-light {
   position: absolute;
   top: -25%;
@@ -317,7 +340,9 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: #d33;
-  box-shadow: 0 0 2cqh #f44a;
+  box-shadow:
+    0 0 1.5cqh #f44,
+    0 0 5cqh 1.5cqh #f448;
   transition:
     background 0.3s,
     box-shadow 0.3s;
@@ -325,7 +350,59 @@
 
 .seat-light.green {
   background: #3d3;
-  box-shadow: 0 0 3cqh #6f6c;
+  box-shadow:
+    0 0 1.5cqh #6f6,
+    0 0 6cqh 2cqh #6f68;
+}
+
+/*
+ * The room's lighting: in flight it dims to a third over 1.5 s. The walls, console and floor darken under their
+ * contents, and the chairs by their colours, so the view screen, the blinking lights and the seat lights stay bright.
+ */
+@property --ship-dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.ship-lit {
+  --ship-dark: 0;
+  transition: --ship-dark 1.5s ease-in-out;
+}
+
+.ship-lit.dim {
+  --ship-dark: 1;
+}
+
+.ship-room .ship-wall,
+.ship-room .ship-side,
+.ship-room .ship-console {
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / calc(var(--ship-dark) * 0.65));
+}
+
+.ship-floor.ship-lit,
+.ship-dark.ship-lit,
+.ship-room .ship-trim,
+.ship-room .ship-panel,
+.ship-room .ship-desk {
+  filter: brightness(calc(1 - var(--ship-dark) * 0.65));
+}
+
+.ship-room .ship-chair {
+  --chair-light: calc(100% - var(--ship-dark) * 65%);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 44%,
+        color-mix(in srgb, #6c757d var(--chair-light), black) 44% 56%,
+        transparent 56%
+      )
+      bottom / 100% 35% no-repeat,
+    linear-gradient(
+        color-mix(in srgb, #5a6b8c var(--chair-light), black),
+        color-mix(in srgb, #3f4d68 var(--chair-light), black)
+      )
+      top / 100% 65% no-repeat;
 }
 
 /* The wizard, standing on the ledge like a player: the video's lowest 9% is empty, so it sits that much lower */
