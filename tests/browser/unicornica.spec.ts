@@ -219,7 +219,9 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
   }
 });
 
-test("the map glows where to go next, names it when stood on, and the operator can go there", async ({ page }) => {
+test("the map lights up where to go next only when stood on, names it, coins the finished, and goes there", async ({
+  page,
+}) => {
   await openGame(page);
   await page.locator("#title-start").click();
   for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
@@ -229,9 +231,19 @@ test("the map glows where to go next, names it when stood on, and the operator c
   await expect(page.locator(".map-next")).toHaveAttribute("id", "area-forest");
   await expect(page.locator("#area-landing")).toHaveClass(/map-done/);
   await expect(page.locator("#area-beach")).toHaveClass(/map-locked/);
+  await expect(page.locator(".map-coin")).toHaveCount(1);
+  const outline = (selector: string) =>
+    page.locator(selector).evaluate((area) => getComputedStyle(area).borderTopColor);
+  const background = (selector: string) =>
+    page.locator(selector).evaluate((area) => getComputedStyle(area).backgroundColor);
+  expect(await outline("#area-forest")).toBe("rgba(0, 0, 0, 0)");
+  expect(await background("#area-beach")).toBe("rgba(0, 0, 0, 0)");
   const box = (await page.locator("#area-forest").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator(".map-name")).toHaveText("Forest");
+  await expect(page.locator("#area-forest")).toHaveClass(/map-here/);
+  await expect.poll(() => outline("#area-forest")).toBe("rgb(255, 246, 192)");
+  await page.screenshot({ path: test.info().outputPath("map.png") });
   await fire(page, "Go to FOREST");
   await expect(page.locator("#puppy-1")).toBeAttached();
 });

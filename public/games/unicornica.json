@@ -324,11 +324,23 @@
             "beach": "50.0 56.8 107.0 80.8",
             "caves": "17.0 23.2 45.5 55.2",
             "waterfall": "-7.0 16.8 15.5 39.2"
+          },
+          "coins": {
+            "landing": { "x": 18.5, "y": -16 },
+            "mountain": { "x": 70.3, "y": -16.8 },
+            "forest": { "x": 74, "y": 29.6 },
+            "beach": { "x": 78.5, "y": 68.8 },
+            "caves": { "x": 31.3, "y": 39.2 },
+            "waterfall": { "x": 4.3, "y": 28 }
           }
         },
         "backgroundTemplate": {
           "sourceType": "relative",
           "templateSource": "unicornica/map/map.background.html"
+        },
+        "interactionTemplate": {
+          "sourceType": "relative",
+          "templateSource": "unicornica/map/map.html"
         },
         "overlayTemplate": {
           "sourceType": "relative",
@@ -385,11 +397,15 @@
               "target": ".map-next",
               "threshold": 0.3
             },
+            "if": "not state.here",
             "do": [
               {
                 "set": {
                   "here": "true"
                 }
+              },
+              {
+                "sound": "keyword-correct"
               }
             ]
           },
