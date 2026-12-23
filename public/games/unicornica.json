@@ -2969,8 +2969,142 @@
                     "if": "state.cast",
                     "do": [
                       {
-                        "sound": "music-closing",
-                        "stopWithScene": true
+                        "series": [
+                          {
+                            "parallel": [
+                              {
+                                "sound": "music-closing",
+                                "stopWithScene": true
+                              },
+                              {
+                                "series": [
+                                  {
+                                    "parallel": [
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-reindeer",
+                                        "to": {
+                                          "x": 15
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-puppy",
+                                        "to": {
+                                          "x": 29
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-dungbeetle",
+                                        "to": {
+                                          "x": 43
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-spider",
+                                        "to": {
+                                          "x": 57
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-dino",
+                                        "to": {
+                                          "x": 71
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-kitty",
+                                        "to": {
+                                          "x": 85
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "speak": ".dancer"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "stopSpeaking": ".dancer"
+                          },
+                          {
+                            "parallel": [
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-reindeer",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-puppy",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-dungbeetle",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-spider",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-dino",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-kitty",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "set": {

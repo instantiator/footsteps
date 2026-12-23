@@ -145,6 +145,29 @@
   }
 }
 
+/* The finale's dancers hop left and right in step while they dance: all start in one render, so they keep together */
+.dancer[data-speaking] {
+  animation: dancer-bounce 1s ease-in-out infinite;
+}
+
+@keyframes dancer-bounce {
+  25% {
+    translate: 8% -6%;
+  }
+  50% {
+    translate: 0 0;
+  }
+  75% {
+    translate: -8% -6%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dancer[data-speaking] {
+    animation: none;
+  }
+}
+
 .unicornica-placeholder {
   position: absolute;
   inset: auto 0 6cqh;

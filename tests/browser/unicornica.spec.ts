@@ -499,6 +499,37 @@ test("casting rumbles, turns the storm to sparks, and celebrates only once every
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
 });
 
+/** How many of the finale's dancers stand within the game's viewport (those just past it touch its edge). */
+const dancersOnScreen = (page: Page) =>
+  page.evaluate(() => {
+    const screen = document.querySelector("#game-viewport")?.getBoundingClientRect();
+    return [...document.querySelectorAll(".dancer")].filter((dancer) => {
+      const box = dancer.getBoundingClientRect();
+      return screen !== undefined && box.right > screen.left + 1 && box.left < screen.right - 1;
+    }).length;
+  });
+
+test("the creatures dance in a line while the closing music plays, and leave when it stops", async ({ page }) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  const dancers = page.locator(".dancer");
+  await expect(dancers).toHaveCount(6);
+  await expect.poll(() => dancersOnScreen(page)).toBe(0);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => popped(page), { timeout: 30000 }).toBe(0);
+  await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(6);
+  for (const dancer of await dancers.all()) await expect(dancer).toHaveAttribute("data-speaking", /.*/);
+  const rows = await dancers.evaluateAll((all) => all.map((dancer) => dancer.getAttribute("data-floor-y")));
+  expect(new Set(rows)).toEqual(new Set(["28"]));
+  await page.screenshot({ path: test.info().outputPath("dancers.png") });
+  // Stopping the music, as the end of the piece would, sends them away
+  await fire(page, "Reset the storm");
+  for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-speaking");
+  await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);

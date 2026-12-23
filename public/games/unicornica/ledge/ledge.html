@@ -59,4 +59,100 @@
 {{#if data.spell}}
 <!-- Where the rainbow shoots up from, just beyond the ledge's edge -->
 <i id="rainbow-source" class="rainbow-source" data-floor-x="50" data-floor-y="5"></i>
+<!-- One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge -->
+<div
+  id="dancer-reindeer"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-left"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.6)"
+>
+  <img data-role="arm" src="{{resources.reindeer-1-arm-left}}" alt="" data-attach="torso left" data-offset="22 15" />
+  <img data-role="arm" src="{{resources.reindeer-1-arm-right}}" alt="" data-attach="torso right" data-offset="-20 15" />
+  <img data-role="leg" src="{{resources.reindeer-1-legs}}" alt="" data-attach="torso bottom" data-offset="20 -11" />
+  <img data-role="torso" src="{{resources.reindeer-1-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.reindeer-1-head-bottom}}" alt="" data-attach="torso top" data-offset="0 42" />
+  <img data-role="head-top" src="{{resources.reindeer-1-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 30" />
+</div>
+<div
+  id="dancer-puppy"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-left"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.4)"
+>
+  <img data-role="arm" src="{{resources.puppy-1-arm-left}}" alt="" data-attach="torso left" data-offset="22 15" />
+  <img data-role="arm" src="{{resources.puppy-1-arm-right}}" alt="" data-attach="torso right" data-offset="-21 15" />
+  <img data-role="leg" src="{{resources.puppy-1-legs}}" alt="" data-attach="torso bottom" data-offset="27 -29" />
+  <img data-role="torso" src="{{resources.puppy-1-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.puppy-1-head-bottom}}" alt="" data-attach="torso top" data-offset="0 42" />
+  <img data-role="head-top" src="{{resources.puppy-1-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 21" />
+</div>
+<div
+  id="dancer-dungbeetle"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-left"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.45)"
+>
+  <img data-role="arm" src="{{resources.dungbeetle-arm-left}}" alt="" data-attach="torso left" data-offset="16 15" />
+  <img data-role="arm" src="{{resources.dungbeetle-arm-right}}" alt="" data-attach="torso right" data-offset="-16 15" />
+  <img data-role="leg" src="{{resources.dungbeetle-legs}}" alt="" data-attach="torso bottom" data-offset="0 -7" />
+  <img data-role="torso" src="{{resources.dungbeetle-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.dungbeetle-head-bottom}}" alt="" data-attach="torso top" data-offset="0 56" />
+  <img data-role="head-top" src="{{resources.dungbeetle-head-top}}" alt="" data-attach="head-bottom top" data-offset="-1 27" />
+</div>
+<div
+  id="dancer-spider"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-right"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.3)"
+>
+  <img data-role="torso" src="{{resources.spider-1-torso}}" alt="" />
+  <img data-role="leg" src="{{resources.spider-1-leg-left}}" alt="" data-attach="torso bottom" data-offset="-188 -69" />
+  <img data-role="leg" src="{{resources.spider-1-leg-right}}" alt="" data-attach="torso bottom" data-offset="178 -69" />
+  <img data-role="head-bottom" src="{{resources.spider-1-head-bottom}}" alt="" data-attach="torso top" data-offset="-4 330" />
+  <img data-role="head-top" src="{{resources.spider-1-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 27" />
+</div>
+<div
+  id="dancer-dino"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-right"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.55)"
+>
+  <img data-role="arm" src="{{resources.dino-1-arm-left}}" alt="" data-attach="torso left" data-offset="16 15" />
+  <img data-role="arm" src="{{resources.dino-1-arm-right}}" alt="" data-attach="torso right" data-offset="-17 16" />
+  <img data-role="leg" src="{{resources.dino-1-legs}}" alt="" data-attach="torso bottom" data-offset="58 -8" />
+  <img data-role="torso" src="{{resources.dino-1-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.dino-1-head-bottom}}" alt="" data-attach="torso top" data-offset="0 77" />
+  <img data-role="head-top" src="{{resources.dino-1-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 23" />
+</div>
+<div
+  id="dancer-kitty"
+  class="dancer"
+  data-caricature
+  data-floor-x="beyond-viewport-right"
+  data-floor-y="28"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.35)"
+>
+  <img data-role="arm" src="{{resources.kitty-arm-left}}" alt="" data-attach="torso left" data-offset="17 15" />
+  <img data-role="arm" src="{{resources.kitty-arm-right}}" alt="" data-attach="torso right" data-offset="-16 15" />
+  <img data-role="leg" src="{{resources.kitty-legs}}" alt="" data-attach="torso bottom" data-offset="76 -10" />
+  <img data-role="torso" src="{{resources.kitty-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.kitty-head-bottom}}" alt="" data-attach="torso top" data-offset="0 41" />
+  <img data-role="head-top" src="{{resources.kitty-head-top}}" alt="" data-attach="head-bottom top" data-offset="1 25" />
+</div>
 {{/if}}
