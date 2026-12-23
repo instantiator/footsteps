@@ -959,14 +959,12 @@
               },
               "component": {
                 "type": "template",
-                "data": {},
+                "data": {
+                  "wizard": true
+                },
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "unicornica/ledge/ledge.background.html"
-                },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Wizard encounter</p>"
                 },
                 "interactionTemplate": {
                   "sourceType": "relative",
@@ -975,9 +973,133 @@
                 "initialState": {
                   "popped": 0,
                   "swelling": -1,
-                  "dawn": false
+                  "dawn": false,
+                  "popping": false,
+                  "interval": 1000,
+                  "elapsed": 0
                 },
-                "resetStateOnShow": true
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "wizard-start",
+                    "name": "Start the wizard",
+                    "order": 1
+                  },
+                  {
+                    "id": "wizard-pause",
+                    "name": "Pause the wizard",
+                    "order": 2
+                  },
+                  {
+                    "id": "wizard-restart",
+                    "name": "Restart the wizard",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "after": 100
+                    },
+                    "do": [
+                      {
+                        "spawn": "#wizard-template",
+                        "into": "#wizard-spot"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-start"
+                    },
+                    "do": [
+                      {
+                        "play": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-pause"
+                    },
+                    "do": [
+                      {
+                        "pause": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-restart"
+                    },
+                    "do": [
+                      {
+                        "despawn": "#wizard"
+                      },
+                      {
+                        "set": {
+                          "popping": "false",
+                          "popped": "0",
+                          "swelling": "-1",
+                          "interval": "1000",
+                          "elapsed": "0"
+                        }
+                      },
+                      {
+                        "spawn": "#wizard-template",
+                        "into": "#wizard-spot",
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.wizard.ended"
+                    },
+                    "do": [
+                      {
+                        "pause": "#wizard"
+                      },
+                      {
+                        "effect": "item-spin-away",
+                        "target": "#wizard"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "effectEnd": "item-spin-away",
+                      "target": "#wizard"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "popping": "true",
+                          "swelling": "0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "every": "state.interval"
+                    },
+                    "if": "state.popping and state.popped < 60",
+                    "do": [
+                      {
+                        "set": {
+                          "popped": "state.popped + 1",
+                          "swelling": "state.popped + 1",
+                          "elapsed": "state.elapsed + state.interval / 1000",
+                          "interval": "1000 / (1 + state.elapsed)"
+                        }
+                      },
+                      {
+                        "sound": "pop"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],

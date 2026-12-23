@@ -144,3 +144,36 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await fire(page, "Restart the launch");
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
+
+/** How many stars have popped, from the sky's style. */
+const popped = (page: Page) =>
+  page.locator(".ledge-sky").evaluate((sky: HTMLElement) => Number(sky.style.getPropertyValue("--popped")));
+
+test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await expect(wizard).toHaveCount(1);
+  await fire(page, "Start the wizard");
+  await expect.poll(() => wizard.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
+  await nearEnd(page, "wizard");
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBeGreaterThan(0);
+  await expect.poll(() => popped(page), { timeout: 30000 }).toBe(60);
+  await fire(page, "Restart the wizard");
+  await expect(wizard).toHaveCount(1);
+  await expect.poll(() => popped(page)).toBe(0);
+  expect(await wizard.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
+});
+
+test("gives each player a jetpack that fires past the ledge's edge", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  await page.keyboard.press("Escape");
+  const jetpack = page.locator(".player-attachments .jetpack");
+  await page.mouse.move(640, 650);
+  await expect(jetpack).toHaveCount(1);
+  await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
+  await page.mouse.move(640, 400);
+  await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
+});

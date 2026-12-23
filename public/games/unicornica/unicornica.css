@@ -306,3 +306,53 @@
   background: #3d3;
   box-shadow: 0 0 3cqh #6f6c;
 }
+
+/* The wizard, standing on the ledge like a player: the video's lowest 9% is empty, so it sits that much lower */
+.ledge-wizard {
+  object-fit: contain;
+  translate: 0 9%;
+}
+
+/*
+ * A jetpack on a player's back, sized to them; past the ledge's edge its jet fires: a plume of sparkles streaming down
+ * and fading, like magic dust falling.
+ */
+.jetpack {
+  width: calc(var(--player-height) * 0.35);
+}
+
+.jetpack img {
+  display: block;
+  width: 100%;
+}
+
+.jet {
+  position: absolute;
+  top: 85%;
+  left: 50%;
+  width: 60%;
+  height: 120%;
+  translate: -50% 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle, #fff 0 8%, transparent 10%) 0 0 / 30% 18%,
+    radial-gradient(circle, #ffe9a8 0 6%, transparent 8%) 15% 9% / 40% 22%,
+    linear-gradient(#ffd27a, #ff7ad9aa 50%, transparent);
+  mask-image: linear-gradient(black 30%, transparent);
+  border-radius: 40% 40% 50% 50%;
+  transition: opacity 0.3s;
+  animation: jet-stream 0.4s linear infinite;
+}
+
+[data-on~="beyond-ledge"] .jet {
+  opacity: 1;
+}
+
+@keyframes jet-stream {
+  to {
+    background-position:
+      0 100%,
+      15% 120%,
+      0 0;
+  }
+}
