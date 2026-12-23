@@ -1686,6 +1686,11 @@
                     "minimum": 0,
                     "type": "number"
                 },
+                "easeOutMs": {
+                    "description": "How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.",
+                    "minimum": 0,
+                    "type": "number"
+                },
                 "easing": {
                     "description": "A CSS easing function: how it speeds up and slows down.",
                     "type": "string"

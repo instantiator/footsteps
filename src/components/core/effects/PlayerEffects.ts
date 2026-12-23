@@ -166,6 +166,7 @@ export class PlayerEffects {
       pixelSize,
       proportion,
       easeMs,
+      easeOutMs: effect.easeOutMs ?? easeMs,
       durationMs: durationMs === "indefinite" ? undefined : durationMs,
       easing: easing === "linear" ? (progress: number) => progress : easingFunction(easing),
       still: run.safeMotion,
@@ -193,7 +194,7 @@ export class PlayerEffects {
     setTimeout(() => {
       if (this.players.staticOf(id) === running) this.players.setStatic(id, undefined);
       end?.();
-    }, running.easeMs);
+    }, running.easeOutMs);
   }
 
   /** Freezes or unfreezes a player, unless they are leaving or have gone. */

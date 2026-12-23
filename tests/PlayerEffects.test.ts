@@ -485,6 +485,32 @@ describe("PlayerEffects", () => {
       expect(onEnd).toHaveBeenCalledExactlyOnceWith(wrapperOf(1));
     });
 
+    it("starts in full with no easing in, and fades over its own easeOutMs", () => {
+      const { players, ids, effects } = withPlayers(1);
+      effects.play(
+        { effect: "player-static", durationMs: 1000, easeMs: 0, easeOutMs: 800, proportion: 1 },
+        run({ onEnd: vi.fn() }),
+      );
+      expect(look(players, ids[0])?.proportion).toBe(1);
+      vi.advanceTimersByTime(200);
+      expect(look(players, ids[0])?.proportion).toBe(1);
+      vi.advanceTimersByTime(400);
+      expect(look(players, ids[0])?.proportion).toBeCloseTo(0.5);
+      vi.advanceTimersByTime(400);
+      expect(players.staticOf(ids[0])).toBeUndefined();
+    });
+
+    it("fades over easeOutMs when stopped", () => {
+      const { players, ids, effects } = withPlayers(1);
+      effects.play({ effect: "player-static", easeMs: 100, easeOutMs: 400, proportion: 1 }, run());
+      vi.advanceTimersByTime(200);
+      effects.play({ effect: "stop", players: "triggering", stop: "player-static" }, run());
+      vi.advanceTimersByTime(200);
+      expect(look(players, ids[0])?.proportion).toBeCloseTo(0.5);
+      vi.advanceTimersByTime(200);
+      expect(players.staticOf(ids[0])).toBeUndefined();
+    });
+
     it("says it ended once when stopped, after it has faded out, and not again when its time would have run out", () => {
       const { effects } = withPlayers(1);
       const onEnd = vi.fn();

@@ -234,6 +234,12 @@ export interface GamePlayerStaticEffect extends GamePlayerEffectBase {
    * @minimum 0
    */
   easeMs?: number;
+  /**
+   * How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.
+   *
+   * @minimum 0
+   */
+  easeOutMs?: number;
 }
 
 /** Stops players in place until `player-unfreeze`. They are still active, but can't interact. Applies at once. */

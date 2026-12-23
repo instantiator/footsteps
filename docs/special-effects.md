@@ -520,9 +520,13 @@ Makes the player seem partly transparent, like a detuned TV.
 | `pixelSize`  | number                   | `0.5`          | The size of each block of static, as a % of the scene's width.                                             |
 | `proportion` | number, 0–1              | `0.5`          | The target proportion of the player's pixels made transparent.                                             |
 | `easeMs`     | number                   | `500`          | How long it takes to reach `proportion`, and to fade away again.                                           |
+| `easeOutMs`  | number                   | `easeMs`       | How long it takes to fade away, if different.                                                              |
 | `easing`     | CSS easing function      | `linear`       | How the proportion changes while easing.                                                                   |
 
 The player is still active and can still interact, as this only changes how they are drawn. It goes over a frozen image too.
+
+To bring players in out of static, as if they had just arrived, start it in full and fade it away:
+`{ "effect": "player-static", "players": "all", "proportion": 1, "easeMs": 0, "durationMs": 2700, "easeOutMs": 2500 }`.
 
 ### Restore
 

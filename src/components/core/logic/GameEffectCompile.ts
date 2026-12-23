@@ -136,9 +136,14 @@ const staticProblem = ({
   pixelSize,
   proportion,
   easeMs,
+  easeOutMs,
 }: Extract<GameEffect, { effect: "player-static" }>): Problem => {
   if (isDefined(pixelSize) && pixelSize <= 0) return "pixelSize must be above 0";
-  return firstProblem(fractionProblem(proportion, "proportion"), timeProblem(easeMs, "easeMs"));
+  return firstProblem(
+    fractionProblem(proportion, "proportion"),
+    timeProblem(easeMs, "easeMs"),
+    timeProblem(easeOutMs, "easeOutMs"),
+  );
 };
 
 /** Why an effect that moves an item can't move this target: undefined for any other effect. */
