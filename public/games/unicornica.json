@@ -3,7 +3,7 @@
   "id": "unicornica",
   "title": "Unicornica blackout",
   "description": "Save Planet Unicornica!",
-  "tileGraphic": "ledge-image",
+  "tileGraphic": "title-image",
   "promoted": true,
   "modules": {
     "scene": "2.5D",
@@ -66,16 +66,11 @@
       "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
     },
     {
-      "text": "Riding on a Sounding Rocket (NASA, public domain)",
-      "url": "https://commons.wikimedia.org/wiki/File:Riding_on_a_Sounding_Rocket.webm"
+      "text": "Take-off made with Google Earth Studio"
     },
     {
-      "text": "Orion Moves Solar Arrays for Perigee Raise Maneuver (NASA, public domain)",
-      "url": "https://commons.wikimedia.org/wiki/File:Artemis_1_-_Orion_Moves_Solar_Arrays_for_Perigee_Raise_Maneuver.webm"
-    },
-    {
-      "text": "Perseverance Entry, Descent and Landing (NASA, public domain)",
-      "url": "https://commons.wikimedia.org/wiki/File:Perseverance_Entry_Descent_Landing.webm"
+      "text": "Space travel video by ChristianBodhi (Pixabay)",
+      "url": "https://pixabay.com/users/christianbodhi-9869182/"
     },
     {
       "text": "Music from Nanny's Magic Trifle: Magical Christmas by Paul Yudin, Elves Workshop by Simon Folwar (uppbeat)",
@@ -94,6 +89,10 @@
     "unicornica-css": {
       "type": "local",
       "target": "games/unicornica/unicornica.css"
+    },
+    "title-image": {
+      "type": "local",
+      "target": "games/unicornica/title/title.jpg"
     },
     "ledge-image": {
       "type": "local",
@@ -251,7 +250,7 @@
         ],
         "backgroundTemplate": {
           "sourceType": "embedded",
-          "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.ledge-image}}') center / cover;\"></div>"
+          "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.title-image}}') center / cover;\"></div>"
         },
         "interactionTemplate": {
           "sourceType": "embedded",
@@ -1113,9 +1112,9 @@
                         "effect": "quake",
                         "dx": 0.6,
                         "dy": 0.8,
-                        "durationMs": 10000,
+                        "durationMs": 13000,
                         "rampInMs": 1500,
-                        "rampOutMs": 3000
+                        "rampOutMs": 4000
                       },
                       {
                         "raise": "ship-launch-video",
@@ -1143,14 +1142,10 @@
                   {
                     "on": {
                       "video": "#launch",
-                      "passes": 5
+                      "passes": 7
                     },
                     "if": "state.launching",
                     "do": [
-                      {
-                        "stopSound": "rocket",
-                        "fadeMs": 3000
-                      },
                       {
                         "set": {
                           "dim": "true"
@@ -1160,7 +1155,37 @@
                   },
                   {
                     "on": {
+                      "video": "#launch",
+                      "passes": 10
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "rocket",
+                        "fadeMs": 3000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
                       "when": "game.videos.launch.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "raise": "ship-travel-video",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-travel-video"
                     },
                     "if": "state.launching",
                     "do": [
@@ -1183,6 +1208,23 @@
                     "do": [
                       {
                         "set": {
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "raise": "ship-landing-video",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-landing-video"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
                           "view": "\"landing\""
                         }
                       },
@@ -1195,7 +1237,7 @@
                   {
                     "on": {
                       "video": "#landing",
-                      "passes": 5
+                      "passes": 9
                     },
                     "if": "state.launching",
                     "do": [
@@ -1218,7 +1260,7 @@
                   {
                     "on": {
                       "video": "#landing",
-                      "passes": 8
+                      "passes": 12
                     },
                     "if": "state.launching",
                     "do": [

@@ -7,13 +7,12 @@ Deferred work, each with the condition that says when to act on it.
 ## Unicornica placeholders
 
 Unicornica blackout (006.00.01) is built with placeholder art and sounds, listed under "Outstanding placeholders" in
-`docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the launch, travel and landing videos (NASA clips), the wizard (a stand-in cut-out), the creatures (the rules demo's caricature recoloured), their
-speech (two mumbles, sliced), the places (drawn in CSS), the map's sections (rounded rectangles), the title page and
+`docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the wizard (a stand-in cut-out), the creatures (the rules demo's caricature recoloured), their
+speech (two mumbles, sliced), the places (drawn in CSS), the map's sections (rounded rectangles) and
 both pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions.
 
 **Act when:** each real asset or line arrives. Replace the file or resource, and retime what depends on it: the
-launch quakes' lengths, and the room's dimming (from 5 s into the launch, until 8 s into the landing, 006.00.02),
-follow the 10 s clips; the stars start popping 1 s into _dun dun dun_, on its long note; the wizard's `translate` follows the empty space under its feet; the
+stars start popping 1 s into _dun dun dun_, on its long note; the wizard's `translate` follows the empty space under its feet; the
 map's `data.areas` follow the picture.
 
 ## Unicornica needs a camera check

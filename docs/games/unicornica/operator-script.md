@@ -30,7 +30,8 @@ its pad, which runs from behind the chair to in front of it, so they can squat t
 someone, set **Player at seat 1, 2 or 3** on.
 
 1. **Launch** when the players are seated: the ship shakes and roars, the view screen goes to static, then shows the
-   launch, the journey and the landing, and ends on the rocky ledge (about half a minute). The room's lights dim half
+   take-off (15 s), the journey through space (59 s) and the landing (15 s), with 2 s of static between them, and
+   ends on the rocky ledge (about a minute and a half). The room's lights dim half
    way through the launch, and come back up near the end of the landing.
 2. **Reset to before the launch** stops everything, with static on the view screen. **Restart the launch** resets and
    launches again.

@@ -9,13 +9,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2cqh;
+  justify-content: flex-start;
+  gap: 1cqh;
+  padding-top: 3cqh;
   border: none;
   background: transparent;
   color: #fdf6ff;
   font: inherit;
-  text-shadow: 0 0 2cqh #c48bff;
+  text-shadow:
+    0 0 2cqh #c48bff,
+    0 0.3cqh 1cqh black;
   cursor: pointer;
 }
 

@@ -173,7 +173,9 @@ test("shows a big view screen of the front door, at 16:9 and 4:3", async ({ page
   }
 });
 
-test("launches the spaceship through static, the three videos and static again, to the ledge", async ({ page }) => {
+test("launches the spaceship through static, the three videos with static between them, to the ledge", async ({
+  page,
+}) => {
   test.slow();
   await openGame(page);
   await goToScene(page, /Challenge 1\.2: Launch/);
@@ -186,8 +188,8 @@ test("launches the spaceship through static, the three videos and static again, 
     await expect(viewScreen(page)).toHaveClass(new RegExp(`showing-${id}`));
     await expect.poll(() => page.locator(`#${id}`).evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
     await nearEnd(page, id);
+    await expect(viewScreen(page)).toHaveClass(/showing-static/);
   }
-  await expect(viewScreen(page)).toHaveClass(/showing-static/);
   await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
 });
 
@@ -202,7 +204,7 @@ test("dims the room half way through the launch, but not its lights, and lights 
   await fire(page, "Launch");
   await expect(viewScreen(page)).toHaveClass(/showing-launch/, { timeout: 10000 });
   await page.locator("#launch").evaluate((video: HTMLVideoElement) => {
-    video.currentTime = 5.5;
+    video.currentTime = 7.5;
   });
   await expect(room).toHaveClass(/dim/);
   await expect(page.locator(".ship-floor")).toHaveClass(/dim/);
@@ -213,7 +215,7 @@ test("dims the room half way through the launch, but not its lights, and lights 
   await nearEnd(page, "travel");
   await expect(viewScreen(page)).toHaveClass(/showing-landing/, { timeout: 10000 });
   await page.locator("#landing").evaluate((video: HTMLVideoElement) => {
-    video.currentTime = 8.5;
+    video.currentTime = 12.5;
   });
   await expect(room).not.toHaveClass(/dim/);
 });
