@@ -100,6 +100,7 @@ The ledge, in a storm, with no stars.
 
 ## If something goes wrong
 
-- **Go to scene** in the menu jumps to any scene that's open; it asks first.
+- **Go to scene** in the menu jumps to any scene that's open; it asks first. To test a scene that's still locked, tick
+  **Allow locked scenes** under it first.
 - **Reset** in the menu starts the scene on screen again from the beginning.
 - Sounds stop when their scene closes.

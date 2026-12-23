@@ -237,6 +237,16 @@ describe("HeadsUpDisplay scenes", () => {
     expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeDisabled();
   });
 
+  it("goes to a locked stage once locked scenes are allowed", () => {
+    confirming();
+    render(<Harness initial={titleState} />);
+    openMenu();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Allow locked scenes" }));
+    expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeEnabled();
+    pick("🔒 Stage 2", "Go to scene");
+    expect(current().stageId).toBe(simpleGameData.stages[1].id);
+  });
+
   it("resets only a scene with something solved, which it can't go to", () => {
     confirming();
     const stageId = simpleGameData.stages[0].id;

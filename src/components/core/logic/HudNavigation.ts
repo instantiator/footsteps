@@ -59,11 +59,11 @@ const mark = (completed: boolean, locked: boolean): string => (completed ? "✓ 
 
 /**
  * The game's scenes, in order: its title and stages overview (if it has them), then each stage followed by its
- * challenges. Completed entries are marked and can still be picked, to reset them; locked ones can't be picked.
- * Stages and challenges are numbered, with their labels if they have them, eg. "Stage 2: Ring collection" and
- * "Challenge 2.1".
+ * challenges. Completed entries are marked and can still be picked, to reset them; locked ones can't be picked,
+ * unless `allowLocked`, for testing. Stages and challenges are numbered, with their labels if they have them, eg.
+ * "Stage 2: Ring collection" and "Challenge 2.1".
  */
-export const sceneOptions = (state: GameState): SceneOption[] => {
+export const sceneOptions = (state: GameState, allowLocked = false): SceneOption[] => {
   const { title, scenes } = state.gameData;
   const has = (purpose: string) => scenes.some((scene) => scene.purpose === purpose);
   const options: SceneOption[] = [];
@@ -73,15 +73,16 @@ export const sceneOptions = (state: GameState): SceneOption[] => {
     options.push({ label: `Overview: ${title}`, disabled: false, target: { kind: "overview" } });
   state.stages.forEach(({ stage, completion, availability, challengeStates }, s) => {
     const locked = availability === "locked";
+    const disabled = locked && !allowLocked;
     options.push({
       label: `${mark(completion === "completed", locked)}${named("Stage", `${s + 1}`, stage.label)}`,
-      disabled: locked,
+      disabled,
       target: { kind: "stage", stageId: stage.id },
     });
     challengeStates.forEach(({ challenge, succeeded }, c) =>
       options.push({
         label: `${INDENT}${mark(succeeded, locked)}${named("Challenge", `${s + 1}.${c + 1}`, challenge.label)}`,
-        disabled: locked,
+        disabled,
         target: { kind: "challenge", stageId: stage.id, challengeId: challenge.id },
       }),
     );
@@ -89,8 +90,19 @@ export const sceneOptions = (state: GameState): SceneOption[] => {
   return options;
 };
 
-/** The game state after going to a scene, or undefined if it can't be reached now (eg. it's completed). */
-export const goTo = (state: GameState, target: SceneTarget): GameState | undefined => {
+/** The game state with a stage unlocked, so the operator can go to it out of turn. */
+const unlocked = (state: GameState, stageId: GameStageId): GameState => ({
+  ...state,
+  stages: state.stages.map((stage) =>
+    stage.stage.id === stageId && stage.availability === "locked" ? { ...stage, availability: "unlocked" } : stage,
+  ),
+});
+
+/**
+ * The game state after going to a scene, or undefined if it can't be reached now (eg. it's completed). With
+ * `allowLocked`, for testing, a locked stage is unlocked to go there.
+ */
+export const goTo = (state: GameState, target: SceneTarget, allowLocked = false): GameState | undefined => {
   const leaveStage = (overviewScene: "game-overview-title" | "game-overview-stages") =>
     withoutFocus({ ...state, current: { ...state.current, stageId: null, overviewScene } });
   switch (target.kind) {
@@ -99,9 +111,9 @@ export const goTo = (state: GameState, target: SceneTarget): GameState | undefin
     case "overview":
       return leaveStage("game-overview-stages");
     case "stage":
-      return enterStage(state, target.stageId);
+      return enterStage(allowLocked ? unlocked(state, target.stageId) : state, target.stageId);
     case "challenge":
-      return goToChallenge(state, target.stageId, target.challengeId);
+      return goToChallenge(allowLocked ? unlocked(state, target.stageId) : state, target.stageId, target.challengeId);
   }
 };
 
