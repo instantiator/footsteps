@@ -7,8 +7,8 @@ then **Fire once**. Keywords go in the **Keyword** box. **Complete challenge** f
 ## Title
 
 1. Wait for the host's welcome.
-2. **Start the game**, or a player touches the title. The game goes straight to the distress call: the map doesn't
-   show until the landing is over.
+2. **Start the game**, or a player touches the title. The title music fades out as the game goes straight to the
+   distress call: the map doesn't show until the landing is over.
 
 ## Landing
 
@@ -25,11 +25,13 @@ The screen is black.
 
 ### The spaceship launch
 
-The view screen shows outside the house. A seat's light turns green, with a ding, while a player stands on its pad.
-If the camera misses someone, set **Player at seat 1, 2 or 3** on.
+The view screen shows the view from the front door. A seat's light turns green, with a ding, while a player stands on
+its pad, which runs from behind the chair to in front of it, so they can squat there as if seated. If the camera misses
+someone, set **Player at seat 1, 2 or 3** on.
 
 1. **Launch** when the players are seated: the ship shakes and roars, the view screen goes to static, then shows the
-   launch, the journey and the landing, and ends on the rocky ledge (about half a minute).
+   launch, the journey and the landing, and ends on the rocky ledge (about half a minute). The room's lights dim half
+   way through the launch, and come back up near the end of the landing.
 2. **Reset to before the launch** stops everything, with static on the view screen. **Restart the launch** resets and
    launches again.
 3. **Complete challenge** once the players have landed.
@@ -38,25 +40,33 @@ If the camera misses someone, set **Player at seat 1, 2 or 3** on.
 
 1. **Start the wizard** when the players are listening. **Pause the wizard** pauses him; **Start the wizard** carries
    on.
-2. When he finishes, he spins away and the stars pop out by themselves, faster and faster (about 10 s).
+2. When he finishes, he tumbles slowly away (3 s), _dun dun dun_ plays, and the stars pop out by themselves, faster
+   and faster (about 10 s).
 3. **Restart the wizard** puts him back, paused at the start, and puts every star back.
 4. **Complete challenge** once the stars have gone.
 
 ### The reindeer-icorns
 
-1. **Bring them in**: the two reindeer-icorns slide in from the sides.
+1. **Bring them in**: the two reindeer-icorns slide in from beyond the sides of the screen.
 2. **Speak: reindeer 1** or **Speak: reindeer 2** as the host needs. A speaking reindeer-icorn stops when another
    starts; firing the same one again starts it from the beginning. **Pause speaking** and **Resume speaking** act on
    whoever is speaking.
-3. When the players come back from their puzzles, enter the keyword `FOREST`. The game goes to the island map.
+3. When the players come back from their puzzles, enter the keyword `FOREST`. A chime plays, and the game goes to
+   the island map.
+
+Every keyword plays the chime as its stage finishes. So does **Complete challenge** where it finishes a stage (the
+reindeer-icorns, and the spell).
 
 ## The island map
 
-The next place glows. While a player stands on it, its name shows; **Player on the next place** does the same if the
-camera misses them.
+Elevator music plays. Each finished place has a green coin with a check mark over it. While a player stands on the
+next place, it lights up, its name shows, and a chime plays; **Player on the next place** does the same if the camera
+misses them.
 
-- **Go to FOREST** (or BEACH, CAVES, MOUNTAIN, WATERFALL) when the host says where you're going. Only the glowing
-  place opens: the others are locked or done. The menu's **Go to scene** works too.
+- **Go to FOREST** (or BEACH, CAVES, MOUNTAIN, WATERFALL) when the host says where you're going. The music fades, a
+  magic sound plays, the players dissolve into static, and after about 4 s the game goes there. Only the next place
+  opens: the others are locked or done. The menu's **Go to scene** works too, but goes at once, without the magic.
+- Each place starts with the players appearing out of static, with a magic sound and a few stars.
 
 ## Forest: the puppy-corns
 
