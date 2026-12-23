@@ -5,6 +5,7 @@
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
 import { codePattern } from "../../../vision/qr/QrGeometry.ts";
 import { layoutCaricature } from "../scene/CaricatureLayout.ts";
+import { ATTACHMENT_PLACES, PLAYER_ATTACHMENT_ATTRIBUTE } from "../scene/PlayerAttachmentNames.ts";
 import type { LayerHint } from "../scene/GameSceneComponent.tsx";
 
 /** What a template's text gets wrong. */
@@ -271,6 +272,17 @@ const stackingProblems = (text: string): string[] => {
   return [...problems];
 };
 
+/** Player attachments that can't work: not on a `<template>`, or at a place on the body there isn't. */
+const attachmentProblems = (text: string): string[] =>
+  startTags(text).flatMap(({ name, has, value }) => {
+    if (!has(PLAYER_ATTACHMENT_ATTRIBUTE)) return [];
+    if (name !== "template") return [`${PLAYER_ATTACHMENT_ATTRIBUTE} goes on a <template>, not a <${name}>`];
+    const place = value(PLAYER_ATTACHMENT_ATTRIBUTE) ?? "";
+    return ATTACHMENT_PLACES.includes(place)
+      ? []
+      : [`${PLAYER_ATTACHMENT_ATTRIBUTE}="${place}" isn't a place on the body: use ${ATTACHMENT_PLACES.join(", ")}`];
+  });
+
 /** What a template gets wrong for the layer it draws into, in a scene that can show in 2.5D. */
 const layerProblems = (text: string, layer: LayerHint | undefined): string[] =>
   layer === undefined
@@ -291,6 +303,7 @@ export const templateMessages = (text: string, can25D: boolean, layer?: LayerHin
         ? ["data-depth is no longer supported; give the item data-floor-y (see game-data.md)"]
         : []),
       ...qrPositionProblems(text),
+      ...attachmentProblems(text),
       ...(can25D ? layerProblems(text, layer) : []),
       ...caricatures.problems,
     ],

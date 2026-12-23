@@ -1,0 +1,16 @@
+/* A layer over each player's image, or at the pointer's feet, holding the elements their templates attach */
+.characterCanvasStack > .playerWrapper {
+  position: relative;
+}
+
+.player-attachments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Each attachment is centred on its point: the torso, so far */
+.player-attachments > * {
+  position: absolute;
+  translate: -50% -50%;
+}
