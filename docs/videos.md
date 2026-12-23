@@ -181,6 +181,8 @@ scripts/video-alpha.sh in.mov out/npc --keep-alpha
 ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt:stream_tags=alpha_mode in.webm
 ```
 
+ffmpeg can't decode HEVC with alpha, so `--keep-alpha` loses the transparency of a `.mov` that macOS made (ffprobe shows `yuv420p` for it). Keep that file as the Safari source, and make the WebM from its frames: `swift scripts/frames.swift in.mov frames/ 720` exports them as transparent PNGs on macOS. The script's header has the ffmpeg command that encodes them.
+
 ## Removing a background
 
 `scripts/video-alpha.sh` makes a transparent video from any file ffmpeg reads, writing `<stem>.webm`, `<stem>.mov` (on macOS only, as only it can encode HEVC with transparency; elsewhere Safari shows the poster) and a `<stem>.webp` poster.
