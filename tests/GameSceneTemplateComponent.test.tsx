@@ -168,6 +168,25 @@ describe("GameSceneTemplateComponent", () => {
     expect(container.querySelector(".templateBody")).toHaveAttribute("data-scene-run", "2");
   });
 
+  it("warns once of a floor item in the interaction layer whose wrapper forms a stacking context, not on re-render", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const layer = document.body.appendChild(Object.assign(document.createElement("div"), { id: "scene-interaction" }));
+    const source = embedded('<div id="fade" style="opacity: 0.5"><p id="post" data-floor-y="50">{{text}}</p></div>');
+    const shown = (text: string) => (
+      <GameSceneTemplateComponent templateSource={source} templateData={{ text }} scope="s" run={1} />
+    );
+    const { rerender, unmount } = render(shown("one"), { wrapper: Wrapper, container: layer });
+    await screen.findByText("one");
+    rerender(shown("two"));
+    await screen.findByText("two");
+
+    expect(warn.mock.calls).toEqual([
+      ["div#fade sets opacity, so p#post can't sort among the players: move it onto the item itself"],
+    ]);
+    unmount();
+    layer.remove();
+  });
+
   it("lays out caricatures as their images load, and again after a re-render, which keeps them speaking", async () => {
     const source = embedded(
       `<div id="npc" data-caricature title="{{text}}">
