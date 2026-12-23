@@ -1,4 +1,4 @@
-<div class="noClicks demo-depth">
+<div class="demo-depth">
   <!-- Low walls round the floor, and posts to walk around -->
   <div class="rear-wall demo-wall"></div>
   <div class="left-wall demo-wall"></div>
@@ -6,6 +6,6 @@
   <div id="depth-far" class="demo-depth-item" data-floor-x="20" data-floor-y="30">Far</div>
   <div id="depth-near" class="demo-depth-item{{#if state.lit}} demo-depth-lit{{/if}}" data-floor-x="75" data-floor-y="80">Near</div>
   {{#if game.players.[1]}}
-  <div id="depth-ring" class="noClicks demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
+  <div id="depth-ring" class="demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
   {{/if}}
 </div>

@@ -11,16 +11,27 @@
 }
 
 /*
- * Only what a template draws, and a scene's own controls, take pointer events, so a click (or the camera)
- * reaches whatever is drawn beneath empty space. :where() keeps this at zero specificity, so an author's
- * pointer-events: none on a decorative element wins.
+ * Scenes let the pointer through, so a click, the camera or the feet reach whatever is beneath decoration. Only
+ * controls, a dialog's box, whatever the title draws (a click on it leaves the title), what an author marks
+ * takesClicks, and the elements the scenes' rules watch (a stylesheet the game writes) take it, with their children.
+ * :where() keeps these at zero specificity, so an author's own pointer-events wins.
  */
-.templateContent,
-.templateBody {
+:where(.sceneLayer) {
   pointer-events: none;
 }
-:where(.templateBody *),
-:where(.templateContent > :not(.templateBody)) {
+:where(.sceneLayer)
+  :where(
+    .takesClicks,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [data-camera-press],
+    .dialogContainer .sceneFrame,
+    [data-scene-scope="overview:game-overview-title"] .templateBody *
+  ) {
   pointer-events: auto;
 }
 
@@ -174,11 +185,6 @@
     .screen-foreground
   ) {
   visibility: hidden;
-}
-
-/* An overlay over the whole screen lets the pointer through to the scene, unless its author says otherwise */
-:where(.screen-foreground) {
-  pointer-events: none;
 }
 
 /* Each challenge's column clips its scene, except in a 2.5D scene, whose surfaces reach the screen's edges */

@@ -1,4 +1,4 @@
-<div class="noClicks demo-screen">
+<div class="demo-screen">
   <p class="rings-scroll">Collected {{state.score}} {{#if state.one}}ring{{else}}rings{{/if}}</p>
   {{#unless state.done}}<p class="rings-timer">{{state.t}}</p>{{/unless}}
   <p id="rings-final" class="rings-final" {{#unless state.done}}hidden{{/unless}}>{{state.score}}</p>

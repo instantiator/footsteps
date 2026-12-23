@@ -223,10 +223,11 @@ test("paints a far post behind the player's canvas and a near one in front", asy
   const topmostAt = (selector: string) =>
     page.evaluate((target) => {
       const { left, top, width, height } = document.querySelector(target)!.getBoundingClientRect();
-      const canvasElement = document.querySelector<HTMLElement>("#character-canvas-container .player")!;
-      canvasElement.style.pointerEvents = "auto"; // the silhouette takes no clicks, so let this check find it
+      // Decoration and the silhouette take no clicks, so let this check find what's drawn
+      const seeAll = document.head.appendChild(document.createElement("style"));
+      seeAll.textContent = ".sceneLayer *, #character-canvas-container .player { pointer-events: auto !important; }";
       const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
-      canvasElement.style.pointerEvents = "";
+      seeAll.remove();
       return stack
         .map((element) => element.id || element.tagName)
         .filter((id) => id === target.slice(1) || id === "CANVAS");
@@ -489,7 +490,14 @@ const screenCovered = (page: Page) =>
       [top + 16, (top + bottom) / 2, bottom - 16],
     ];
     const drawn = ".screen-background, .horizon-background, .floor-background, .rear-background, .rear-wall";
-    return xs.flatMap((x) => ys.map((y) => document.elementsFromPoint(x, y).some((element) => element.matches(drawn))));
+    // Surfaces take no clicks, so let this check find what's drawn
+    const seeAll = document.head.appendChild(document.createElement("style"));
+    seeAll.textContent = ".sceneLayer * { pointer-events: auto !important; }";
+    const covered = xs.flatMap((x) =>
+      ys.map((y) => document.elementsFromPoint(x, y).some((element) => element.matches(drawn))),
+    );
+    seeAll.remove();
+    return covered;
   });
 
 for (const screen of [

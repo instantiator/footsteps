@@ -65,53 +65,17 @@ const parseTag = (tag: string) => ({
 /** Each start tag in a template's text. */
 const startTags = (text: string) => [...text.matchAll(/<[a-zA-Z][^>]*>/g)].map(([tag]) => parseTag(tag));
 
-/** Elements that have no end tag, so never wrap anything. */
-const VOID_ELEMENTS = new Set([
-  "area",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "link",
-  "meta",
-  "source",
-  "track",
-  "wbr",
-]);
+/** Classes that once let the pointer through an element, which scenes now do unless something takes it. */
+const POINTER_CLASSES = ["noClicks", "childClicksOnly"];
 
-/**
- * Elements that wrap floor areas without `noClicks`. Floor areas paint beneath the rest of their template, so the
- * pointer and feet find the wrapper above them, and they aren't stepped on or clicked. Floor items paint above it.
- */
-const wrapperWarnings = (text: string): string[] => {
-  const open: { tag: ReturnType<typeof parseTag>; warned: boolean }[] = [];
-  const warnings: string[] = [];
-  for (const [markup] of text.matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
-    const tag = parseTag(markup.replace("</", "<"));
-    if (markup.startsWith("</")) {
-      const at = open.map((element) => element.tag.name).lastIndexOf(tag.name);
-      if (at !== -1) open.length = at;
-      continue;
-    }
-    if (tag.has(FLOOR_AREA_ATTRIBUTE))
-      open
-        .filter((wrapper) => !wrapper.warned && !wrapper.tag.classes.includes("noClicks"))
-        .forEach((wrapper) => {
-          wrapper.warned = true;
-          const { name, classes, value } = wrapper.tag;
-          const label = value("id")
-            ? `#${value("id")}`
-            : `<${name}${classes.length ? ` class="${classes.join(" ")}"` : ""}>`;
-          warnings.push(
-            `${label} wraps floor areas, so give it class="noClicks", or it takes feet and clicks from them`,
-          );
-        });
-    if (!VOID_ELEMENTS.has(tag.name) && !markup.endsWith("/>")) open.push({ tag, warned: false });
-  }
-  return warnings;
-};
+/** Elements given a class that once let the pointer through them, which is no longer needed. */
+const pointerClassWarnings = (text: string): string[] =>
+  startTags(text).flatMap(({ classes }) =>
+    POINTER_CLASSES.filter((name) => classes.includes(name)).map(
+      (name) =>
+        `class="${name}" is no longer needed: scenes let the pointer through everything but controls, takesClicks and the elements rules watch; remove it`,
+    ),
+  );
 
 /**
  * Why each caricature's parts can't be laid out, and caricatures without an id. A caricature's parts are the tags
@@ -206,9 +170,8 @@ export const templateMessages = (text: string, can25D: boolean): TemplateMessage
       ...caricatures.problems,
     ],
     warnings: [
-      ...(can25D
-        ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text), ...wrapperWarnings(text)]
-        : floorOnlyWarnings(text)),
+      ...(can25D ? [...misplacedSurfaceAttributes(text), ...unknownExtents(text)] : floorOnlyWarnings(text)),
+      ...pointerClassWarnings(text),
       ...videoControlsWarnings(text),
       ...caricatures.warnings,
     ],

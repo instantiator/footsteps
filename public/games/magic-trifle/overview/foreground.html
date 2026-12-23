@@ -10,10 +10,9 @@
 </ul>
 -->
 
-<!-- The row takes no clicks: its stones sort among the players, behind it, so it would catch their clicks -->
+<!-- The row of stepping stones, each sorting among the players by its own floor position -->
 <div
   id="horizontal-stepping-stones"
-  class="noClicks"
   style="width: 100%; height: 20cqh; margin-top: 70cqh; display: flex; flex-direction: row; align-items: end; justify-content: space-evenly;">
   {{#gameState.stages}}
   <div id="stepping-stone-stage-{{stage.id}}" data-floor-y="80" style="display: flex; flex-direction: column; align-items: center; justify-content: end;">

@@ -156,6 +156,30 @@ test.describe("rules demo", () => {
     await expect(page.locator("#candle-right")).not.toHaveClass(/lit/);
   });
 
+  test("a full-size wrapper lets the pointer through to a watched element, unless it takesClicks", async ({ page }) => {
+    await openDemo(page);
+    const hits = await page.evaluate(() => {
+      const tip = document.querySelector<HTMLElement>("#candle-left-tip")!;
+      const box = tip.getBoundingClientRect();
+      const hit = () => document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      const cover = document.createElement("div");
+      cover.style.cssText = "position: absolute; inset: 0; z-index: 9999";
+      tip.closest(".templateBody")!.append(cover);
+      const throughWrapper = hit() === tip;
+      cover.className = "takesClicks";
+      const takesClicks = hit() === cover;
+      cover.remove();
+      const style = document.createElement("style");
+      style.textContent = ".no-pointer { pointer-events: none; }";
+      document.head.append(style);
+      tip.classList.add("no-pointer");
+      const authorWins = hit() !== tip;
+      style.remove();
+      return { throughWrapper, takesClicks, authorWins };
+    });
+    expect(hits).toEqual({ throughWrapper: true, takesClicks: true, authorWins: true });
+  });
+
   test("stands on Start, counts 3-2-1, then starts the stage", async ({ page }) => {
     await openDemo(page);
     await page.locator("#stage-link-balloons").click();

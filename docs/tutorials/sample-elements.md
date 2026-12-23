@@ -230,12 +230,11 @@ See [rules](../game-data.md#rules) and [interactions](../game-data.md#interactio
 
 ## Standable elements
 
-Something to stand on is usually a floor area, so that feet count only where it's drawn. Surfaces paint beneath the
-rest of their template, so wrap the scene in a `noClicks` element, which lets the pointer through to them. In the
-renderer, the mouse is the player's feet.
+Something to stand on is usually a floor area, so that feet count only where it's drawn. Decoration lets the pointer
+through, so the feet reach a floor area whatever is drawn over it. In the renderer, the mouse is the player's feet.
 
 ```html [docs/tutorials/samples/standable.html]
-<div class="noClicks">
+<div>
   <div
     class="floor-background"
     style="
@@ -501,7 +500,6 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
 
 <!-- Plain HTML: a title in the scene box, in front of everything -->
 <h1
-  class="noClicks"
   style="
     position: absolute;
     top: 2cqh;

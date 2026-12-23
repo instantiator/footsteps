@@ -230,12 +230,12 @@ post turns yellow; move off it, and it goes dark.
 ## Step 6: text and buttons over the scene
 
 Anything that isn't floor-placed or a surface is plain HTML. Put it in the overlay template (`overlayTemplate`), in front of the players and the weather, like a HUD.
-The hint and the player's position are text over the scene; `noClicks` lets the pointer through them, so they don't
-cover the floor for the mouse.
+The hint and the player's position are text over the scene. Like any decoration they let the pointer through, so they
+don't cover the floor for the mouse; only controls, like the button, take it.
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.overlay.html]
-<p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
+<p class="demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
 …
 <button id="depth-done" type="button" class="demo-depth-done">Done</button>
 ```
@@ -290,7 +290,7 @@ the player.
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/bridge.html]
-<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+<div class="demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
   <div class="screen-background cavern-dark"></div>
   <div class="rear-background cavern-rock" data-fill-width></div>
   <div id="lava" class="floor-background lava"></div>

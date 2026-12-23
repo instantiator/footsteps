@@ -80,11 +80,7 @@ export const SceneLayerWrapper = ({
   zIndex: number;
   children?: ReactNode;
 }) => (
-  <div
-    id={`scene-${layerHint}`}
-    className={`outerStyle noClicks sceneLayer scene-${layerHint}`}
-    style={{ zIndex: zIndex }}
-  >
+  <div id={`scene-${layerHint}`} className={`outerStyle sceneLayer scene-${layerHint}`} style={{ zIndex: zIndex }}>
     {SCENES.map((scene) => {
       const sceneNodes = nodes[scene];
       return (
@@ -93,7 +89,7 @@ export const SceneLayerWrapper = ({
             key={scene}
             layer={scene}
             layerHint={layerHint}
-            className={`innerStyle noClicks sceneGrid ${SCENE_BOX_CLASS}`}
+            className={`innerStyle sceneGrid ${SCENE_BOX_CLASS}`}
           >
             {sceneNodes.map((node, index) => (
               <Fragment key={`${scene}-${layerHint}-grid-content-${index}`}>{node}</Fragment>

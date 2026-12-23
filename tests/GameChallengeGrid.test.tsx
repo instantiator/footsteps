@@ -19,14 +19,13 @@ describe("GameChallengeGrid", () => {
     expect(container.querySelector("#challenges-foreground-grid-child-3")).toBeNull();
   });
 
-  it("applies the given class, and lets clicks through to the children", () => {
+  it("applies the given class", () => {
     const grid = renderGrid("innerStyle").container.querySelector("#challenges-foreground-grid")!;
-    expect(grid).toHaveClass("innerStyle", "noClicks");
+    expect(grid).toHaveClass("innerStyle");
   });
 
   it("does not add the class 'undefined' when no className is given", () => {
     const grid = renderGrid().container.querySelector("#challenges-foreground-grid")!;
     expect(grid.classList).not.toContain("undefined");
-    expect(grid).toHaveClass("noClicks");
   });
 });

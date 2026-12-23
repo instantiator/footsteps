@@ -86,8 +86,7 @@ and an area lies on the floor. The validator warns of an attribute on an element
 
 Surfaces paint beneath the rest of their template, back to front: screen background, horizon, floor background,
 backgrounds, floor areas, walls, screen foreground. In a challenge's foreground the rear and side walls stand behind every player and the front wall in front.
-Wrap them in an element with `noClicks` if the wrapper would otherwise take the pointer (the validator warns about a
-wrapper of floor areas without it), and never `overflow: hidden`.
+A wrapper lets the pointer through to them; never give it `overflow: hidden`.
 See [floor surfaces](game-data.md#floor-surfaces).
 
 ### Walls and backgrounds
@@ -158,10 +157,10 @@ the validator warns; `data-depth`, which came before them, fails validation.
 
 ### Other classes
 
-| Class               | Meaning                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| `noClicks`          | Lets the pointer through to what is beneath; its children still take it.             |
-| `mouse-feet-avatar` | Set by the engine on the pointer's feet in `mouse-feet`; restyle it in a stylesheet. |
+| Class               | Meaning                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `takesClicks`       | Takes the pointer, so it covers what is beneath; decoration otherwise lets it through. |
+| `mouse-feet-avatar` | Set by the engine on the pointer's feet in `mouse-feet`; restyle it in a stylesheet.   |
 
 ### Videos
 

@@ -139,14 +139,6 @@ const handOnThing = (container: HTMLElement) => ({
 const stubRect = (element: Element, rect: DOMRect) => vi.spyOn(element, "getBoundingClientRect").mockReturnValue(rect);
 
 describe("GameLayersLayout", () => {
-  it("lets pointer events through the scene layers, so scenes handle their own", () => {
-    const { container } = renderLayout();
-    expect(container.querySelectorAll(".sceneLayer")).toHaveLength(3);
-    for (const layer of container.querySelectorAll('.sceneLayer, [id*="-grid"]')) {
-      expect(layer.className, layer.id).toContain("noClicks");
-    }
-  });
-
   it("renders each scene into all three layers, back to front, overview then stage then challenges", () => {
     const nodes = (hint: string): LayerNodes => ({
       overview: [<i key="o">{`${hint} overview`}</i>],

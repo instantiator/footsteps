@@ -1,8 +1,8 @@
 import { Children } from "react";
 
 /**
- * Lays a scene's challenges side by side in equal-width columns. Pointer events pass through the grid
- * and its columns; only what the scenes' templates draw takes them.
+ * Lays a scene's challenges side by side in equal-width columns. Like the rest of a scene layer, it lets the pointer
+ * through, to the controls and watched elements that take it.
  */
 export default function GameChallengeGrid({
   className,
@@ -23,7 +23,7 @@ export default function GameChallengeGrid({
     <div
       id={`${layer}-${layerHint}-grid`}
       key={`${layer}-${layerHint}-grid`}
-      className={[className, "noClicks"].filter(Boolean).join(" ")}
+      className={className}
       style={{
         ...style,
         display: "flex",
@@ -37,7 +37,7 @@ export default function GameChallengeGrid({
           id={`${layer}-${layerHint}-grid-child-${index}`}
           key={`${layer}-${layerHint}-grid-child-${index}`}
           style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}
-          className="noClicks challengeColumn"
+          className="challengeColumn"
         >
           {child}
         </div>

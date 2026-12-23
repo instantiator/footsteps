@@ -478,6 +478,7 @@ export default function Game() {
   return (
     <div id="game-container" style={{ ...containerStyle, ...gameState.gameData.gameContainerStyle }}>
       <GameStylesheets />
+      <style>{rules.watchedStyle}</style>
       <WakeLockNotice active={!gameState.stages.every((stage) => stage.completion === "completed")} />
       <div
         id="reward-element"

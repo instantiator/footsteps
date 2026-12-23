@@ -23,7 +23,7 @@ Templates see the same values as rules, under `game`. Test for the player before
 
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.overlay.html]
-<p id="depth-position" class="noClicks demo-depth-position">
+<p id="depth-position" class="demo-depth-position">
   {{#if game.players.[1]}}Player 1 is at {{game.players.[1].x}} across, {{game.players.[1].y}} forward{{else}}Nobody is on the floor yet{{/if}}
 </p>
 ```
@@ -54,7 +54,7 @@ centre so it's centred on their spot:
 <!-- prettier-ignore -->
 ```html [public/games/rules-demo/depth.html]
 {{#if game.players.[1]}}
-<div id="depth-ring" class="noClicks demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
+<div id="depth-ring" class="demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
 {{/if}}
 ```
 
@@ -76,8 +76,8 @@ The ring has an `id`, so each new position patches the same element rather than 
 ([elements that animate](../game-data.md#elements-that-animate-or-keep-state)). Give it a CSS `transition` on
 `transform`, which placement sets, to glide between cells instead of stepping.
 
-`noClicks` lets the ring be seen through: without it, the ring would be on top under player 1's feet, hiding the
-floor areas there from rules like the near post's mat.
+Like any decoration, the ring lets the pointer through, so it doesn't hide the floor areas under player 1's feet from
+rules like the near post's mat.
 
 **Look for:** a yellow ring under the pointer, moving in steps, and smaller towards the back of the floor.
 

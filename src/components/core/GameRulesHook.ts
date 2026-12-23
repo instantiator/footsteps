@@ -43,7 +43,7 @@ import { useFloorScale } from "./weather/WeatherLayers";
 import type { GameAction, GameSpawnAction } from "../../entities/data/scenes/GameSceneData";
 import type { GameTrigger } from "../../entities/data/scenes/GameTriggerData";
 import { useManualTriggers, type ManualTriggerControls } from "./ManualTriggersHook";
-import { getCameraRules } from "./logic/CameraRules";
+import { getCameraRules, getWatchedSelectors, watchedSelectorsStyle } from "./logic/CameraRules";
 
 /** Warns about a spawn whose template isn't a `<template>` in the scene, or whose `into` matches nothing there. */
 const warnUnmatchedSpawn = (roots: Element[], { spawn, into }: GameSpawnAction, at: string): void => {
@@ -283,6 +283,8 @@ export interface GameRules {
   onSceneEvent: (scope: SceneScope, event: SceneDomEvent) => void;
   /** The shown scenes' rules that the camera can fire. */
   cameraRules: CameraRuleTarget[];
+  /** A stylesheet giving the elements the shown scenes' interact rules watch the pointer. */
+  watchedStyle: string;
   /** Fires the camera rule that watches the element a player interacted with. */
   onPlayerInteraction: (event: CameraRuleEvent) => void;
   /** What has happened to each player, for the camera to follow. */
@@ -408,6 +410,7 @@ export function useGameRules(debug = false): GameRules {
   );
 
   const cameraRules = useMemo(() => getCameraRules(gameState), [gameState]);
+  const watchedStyle = useMemo(() => watchedSelectorsStyle(getWatchedSelectors(gameState)), [gameState]);
   const camera = { cameraRules, onPlayerInteraction, players, playerEffects };
-  return { onSceneEvent, onActionEnd, manualTriggers, ...camera, ...published };
+  return { onSceneEvent, onActionEnd, manualTriggers, watchedStyle, ...camera, ...published };
 }

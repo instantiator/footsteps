@@ -204,9 +204,8 @@ element holds (colour, images, text) is drawn in perspective.
   right backgrounds, floor areas, walls, then `screen-foreground`, which covers the whole screen in front of the rest of
   its template (and, in a challenge's foreground, in front of the players) without taking the pointer. Transparent
   parts of a surface show what's behind it.
-- **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, and takes the
-  pointer first, so give the wrapper the `noClicks` class if anything should react to the surfaces (the validator warns
-  about a wrapper of floor areas without it). What's inside it still takes the pointer. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
+- **Surfaces paint beneath the rest of their template.** An element wrapped around them is above them, but lets the pointer
+  through to them, as all decoration does. A wrapper mustn't clip with `overflow: hidden`, or the surfaces stop at the scene box. Each
   template outside a challenge's foreground is its own stacking context, so surfaces still paint above the scene's
   `backgroundStyle`.
 - **Walls among players.** In a challenge's foreground, the rear and side walls stand behind every player and the front
@@ -660,11 +659,11 @@ camera rules for when there is a camera. In `mouse-feet` the pointer fires `foot
 
 #### What can be clicked or touched
 
-Only elements a template draws take clicks: empty space in a layer lets them through to whatever is beneath,
-including background layers. An element drawn over another covers it, so the one beneath gets neither the click
-nor the camera's touch, unless its rule sets `"includeCovered": true` (camera and mouse-feet interactions only). Give decorative
-elements, and wrappers around other elements, the `noClicks` class so they don't cover what's beneath them; what's
-inside a `noClicks` wrapper still takes clicks.
+Scenes let the pointer through, to whatever is beneath, except where something takes it: controls (buttons, links,
+inputs, `role="button"`), a dialog's box, the elements the scene's interact rules target, and anything with the
+`takesClicks` class. So decoration never covers what's beneath it. An element that takes the pointer covers what's
+beneath it: that gets neither the click nor the camera's touch, unless its rule sets `"includeCovered": true`
+(camera and mouse-feet interactions only). Give decoration `takesClicks` to make it block the pointer.
 
 #### Elements that animate or keep state
 
