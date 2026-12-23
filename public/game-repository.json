@@ -1,6 +1,10 @@
 {
   "$schema": "./schemas/game-repository-schema.json",
   "games": {
+    "unicornica": {
+      "type": "relative",
+      "target": "games/unicornica.json"
+    },
     "magic-trifle": {
       "type": "relative",
       "target": "games/magic-trifle.json"

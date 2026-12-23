@@ -50,6 +50,19 @@ describe("enterStage", () => {
     expect(entered?.stages[0].challengeStates.every(({ succeeded }) => !succeeded)).toBe(true);
   });
 
+  it("returns to the stages overview once a stage entered from the title is complete", () => {
+    const onTitle: GameState = {
+      ...onStagesOverview,
+      current: { stageId: null, overviewScene: "game-overview-title" },
+    };
+    const entered = enterStage(onTitle, "stage-1")!;
+    const done = entered.stages[0].challengeStates.reduce(
+      (state, { challenge }) => completeChallenge(state, "stage-1", challenge.id),
+      entered,
+    );
+    expect(done.current).toMatchObject({ stageId: null, overviewScene: "game-overview-stages" });
+  });
+
   it("throws for a stage the game doesn't have", () => {
     expect(() => enterStage(onStagesOverview, "stage-missing")).toThrow("stage-missing");
   });

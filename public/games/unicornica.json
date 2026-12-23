@@ -1,0 +1,619 @@
+{
+  "$schema": "../schemas/game-data-schema.json",
+  "id": "unicornica",
+  "title": "Unicornica blackout",
+  "description": "Save Planet Unicornica!",
+  "tileGraphic": "ledge-image",
+  "promoted": true,
+  "modules": {
+    "scene": "2.5D",
+    "avatar": {
+      "mode": "camera",
+      "fallback": "mouse-feet"
+    }
+  },
+  "config": {
+    "sequential": true,
+    "autoAdvanceStages": false
+  },
+  "credits": [
+    {
+      "text": "Phone ringer by knova (Freesound)",
+      "url": "https://freesound.org/people/knova/sounds/197226/"
+    },
+    {
+      "text": "Mumbling 1 by so0rec (Freesound)",
+      "url": "https://freesound.org/people/so0rec/sounds/542590/"
+    },
+    {
+      "text": "Mumbling 2 by so0rec (Freesound)",
+      "url": "https://freesound.org/people/so0rec/sounds/542589/"
+    },
+    {
+      "text": "Rocket launch by Cell31_Sound_Productions (Freesound)",
+      "url": "https://freesound.org/people/Cell31_Sound_Productions/sounds/264185/"
+    },
+    {
+      "text": "Ding by Qvantor (Freesound)",
+      "url": "https://freesound.org/people/Qvantor/sounds/879806/"
+    },
+    {
+      "text": "Pop by theplax (Freesound)",
+      "url": "https://freesound.org/people/theplax/sounds/545201/"
+    },
+    {
+      "text": "TV static by tbh-1138 (DeviantArt)",
+      "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
+    },
+    {
+      "text": "Riding on a Sounding Rocket (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Riding_on_a_Sounding_Rocket.webm"
+    },
+    {
+      "text": "Orion Moves Solar Arrays for Perigee Raise Maneuver (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Artemis_1_-_Orion_Moves_Solar_Arrays_for_Perigee_Raise_Maneuver.webm"
+    },
+    {
+      "text": "Perseverance Entry, Descent and Landing (NASA, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Perseverance_Entry_Descent_Landing.webm"
+    },
+    {
+      "text": "Music from Nanny's Magic Trifle: Magical Christmas by Paul Yudin, Elves Workshop by Simon Folwar (uppbeat)",
+      "url": "https://uppbeat.io/"
+    }
+  ],
+  "stylesheets": [
+    "unicornica-css"
+  ],
+  "sounds": {
+    "openingMusicResource": "music-opening",
+    "closingMusicResource": "music-closing"
+  },
+  "reward": {
+    "animation": "magicdust",
+    "particleCount": 150
+  },
+  "resources": {
+    "unicornica-css": {
+      "type": "local",
+      "target": "games/unicornica/unicornica.css"
+    },
+    "ledge-image": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocky-ledge.jpeg"
+    },
+    "map-image": {
+      "type": "local",
+      "target": "games/unicornica/map/map.jpeg"
+    },
+    "music-opening": {
+      "type": "local",
+      "target": "games/magic-trifle/music-1.mp3"
+    },
+    "music-closing": {
+      "type": "local",
+      "target": "games/magic-trifle/music-2.mp3"
+    },
+    "ringer": {
+      "type": "local",
+      "target": "games/unicornica/call/ringer.mp3"
+    },
+    "mumbling-1": {
+      "type": "local",
+      "target": "games/unicornica/shared/mumbling-1.mp3"
+    },
+    "mumbling-2": {
+      "type": "local",
+      "target": "games/unicornica/shared/mumbling-2.mp3"
+    },
+    "ding": {
+      "type": "local",
+      "target": "games/unicornica/shared/ding.mp3"
+    },
+    "pop": {
+      "type": "local",
+      "target": "games/unicornica/shared/pop.mp3"
+    },
+    "rocket": {
+      "type": "local",
+      "target": "games/unicornica/shared/rocket-launch.mp3"
+    },
+    "static": {
+      "type": "local",
+      "target": "games/unicornica/ship/static.gif"
+    },
+    "jetpack": {
+      "type": "local",
+      "target": "games/unicornica/ledge/jetpack.png"
+    },
+    "video-launch": {
+      "type": "local",
+      "target": "games/unicornica/ship/launch.mp4"
+    },
+    "video-travel": {
+      "type": "local",
+      "target": "games/unicornica/ship/travel.mp4"
+    },
+    "video-landing": {
+      "type": "local",
+      "target": "games/unicornica/ship/landing.mp4"
+    },
+    "video-wizard-hevc": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.mov"
+    },
+    "video-wizard-webm": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.webm"
+    },
+    "video-wizard-poster": {
+      "type": "local",
+      "target": "games/unicornica/ledge/crumbles.webp"
+    },
+    "caricature-head-top": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/head-top.png"
+    },
+    "caricature-head-bottom": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/head-bottom.png"
+    },
+    "caricature-torso": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/torso.png"
+    },
+    "caricature-arm": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/arm.png"
+    },
+    "caricature-legs": {
+      "type": "local",
+      "target": "games/rules-demo/caricature/legs.png"
+    }
+  },
+  "scenes": [
+    {
+      "purpose": "game-overview-title",
+      "scene": "2D",
+      "avatar": {
+        "mode": "mouse"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "manualTriggers": [
+          {
+            "id": "start-game",
+            "name": "Start the game",
+            "order": 1
+          }
+        ],
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.ledge-image}}') center / cover;\"></div>"
+        },
+        "interactionTemplate": {
+          "sourceType": "embedded",
+          "content": "<button id=\"title-start\" class=\"unicornica-title\" type=\"button\"><span>Unicornica blackout</span><small>Save Planet Unicornica!</small></button>"
+        },
+        "rules": [
+          {
+            "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "music-opening",
+                "stopWithScene": true
+              }
+            ]
+          },
+          {
+            "on": {
+              "interact": [
+                "click"
+              ],
+              "target": "#title-start"
+            },
+            "do": [
+              {
+                "enterStage": "landing"
+              }
+            ]
+          },
+          {
+            "on": {
+              "manual": "start-game"
+            },
+            "do": [
+              {
+                "enterStage": "landing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "purpose": "game-overview-stages",
+      "scene": "2.5D",
+      "avatar": {
+        "mode": "camera",
+        "fallback": "mouse-feet"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"screen-background unicornica-night\"></div>"
+        },
+        "overlayTemplate": {
+          "sourceType": "embedded",
+          "content": "<p class=\"unicornica-placeholder\">The island map</p>"
+        }
+      }
+    },
+    {
+      "purpose": "game-overview-complete",
+      "scene": "2D",
+      "avatar": {
+        "mode": "mouse"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"unicornica-backdrop\" style=\"background: #0b2a6b url('{{resources.ledge-image}}') center / cover;\"></div>"
+        },
+        "overlayTemplate": {
+          "sourceType": "embedded",
+          "content": "<p class=\"unicornica-placeholder\">Planet Unicornica is saved!</p>"
+        }
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "landing",
+      "label": "Landing",
+      "challenges": [
+        {
+          "id": "call",
+          "label": "Distress call",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2D",
+              "avatar": {
+                "mode": "mouse"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"unicornica-backdrop unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Intergalactic distress call</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "launch",
+          "label": "Launch",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Spaceship launch</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "wizard",
+          "label": "Wizard",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Wizard encounter</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "reindeer",
+          "label": "Reindeer-icorns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Reindeer-icorn puzzle</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "FOREST"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "label": "Forest",
+      "challenges": [
+        {
+          "id": "puppies",
+          "label": "Puppy-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Puppy-corn puzzle</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "BEACH"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "label": "Beach",
+      "challenges": [
+        {
+          "id": "dungbeetle",
+          "label": "Dungbeetle-corn",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Dungbeetle-corn puzzle</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "CAVES"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "caves",
+      "label": "Caves",
+      "challenges": [
+        {
+          "id": "spiders",
+          "label": "Spidey-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Spidey-corn puzzle</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "MOUNTAIN"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mountain",
+      "label": "Mountain",
+      "challenges": [
+        {
+          "id": "dinos",
+          "label": "Dino-corns",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Dino-corn puzzle</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": [
+              "WATERFALL"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "label": "Waterfall",
+      "challenges": [
+        {
+          "id": "kitty",
+          "label": "Kitty-corn",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Kitty-corn rescue</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        },
+        {
+          "id": "spell",
+          "label": "Magic spell",
+          "scenes": [
+            {
+              "purpose": "challenge-in-progress",
+              "scene": "2.5D",
+              "avatar": {
+                "mode": "camera",
+                "fallback": "mouse-feet"
+              },
+              "component": {
+                "type": "template",
+                "data": {},
+                "backgroundTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                },
+                "overlayTemplate": {
+                  "sourceType": "embedded",
+                  "content": "<p class=\"unicornica-placeholder\">Magic spell at the start</p>"
+                }
+              }
+            }
+          ],
+          "solution": {
+            "answers": []
+          }
+        }
+      ]
+    }
+  ],
+  "gameContainerStyle": {
+    "fontFamily": "Avenir, Helvetica, Arial, sans-serif",
+    "backgroundColor": "#05060f",
+    "borderRadius": "20px"
+  }
+}
