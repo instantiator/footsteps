@@ -2813,7 +2813,14 @@
               "component": {
                 "type": "template",
                 "data": {
-                  "spell": true
+                  "spell": true,
+                  "spellLines": [
+                    "Blend the colours of Unicornica to bring our magic back,",
+                    "Cure the wizard's headache",
+                    "With a magical snack!",
+                    "Wave your hands and give a clap,",
+                    "Now bring the stars back!"
+                  ]
                 },
                 "backgroundTemplate": {
                   "sourceType": "relative",
@@ -2823,6 +2830,10 @@
                   "sourceType": "relative",
                   "templateSource": "unicornica/ledge/ledge.html"
                 },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/spell.overlay.html"
+                },
                 "initialState": {
                   "popped": 60,
                   "swelling": -1,
@@ -2831,22 +2842,40 @@
                   "unpopping": false,
                   "rainbow": false,
                   "interval": 1000,
-                  "elapsed": 0
+                  "elapsed": 0,
+                  "spellShown": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
                   {
+                    "id": "show-spell",
+                    "name": "Show the spell",
+                    "order": 1
+                  },
+                  {
                     "id": "cast",
                     "name": "Cast the spell",
-                    "order": 1
+                    "order": 2
                   },
                   {
                     "id": "reset",
                     "name": "Reset the storm",
-                    "order": 2
+                    "order": 3
                   }
                 ],
                 "rules": [
+                  {
+                    "on": {
+                      "manual": "show-spell"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "spellShown": "true"
+                        }
+                      }
+                    ]
+                  },
                   {
                     "on": {
                       "manual": "cast"
@@ -3034,7 +3063,8 @@
                           "rainbow": "false",
                           "popped": "60",
                           "swelling": "-1",
-                          "dawn": "false"
+                          "dawn": "false",
+                          "spellShown": "false"
                         }
                       },
                       {

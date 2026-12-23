@@ -436,6 +436,45 @@ test("leaves the still puppies out of the forest's speaking triggers", async ({ 
   await expect(triggers.getByRole("option", { name: /puppy [23]/ })).toHaveCount(0);
 });
 
+/** The spell's lines, as the scene's data gives them. */
+const SPELL = [
+  "Blend the colours of Unicornica to bring our magic back,",
+  "Cure the wizard's headache",
+  "With a magical snack!",
+  "Wave your hands and give a clap,",
+  "Now bring the stars back!",
+];
+
+test("shows the spell letter by letter when the operator asks, and hides it on reset", async ({ page }) => {
+  test.slow();
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await expect(page.locator("#rainbow-source")).toBeAttached();
+  const spell = page.locator(".spell");
+  await expect(spell).toHaveCount(0);
+  await fire(page, "Show the spell");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const lines = spell.locator(".spell-line");
+  await expect(lines).toHaveCount(SPELL.length);
+  expect(await lines.evaluateAll((all) => all.map((line) => line.textContent?.replaceAll("\u00a0", " ")))).toEqual(
+    SPELL,
+  );
+  for (const [n, line] of SPELL.entries()) await expect(lines.nth(n).locator("span")).toHaveCount(line.length);
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: test.info().outputPath("spell-appearing.png") });
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: test.info().outputPath("spell-16x9.png") });
+  await page.setViewportSize({ width: 960, height: 720 });
+  await page.waitForTimeout(500);
+  const box = (await lines.first().boundingBox())!;
+  const screen = (await page.locator("#game-viewport").boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(screen.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(screen.x + screen.width);
+  await page.screenshot({ path: test.info().outputPath("spell-4x3.png") });
+  await fire(page, "Reset the storm");
+  await expect(spell).toHaveCount(0);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);
