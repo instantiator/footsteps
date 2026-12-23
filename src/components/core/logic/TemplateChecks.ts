@@ -5,6 +5,7 @@
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
 import { codePattern } from "../../../vision/qr/QrGeometry.ts";
 import { layoutCaricature } from "../scene/CaricatureLayout.ts";
+import type { LayerHint } from "../scene/GameSceneComponent.tsx";
 
 /** What a template's text gets wrong. */
 export interface TemplateMessages {
@@ -156,10 +157,12 @@ const videoControlsWarnings = (text: string) =>
 
 /**
  * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, caricatures
- * whose parts can't be laid out, floor items and surfaces where they do nothing, and wrappers that hide them from feet.
- * `can25D` says whether its scene can ever show in 2.5D.
+ * whose parts can't be laid out, floor items and surfaces where they do nothing, and pointer classes no longer needed.
+ * `can25D` says whether its scene can ever show in 2.5D, and `layer` which layer the template draws into, if known.
  */
-export const templateMessages = (text: string, can25D: boolean): TemplateMessages => {
+export const templateMessages = (text: string, can25D: boolean, layer?: LayerHint): TemplateMessages => {
+  // Every layer is checked alike until there are checks for what belongs in which layer
+  void layer;
   const caricatures = caricatureMessages(text);
   return {
     problems: [

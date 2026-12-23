@@ -1,8 +1,8 @@
 import { useIsClient } from "@uidotdev/usehooks";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { templateMessages } from "../components/core/logic/TemplateChecks";
+import { templateMessages, type TemplateMessages } from "../components/core/logic/TemplateChecks";
 import Game from "../components/core/Game";
-import Tabs from "../components/landing/Tabs";
+import Tabs, { type Tab } from "../components/landing/Tabs";
 import AppConfigProvider from "../providers/AppConfigProvider";
 import { GameDataProvider } from "../providers/GameDataProvider";
 import GameMusicProvider from "../providers/GameMusicProvider";
@@ -14,8 +14,10 @@ import {
   STARTER_SCENE,
   parseSceneRules,
   sceneRendererRepository,
+  type SceneHtml,
   type SceneRules,
 } from "./SceneRendererGame";
+import type { LayerHint } from "../components/core/scene/GameSceneComponent";
 import { WEATHER_TYPES, type GameWeatherData, type GameWeatherType } from "../entities/data/scenes/GameWeatherData";
 import {
   EXTENT_KEYWORDS,
@@ -35,7 +37,7 @@ import "./SceneRenderer.css";
 const REBUILD_DELAY_MS = 400;
 
 /** The value, once it has stopped changing for the rebuild delay. */
-const useSettled = (value: string) => {
+const useSettled = <T,>(value: T) => {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(value), REBUILD_DELAY_MS);
@@ -194,7 +196,7 @@ const useLeaveWarning = (edited: boolean) => {
 };
 
 /** The rules typed so far that compile, and what is wrong with the latest, if anything. */
-const useSceneRules = (text: string, html: string) => {
+const useSceneRules = (text: string, html: SceneHtml) => {
   const parsed = useMemo(() => parseSceneRules(text, html), [text, html]);
   const [good, setGood] = useState<SceneRules>({});
   // Kept while the latest is broken, so the scene plays on with the last rules that worked
@@ -202,10 +204,67 @@ const useSceneRules = (text: string, html: string) => {
   return { rules: good, problem: typeof parsed === "string" ? parsed : undefined };
 };
 
+/** The layers with an HTML tab each, back to front, and their names. */
+const LAYERS: [LayerHint, string][] = [
+  ["background", "Background"],
+  ["interaction", "Interaction"],
+  ["overlay", "Overlay"],
+];
+
+/** No messages, for a tab with nothing to report. */
+const NO_MESSAGES: TemplateMessages = { problems: [], warnings: [] };
+
+/** A tab's label, with how many messages it has, so they're noticed while another tab is shown. */
+const labelled = (label: string, { problems, warnings }: TemplateMessages) => {
+  const count = problems.length + warnings.length;
+  return count > 0 ? `${label} · ${count}` : label;
+};
+
+/** A tab of text, such as "Rules (JSON)", with the messages about it underneath, counted on its label. */
+const checkedTab = (name: string, kind: string, editor: ReactNode, messages: TemplateMessages): Tab => ({
+  id: name.toLowerCase(),
+  label: labelled(`${name} (${kind})`, messages),
+  content: (
+    <>
+      {editor}
+      <Messages label={`${name} messages`} messages={messages} />
+    </>
+  ),
+});
+
+/** The switches as the page opens: all off. */
+const NO_SWITCHES: Switches = { wrap: false, showFloor: false, defaultFloor: false, camera: false };
+
+/** A box for one of the scene's texts, which wraps long lines if asked. */
+const textEditor = (wrap: boolean) => (label: string, value: string, onChange: (value: string) => void) => (
+  <textarea
+    aria-label={label}
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    spellCheck={false}
+    wrap={wrap ? "soft" : "off"}
+    style={{ flex: 1, fontFamily: "monospace", whiteSpace: wrap ? "pre-wrap" : "pre" }}
+  />
+);
+
+/** What is wrong with the rules, as the rules tab's messages. */
+const rulesMessages = (problem?: string): TemplateMessages =>
+  problem
+    ? { problems: [`the rules don't work, so the last ones that worked play: ${problem}`], warnings: [] }
+    : NO_MESSAGES;
+
+/** What the validator would say about each layer's HTML, as a scene that shows in 2.5D, as the renderer plays it. */
+const useLayerMessages = (html: SceneHtml) =>
+  useMemo(() => {
+    const messages = { background: NO_MESSAGES, interaction: NO_MESSAGES, overlay: NO_MESSAGES };
+    for (const [layer] of LAYERS) messages[layer] = templateMessages(html[layer], true, layer);
+    return messages;
+  }, [html]);
+
 /**
- * A split screen for game authors: a scene's HTML, CSS, rules and starting state, and weather, on the left in tabs, with
- * what the validator would say about them, and the scene on the right, rendered in 2.5D with the mouse as feet (or the
- * chosen camera, which can be calibrated from here, and recorded).
+ * A split screen for game authors: a scene's HTML for each layer, CSS, rules and starting state, and weather, on the
+ * left in tabs, each with what the validator would say about it, and the scene on the right, rendered in 2.5D with the
+ * mouse as feet (or the chosen camera, which can be calibrated from here, and recorded).
  */
 export default function SceneRenderer() {
   const [html, setHtml] = useState(STARTER_SCENE);
@@ -214,26 +273,17 @@ export default function SceneRenderer() {
   const rendered = useSettled(html);
   const renderedCss = useSettled(css);
   const { rules, problem } = useSceneRules(useSettled(rulesText), rendered);
-  const [switches, setSwitches] = useState<Switches>({
-    wrap: false,
-    showFloor: false,
-    defaultFloor: false,
-    camera: false,
-  });
+  const layerMessages = useLayerMessages(rendered);
+  const [switches, setSwitches] = useState(NO_SWITCHES);
   const { weather, picker } = useWeatherPicker();
   const [cameraChoice, setCameraChoice] = useState<CameraChoice>();
-  const edited = html !== STARTER_SCENE || css !== "" || rulesText !== "" || weather.length > 0;
+  const edited =
+    LAYERS.some(([layer]) => html[layer] !== STARTER_SCENE[layer]) ||
+    css !== "" ||
+    rulesText !== "" ||
+    weather.length > 0;
   useLeaveWarning(edited);
-  const editor = (label: string, value: string, onChange: (value: string) => void) => (
-    <textarea
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      spellCheck={false}
-      wrap={switches.wrap ? "soft" : "off"}
-      style={{ flex: 1, fontFamily: "monospace", whiteSpace: switches.wrap ? "pre-wrap" : "pre" }}
-    />
-  );
+  const editor = textEditor(switches.wrap);
 
   return (
     <div style={{ display: "flex", height: "100dvh" }}>
@@ -246,13 +296,19 @@ export default function SceneRenderer() {
           useHash={false}
           keepMounted
           tabs={[
-            { id: "html", label: "Template (HTML)", content: editor("Scene HTML", html, setHtml) },
+            ...LAYERS.map(([layer, name]) =>
+              checkedTab(
+                name,
+                "HTML",
+                editor(`${name} HTML`, html[layer], (value) => setHtml((all) => ({ ...all, [layer]: value }))),
+                layerMessages[layer],
+              ),
+            ),
             { id: "css", label: "Stylesheet (CSS)", content: editor("Scene CSS", css, setCss) },
-            { id: "rules", label: "Rules (JSON)", content: editor("Scene rules", rulesText, setRulesText) },
+            checkedTab("Rules", "JSON", editor("Scene rules", rulesText, setRulesText), rulesMessages(problem)),
             { id: "weather", label: "Weather", content: picker },
           ]}
         />
-        <ValidationMessages html={rendered} rulesProblem={problem} />
       </div>
       <ScenePreview
         html={rendered}
@@ -266,14 +322,10 @@ export default function SceneRenderer() {
   );
 }
 
-/** What the validator would say about the HTML, as a scene that shows in 2.5D, and what is wrong with the rules. */
-function ValidationMessages({ html, rulesProblem }: { html: string; rulesProblem?: string }) {
-  const { problems, warnings } = useMemo(() => templateMessages(html, true), [html]);
+/** A tab's problems and warnings, under its editor. */
+function Messages({ label, messages: { problems, warnings } }: { label: string; messages: TemplateMessages }) {
   return (
-    <ul id="scene-messages" aria-label="Validation" style={{ margin: 0, paddingLeft: "1.2em" }}>
-      {rulesProblem && (
-        <li className="problem">Problem in the rules, so the last ones that worked play: {rulesProblem}</li>
-      )}
+    <ul className="scene-messages" aria-label={label} style={{ margin: 0, paddingLeft: "1.2em" }}>
       {problems.map((message) => (
         <li key={message} className="problem">
           Problem: {message}
@@ -289,7 +341,7 @@ function ValidationMessages({ html, rulesProblem }: { html: string; rulesProblem
 }
 
 /**
- * The HTML played as a game's only scene, with its rules, the floor outlined if asked; each change to any of them, or
+ * The layers' HTML played as a game's only scene, with its rules, the floor outlined if asked; each change to any of them, or
  * to a switch or the camera, starts it afresh. The CSS is a stylesheet beside it, so a change to that restyles the scene as it plays.
  */
 function ScenePreview({
@@ -300,7 +352,7 @@ function ScenePreview({
   switches: { showFloor, defaultFloor, camera },
   cameraChoice,
 }: {
-  html: string;
+  html: SceneHtml;
   css: string;
   rules: SceneRules;
   weather: GameWeatherData[];

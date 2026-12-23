@@ -130,22 +130,25 @@ references one file per game, `public/games/<id>.json`, which the app fetches wh
 ## Scene renderer
 
 `/scene-renderer` (<http://localhost:5173/scene-renderer>), linked from the home page's "Setup and design" section as "Scene designer", is a page
-for game authors. Paste a scene's HTML in the **Template (HTML)** tab on the left, and its CSS in the **Stylesheet
-(CSS)** tab, and the right shows it as it would play: in 2.5D, with the mouse as the player's feet (`mouse-feet`), on the
-floor saved for the chosen camera or the default floor. It lists, under the HTML, the template problems and warnings
-that the validator would report for a 2.5D scene (`src/components/core/logic/TemplateChecks.ts`, shared with
-`scripts/resource-checks.ts`). A change to the HTML starts the scene afresh; a change to the CSS restyles it as it plays (it's a `<style>` element
+for game authors. Paste a scene's HTML for each layer in the **Background (HTML)**, **Interaction (HTML)** and
+**Overlay (HTML)** tabs on the left (its `backgroundTemplate`, `interactionTemplate` and `overlayTemplate`), and its CSS
+in the **Stylesheet (CSS)** tab, and the right shows it as it would play: in 2.5D, with the mouse as the player's feet
+(`mouse-feet`), on the floor saved for the chosen camera or the default floor. Each HTML tab lists, under its HTML, the
+template problems and warnings that the validator would report for that layer of a 2.5D scene
+(`src/components/core/logic/TemplateChecks.ts`, shared with `scripts/resource-checks.ts`), and its label counts them.
+A change to the HTML starts the scene afresh; a change to the CSS restyles it as it plays (it's a `<style>` element
 beside the scene). The **Rules (JSON)** tab takes the scene component's `rules` and `initialState`, as one object
 (`{ "initialState": { "n": 0 }, "rules": [ … ] }`), compiled as a game's would be: a change starts the scene afresh,
-and rules that don't parse or compile are listed as a problem while the last ones that worked keep playing. All three
-texts are kept while switching tabs. **Wrap lines** wraps long lines in the boxes; **Show floor** outlines the floor
+and rules that don't parse or compile are listed as a problem under it while the last ones that worked keep playing.
+All the texts are kept while switching tabs. **Wrap lines** wraps long lines in the boxes; **Show floor** outlines the floor
 (the game's debug aids); **Default floor** uses the default floor and floor size, as the docs' pictures do, rather
 than this browser's calibration (the `defaultFloor` [setting](configuration.md)); and **Camera** plays by camera where
 there is one, falling back to the mouse, so **Record**, in the HUD's menu, can make a [debug recording](camera-mode.md#recording).
 Each switch restarts the scene.
 
 Its game
-(`src/pages/SceneRendererGame.ts`) opens on its stages overview, which is the pasted HTML. The
+(`src/pages/SceneRendererGame.ts`) opens on its stages overview, which is the pasted HTML; it starts with the
+[courtyard](tutorials/sample-elements.md#putting-it-together) sample. The
 [sample elements](tutorials/sample-elements.md) are captured in it by `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh
 sample-screenshots`, which rewrites `docs/tutorials/images/`.
 

@@ -1,8 +1,16 @@
 # Sample elements
 
-Copy-and-paste HTML for each part of a 2.5D scene, with a picture of how it looks. Each sample is a whole template
-that you can paste into the scene renderer (<http://localhost:5173/scene-renderer> when running locally), and most add
-a plain floor so you can see where they stand. The pictures are taken in that renderer, with the default floor.
+Copy-and-paste HTML for each part of a 2.5D scene, with a picture of how it looks. Each sample is a scene's templates,
+one file for each layer it uses, as a game's scene has a `backgroundTemplate`, an `interactionTemplate` and an
+`overlayTemplate`:
+
+- **background**: the surfaces (sky, floor, backgrounds) and floor areas, behind everything that stands;
+- **interaction**: what stands on the floor, such as walls and floor items, sorted by depth among the players;
+- **overlay**: text and buttons over the scene, in front of every player.
+
+Paste each file into its tab (**Background**, **Interaction** or **Overlay**) in the scene renderer
+(<http://localhost:5173/scene-renderer> when running locally), and clear the tabs a sample has no file for. Most samples
+add a plain floor so you can see where they stand. The pictures are taken in that renderer, with the default floor.
 
 [Positions, sizes and units](../positions-sizes-units.md) explains the units, and
 [floor surfaces](../game-data.md#floor-surfaces) and [floor-placed items](../game-data.md#floor-placed-items) say what
@@ -13,12 +21,14 @@ The samples use colours and CSS gradients so they need no resources. In a game, 
 
 ## The screen background
 
-For a scene with no floor or sky, such as a title. It fills the whole screen, square on, behind everything; the rest
-of the template lays out in the scene box as usual.
+For a scene with no floor or sky, such as a title. It fills the whole screen, square on, behind everything; the
+overlay's title lays out in the scene box as usual.
 
-```html [docs/tutorials/samples/screen-background.html]
+```html [docs/tutorials/samples/screen-background.background.html]
 <div class="screen-background" style="background: radial-gradient(circle at 50% 40%, #fdf6e3, #b58900)"></div>
+```
 
+```html [docs/tutorials/samples/screen-background.overlay.html]
 <h1 style="margin-top: 30cqh; text-align: center; font-size: 8cqw">Title</h1>
 ```
 
@@ -29,7 +39,7 @@ of the template lays out in the scene box as usual.
 `horizon-background` is the furthest backdrop. It stands upright at the horizon and fills the screen above it. The
 floor background reaches back to meet it.
 
-```html [docs/tutorials/samples/horizon-background.html]
+```html [docs/tutorials/samples/horizon-background.background.html]
 <div class="horizon-background" style="background: linear-gradient(#1e5799, #7db9e8 80%, #fff)"></div>
 
 <div class="floor-background" style="background: #6a4"></div>
@@ -42,7 +52,7 @@ floor background reaches back to meet it.
 The endless floor, from the bottom of the screen to the horizon. The engine sizes its box, so size a texture with
 `--floor-unit` to keep it at the floor's scale: here each square is 10 floor units, a tenth of the floor's width.
 
-```html [docs/tutorials/samples/floor-background.html]
+```html [docs/tutorials/samples/floor-background.background.html]
 <div
   class="floor-background"
   style="
@@ -63,9 +73,11 @@ Walls stand on the floor's edges. How high one stands depends on how you size it
 With no height set, the wall's box's shape sets its height. A box 15% as high as it is wide makes a wall 15 floor
 units high, as the floor is 100 wide.
 
-```html [docs/tutorials/samples/wall-content-height.html]
+```html [docs/tutorials/samples/wall-content-height.background.html]
 <div class="floor-background" style="background: #ca8"></div>
+```
 
+```html [docs/tutorials/samples/wall-content-height.interaction.html]
 <div
   class="rear-wall"
   style="aspect-ratio: 100 / 15; background: repeating-linear-gradient(#eee 0 2%, #b54 0 25%), #b54"
@@ -78,9 +90,11 @@ units high, as the floor is 100 wide.
 
 `data-floor-height` sets the height in floor units, whatever the box. The engine sizes the box.
 
-```html [docs/tutorials/samples/wall-set-height.html]
+```html [docs/tutorials/samples/wall-set-height.background.html]
 <div class="floor-background" style="background: #ca8"></div>
+```
 
+```html [docs/tutorials/samples/wall-set-height.interaction.html]
 <div class="rear-wall" data-floor-height="20" style="background: #c55"></div>
 <div class="left-wall" data-floor-height="20" style="background: #a44"></div>
 <div class="right-wall" data-floor-height="20" style="background: #a44"></div>
@@ -93,9 +107,11 @@ units high, as the floor is 100 wide.
 `data-fill-height` stretches a wall up to the top of the screen, and `data-fill-width` stretches a rear or front wall
 out to the screen's sides. Together they make a room.
 
-```html [docs/tutorials/samples/wall-fill-screen.html]
+```html [docs/tutorials/samples/wall-fill-screen.background.html]
 <div class="floor-background" style="background: #ca8"></div>
+```
 
+```html [docs/tutorials/samples/wall-fill-screen.interaction.html]
 <div class="rear-wall" data-fill-height data-fill-width style="background: #eee8d5"></div>
 <div class="left-wall" data-fill-height style="background: #d9d2bd"></div>
 <div class="right-wall" data-fill-height style="background: #d9d2bd"></div>
@@ -108,7 +124,7 @@ out to the screen's sides. Together they make a room.
 Backgrounds are upright, like walls, but stand further out (50 floor units by default; `data-wall-distance` sets it).
 Use them for hills, buildings or trees around the floor.
 
-```html [docs/tutorials/samples/backgrounds.html]
+```html [docs/tutorials/samples/backgrounds.background.html]
 <div class="horizon-background" style="background: linear-gradient(#7db9e8, #fff)"></div>
 <div class="floor-background" style="background: #6a4"></div>
 
@@ -132,7 +148,7 @@ Use them for hills, buildings or trees around the floor.
 `data-floor-area="left back right front"` lays an element flat on that rectangle of the floor. Feet only count where
 it's drawn, so a round pond is round to stand on.
 
-```html [docs/tutorials/samples/floor-area.html]
+```html [docs/tutorials/samples/floor-area.background.html]
 <div class="floor-background" style="background: #6a4"></div>
 
 <div
@@ -152,9 +168,11 @@ lifts it above the floor, and `data-floor-anchor` says which point of it sits on
 floor units up. `data-floor-rotate` turns an item about its upright axis, in degrees: the hedge, turned 90, runs from
 the back of the floor to the front, facing its left edge.
 
-```html [docs/tutorials/samples/floor-items.html]
+```html [docs/tutorials/samples/floor-items.background.html]
 <div class="floor-background" style="background: #6a4"></div>
+```
 
+```html [docs/tutorials/samples/floor-items.interaction.html]
 <div
   id="near-tree"
   data-floor-x="25"
@@ -195,9 +213,11 @@ drawn at the players' scale when calibration draws them smaller or larger than l
 Anything a template draws can be clicked; a rule says what happens. Give the element an `id` for the rule to target,
 and `role="button"` and `tabindex="0"` so keyboard players can reach it too.
 
-```html [docs/tutorials/samples/clickable.html]
+```html [docs/tutorials/samples/clickable.background.html]
 <div class="screen-background" style="background: #234"></div>
+```
 
+```html [docs/tutorials/samples/clickable.interaction.html]
 <div
   id="bell"
   role="button"
@@ -231,19 +251,17 @@ See [rules](../game-data.md#rules) and [interactions](../game-data.md#interactio
 ## Standable elements
 
 Something to stand on is usually a floor area, so that feet count only where it's drawn. Decoration lets the pointer
-through, so the feet reach a floor area whatever is drawn over it. In the renderer, the mouse is the player's feet.
+through, so feet reach the floor area beneath whatever stands above it; class `takesClicks` makes an element block the
+pointer instead. In the renderer, the mouse is the player's feet.
 
-```html [docs/tutorials/samples/standable.html]
-<div>
-  <div
-    class="floor-background"
-    style="
-      background: #c42 radial-gradient(#fa3, transparent) 0 0 / calc(var(--floor-unit) * 10)
-        calc(var(--floor-unit) * 10);
-    "
-  ></div>
-  <div id="stone" data-floor-area="40 40 60 60" style="background: #888; border-radius: 45%"></div>
-</div>
+```html [docs/tutorials/samples/standable.background.html]
+<div
+  class="floor-background"
+  style="
+    background: #c42 radial-gradient(#fa3, transparent) 0 0 / calc(var(--floor-unit) * 10) calc(var(--floor-unit) * 10);
+  "
+></div>
+<div id="stone" data-floor-area="40 40 60 60" style="background: #888; border-radius: 45%"></div>
 ```
 
 ![A grey stone lying on a floor of lava](images/standable.png)
@@ -282,10 +300,10 @@ A whole scene, made from the samples above: sky, with a skyline of houses and tr
 with tufts, a tiled courtyard with a knee-high picket fence round the back and sides, a pond with stepping stones, an
 open archway and a door a little lower than life, a lantern hanging at chest height, and a title. The fence, doors and
 lantern are sized with [person-scale values](../positions-sizes-units.md#person-scale), so they keep their size in any
-room; CSS `calc` scales the doors to 0.8 of `{{scale.door}}`. Paste it into the scene renderer
-and tick **Show floor** to see how it sits on the floor. Each part is labelled with a comment.
+room; CSS `calc` scales the doors to 0.8 of `{{scale.door}}`. It is the scene renderer's starting scene: tick
+**Show floor** to see how it sits on the floor. Each part is labelled with a comment.
 
-```html [docs/tutorials/samples/courtyard.html]
+```html [docs/tutorials/samples/courtyard.background.html]
 <!-- Sky, and the hills, houses and trees beyond the fence, brought close so the horizon shows -->
 <div
   class="horizon-background"
@@ -361,6 +379,18 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
   style="aspect-ratio: 1; background: repeating-conic-gradient(#ddd 0 25%, #bbb 0 50%) 0 0 / 20% 20%"
 ></div>
 
+<!-- A pond, and stepping stones across it -->
+<div
+  id="pond"
+  data-floor-area="20 35 80 70"
+  style="background: radial-gradient(#39f 60%, #27c 69%, transparent 70%)"
+></div>
+<div id="stone-1" data-floor-area="30 48 38 56" style="background: #888; border-radius: 45%"></div>
+<div id="stone-2" data-floor-area="46 46 54 54" style="background: #888; border-radius: 45%"></div>
+<div id="stone-3" data-floor-area="62 44 70 52" style="background: #888; border-radius: 45%"></div>
+```
+
+```html [docs/tutorials/samples/courtyard.interaction.html]
 <!-- A knee-high white picket fence round the back and sides: pointed pickets on two rails, with gaps between -->
 <div
   class="rear-wall"
@@ -416,16 +446,6 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
       linear-gradient(#c8c8c8 0 0) 0 80% / 100% calc(var(--floor-unit) * 1) no-repeat;
   "
 ></div>
-
-<!-- A pond, and stepping stones across it -->
-<div
-  id="pond"
-  data-floor-area="20 35 80 70"
-  style="background: radial-gradient(#39f 60%, #27c 69%, transparent 70%)"
-></div>
-<div id="stone-1" data-floor-area="30 48 38 56" style="background: #888; border-radius: 45%"></div>
-<div id="stone-2" data-floor-area="46 46 54 54" style="background: #888; border-radius: 45%"></div>
-<div id="stone-3" data-floor-area="62 44 70 52" style="background: #888; border-radius: 45%"></div>
 
 <!--
   Two doorways, a little low (0.8 of a door's size, so players stoop a little) and drawn at the players' scale: an
@@ -497,7 +517,9 @@ and tick **Show floor** to see how it sits on the floor. Each part is labelled w
     filter: drop-shadow(0 0 1cqw gold);
   "
 ></div>
+```
 
+```html [docs/tutorials/samples/courtyard.overlay.html]
 <!-- Plain HTML: a title in the scene box, in front of everything -->
 <h1
   style="

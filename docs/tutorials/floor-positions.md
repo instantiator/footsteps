@@ -109,7 +109,7 @@ player standing still in one place.
 
 Make it a scene's fallback with `"avatar": { "mode": "camera", "fallback": "mouse-feet" }`, as the walk-around does,
 or play any camera game by mouse with `?noCamera=true`. The [scene renderer](index.md#toolkit) also plays with the
-mouse as feet, though it takes HTML only, with no rules.
+mouse as feet, for one scene's templates, rules and starting state.
 
 ## Next
 

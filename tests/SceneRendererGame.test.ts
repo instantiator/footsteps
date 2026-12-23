@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { Ajv } from "ajv";
 import { describe, expect, it } from "vitest";
 import { checkRepository } from "../scripts/repository-checks.ts";
-import { STARTER_SCENE, parseSceneRules, sceneRendererRepository } from "../src/pages/SceneRendererGame";
+import {
+  SCENE_RENDERER_GAME_ID,
+  STARTER_SCENE,
+  parseSceneRules,
+  sceneRendererRepository,
+  type SceneHtml,
+} from "../src/pages/SceneRendererGame";
 
 const schema = JSON.parse(readFileSync("public/schemas/game-repository-schema.json", "utf8"));
 
@@ -23,6 +29,19 @@ describe("sceneRendererRepository", () => {
       request: async () => ({ ok: true, status: 200, statusText: "OK" }),
     });
     expect([...result.problems, ...result.warnings]).toEqual([]);
+  });
+
+  it("builds the scene from each layer's HTML, leaving out a blank layer", () => {
+    const component = (html: SceneHtml) => {
+      const { scenes } = sceneRendererRepository(html).games[SCENE_RENDERER_GAME_ID];
+      return scenes![0].component;
+    };
+    expect(component(STARTER_SCENE)).toMatchObject({
+      backgroundTemplate: { sourceType: "embedded", content: STARTER_SCENE.background },
+      interactionTemplate: { sourceType: "embedded", content: STARTER_SCENE.interaction },
+      overlayTemplate: { sourceType: "embedded", content: STARTER_SCENE.overlay },
+    });
+    expect(component({ ...STARTER_SCENE, overlay: " \n" })).toMatchObject({ overlayTemplate: undefined });
   });
 });
 

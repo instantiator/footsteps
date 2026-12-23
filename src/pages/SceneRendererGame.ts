@@ -1,14 +1,25 @@
 import { compileGameRules } from "../components/core/logic/GameRuleCompile";
 import type { GameData, GameId } from "../entities/data/GameData";
 import type { GameRule } from "../entities/data/scenes/GameSceneData";
+import type { GameSceneTemplateSourceData } from "../entities/data/scenes/GameSceneTemplateComponentData";
 import type { GameWeatherData } from "../entities/data/scenes/GameWeatherData";
-import courtyard from "../../docs/tutorials/samples/courtyard.html?raw";
+import type { LayerHint } from "../components/core/scene/GameSceneComponent";
+import courtyardBackground from "../../docs/tutorials/samples/courtyard.background.html?raw";
+import courtyardInteraction from "../../docs/tutorials/samples/courtyard.interaction.html?raw";
+import courtyardOverlay from "../../docs/tutorials/samples/courtyard.overlay.html?raw";
 
 /** The renderer's one game. */
 export const SCENE_RENDERER_GAME_ID: GameId = "scene-renderer";
 
+/** A scene's HTML, one template for each layer. */
+export type SceneHtml = Record<LayerHint, string>;
+
 /** What the renderer shows before anything is pasted: the courtyard sample from the sample elements tutorial. */
-export const STARTER_SCENE = courtyard;
+export const STARTER_SCENE: SceneHtml = {
+  background: courtyardBackground,
+  interaction: courtyardInteraction,
+  overlay: courtyardOverlay,
+};
 
 /** The rules and starting state to try in the scene, as typed into the renderer. */
 export interface SceneRules {
@@ -32,13 +43,17 @@ export interface InlineGameRepository {
   games: Record<GameId, GameData>;
 }
 
+/** HTML as an embedded template, or none if it's blank. */
+const embedded = (content: string): GameSceneTemplateSourceData | undefined =>
+  content.trim() === "" ? undefined : { sourceType: "embedded", content };
+
 /**
- * A repository of one 2.5D game whose opening scene is the given template, with any rules and starting state, played
- * with the mouse as feet (or the camera, if asked). A game always opens on an overview scene, so the template is the
+ * A repository of one 2.5D game whose opening scene is the given templates, with any rules and starting state, played
+ * with the mouse as feet (or the camera, if asked). A game always opens on an overview scene, so the templates are the
  * stages overview, and the one stage is never entered.
  */
 export const sceneRendererRepository = (
-  html: string,
+  html: SceneHtml,
   { rules, initialState, camera = false, weather }: SceneOptions = {},
 ): InlineGameRepository => ({
   games: {
@@ -56,7 +71,9 @@ export const sceneRendererRepository = (
           component: {
             type: "template",
             data: {},
-            interactionTemplate: { sourceType: "embedded", content: html },
+            backgroundTemplate: embedded(html.background),
+            interactionTemplate: embedded(html.interaction),
+            overlayTemplate: embedded(html.overlay),
             rules,
             initialState,
           },
@@ -92,7 +109,7 @@ const isSceneRules = (value: unknown): value is SceneRules =>
  * game's would.
  * @returns the rules, or what is wrong with them
  */
-export const parseSceneRules = (text: string, html: string): SceneRules | string => {
+export const parseSceneRules = (text: string, html: SceneHtml): SceneRules | string => {
   if (text.trim() === "") return {};
   let parsed: unknown;
   try {
