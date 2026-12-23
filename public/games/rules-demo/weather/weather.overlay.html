@@ -1,0 +1,28 @@
+<!-- Plain HTML: a title over the scene, the players and the weather -->
+<h1
+  class="noClicks"
+  style="
+    position: absolute;
+    top: 2cqh;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    color: white;
+    font: bold 5cqh system-ui;
+    text-shadow: 0 0 1cqh #000;
+  "
+>
+  The courtyard
+</h1>
+
+<!-- The phase and the strength of each kind of weather now -->
+<div class="weather-indicator">
+  <strong id="weather-label">{{state.label}}</strong>
+  <span>dark {{game.weather.dark}}</span>
+  <span>rain {{game.weather.rain}}</span>
+  <span>snow {{game.weather.snow}}</span>
+  <span>fog {{game.weather.fog}}</span>
+  <span>smoke {{game.weather.smoke}}</span>
+  <span>stormy {{game.weather.stormy}}</span>
+  <span>sparks {{game.weather.sparks}}</span>
+</div>

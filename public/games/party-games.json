@@ -45,7 +45,8 @@
           },
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
-        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" }
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.overlay.html" }
       }
     }
   },
@@ -153,6 +154,10 @@
         "backgroundTemplate": {
           "sourceType": "relative",
           "templateSource": "party-games/stages.html"
+        },
+        "overlayTemplate": {
+          "sourceType": "relative",
+          "templateSource": "party-games/stages.overlay.html"
         }
       }
     }
@@ -400,6 +405,14 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "party-games/rings.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/rings.interaction.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/rings.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -662,6 +675,14 @@
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "party-games/sliding.html"
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/sliding.interaction.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "party-games/sliding.overlay.html"
                 }
               },
               "resetScene": "start"

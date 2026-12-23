@@ -1,0 +1,13 @@
+<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+  <div id="slide-lane"></div>
+  <!-- Each shape is a fresh copy at the far end of its rail, waist high (below the camera, so it shows below the horizon),
+       with a shadow on the floor beneath it; item-slide carries both to the front together. Each is reachable within
+       data.reach of its depth: wide enough that a moving shape is in reach for several camera frames. Their ids come
+       from a counter, so a hit names this copy's shape -->
+  <template id="slide-item">
+    <div id="slide-{{state.n}}" class="slide">
+      <div id="slide-shadow-{{state.n}}" class="slide-shadow" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-thickness="{{data.reach}}"></div>
+      <div id="slide-shape-{{state.n}}" class="slide-shape slide-shape-{{state.shape}}" style="--hue: {{state.hue}}" data-floor-player-sized data-floor-x="{{state.x}}" data-floor-y="{{data.startY}}" data-floor-height="{{scale.waist}}" data-floor-thickness="{{data.reach}}"></div>
+    </div>
+  </template>
+</div>

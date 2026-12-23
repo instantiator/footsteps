@@ -55,7 +55,8 @@
           },
           { "on": { "when": "state.ready and state.count <= 0" }, "do": [{ "finishReset": true }] }
         ],
-        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" }
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.html" },
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/reset.overlay.html" }
       }
     }
   },
@@ -109,7 +110,8 @@
       "component": {
         "type": "template",
         "data": {},
-        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" }
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/title.html" },
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/backdrop.html" }
       }
     },
     {
@@ -234,7 +236,9 @@
             "do": [{ "enterStage": "caricature" }]
           }
         ],
-        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" }
+        "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.html" },
+        "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/backdrop.html" },
+        "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/stages.overlay.html" }
       }
     }
   ],
@@ -291,6 +295,14 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/balloons.html"
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/backdrop.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/balloons.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -366,7 +378,9 @@
                     ]
                   }
                 ],
-                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.html" }
+                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.html" },
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.interaction.html" },
+                "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/pits.overlay.html" }
               },
               "resetScene": "start"
             }
@@ -446,7 +460,9 @@
                     "do": [{ "set": { "lit": "false" } }]
                   }
                 ],
-                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" }
+                "interactionTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.html" },
+                "backgroundTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.background.html" },
+                "overlayTemplate": { "sourceType": "relative", "templateSource": "rules-demo/depth.overlay.html" }
               },
               "resetScene": "start"
             }
@@ -626,12 +642,16 @@
                   }
                 ],
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background\" style=\"background: #1b2a41\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/effects.background.html"
                 },
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/effects.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/effects.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -834,6 +854,10 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/bridge-front.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/bridge.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -1454,6 +1478,14 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/spaceship.html"
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/spaceship.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/spaceship.overlay.html"
                 }
               },
               "resetScene": "start"
@@ -1500,6 +1532,14 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/videos/npc.html"
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/npc.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/videos/npc.overlay.html"
                 }
               }
             }
@@ -1695,6 +1735,14 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/weather/weather.html"
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/weather/weather.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/weather/weather.overlay.html"
                 }
               }
             }
@@ -1743,6 +1791,14 @@
                 "interactionTemplate": {
                   "sourceType": "relative",
                   "templateSource": "rules-demo/caricature/caricature.html"
+                },
+                "backgroundTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/caricature/caricature.background.html"
+                },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "rules-demo/caricature/caricature.overlay.html"
                 }
               }
             }

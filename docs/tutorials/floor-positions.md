@@ -22,7 +22,7 @@ jump ([player positions](../camera-mode.md#player-positions)). A player who hasn
 Templates see the same values as rules, under `game`. Test for the player before using them:
 
 <!-- prettier-ignore -->
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.overlay.html]
 <p id="depth-position" class="noClicks demo-depth-position">
   {{#if game.players.[1]}}Player 1 is at {{game.players.[1].x}} across, {{game.players.[1].y}} forward{{else}}Nobody is on the floor yet{{/if}}
 </p>

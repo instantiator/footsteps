@@ -196,7 +196,7 @@ test.describe("ring collection", () => {
     await page.clock.runFor(31_000);
 
     await expect(page.locator("#rings-final")).toHaveText("1");
-    await expect(page.locator(".ring, .ring-gone")).toHaveCount(0);
+    await expect(page.locator(".ring, .ring-gone").filter({ visible: true })).toHaveCount(0);
     await page.clock.runFor(10_500);
     // Back on the overview, which asks for Start again before its tiles
     await standOnStart(page);

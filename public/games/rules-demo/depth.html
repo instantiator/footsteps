@@ -1,26 +1,5 @@
 <div class="noClicks demo-depth">
-  <!-- The room: sky and grass to the horizon, hills across the screen beyond low walls, and a chequered floor with a spring in it -->
-  <div class="horizon-background demo-horizon"></div>
-  <div class="floor-background demo-ground"></div>
-  <div class="rear-background demo-hills" data-fill-width></div>
-  <div class="demo-tile" data-floor-area="0 0 25 25"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="25 0 50 25"></div>
-  <div class="demo-tile" data-floor-area="50 0 75 25"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="75 0 100 25"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="0 25 25 50"></div>
-  <div class="demo-tile" data-floor-area="25 25 50 50"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="50 25 75 50"></div>
-  <div class="demo-tile" data-floor-area="75 25 100 50"></div>
-  <div class="demo-tile" data-floor-area="0 50 25 75"></div>
-  <div id="depth-spring" class="demo-tile demo-spring" data-floor-area="25 50 50 75"></div>
-  <div class="demo-tile" data-floor-area="50 50 75 75"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="75 50 100 75"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="0 75 25 100"></div>
-  <div class="demo-tile" data-floor-area="25 75 50 100"></div>
-  <div class="demo-tile demo-tile-dark" data-floor-area="50 75 75 100"></div>
-  <div class="demo-tile" data-floor-area="75 75 100 100"></div>
-  <!-- A mat round the near post's base: standing on it lights the post, from in front as from behind -->
-  <div id="depth-near-mat" class="door-area" data-floor-area="56 55 94 105"></div>
+  <!-- Low walls round the floor, and posts to walk around -->
   <div class="rear-wall demo-wall"></div>
   <div class="left-wall demo-wall"></div>
   <div class="right-wall demo-wall"></div>
@@ -29,9 +8,4 @@
   {{#if game.players.[1]}}
   <div id="depth-ring" class="noClicks demo-depth-ring" data-floor-x="{{game.players.[1].x}}" data-floor-y="{{game.players.[1].y}}" data-floor-anchor="center"></div>
   {{/if}}
-  <p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
-  <p id="depth-position" class="noClicks demo-depth-position">
-    {{#if game.players.[1]}}Player 1 is at {{game.players.[1].x}} across, {{game.players.[1].y}} forward{{else}}Nobody is on the floor yet{{/if}}
-  </p>
-  <button id="depth-done" type="button" class="demo-depth-done">Done</button>
 </div>

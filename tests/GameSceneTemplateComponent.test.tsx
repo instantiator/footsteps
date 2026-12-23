@@ -62,6 +62,16 @@ describe("GameSceneTemplateComponent", () => {
     expect(rendered).toHaveBeenCalled();
   });
 
+  it("marks its container rendered with no template, so a scene with an empty layer still counts as rendered", async () => {
+    const { container } = render(
+      <GameSceneTemplateComponent templateSource={undefined} scope="s" run={2} templateData={{}} />,
+      { wrapper: Wrapper },
+    );
+    await waitFor(() =>
+      expect(container.querySelector<HTMLElement>("[data-scene-scope]")?.dataset.rendered).toBe(renderedMark("s", 2)),
+    );
+  });
+
   it("escapes {{value}} in the template body, but not {{{value}}}, so markup needs triple braces", async () => {
     const { container } = render(
       <GameSceneTemplateComponent

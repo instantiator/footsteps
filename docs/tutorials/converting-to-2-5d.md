@@ -75,6 +75,13 @@ wall, the forest just behind it, and the sky.
 <div class="horizon-background" data-wall-distance="4" style="background: url('{{resources.river-sky}}') center / 100% 100%;"></div>
 <div class="floor-background" style="background: url('{{resources.river-water}}') 0 0 / calc(var(--floor-unit) * 100) repeat;"></div>
 <div class="rear-background" data-wall-distance="3" data-fill-width style="aspect-ratio: 100 / 22; background: url('{{resources.river-forest}}') left bottom / calc(var(--floor-unit) * 100) 100% repeat-x;"></div>
+```
+
+The bank is a wall, which stands among the players, so it goes at the top of the interaction template, with the
+stepping stones:
+
+<!-- prettier-ignore -->
+```html [public/games/magic-trifle/overview/foreground.html]
 <div class="rear-wall" data-fill-width style="aspect-ratio: 100 / 13; background: url('{{resources.river-bank}}') left bottom / calc(var(--floor-unit) * 200) 100% repeat-x;"></div>
 ```
 

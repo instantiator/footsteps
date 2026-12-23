@@ -1,0 +1,15 @@
+<div class="noClicks demo-screen">
+  <div class="screen-background" style="background: #1b2a41"></div>
+  <div class="horizon-background demo-horizon"></div>
+  <div class="floor-background demo-ground"></div>
+  <!-- The floor is a solid slab with a border; the tiles on it leave lanes to walk around and between -->
+  <div class="effects-floor" data-floor-area="0 0 100 100" data-floor-load-bearing></div>
+
+  <!-- Tiles to walk onto, three across and two deep, clear of Start at the front left -->
+  <div class="effects-tile pit" data-floor-area="10 14 28 32">Pit</div>
+  <div class="effects-tile boulder" data-floor-area="41 14 59 32" data-floor-load-bearing>Boulder</div>
+  <div id="ghost" class="effects-tile" data-floor-area="72 14 90 32" data-floor-load-bearing>Ghost</div>
+  <div class="effects-tile ice" data-floor-area="10 46 28 64" data-floor-load-bearing>Ice</div>
+  <div id="fuzz" class="effects-tile" data-floor-area="41 46 59 64" data-floor-load-bearing>Fuzz</div>
+  <div id="restore" class="effects-tile" data-floor-area="72 46 90 64" data-floor-load-bearing>Restore</div>
+</div>

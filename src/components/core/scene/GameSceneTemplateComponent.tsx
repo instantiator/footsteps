@@ -254,7 +254,7 @@ export default function GameSceneTemplateComponent({
   // Kept with the source it was fetched for, so a new scene never renders the last scene's template while its own loads
   const [fetched, setFetched] = useState<{ source: string; render: GameSceneTemplateData | undefined }>();
   const source = sourceKey(templateSource);
-  const render = fetched?.source === source ? fetched.render : undefined;
+  const loaded = fetched?.source === source ? fetched : undefined;
 
   const { getTemplate } = useContentCache();
 
@@ -262,9 +262,10 @@ export default function GameSceneTemplateComponent({
 
   const containerStyleParsed = useMemo(() => renderStyle(containerStyle, templateData), [containerStyle, templateData]);
   const templateStyleParsed = useMemo(() => renderStyle(templateStyle, templateData), [templateStyle, templateData]);
+  // A layer the scene has no template for renders empty, so the scene still counts as rendered
   const template = useMemo(
-    () => (isDefined(render) ? Handlebars.compile(render.content ?? "", COMPILE_OPTIONS) : undefined),
-    [render],
+    () => (loaded ? Handlebars.compile(loaded.render?.content ?? "", COMPILE_OPTIONS) : undefined),
+    [loaded],
   );
   const html = useMemo(
     () => (isDefined(template) ? renderBody(template, templateData) : undefined),

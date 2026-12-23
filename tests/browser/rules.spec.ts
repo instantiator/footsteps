@@ -636,12 +636,13 @@ test.describe("rules demo", () => {
     page,
   }) => {
     await openDemo(page, (game) => {
-      // A cover laid over the first pit, in the foreground; the rest of the foreground is empty
+      // A cover laid over the first pit, among the door; the rest of the interaction layer is empty
       challengeOf(game, "pits").interactionTemplate = {
         sourceType: "embedded",
         content:
           '<div class="demo-screen" style="pointer-events: none">' +
           '<div id="cover" data-floor-area="18 52 42 68" style="background: #0008; pointer-events: auto"></div>' +
+          '<div id="door" class="pits-door" data-floor-x="82" data-floor-y="2" data-floor-thickness="24"></div>' +
           "</div>",
       };
     });

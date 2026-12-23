@@ -440,7 +440,7 @@ test("the demo's effects stage removes a player, says who, and starts again once
     const stage = game.stages.find(({ id }) => id === "effects")!;
     delete stage.challenges[0].scenes[0].resetScene;
   });
-  await page.route("**/games/rules-demo/effects.html", async (route) => {
+  await page.route("**/games/rules-demo/effects.background.html", async (route) => {
     const response = await route.fetch();
     const template = (await response.text()).replace('data-floor-area="10 14 28 32"', 'data-floor-area="0 0 100 100"');
     await route.fulfill({ response, body: template });

@@ -1,2 +1,6 @@
-<!-- The lava warning tints the whole screen, in front of the player -->
-{{#if state.warning}}<div class="screen-foreground bridge-glow"></div>{{/if}}
+<div class="noClicks demo-screen" style="--metre: calc(1cqw * {{scale.metre}})">
+  <!-- The door, at the very back; a hand or foot on it from close by opens it too -->
+  <div id="door" class="bridge-door" data-floor-player-sized data-floor-x="82" data-floor-y="2" data-floor-thickness="24" role="button" tabindex="0"></div>
+  <!-- The lava warning tints the whole screen, in front of the player -->
+  {{#if state.warning}}<div class="screen-foreground bridge-glow"></div>{{/if}}
+</div>

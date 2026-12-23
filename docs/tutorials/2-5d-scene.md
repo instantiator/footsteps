@@ -52,10 +52,10 @@ floor, are drawn: faded and grey, and never playing.
 
 ## Step 2: sky, ground and hills
 
-The room's template starts with the surfaces furthest away. Each is an element with a surface class, drawn by the
+The room's background template (`backgroundTemplate`) starts with the surfaces furthest away. Each is an element with a surface class, drawn by the
 engine in the floor's perspective, out to the screen's edges ([floor surfaces](../game-data.md#floor-surfaces)).
 
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div class="horizon-background demo-horizon"></div>
 <div class="floor-background demo-ground"></div>
 <div class="rear-background demo-hills" data-fill-width></div>
@@ -95,7 +95,7 @@ outlines the floor in blue and shades what's off it.
 A floor area lies flat on a rectangle of the floor: `data-floor-area="left back right front"`. The room has sixteen
 tiles, each 25 units square, and one of them is a spring:
 
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div class="demo-tile" data-floor-area="0 0 25 25"></div>
 <div class="demo-tile demo-tile-dark" data-floor-area="25 0 50 25"></div>
 …
@@ -203,7 +203,7 @@ Size it as it would look at the front of the floor, and give it `data-floor-x` a
   post from anywhere around it, give it a floor area round its base, a mat, and watch feet on that instead:
 
 <!-- prettier-ignore -->
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.background.html]
 <div id="depth-near-mat" class="door-area" data-floor-area="56 55 94 105"></div>
 ```
 
@@ -229,12 +229,12 @@ post turns yellow; move off it, and it goes dark.
 
 ## Step 6: text and buttons over the scene
 
-Anything that isn't floor-placed or a surface is plain HTML in the scene box, in front of the players, like a HUD.
+Anything that isn't floor-placed or a surface is plain HTML. Put it in the overlay template (`overlayTemplate`), in front of the players and the weather, like a HUD.
 The hint and the player's position are text over the scene; `noClicks` lets the pointer through them, so they don't
 cover the floor for the mouse.
 
 <!-- prettier-ignore -->
-```html [public/games/rules-demo/depth.html]
+```html [public/games/rules-demo/depth.overlay.html]
 <p class="noClicks demo-depth-hint">Walk around the posts. Stand on the near one's mat to light it. Mind the spring!</p>
 …
 <button id="depth-done" type="button" class="demo-depth-done">Done</button>
@@ -257,9 +257,14 @@ Like the other stages, this one shares the demo's **grid reset**, a reset scene 
 Start before the room appears ([reset scenes](../game-data.md#reset-scenes)). Its template is a dark grid, with the
 front-left cell lit up:
 
-<!-- prettier-ignore -->
 ```html [public/games/rules-demo/reset.html]
 <div id="reset-start" class="grid-start" data-floor-area="0 80 20 100">Start</div>
+```
+
+Its message is in its overlay template, over everything else:
+
+<!-- prettier-ignore -->
+```html [public/games/rules-demo/reset.overlay.html]
 <p id="reset-message" class="grid-message">{{#if state.ready}}Get ready!{{else}}Stand on Start, or put your mouse on it{{/if}}</p>
 ```
 
