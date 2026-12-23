@@ -1,0 +1,86 @@
+<!--
+  The rocky ledge of Planet Unicornica: shared by the wizard, the reindeer-icorns and the spell. The night sky, with its
+  stars, is the horizon; the mountains and cliffs stand behind the floor with the sky cut away; the valley is a floor
+  far below; and the ledge is a floor area that ends at its ragged edge, floor y 22. Beyond it, #beyond-ledge is where a
+  player has stepped off the ledge. Stars numbered below state.popped have gone; state.swelling swells before it pops.
+-->
+<div class="screen-background unicornica-night"></div>
+<div
+  class="horizon-background ledge-sky {{#if state.dawn}}ledge-dawn{{/if}}"
+  data-wall-distance="400"
+  style="--popped: {{state.popped}}; --swelling: {{state.swelling}}"
+>
+  <i class="star" style="--n: 24; left: 10.6%; top: 63.7%; --size: 1"></i>
+  <i class="star" style="--n: 10; left: 21.1%; top: 45.0%; --size: 0.7"></i>
+  <i class="star" style="--n: 38; left: 32.0%; top: 16.5%; --size: 0.8"></i>
+  <i class="star" style="--n: 47; left: 23.4%; top: 44.2%; --size: 1.2"></i>
+  <i class="star" style="--n: 58; left: 52.1%; top: 16.0%; --size: 0.6"></i>
+  <i class="star" style="--n: 4; left: 3.6%; top: 26.0%; --size: 1.2"></i>
+  <i class="star" style="--n: 43; left: 61.5%; top: 24.1%; --size: 0.8"></i>
+  <i class="star" style="--n: 33; left: 52.6%; top: 23.0%; --size: 1.2"></i>
+  <i class="star" style="--n: 51; left: 98.0%; top: 6.7%; --size: 0.8"></i>
+  <i class="star" style="--n: 15; left: 59.0%; top: 71.9%; --size: 0.5"></i>
+  <i class="star" style="--n: 19; left: 96.2%; top: 19.9%; --size: 0.5"></i>
+  <i class="star" style="--n: 40; left: 87.7%; top: 49.2%; --size: 0.8"></i>
+  <i class="star" style="--n: 18; left: 44.9%; top: 60.4%; --size: 0.5"></i>
+  <i class="star" style="--n: 32; left: 51.6%; top: 35.5%; --size: 1.2"></i>
+  <i class="star" style="--n: 7; left: 80.4%; top: 67.9%; --size: 0.6"></i>
+  <i class="star" style="--n: 29; left: 73.7%; top: 21.3%; --size: 0.8"></i>
+  <i class="star" style="--n: 49; left: 71.4%; top: 69.6%; --size: 0.5"></i>
+  <i class="star" style="--n: 44; left: 4.1%; top: 11.5%; --size: 1"></i>
+  <i class="star" style="--n: 46; left: 79.0%; top: 15.9%; --size: 1"></i>
+  <i class="star" style="--n: 59; left: 45.3%; top: 67.0%; --size: 0.7"></i>
+  <i class="star" style="--n: 45; left: 96.2%; top: 67.0%; --size: 0.8"></i>
+  <i class="star" style="--n: 54; left: 60.8%; top: 21.5%; --size: 0.8"></i>
+  <i class="star" style="--n: 3; left: 65.0%; top: 36.9%; --size: 1.2"></i>
+  <i class="star" style="--n: 22; left: 38.2%; top: 24.1%; --size: 0.8"></i>
+  <i class="star" style="--n: 14; left: 33.0%; top: 48.5%; --size: 1"></i>
+  <i class="star" style="--n: 8; left: 38.1%; top: 44.6%; --size: 0.7"></i>
+  <i class="star" style="--n: 28; left: 64.0%; top: 70.3%; --size: 1.2"></i>
+  <i class="star" style="--n: 13; left: 78.2%; top: 67.6%; --size: 0.7"></i>
+  <i class="star" style="--n: 25; left: 55.7%; top: 46.0%; --size: 0.5"></i>
+  <i class="star" style="--n: 11; left: 19.5%; top: 45.1%; --size: 1"></i>
+  <i class="star" style="--n: 57; left: 12.8%; top: 52.6%; --size: 0.7"></i>
+  <i class="star" style="--n: 21; left: 96.3%; top: 37.3%; --size: 1"></i>
+  <i class="star" style="--n: 27; left: 8.0%; top: 16.3%; --size: 0.7"></i>
+  <i class="star" style="--n: 56; left: 60.9%; top: 32.1%; --size: 1"></i>
+  <i class="star" style="--n: 53; left: 49.2%; top: 35.4%; --size: 0.5"></i>
+  <i class="star" style="--n: 35; left: 37.6%; top: 69.4%; --size: 1.2"></i>
+  <i class="star" style="--n: 41; left: 62.1%; top: 44.9%; --size: 0.6"></i>
+  <i class="star" style="--n: 6; left: 5.6%; top: 49.1%; --size: 1.2"></i>
+  <i class="star" style="--n: 39; left: 12.1%; top: 47.5%; --size: 0.8"></i>
+  <i class="star" style="--n: 34; left: 71.5%; top: 7.8%; --size: 0.5"></i>
+  <i class="star" style="--n: 26; left: 69.3%; top: 11.8%; --size: 0.5"></i>
+  <i class="star" style="--n: 12; left: 17.5%; top: 46.6%; --size: 0.7"></i>
+  <i class="star" style="--n: 55; left: 89.1%; top: 64.6%; --size: 0.8"></i>
+  <i class="star" style="--n: 17; left: 50.0%; top: 4.4%; --size: 1.2"></i>
+  <i class="star" style="--n: 1; left: 15.2%; top: 68.1%; --size: 0.8"></i>
+  <i class="star" style="--n: 20; left: 48.0%; top: 33.3%; --size: 1"></i>
+  <i class="star" style="--n: 23; left: 28.5%; top: 52.2%; --size: 0.5"></i>
+  <i class="star" style="--n: 30; left: 81.8%; top: 23.1%; --size: 0.7"></i>
+  <i class="star" style="--n: 37; left: 29.5%; top: 67.8%; --size: 0.5"></i>
+  <i class="star" style="--n: 42; left: 50.2%; top: 22.0%; --size: 0.7"></i>
+  <i class="star" style="--n: 9; left: 94.8%; top: 32.7%; --size: 0.7"></i>
+  <i class="star" style="--n: 0; left: 5.1%; top: 8.9%; --size: 1"></i>
+  <i class="star" style="--n: 2; left: 63.3%; top: 39.9%; --size: 0.5"></i>
+  <i class="star" style="--n: 16; left: 72.9%; top: 26.2%; --size: 0.5"></i>
+  <i class="star" style="--n: 48; left: 7.0%; top: 71.5%; --size: 0.6"></i>
+  <i class="star" style="--n: 31; left: 69.3%; top: 26.7%; --size: 0.5"></i>
+  <i class="star" style="--n: 5; left: 17.1%; top: 49.6%; --size: 0.8"></i>
+  <i class="star" style="--n: 52; left: 54.5%; top: 35.0%; --size: 0.8"></i>
+  <i class="star" style="--n: 36; left: 63.4%; top: 11.8%; --size: 0.7"></i>
+  <i class="star" style="--n: 50; left: 51.9%; top: 5.1%; --size: 1"></i>
+</div>
+<div class="floor-background ledge-valley" data-floor-depth="30"></div>
+<div
+  class="rear-background ledge-backdrop"
+  data-wall-distance="140"
+  data-fill-width
+  style="background-image: url('{{resources.ledge-backdrop}}')"
+></div>
+<div
+  class="ledge-floor"
+  data-floor-area="-60 22 160 125"
+  style="background-image: url('{{resources.ledge-stone}}')"
+></div>
+<div id="beyond-ledge" data-floor-area="-60 -400 160 22"></div>

@@ -169,6 +169,22 @@
     "caricature-legs": {
       "type": "local",
       "target": "games/rules-demo/caricature/legs.png"
+    },
+    "ledge-backdrop": {
+      "type": "local",
+      "target": "games/unicornica/ledge/backdrop.webp"
+    },
+    "ledge-stone": {
+      "type": "local",
+      "target": "games/unicornica/ledge/ledge-stone.jpg"
+    },
+    "ledge-rocks-left": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocks-left.webp"
+    },
+    "ledge-rocks-right": {
+      "type": "local",
+      "target": "games/unicornica/ledge/rocks-right.webp"
     }
   },
   "scenes": [
@@ -351,13 +367,23 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
                 },
                 "overlayTemplate": {
                   "sourceType": "embedded",
                   "content": "<p class=\"unicornica-placeholder\">Wizard encounter</p>"
-                }
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 0,
+                  "swelling": -1,
+                  "dawn": false
+                },
+                "resetStateOnShow": true
               }
             }
           ],
@@ -380,13 +406,23 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
                 },
                 "overlayTemplate": {
                   "sourceType": "embedded",
                   "content": "<p class=\"unicornica-placeholder\">Reindeer-icorn puzzle</p>"
-                }
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 60,
+                  "swelling": -1,
+                  "dawn": false
+                },
+                "resetStateOnShow": true
               }
             }
           ],
@@ -594,13 +630,23 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.background.html"
                 },
                 "overlayTemplate": {
                   "sourceType": "embedded",
                   "content": "<p class=\"unicornica-placeholder\">Magic spell at the start</p>"
-                }
+                },
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/ledge.html"
+                },
+                "initialState": {
+                  "popped": 60,
+                  "swelling": -1,
+                  "dawn": false
+                },
+                "resetStateOnShow": true
               }
             }
           ],

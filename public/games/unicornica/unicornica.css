@@ -43,3 +43,75 @@
   position: absolute;
   inset: 0;
 }
+
+/* The rocky ledge: a night sky of stars that pop out one by one, and back in again when the spell is cast */
+.ledge-sky {
+  background: linear-gradient(#03040c, #0b1330 60%, #18234a);
+  transition: background 6s ease;
+}
+
+.ledge-sky.ledge-dawn {
+  background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
+}
+
+/* Shown while its number is at or above --popped; swelling, bright and glowing, while it is --swelling */
+.ledge-sky .star {
+  --gone: clamp(0, var(--popped) - var(--n), 1);
+  --swell: calc(clamp(0, 1 - (var(--n) - var(--swelling)), 1) * clamp(0, 1 + (var(--n) - var(--swelling)), 1));
+  position: absolute;
+  width: calc(0.35cqh * var(--size));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbe8;
+  box-shadow: 0 0 calc((0.6cqh + 1.4cqh * var(--swell)) * var(--size)) calc(0.15cqh * var(--size)) #fff6c4;
+  opacity: calc(1 - var(--gone));
+  scale: calc((1 + 1.4 * var(--swell)) * (1 - var(--gone)));
+  filter: brightness(calc(1 + var(--swell)));
+  transition:
+    scale 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    filter 0.2s ease-out;
+  animation: ledge-twinkle 3s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.37s);
+}
+
+@keyframes ledge-twinkle {
+  to {
+    background: #fff3b0;
+  }
+}
+
+/* The valley floor, far below the ledge, in the dark */
+.ledge-valley {
+  background:
+    radial-gradient(ellipse at 50% 0%, #3d5a34, transparent 70%),
+    linear-gradient(#2c4426, #16220f);
+}
+
+/* The mountains and cliffs, their sky cut away, standing well back */
+.ledge-backdrop {
+  aspect-ratio: 1344 / 310;
+  background: center bottom / 100% 100% no-repeat;
+}
+
+/* The ledge's back edge is ragged rock, not a straight line */
+.ledge-floor {
+  background-size: 100% 100%;
+  clip-path: polygon(
+    0% 0%,
+    8% 1.5%,
+    14% 0.5%,
+    22% 2%,
+    31% 0%,
+    38% 1.8%,
+    46% 0.4%,
+    55% 2.2%,
+    63% 0.6%,
+    71% 1.6%,
+    80% 0.2%,
+    88% 1.9%,
+    100% 0.8%,
+    100% 100%,
+    0% 100%
+  );
+}

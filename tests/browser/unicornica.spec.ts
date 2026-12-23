@@ -54,3 +54,18 @@ test("plays through every stage, returning to the map between the island's stage
   await completeChallenge(page);
   await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
 });
+
+test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  await expect(page.locator(".ledge-sky .star")).toHaveCount(60);
+  await expect(page.locator(".ledge-rocks").first()).toBeVisible();
+  for (const [name, size] of [
+    ["ledge-16x9", { width: 1280, height: 720 }],
+    ["ledge-4x3", { width: 1024, height: 768 }],
+  ] as const) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+  }
+});
