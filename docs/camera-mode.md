@@ -309,8 +309,8 @@ container's background shows in any space around the view. The game view is a si
 templates can use `cqw` and `cqh` to follow it; `vw` and `vh` still follow the browser window. See the
 [coordinate system](special-effects.md#coordinate-system).
 
-The scene and camera layers sit inside one `.gameScene` wrapper, which a transition covers or moves as a whole (or,
-with `includePlayers: false`, all but the players); the HUD sits outside it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
+The scene and camera layers sit inside one `.gameScene` wrapper, which a transition covers or moves as a whole,
+players included; the HUD sits outside it. For a camera change, or a change between 2D and 2.5D, `#game-viewport` animates its `aspect-ratio` with a 2s CSS
 keyframe between the current shape and the camera's or container's shape, keeping the old scene
 visible until the swap.
 

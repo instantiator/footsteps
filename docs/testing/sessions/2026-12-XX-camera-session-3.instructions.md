@@ -246,7 +246,7 @@ The issue: _videos and transitions are unproven on real browsers and a real came
 
 1. In Chrome, play the demo's **Videos** stage: the view screen with two players, and the NPC's mat from in front and
    behind.
-2. Watch each scene change with players in view, including one with `includePlayers: false`.
+2. Watch each scene change with players in view: each transition hides the players with the rest of the scene.
 3. Repeat step 1 in Safari.
 
 **Passes when:** videos with sound play once the landing page's Play was clicked; each transition looks right with

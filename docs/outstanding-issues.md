@@ -27,7 +27,7 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - the demo's balloons, effects and overview candles;
 - session 2's fixes (G3–G14), each a step, and the bridge's new landing;
 - dialogs by hand;
-- videos and transitions in Chrome and Safari (HEVC transparency, sound, `includePlayers: false`);
+- videos and transitions in Chrome and Safari (HEVC transparency, sound, a transition hiding the players);
 - QR and Aztec codes: reading distance, angles, a phone's screen, the demo's QR triggers (exits too), the fps cost,
   and the browser's own reader against zxing;
 - the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can

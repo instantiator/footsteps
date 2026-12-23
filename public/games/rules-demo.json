@@ -1502,7 +1502,7 @@
               "scene": "2.5D",
               "avatar": { "mode": "camera", "fallback": "mouse-feet" },
               "requiredResources": ["video-npc-hevc", "video-npc-webm", "video-npc-poster"],
-              "transition": { "type": "static", "colour": "black", "includePlayers": false },
+              "transition": { "type": "static", "colour": "black" },
               "component": {
                 "type": "template",
                 "data": {},
@@ -1577,7 +1577,7 @@
               "scene": "2D",
               "avatar": { "mode": "camera", "fallback": "mouse" },
               "requiredResources": ["video-cutscene"],
-              "transition": { "type": "static-direct", "includePlayers": false },
+              "transition": { "type": "static-direct" },
               "component": {
                 "type": "template",
                 "data": { "caption": "A cut-scene with the camera on: walk around while it plays." },

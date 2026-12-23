@@ -17,6 +17,7 @@ const REMOVED_KEYS: Record<string, string> = {
   foregroundStyle: STYLE_REMOVED,
   backgroundTemplateStyle: STYLE_REMOVED,
   foregroundTemplateStyle: STYLE_REMOVED,
+  includePlayers: "a transition now always hides the players with the rest of the scene; remove it",
 };
 
 /** Keys whose values belong to the author, so may use any names. */

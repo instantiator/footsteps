@@ -3388,10 +3388,6 @@
                     "minimum": 0,
                     "type": "number"
                 },
-                "includePlayers": {
-                    "description": "Whether the players go with the old scene and come with the new; false keeps them in view. Defaults to true.",
-                    "type": "boolean"
-                },
                 "type": {
                     "description": "`fade` (the default): fades to `colour`, then to the new scene. `fade-direct`: fades straight from one scene to\nthe other. `slide`: the new scene slides in, pushing the old one out. `static`: blocks of static in `colour` take\nover, then clear to the new scene. `static-direct`: the old scene breaks up into static, showing the new one.",
                     "enum": [
