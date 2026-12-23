@@ -356,3 +356,156 @@
       0 0;
   }
 }
+
+/*
+ * The island's creatures: placeholders made from the rules demo's caricature parts, recoloured per kind, each with a
+ * unicorn's horn. Spiders hang on a thread from the ceiling.
+ */
+.unicorn-critter::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 12%;
+  height: 16%;
+  translate: -50% 30%;
+  background: linear-gradient(#fff6c8, #f2b8ff);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  content: "";
+}
+
+.critter-reindeer {
+  filter: sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.8);
+}
+
+.critter-puppy {
+  filter: sepia(0.8) saturate(1.5) brightness(1.1);
+}
+
+.critter-beetle {
+  filter: hue-rotate(200deg) saturate(1.6) brightness(0.6);
+}
+
+.critter-spider {
+  filter: grayscale(1) sepia(1) saturate(12) hue-rotate(-45deg) brightness(0.7) contrast(1.6);
+}
+
+.critter-spider::after {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 0.3cqh;
+  height: 300cqh;
+  background: #ddd8;
+  content: "";
+}
+
+.dino-red {
+  filter: sepia(1) saturate(6) hue-rotate(-50deg);
+}
+
+.dino-yellow {
+  filter: sepia(1) saturate(5) hue-rotate(10deg) brightness(1.2);
+}
+
+.dino-green {
+  filter: sepia(1) saturate(5) hue-rotate(60deg);
+}
+
+.critter-kitty {
+  filter: grayscale(0.6) brightness(1.3);
+}
+
+/* The ball of dung the beetle leans on */
+.dung-ball {
+  position: absolute;
+  width: 14cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8a6a3c, #4a3418 60%, #2a1c0c);
+  box-shadow: inset -1cqw -1cqw 2cqw #0006;
+}
+
+/* The island's places, drawn in CSS: a night sky with its stars gone, and each place's ground and surroundings */
+.starless-sky {
+  background: linear-gradient(#020309, #0a1028 70%, #141d3c);
+}
+
+.place-grass {
+  background:
+    radial-gradient(ellipse at 50% 0%, #2f4a28, transparent 70%),
+    linear-gradient(#1f3318, #0e1a0a);
+}
+
+.place-trees {
+  aspect-ratio: 4 / 1;
+  background:
+    conic-gradient(from 150deg at 50% 0%, #0b160c 60deg, transparent 0) 0 100% / 9% 100% repeat-x,
+    conic-gradient(from 155deg at 50% 10%, #122214 50deg, transparent 0) 4% 100% / 13% 85% repeat-x;
+}
+
+.place-sea {
+  aspect-ratio: 5 / 1;
+  background:
+    repeating-linear-gradient(transparent 0 18%, #ffffff10 18% 20%),
+    linear-gradient(#0a1830, #12305a);
+}
+
+.place-sand {
+  background: linear-gradient(#5a4a30, #2e2616);
+}
+
+.place-cave-dark {
+  background: #07060a;
+}
+
+.place-cave-floor {
+  background: linear-gradient(#2a2420, #141010);
+}
+
+.place-rock {
+  background:
+    radial-gradient(ellipse at 30% 40%, #3a332e, transparent 40%),
+    radial-gradient(ellipse at 70% 70%, #2e2824, transparent 45%),
+    linear-gradient(#26201c, #3a3028);
+}
+
+.place-peaks {
+  aspect-ratio: 4 / 1;
+  background:
+    conic-gradient(from 145deg at 50% 5%, #2c3340 70deg, transparent 0) 0 100% / 30% 100% repeat-x,
+    conic-gradient(from 150deg at 50% 25%, #3c4452 60deg, transparent 0) 15% 100% / 22% 80% repeat-x;
+}
+
+.place-plateau {
+  background: linear-gradient(#4a4640, #24221e);
+}
+
+.place-vines {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7%, #1f4a1c 7% 8.5%, transparent 8.5% 15%),
+    linear-gradient(#3a3630, #26241f);
+}
+
+.place-cliff {
+  aspect-ratio: 3 / 1;
+  background: linear-gradient(#2a2c34, #1a1c22);
+}
+
+.place-falls {
+  position: absolute;
+  inset: 0 42%;
+  background: repeating-linear-gradient(#a8d8ff 0 4%, #6aa8e8 4% 9%, #d8f0ff 9% 11%) 0 0 / 100% 200%;
+  opacity: 0.8;
+  animation: place-falling 1.2s linear infinite;
+}
+
+@keyframes place-falling {
+  to {
+    background-position: 0 100%;
+  }
+}
+
+.place-pool {
+  border-radius: 50%;
+  background: radial-gradient(#6aa8e8, #2a5a9a 70%, #1f3318 72%);
+}

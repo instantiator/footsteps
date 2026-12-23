@@ -1120,14 +1120,12 @@
               },
               "component": {
                 "type": "template",
-                "data": {},
+                "data": {
+                  "reindeer": true
+                },
                 "backgroundTemplate": {
                   "sourceType": "relative",
                   "templateSource": "unicornica/ledge/ledge.background.html"
-                },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Reindeer-icorn puzzle</p>"
                 },
                 "interactionTemplate": {
                   "sourceType": "relative",
@@ -1138,7 +1136,116 @@
                   "swelling": -1,
                   "dawn": false
                 },
-                "resetStateOnShow": true
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "arrive",
+                    "name": "Bring them in",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-reindeer-1",
+                    "name": "Speak: reindeer 1",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-reindeer-2",
+                    "name": "Speak: reindeer 2",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "arrive"
+                    },
+                    "do": [
+                      {
+                        "effect": "item-slide",
+                        "target": "#reindeer-1",
+                        "to": {
+                          "x": 32
+                        },
+                        "durationMs": 2500,
+                        "easing": "ease-out"
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#reindeer-2",
+                        "to": {
+                          "x": 66
+                        },
+                        "durationMs": 2500,
+                        "easing": "ease-out",
+                        "delayMs": 400
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-reindeer-1"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#reindeer-1",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-reindeer-2"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#reindeer-2",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],
@@ -1169,13 +1276,113 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/forest/forest.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Puppy-corn puzzle</p>"
-                }
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/forest/forest.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-puppy-1",
+                    "name": "Speak: puppy 1",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-puppy-2",
+                    "name": "Speak: puppy 2",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-puppy-3",
+                    "name": "Speak: puppy 3",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-puppy-1"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-1",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-puppy-2"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-2",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-puppy-3"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#puppy-3",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],
@@ -1206,14 +1413,76 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/beach/beach.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Dungbeetle-corn puzzle</p>"
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/beach/beach.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-dungbeetle",
+                    "name": "Speak",
+                    "order": 1
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 2
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-dungbeetle"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dungbeetle",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.5
                 }
-              }
+              ]
             }
           ],
           "solution": {
@@ -1243,14 +1512,194 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/caves/caves.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Spidey-corn puzzle</p>"
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/caves/caves.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "arrive",
+                    "name": "Bring them in",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-spider-avery",
+                    "name": "Speak: Avery's spider",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-spider-eden",
+                    "name": "Speak: Eden's spider",
+                    "order": 3
+                  },
+                  {
+                    "id": "speak-spider-ernie",
+                    "name": "Speak: Ernie's spider",
+                    "order": 4
+                  },
+                  {
+                    "id": "speak-spider-twins",
+                    "name": "Speak: the twins' spider",
+                    "order": 5
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 6
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 7
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "arrive"
+                    },
+                    "do": [
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-avery",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 0
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-eden",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 400
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-ernie",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 800
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-twins",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 1200
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-avery"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-avery",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-eden"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-eden",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-ernie"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-ernie",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-twins"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-twins",
+                        "audio": "mumbling-2",
+                        "audioStart": 6.5,
+                        "audioStop": 13,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "weather": [
+                {
+                  "type": "smoke",
+                  "intensity": 0.6
                 }
-              }
+              ]
             }
           ],
           "solution": {
@@ -1280,13 +1729,113 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/mountain/mountain.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Dino-corn puzzle</p>"
-                }
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/mountain/mountain.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-dino-red",
+                    "name": "Speak: red dino",
+                    "order": 1
+                  },
+                  {
+                    "id": "speak-dino-yellow",
+                    "name": "Speak: yellow dino",
+                    "order": 2
+                  },
+                  {
+                    "id": "speak-dino-green",
+                    "name": "Speak: green dino",
+                    "order": 3
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 4
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 5
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-dino-red"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-red",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-dino-yellow"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-yellow",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-dino-green"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-green",
+                        "audio": "mumbling-1",
+                        "audioStart": 5.5,
+                        "audioStop": 11,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],
@@ -1317,13 +1866,69 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/waterfall/waterfall.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Kitty-corn rescue</p>"
-                }
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/waterfall/waterfall.html"
+                },
+                "manualTriggers": [
+                  {
+                    "id": "speak-kitty",
+                    "name": "Speak",
+                    "order": 1
+                  },
+                  {
+                    "id": "pause",
+                    "name": "Pause speaking",
+                    "order": 2
+                  },
+                  {
+                    "id": "resume",
+                    "name": "Resume speaking",
+                    "order": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "manual": "speak-kitty"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#kitty",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "pause"
+                    },
+                    "do": [
+                      {
+                        "pauseSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "resume"
+                    },
+                    "do": [
+                      {
+                        "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],

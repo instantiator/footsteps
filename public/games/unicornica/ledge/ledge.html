@@ -21,3 +21,38 @@
   </div>
 </template>
 {{/if}}
+{{#if data.reindeer}}
+<!-- Two reindeer-icorns, waiting out of sight either side until the operator brings them in -->
+<div
+  id="reindeer-1"
+  class="unicorn-critter critter-reindeer"
+  data-caricature
+  data-floor-x="-30"
+  data-floor-y="45"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.6)"
+>
+  <img data-role="torso" src="{{resources.caricature-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.caricature-head-bottom}}" alt="" data-attach="torso top" data-offset="0 -24" />
+  <img data-role="head-top" src="{{resources.caricature-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 -2" />
+  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso left" data-offset="-18 3" />
+  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso right" data-offset="17 3" data-mirror />
+  <img data-role="leg" src="{{resources.caricature-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
+</div>
+<div
+  id="reindeer-2"
+  class="unicorn-critter critter-reindeer"
+  data-caricature
+  data-floor-x="130"
+  data-floor-y="50"
+  data-floor-player-sized
+  style="height: calc(1cqw * {{scale.person}} * 0.6)"
+>
+  <img data-role="torso" src="{{resources.caricature-torso}}" alt="" />
+  <img data-role="head-bottom" src="{{resources.caricature-head-bottom}}" alt="" data-attach="torso top" data-offset="0 -24" />
+  <img data-role="head-top" src="{{resources.caricature-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 -2" />
+  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso left" data-offset="-18 3" />
+  <img data-role="arm" src="{{resources.caricature-arm}}" alt="" data-attach="torso right" data-offset="17 3" data-mirror />
+  <img data-role="leg" src="{{resources.caricature-legs}}" alt="" data-attach="torso bottom" data-offset="0 28" />
+</div>
+{{/if}}

@@ -34,26 +34,26 @@ test("plays through every stage, returning to the map between the island's stage
   await completeChallenge(page);
   await expect(viewScreen(page)).toBeVisible();
   await completeChallenge(page);
-  await expect(caption(page)).toHaveText("Wizard encounter");
+  await expect(page.locator("#wizard")).toHaveCount(1);
   await completeChallenge(page);
-  await expect(caption(page)).toHaveText("Reindeer-icorn puzzle");
+  await expect(page.locator("#reindeer-1")).toBeAttached();
   const island = [
-    { stage: /Stage 2: Forest/, scene: "Puppy-corn puzzle", keyword: "BEACH" },
-    { stage: /Stage 3: Beach/, scene: "Dungbeetle-corn puzzle", keyword: "CAVES" },
-    { stage: /Stage 4: Caves/, scene: "Spidey-corn puzzle", keyword: "MOUNTAIN" },
-    { stage: /Stage 5: Mountain/, scene: "Dino-corn puzzle", keyword: "WATERFALL" },
+    { stage: /Stage 2: Forest/, creature: "#puppy-1", keyword: "BEACH" },
+    { stage: /Stage 3: Beach/, creature: "#dungbeetle", keyword: "CAVES" },
+    { stage: /Stage 4: Caves/, creature: "#spider-avery", keyword: "MOUNTAIN" },
+    { stage: /Stage 5: Mountain/, creature: "#dino-red", keyword: "WATERFALL" },
   ];
   let keyword = "FOREST";
-  for (const { stage, scene, keyword: next } of island) {
+  for (const { stage, creature, keyword: next } of island) {
     await submitKeyword(page, keyword);
     await expect(caption(page)).toHaveText("The island map");
     await goToScene(page, stage);
-    await expect(caption(page)).toHaveText(scene);
+    await expect(page.locator(creature)).toBeAttached();
     keyword = next;
   }
   await submitKeyword(page, keyword);
   await goToScene(page, /Stage 6: Waterfall/);
-  await expect(caption(page)).toHaveText("Kitty-corn rescue");
+  await expect(page.locator("#kitty")).toBeAttached();
   await completeChallenge(page);
   await expect(caption(page)).toHaveText("Magic spell at the start");
   await completeChallenge(page);
@@ -176,4 +176,33 @@ test("gives each player a jetpack that fires past the ledge's edge", async ({ pa
   await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
   await page.mouse.move(640, 400);
   await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
+});
+
+test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await page.locator("#title-start").click();
+  for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
+  for (const { creature, speak, arrive, keyword, stage } of [
+    { creature: "reindeer-2", speak: "Speak: reindeer 2", arrive: true, keyword: "FOREST", stage: /Stage 2/ },
+    { creature: "puppy-1", speak: "Speak: puppy 1", arrive: false, keyword: "BEACH", stage: /Stage 3/ },
+    { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
+    { creature: "spider-eden", speak: "Speak: Eden's spider", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
+    { creature: "dino-green", speak: "Speak: green dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
+    { creature: "kitty", speak: "Speak", arrive: false },
+  ]) {
+    const figure = page.locator(`#${creature}`);
+    await expect(figure).toBeAttached();
+    if (arrive) await fire(page, "Bring them in");
+    await fire(page, speak);
+    await expect(figure).toHaveAttribute("data-speaking", /.*/);
+    await fire(page, "Pause speaking");
+    await expect(figure).toHaveAttribute("data-speaking", "paused");
+    await fire(page, "Resume speaking");
+    await expect(figure).not.toHaveAttribute("data-speaking", "paused");
+    if (!keyword || !stage) break;
+    await submitKeyword(page, keyword);
+    await expect(caption(page)).toHaveText("The island map");
+    await goToScene(page, stage);
+  }
 });
