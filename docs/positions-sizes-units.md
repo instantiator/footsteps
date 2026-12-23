@@ -62,7 +62,8 @@ then walls.
 
 ## Examples
 
-Each example is a whole template: paste it into the scene renderer (`/scene-renderer`) to try it.
+Each example is a scene's templates, one file for each layer it uses: paste each into its tab (**Background** or
+**Interaction**) in the scene renderer (`/scene-renderer`) to try it.
 
 ### A fence of a given height
 
@@ -70,7 +71,11 @@ Each example is a whole template: paste it into the scene renderer (`/scene-rend
 sizes its box, so the slats and rails are sized with `--floor-unit`: a slat 1.5 units wide every 5 units, and rails 0.8
 units thick.
 
-```html [docs/tutorials/samples/fence.html]
+```html [docs/tutorials/samples/fence.background.html]
+<div class="floor-background" style="background: #6a4"></div>
+```
+
+```html [docs/tutorials/samples/fence.interaction.html]
 <div
   class="rear-wall"
   data-floor-height="8"
@@ -157,7 +162,7 @@ A floor area covering the whole floor (`0 0 100 100`) is 100 floor units square,
 (`aspect-ratio: 1`). Its box is the author's, with no `--floor-unit`, so the tiles are sized in `%`: a pattern repeat of
 20% holds two tiles, so each tile is 10 floor units, and there are ten across. The floor background beyond it is plain.
 
-```html [docs/tutorials/samples/tiled-floor.html]
+```html [docs/tutorials/samples/tiled-floor.background.html]
 <div class="floor-background" style="background: #333"></div>
 
 <div
@@ -174,7 +179,7 @@ The scene box keeps the floor's shape, so a screen wider than the scene has room
 fills the screen above the horizon whatever its shape, and the floor background reaches to the screen's edges, so
 nothing is left blank.
 
-```html [docs/tutorials/samples/wide-sky.html]
+```html [docs/tutorials/samples/wide-sky.background.html]
 <div
   class="horizon-background"
   data-wall-distance="200"

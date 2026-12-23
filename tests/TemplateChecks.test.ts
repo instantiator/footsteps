@@ -2,6 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { templateMessages } from "../src/components/core/logic/TemplateChecks";
 
+/** The layer a sample file is for, from its name, such as `fence.interaction.html`. */
+const sampleLayer = (name: string) =>
+  (["background", "interaction", "overlay"] as const).find((layer) => name.endsWith(`.${layer}.html`));
+
 describe("templateMessages", () => {
   it("reports data-depth as a problem", () => {
     expect(templateMessages('<div data-depth="3"></div>', true).problems).toEqual([
@@ -27,9 +31,13 @@ describe("templateMessages", () => {
     expect(templateMessages(text, true)).toEqual({ problems: [], warnings: [] });
   });
 
-  it.each(readdirSync("docs/tutorials/samples"))("finds nothing wrong with the sample %s", (name) => {
+  it("splits every sample into files named for their layers", () => {
+    expect(readdirSync("docs/tutorials/samples").filter((name) => !sampleLayer(name))).toEqual([]);
+  });
+
+  it.each(readdirSync("docs/tutorials/samples"))("finds nothing wrong with the sample %s, in its layer", (name) => {
     const text = readFileSync(`docs/tutorials/samples/${name}`, "utf8");
-    expect(templateMessages(text, true)).toEqual({ problems: [], warnings: [] });
+    expect(templateMessages(text, true, sampleLayer(name))).toEqual({ problems: [], warnings: [] });
   });
 });
 

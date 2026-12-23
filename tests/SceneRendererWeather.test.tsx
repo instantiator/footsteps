@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import SceneRenderer from "../src/pages/SceneRenderer";
@@ -66,5 +66,41 @@ describe("the scene renderer's camera", () => {
     fireEvent.click(calibrate);
     expect(confirm).toHaveBeenCalledTimes(1);
     await sceneRendered(container);
+  });
+});
+
+describe("the scene renderer's layer tabs", () => {
+  it("reports each tab's messages under its tab, and counts them on the tab", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = renderWeatherTab();
+    const tab = (name: RegExp) => screen.getByRole("tab", { name });
+    const items = (list: string) => within(screen.getByRole("list", { name: list })).queryAllByRole("listitem");
+    fireEvent.click(tab(/^Interaction/));
+    fireEvent.change(screen.getByLabelText("Interaction HTML"), { target: { value: '<div data-depth="2"></div>' } });
+    fireEvent.click(tab(/^Overlay/));
+    fireEvent.change(screen.getByLabelText("Overlay HTML"), {
+      target: { value: '<div class="left-wall" data-fill-width></div>' },
+    });
+
+    await waitFor(() => expect(tab(/^Overlay/).textContent).toBe("Overlay (HTML) · 1"));
+    expect(items("Overlay messages").map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Warning: data-fill-width does nothing here/),
+    ]);
+    fireEvent.click(tab(/^Interaction/));
+    expect(tab(/^Interaction/).textContent).toBe("Interaction (HTML) · 1");
+    expect(items("Interaction messages").map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Problem: data-depth is no longer supported/),
+    ]);
+    fireEvent.click(tab(/^Background/));
+    expect(tab(/^Background/).textContent).toBe("Background (HTML)");
+    expect(items("Background messages")).toEqual([]);
+    await sceneRendered(container);
+    // The engine reports data-depth too, as it plays
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining("data-depth is no longer supported"),
+        expect.anything(),
+      ),
+    );
   });
 });
