@@ -125,13 +125,13 @@ const drawPlayerImage = (
   drawStatic(ctx, look);
 };
 
-/** Where the players are, and whether they sort among the foreground by their floor depth. */
+/** Where the players are, and whether they sort among the floor items by their floor depth. */
 interface DrawnPositions {
   /** Each player's position, by id. */
   positions: Map<number, PlayerPosition>;
   /** Where each player's cut-out is moved to, by id, when they are drawn other than life-size (a spike). */
   placements?: Map<number, Placement>;
-  /** Whether players sort among the foreground, as they do on a floor. */
+  /** Whether players sort among the floor items, as they do on a floor. */
   sorted: boolean;
   /** The floor, which the debug depth line follows. */
   floor: PlacementFloor;

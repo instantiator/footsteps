@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 55** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 54** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 
@@ -37,13 +37,6 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 
 **Act when:** before a game ships with camera mode, or when a camera, Safari and a phone are next to hand. Remove what
 passes from this list, and give anything that fails its own issue.
-
-## Only challenge foregrounds can be sorted by depth
-
-Overview and stage foregrounds always stay behind the player, because they must stay beneath challenge backgrounds.
-
-**Act when:** a game needs a player to pass behind something on an overview or a stage's shared scene. Sort those
-layers with the players while no challenge is showing.
 
 ## Gap filling is off by default
 

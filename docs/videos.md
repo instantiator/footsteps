@@ -35,7 +35,7 @@ A video is an element like any other, so it can be put on a wall or stood on the
 - **On a wall:** put it inside the wall (`rear-wall` and so on), sized in `%` or `var(--floor-unit)`. The wall's perspective carries it.
 - **On the floor:** give it `data-floor-y` (and `data-floor-x`, `data-floor-player-sized`, `data-floor-rotate` as for any item).
 
-**Depth.** Players pass in front of and behind a floor-placed video only if it is in a **challenge's foreground template**, as for any item: only that layer is sorted among the players by depth. A video in a background template is always behind them, and a wall is behind everyone. Don't wrap a floor-placed video in an element with its own `transform` inside the foreground, as nothing between the depth stack and its items may form a stacking context. Safari can flicker drawing a video in 3D perspective: check it there.
+**Depth.** Players pass in front of and behind a floor-placed video in a scene's **interaction template**, as for any floor item: that layer sorts everything in it among the players by depth. A video in a background template is always behind them, and one in an overlay template in front. Don't wrap a floor-placed video in an element with its own `transform`, as nothing between the interaction layer and its items may form a stacking context (the validator and the game both say so). Safari can flicker drawing a video in 3D perspective: check it there.
 
 ## Cut-scenes
 
@@ -53,7 +53,7 @@ A cut-scene is a scene whose template is a video filling the screen. Use a 2D sc
   "component": {
     "type": "template",
     "data": {},
-    "foregroundTemplate": { "sourceType": "local", "templateSource": "games/my-game/cutscene.html" }
+    "interactionTemplate": { "sourceType": "local", "templateSource": "games/my-game/cutscene.html" }
   }
 }
 ```

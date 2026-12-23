@@ -111,6 +111,8 @@ A rule has a trigger (`on`), an optional condition (`if`), and actions (`do`)
 ```
 
 - `target` is a CSS selector, so `.ndc-lamp` would match every lamp; here each lamp has its own rule.
+- The elements a rule targets take the pointer. The rest of the scene lets clicks through to whatever is beneath it,
+  so decoration never gets in the way ([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)).
 - `set` works out each value as an [expression](../game-data.md#expressions) over the state:
   `not state.lamp1` flips it.
 - `if` stops the lamps changing once the puzzle is done.
@@ -220,13 +222,14 @@ the challenge's `solution` as the player types.
 ```
 
 A `dialog` is the same, drawn on your own picture instead of the scroll's paper: give it an `imageResource`, and
-`imageMargins` to keep the text inside the picture ([components](../game-data.md#components)). Either can have its own
-templates, state and rules, like any other component. A page can also carry a sound clip, with pictures that play and
+`imageMargins` to keep the text inside the picture ([components](../game-data.md#components)). Either can have the
+same three templates as any other component, with state and rules; the dialog's box is drawn in front of its
+`overlayTemplate`. A page can also carry a sound clip, with pictures that play and
 stop it.
 
 ## Next
 
-- [A 2D scene](2d-scene.md): the camera, with players drawn between the background and foreground.
+- [A 2D scene](2d-scene.md): the camera, with players drawn among a scene's layers.
 - [Rules and state](../game-data.md#rules-and-state): every trigger and action, timers, and reset scenes.
 - [Special effects](../special-effects.md): effects on items and players.
 - [Videos](../videos.md): cut-scenes, and videos placed in a scene, played by rules.

@@ -27,7 +27,7 @@ const BANDS = 5;
 const BAND_DEPTH = 100 / BANDS;
 
 /**
- * The z-index of each weather canvas, back to front, among the players in the depth stack. In 2.5D: behind the walls
+ * The z-index of each weather canvas, back to front, among the players in the interaction layer. In 2.5D: behind the walls
  * for weather beyond the floor's back, one per depth band, and one in front of everything for weather in front of the
  * floor. In 2D: one behind the players and one in front.
  */

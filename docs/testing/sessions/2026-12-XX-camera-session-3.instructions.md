@@ -164,6 +164,18 @@ Session 2's fixes, from here to step 18: the issue _camera session 2's fixes are
 
 **Passes when:** the post lights from either side, and goes out as you step off.
 
+## 10a. A mat under a standing item
+
+New in 005.04.01: floor areas count for the camera through anything drawn over them. No quick question skips it.
+
+1. In **Walk around**, stand on the Near post's mat just behind the post, so the post is drawn over your feet and
+   that part of the mat.
+2. Step sideways along the back of the mat, staying behind the post, then step off it.
+
+**Passes when:** the post lights while your feet are on the mat, even where the post covers them, and goes out as you
+step off.
+**Report:** any spot on the mat where the post didn't light.
+
 ## 11. The deeper mats and the bridge's new landing (G6)
 
 **Skip if:** never wholly: Q5 can skip step 1 below, but the new landing is untried.
@@ -238,15 +250,27 @@ New in 004.01.02.
 **Passes when:** a circle marks each of your hands while the scroll shows; a ring fills round the arrow as you hold;
 and after about a second the page turns. An overview or stage dialog shows in front of you, not behind.
 
+## 18a. Dialog arrows with the preview shown
+
+New in 005.04.01: the camera preview and the hand circles draw over dialogs. No quick question skips it.
+
+1. Open Nanny's Magic Trifle with the camera on and the preview shown (the default), and open a stage whose challenge
+   shows a scroll.
+2. Hold a hand over the scroll's **Next page** arrow, then, on the next page, over its **Previous page** arrow.
+
+**Passes when:** the preview stays in its corner over the scroll, nothing in the scene covers it; a circle marks each
+hand over the scroll; and each arrow fills its ring and turns the page.
+
 ## 19. Videos and transitions (two players)
 
-**Skip if:** Q6 is yes, for what was seen.
+**Skip if:** Q6 is yes, for what was seen; but not step 2, as transitions changed in 005.04.01.
 
 The issue: _videos and transitions are unproven on real browsers and a real camera_.
 
 1. In Chrome, play the demo's **Videos** stage: the view screen with two players, and the NPC's mat from in front and
    behind.
-2. Watch each scene change with players in view: each transition hides the players with the rest of the scene.
+2. Watch each scene change with players in view: each transition hides the players with the rest of the scene,
+   and any dialog or scroll showing.
 3. Repeat step 1 in Safari.
 
 **Passes when:** videos with sound play once the landing page's Play was clicked; each transition looks right with

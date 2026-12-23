@@ -2,7 +2,7 @@
 
 This tutorial builds a runner played with the camera: snowballs roll along the ground and bats swoop at head height,
 and the player jumps and ducks to keep clear of them until the score is reached. It covers the camera avatar and its
-mouse fallback, how players are drawn between a scene's background and foreground, spawning copies of a template,
+mouse fallback, how players are drawn among a scene's layers, spawning copies of a template,
 body-part interactions, timers, effects that move things, a series of actions, and a countdown before each run. It follows the "Warm-up" stage of the **Demo scenes** game's
 Jump and duck; every snippet is quoted from `public/games/rules-demo.json` and `public/games/rules-demo/jump-and-duck/`.
 
@@ -31,9 +31,24 @@ Write rules for both: each trigger below names a camera interaction and a mouse 
 
 ## Step 2: the layers
 
-Each scene draws a background and a foreground. The camera's players are drawn between them: behind a challenge's
-foreground, in front of everything else ([layers](../game-data.md#layers)). The run is a foreground template whose
-screen is see-through, so the player shows behind the obstacles.
+Each scene draws into three layers, from a template for each: `backgroundTemplate` at the back, `interactionTemplate`
+in the middle, and `overlayTemplate` in front ([layers](../game-data.md#layers)). The camera's players are drawn in the
+interaction layer, behind its template's content, so in a 2D scene:
+
+- the background is behind the players;
+- what they interact with, such as the obstacles, is in front of them, unless you give it a negative `z-index`;
+- the overlay, for scores and messages, is in front of everything, weather included.
+
+The run keeps everything, its score and message too, in one interaction template:
+
+```json [public/games/rules-demo.json]
+"interactionTemplate": {
+  "sourceType": "relative",
+  "templateSource": "rules-demo/jump-and-duck/run.html"
+}
+```
+
+Its screen is see-through, so the player shows behind the obstacles.
 
 ```css [public/games/rules-demo/jump-and-duck/jump-and-duck.css]
 /* The run: see-through, so the player's camera image shows behind the obstacles */
@@ -63,7 +78,10 @@ The template has the ground, a status line, a message for the end of the run, so
 </div>
 ```
 
-`pointer-events: none` on the ground and text keeps them from covering what's beneath them for the mouse.
+A scene lets the pointer through, except on controls and the elements its rules target, such as the obstacles, so the
+ground and text never cover what's beneath them for the mouse
+([what can be clicked or touched](../game-data.md#what-can-be-clicked-or-touched)). Their `pointer-events: none`
+makes sure of it.
 
 A `<template>` isn't shown. Its content is rendered with the rest of the template, so `state.high` picks the
 obstacle's kind. Each copy waits off the right edge, at its height: snowballs low, bats high.

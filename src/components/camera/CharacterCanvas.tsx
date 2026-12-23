@@ -212,11 +212,11 @@ type LoopHandlers = Pick<CharacterCanvasProps, "offScreenThreshold_percent" | "o
     shownSpectators: RefObject<ShownSpectators>;
   };
 
-/** How players' ground points become positions, and whether they are sorted among the foreground by them. */
+/** How players' ground points become positions, and whether they are sorted among the floor items by them. */
 interface PlayersFloor extends PlacementFloor {
   /** How a ground point becomes a position. */
   toPosition: ReturnType<typeof positionMapping>;
-  /** Whether players sort among the foreground by depth, which they do on a floor. */
+  /** Whether players sort among the floor items by depth, which they do on a floor. */
   sorted: boolean;
   /** The part of the camera image shown on screen, if not all of it. */
   shown?: FrameRect;

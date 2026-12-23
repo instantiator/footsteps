@@ -85,10 +85,10 @@ const VOID_ELEMENTS = new Set([
   "wbr",
 ]);
 
-/** Classes that once let the pointer through an element, which scenes now do unless something takes it. */
+/** Pointer classes scene layers make redundant: they let the pointer through unless something takes it. */
 const POINTER_CLASSES = ["noClicks", "childClicksOnly"];
 
-/** Elements given a class that once let the pointer through them, which is no longer needed. */
+/** Elements given a pointer class that scene layers make redundant, as they let the pointer through themselves. */
 const pointerClassWarnings = (text: string): string[] =>
   startTags(text).flatMap(({ classes }) =>
     POINTER_CLASSES.filter((name) => classes.includes(name)).map(
@@ -278,9 +278,9 @@ const layerProblems = (text: string, layer: LayerHint | undefined): string[] =>
     : [...wrongLayerProblems(text, layer), ...(layer === "interaction" ? stackingProblems(text) : [])];
 
 /**
- * What a template's text gets wrong: `data-depth`, which has gone, QR position attributes that can't work, caricatures
+ * What a template's text gets wrong: unsupported `data-depth`, QR position attributes that can't work, caricatures
  * whose parts can't be laid out, floor items and surfaces where they do nothing or in the wrong layer, wrappers that
- * keep floor items from the players, and pointer classes no longer needed. `can25D` says whether its scene can ever
+ * keep floor items from the players, and redundant pointer classes. `can25D` says whether its scene can ever
  * show in 2.5D, and `layer` which layer the template draws into, if known.
  */
 export const templateMessages = (text: string, can25D: boolean, layer?: LayerHint): TemplateMessages => {

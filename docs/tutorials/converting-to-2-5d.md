@@ -47,18 +47,30 @@ stands, from 0 at the back to 100 at the front ([floor-placed items](../game-dat
   stones stay in their flex row, evenly spaced, and the engine moves each onto the floor 80 units forward.
 - **Size items as they'd look at the front of the floor.** The engine scales each by its distance. Sizes in `cqw` and
   `cqh` are fractions of the scene box, so they usually carry over.
-- **Floor items in a challenge's foreground sort among the players**, who walk in front of and behind them. Elsewhere,
-  as on this overview, they're placed and scaled, but stay behind the players.
-- **Leave alone what isn't on the floor**, such as titles, messages and buttons. They stay plain HTML in the scene
-  box, in front of the players in a challenge.
+- **Floor items go in the interaction template**, where they sort among the players, who walk in front of and behind
+  them, in any scene. The stones were in the overview's old `foregroundTemplate`, which is gone; its file is now the
+  interaction template:
+
+  ```json [public/games/magic-trifle.json]
+  "interactionTemplate": {
+    "sourceType": "relative",
+    "templateSource": "magic-trifle/overview/foreground.html"
+  },
+  ```
+
+- **Don't wrap floor items in a stacking context.** The stones' row is a flex box with no `opacity`, `transform` or
+  `filter` of its own, so the stones in it still sort. The validator gives an error for a wrapper's inline style that
+  would stop them.
+- **Move what isn't on the floor to the overlay template**, such as titles, messages and scores. It stays plain HTML in
+  the scene box, in front of the players.
 
 **Look for:** the stones stand in a row near the front of the floor, scaled for that distance.
 
 ## Step 3: fill the screen
 
-A 2D scene's background fills the screen. In 2.5D, a scene's `backgroundStyle` fills only the scene box, so a
-picture stays lined up with what stands on it, and on a screen of another shape there's room around it. Magic
-Trifle's stages overview had a single river picture as its background:
+A 2D scene's background fills the screen. In 2.5D, a scene's templates fill only the scene box, so a picture stays
+lined up with what stands on it, and on a screen of another shape there's room around it. Magic Trifle's stages
+overview had a single river picture as its background, in a `backgroundStyle`:
 
 ```json [git:daf658a^:public/game-repository.json]
 "backgroundStyle": {
@@ -66,7 +78,9 @@ Trifle's stages overview had a single river picture as its background:
   "backgroundImage": "url('{{resources.blank-river}}')",
 ```
 
-It became four [surfaces](../game-data.md#floor-surfaces), drawn in the floor's perspective out to the screen's
+`backgroundStyle` is gone now, and the validator's error says to put the colour or picture on an element in
+`backgroundTemplate`. In 2.5D, that element is a surface. The picture became four
+[surfaces](../game-data.md#floor-surfaces), drawn in the floor's perspective out to the screen's
 edges, each from a piece cut out of the old picture: the river as the floor background, the near bank as the rear
 wall, the forest just behind it, and the sky.
 

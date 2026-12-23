@@ -9,7 +9,8 @@ rules go, and every class and attribute the engine reads. It links to longer exp
 [`public/games/rules-demo/videos/spaceship.html`](https://github.com/instantiator/footsteps/blob/main/public/games/rules-demo/videos/spaceship.html)
 is a whole room made this way.
 
-Paste a template into the scene renderer (`/scene-renderer`) to see it and the validator's warnings as you write.
+Paste each template into its tab (**Background**, **Interaction** or **Overlay**) in the scene renderer
+(`/scene-renderer`) to see it, and each tab's validator warnings, as you write.
 
 ## 1. A template scene in game data
 
@@ -24,28 +25,31 @@ game's `modules` to lay it out on the floor ([scene and avatar modes](game-data.
     "type": "template",
     "data": { "title": "The bridge" },
     "backgroundTemplate": { "sourceType": "relative", "templateSource": "bridge/background.html" },
-    "foregroundTemplate": {
+    "interactionTemplate": {
       "sourceType": "embedded",
       "content": "<div data-floor-x=\"50\" data-floor-y=\"60\">…</div>"
     },
+    "overlayTemplate": { "sourceType": "relative", "templateSource": "bridge/score.html" },
     "rules": []
   }
 }
 ```
 
-| Key                                                  | What it does                                                                                                                                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `backgroundTemplate`, `foregroundTemplate`           | The HTML of the two layers. The background is behind the players; in a challenge, only the foreground is sorted among them by depth ([layers](game-data.md#layers)).           |
-| `sourceType`                                         | Where a template's text comes from: `embedded` (the `content` inline), or `local`, `relative` or `url`, read from `templateSource`. See [templating](game-data.md#templating). |
-| `backgroundStyle`, `foregroundStyle`                 | CSS for each layer's container. A background's fills the scene box, not the screen.                                                                                            |
-| `backgroundTemplateStyle`, `foregroundTemplateStyle` | CSS for the element wrapping each rendered template. Values may use Handlebars, eg. `url('{{resources.bg}}')`.                                                                 |
-| `data`                                               | Values for the templates, as `{{data.title}}` (and `componentData`). Rules' expressions see it as `data`.                                                                      |
-| `initialState`                                       | The scene's [state](game-data.md#state), as `{{state.x}}`.                                                                                                                     |
-| `rules`                                              | What the scene does: see [3. Rules](#3-rules).                                                                                                                                 |
+| Key                   | What it does                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `backgroundTemplate`  | The HTML behind everything that stands: backgrounds, floor areas, a backdrop picture. Not sorted by depth ([layers](game-data.md#layers)).                                     |
+| `interactionTemplate` | The HTML that stands among the players: floor items, walls, `screen-foreground`. Floor items sort among the players, and the other scenes' floor items, by depth.              |
+| `overlayTemplate`     | HTML in front of every player and all weather: scores, timers, hints. Nothing in it is placed on the floor.                                                                    |
+| `sourceType`          | Where a template's text comes from: `embedded` (the `content` inline), or `local`, `relative` or `url`, read from `templateSource`. See [templating](game-data.md#templating). |
+| `data`                | Values for the templates, as `{{data.title}}` (and `componentData`). Rules' expressions see it as `data`.                                                                      |
+| `initialState`        | The scene's [state](game-data.md#state), as `{{state.x}}`.                                                                                                                     |
+| `rules`               | What the scene does: see [3. Rules](#3-rules).                                                                                                                                 |
 
 Templates are [Handlebars](game-data.md#templating) over the [template data](game-data.md#template-data):
 `state`, `data`, `game`, `resources`, and `scale`, the person-scale sizes in floor units (`{{scale.metre}}`, `{{scale.door}}`;
-the full list is in [person scale](positions-sizes-units.md#person-scale)). Template files are best named `.html`.
+the full list is in [person scale](positions-sizes-units.md#person-scale)). Template files are best named `.html`. Each
+template fills its box; there are no style fields, so put a background colour or picture on a full-size element in
+`backgroundTemplate`. The validator says what to do with the old `foregroundTemplate` and style fields.
 
 ## 2. Stylesheets
 
@@ -58,7 +62,7 @@ templates, so put a game's shared classes, fonts and animations there rather tha
 ```
 
 See [stylesheets](game-data.md#stylesheets) and [resources](game-data.md#resources). The scene renderer has a Stylesheet
-tab beside its Template tab, which restyles the playing scene without restarting it.
+tab beside its HTML tabs, which restyles the playing scene without restarting it.
 
 ## 3. Rules
 
@@ -67,25 +71,28 @@ your templates, so give elements `id`s and classes to target.
 
 ## 4. Elements
 
-Everything below goes in a template's HTML. Floor units run 0 to 100 across the floor's width; floor x and y run 0 to 100
+Everything below goes in a template's HTML: each says which template. Floor units run 0 to 100 across the floor's width; floor x and y run 0 to 100
 (left to right, back to front).
 
 ### Surfaces and where they go
 
 A **surface** is drawn in the floor's perspective, and can reach the screen's edges. Walls and backgrounds are upright,
-and an area lies on the floor. The validator warns of an attribute on an element it does nothing for.
+and an area lies on the floor. Backgrounds and floor areas go in `backgroundTemplate`; walls and `screen-foreground`
+stand among the players, so go in `interactionTemplate`. The validator gives an error for a surface in the wrong
+template, and warns of an attribute on an element it does nothing for.
 
 | Class                                                    | What it is                                                                            |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `screen-background`                                      | Fills the screen, square on, behind everything. For a scene with no floor or horizon. |
-| `screen-foreground`                                      | Fills the screen, square on, in front of its layer; lets the pointer through.         |
+| `screen-foreground`                                      | Fills the screen, square on, in front of the players; lets the pointer through.       |
 | `horizon-background`                                     | The furthest backdrop, filling the screen above the horizon.                          |
 | `floor-background`                                       | The endless floor plane, from the screen's bottom to the horizon.                     |
 | `rear-background`, `left-background`, `right-background` | Upright backdrops behind the walls (default distance 50).                             |
 | `rear-wall`, `left-wall`, `right-wall`, `front-wall`     | Upright walls on the floor's edges (default distance 0).                              |
 
 Surfaces paint beneath the rest of their template, back to front: screen background, horizon, floor background,
-backgrounds, floor areas, walls, screen foreground. In a challenge's foreground the rear and side walls stand behind every player and the front wall in front.
+backgrounds, floor areas, then, in `interactionTemplate`, walls and the screen foreground. The rear and side walls
+stand behind every player, and the front wall and screen foreground in front.
 A wrapper lets the pointer through to them; never give it `overflow: hidden`.
 See [floor surfaces](game-data.md#floor-surfaces).
 
@@ -132,7 +139,10 @@ See [floor surfaces](game-data.md#floor-surfaces).
 ### Floor-positioned elements
 
 Any element with `data-floor-y` is a floor item: stood on a floor spot, in perspective, and scaled with distance. Size it as it
-would appear at the front edge. See [floor-placed items](game-data.md#floor-placed-items).
+would appear at the front edge. Floor items go in `interactionTemplate`, where they sort among the players by depth.
+No element around one may form a stacking context (an `opacity`, `transform`, `filter` and the like): the validator
+gives an error for an inline style that does, and the game warns in the console. Put the property on the floor item
+itself. See [floor-placed items](game-data.md#floor-placed-items).
 
 | Attribute                 | Meaning                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -11,8 +11,8 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
   standing on the screen's bottom edge and centred. In camera mode, it is the part of the camera image that holds the
   floor. A screen wider than the scene has room at the sides; a taller one has sky above.
 - **Ordinary HTML** in a template lays out in the scene box. `%`, `cqw` and `cqh` are fractions of it, so `50cqw` is
-  half the scene box's width on any screen. A scene's `backgroundStyle` fills the scene box too, so a background
-  picture stays lined up with what is placed on it.
+  half the scene box's width on any screen. A full-size element in a scene's `backgroundTemplate` fills the scene box
+  too, so a background picture stays lined up with what is placed on it.
 - **Floor coordinates** run 0–100: x from the floor's left edge to its right, y from its back to its front. They can go
   outside 0–100, behind the back edge or off to the sides.
 - **Heights** (`data-floor-height`, `data-floor-depth`) and **distances** (`data-wall-distance`) are in floor units:
@@ -40,7 +40,7 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
 | `data-floor-load-bearing`                                | floor area                                   | The area holds a player up: a player who falls there sinks into it, and one falling elsewhere falls behind it.                                                                                       |
 | `data-floor-area="left back right front"`                | any element                                  | Lays the element flat on that floor rectangle. Feet count only where it's drawn. `"0 0 100 100"` is the floor.                                                                                       |
 | `screen-background`                                      | class                                        | Fills the whole screen, square on, behind everything. For a scene with no floor or horizon.                                                                                                          |
-| `screen-foreground`                                      | class                                        | Fills the whole screen, square on, in front of everything in its layer; it lets the pointer through. For a full-screen tint or overlay, in a foreground template to be in front of the players.      |
+| `screen-foreground`                                      | class                                        | Fills the whole screen, square on, in front of the players; it lets the pointer through. For a full-screen tint, in an interaction template.                                                         |
 | `horizon-background`                                     | class                                        | The furthest backdrop: upright, filling the screen above it. The floor background stops at it.                                                                                                       |
 | `floor-background`                                       | class                                        | The endless floor plane, across the screen, from the bottom back to the horizon.                                                                                                                     |
 | `data-floor-depth`                                       | `floor-background`                           | How far below the floor the plane lies (default 0).                                                                                                                                                  |
@@ -57,8 +57,8 @@ them together, and [sample elements](tutorials/sample-elements.md) has copy-and-
 | `takesClicks`                                            | class, any element                           | Takes the pointer, so it covers what's beneath; decoration otherwise lets it through.                                                                                                                |
 | `mouse-feet-avatar`                                      | class, set by the engine                     | The pointer's feet in [mouse-feet](camera-mode.md#mouse-feet), sized in floor units, with `data-airborne` mid-jump; restyle it in a game's stylesheet.                                               |
 
-Surfaces paint back to front: the screen background, the horizon, the floor background, the backgrounds, floor areas,
-then walls.
+Surfaces paint back to front: the screen background, the horizon, the floor background, the backgrounds and floor areas
+(all in `backgroundTemplate`), then walls and the screen foreground (in `interactionTemplate`).
 
 ## Examples
 
