@@ -434,7 +434,8 @@
               {
                 "sound": "elevator-music",
                 "loop": true,
-                "fadeInMs": 1000,
+                "fadeInMs": 3000,
+                "delayMs": 2500,
                 "stopWithScene": true
               }
             ]
@@ -709,10 +710,19 @@
                         "stopSound": "ringer"
                       },
                       {
-                        "set": {
-                          "ringing": "false",
-                          "answered": "true"
-                        }
+                        "series": [
+                          {
+                            "set": {
+                              "ringing": "false",
+                              "answered": "true",
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
                       }
                     ]
                   },

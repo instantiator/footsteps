@@ -21,6 +21,25 @@ const islandMap = (page: Page) => page.locator(".map-island");
 /** The phone of the distress call, the first scene. */
 const callScreen = (page: Page) => page.locator(".call-screen");
 
+/** Records the source of every sound and video the page plays, for {@link played}. */
+const recordPlays = (page: Page) =>
+  page.addInitScript(() => {
+    const played: string[] = [];
+    Object.assign(window, { played });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src);
+      return play.call(this);
+    };
+  });
+
+/** The sources played so far, oldest first, separated by spaces. */
+const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" "));
+
+/** How many times a source matching the pattern has played. */
+const timesPlayed = async (page: Page, pattern: RegExp) =>
+  (await played(page)).split(" ").filter((source) => pattern.test(source)).length;
+
 test("goes from the title straight into the landing stage, not the map", async ({ page }) => {
   await openGame(page);
   await page.locator("#title-start").click();
@@ -116,15 +135,8 @@ test("keeps the reindeer-icorns past the screen's edges, at 16:9 and 4:3, until 
 });
 
 test("rings, answers and ends the distress call from the operator's triggers", async ({ page }) => {
-  await page.addInitScript(() => {
-    const played: string[] = [];
-    Object.assign(window, { played });
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      played.push(this.src);
-      return play.call(this);
-    };
-  });
+  test.slow();
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   const phone = page.locator(".phone");
@@ -133,13 +145,16 @@ test("rings, answers and ends the distress call from the operator's triggers", a
   await expect(callScreen(page)).toHaveClass(/call-ringing/);
   await expect(phone).toBeVisible();
   await fire(page, "Call sound");
+  expect(await timesPlayed(page, /mumbling-\d\.mp3/)).toBe(0);
   await fire(page, "Answer");
   await expect(callScreen(page)).toHaveClass(/call-answered/);
   await expect(callScreen(page)).not.toHaveClass(/call-ringing/);
+  // Answering plays the call at once; Call sound plays it again once it has finished
+  await expect.poll(() => played(page)).toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  expect(await timesPlayed(page, /mumbling-\d\.mp3/)).toBe(1);
+  await page.waitForTimeout(7500);
   await fire(page, "Call sound");
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
-    .toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  await expect.poll(() => timesPlayed(page, /mumbling-\d\.mp3/)).toBe(2);
   await fire(page, "End call");
   await expect(phone).toBeHidden();
 });
@@ -197,15 +212,7 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   page,
 }) => {
   test.slow();
-  await page.addInitScript(() => {
-    const played: string[] = [];
-    Object.assign(window, { played });
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      played.push(this.src);
-      return play.call(this);
-    };
-  });
+  await recordPlays(page);
   await openGame(page);
   await goToScene(page, /Challenge 1\.2: Launch/);
   await fire(page, "Launch");
@@ -219,9 +226,7 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   expect(Math.abs(start.x - (earth.x + earth.width / 2))).toBeLessThan(earth.width);
   await page.waitForTimeout(1600);
   expect((await ship.boundingBox())!.x).toBeGreaterThan(start.x);
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
-    .toMatch(/elevator-music\.mp3/);
+  await expect.poll(() => played(page)).toMatch(/elevator-music\.mp3/);
   await nearEnd(page, "travel");
   await expect(ship).toBeHidden();
   await expect(viewScreen(page)).toHaveClass(/showing-landing/, { timeout: 10000 });
@@ -369,11 +374,15 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
 test("the map lights up where to go next only when stood on, names it, coins the finished, and goes there", async ({
   page,
 }) => {
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
   await submitKeyword(page, "FOREST");
   await expect(islandMap(page)).toBeVisible();
+  // The music comes in once the stage's completion sounds have had their moment
+  expect(await timesPlayed(page, /elevator-music\.mp3/)).toBe(0);
+  await expect.poll(() => timesPlayed(page, /elevator-music\.mp3/), { timeout: 5000 }).toBe(1);
   await page.keyboard.press("Escape");
   await expect(page.locator(".map-next")).toHaveAttribute("id", "area-forest");
   await expect(page.locator("#area-landing")).toHaveClass(/map-done/);
