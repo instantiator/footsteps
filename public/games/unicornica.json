@@ -1442,7 +1442,7 @@
                 "rules": [
                   {
                     "on": {
-                      "after": 100
+                      "start": true
                     },
                     "do": [
                       {

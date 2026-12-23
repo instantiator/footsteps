@@ -160,6 +160,16 @@ describe("whenTemplatesRendered", () => {
     expect(then).toHaveBeenCalledTimes(1);
   });
 
+  it("runs once when its templates render before its first check", () => {
+    vi.useFakeTimers();
+    const root = container("a");
+    const then = vi.fn();
+    whenTemplatesRendered("a", 1, then);
+    render(root, 1);
+    vi.advanceTimersByTime(0);
+    expect(then).toHaveBeenCalledOnce();
+  });
+
   it("doesn't run once stopped", () => {
     vi.useFakeTimers();
     const root = container("a");

@@ -124,13 +124,18 @@ const startScene = (
     timers.add(timer);
   };
 
-  fire(scene.scope, (trigger) => ("start" in trigger ? NO_EVENT : undefined));
-  (scene.component.rules ?? []).forEach(({ on }, ruleIndex) => {
-    if ("every" in on || "after" in on) schedule(ruleIndex, "every" in on, getState());
+  const begin = () => {
+    fire(scene.scope, (trigger) => ("start" in trigger ? NO_EVENT : undefined));
+    (scene.component.rules ?? []).forEach(({ on }, ruleIndex) => {
+      if ("every" in on || "after" in on) schedule(ruleIndex, "every" in on, getState());
+    });
+  };
+  // A template scene starts once its templates are in place, so its first rules find the elements they act on
+  if (scene.component.type !== "template") begin();
+  const stopWaiting = whenTemplatesRendered(scene.scope, sceneRun(getState(), scene.scope), () => {
+    if (scene.component.type === "template") begin();
+    warnUnmatchedSelectors(scene);
   });
-  const stopWaiting = whenTemplatesRendered(scene.scope, sceneRun(getState(), scene.scope), () =>
-    warnUnmatchedSelectors(scene),
-  );
   return () => {
     timers.forEach(clearTimeout);
     stopWaiting();

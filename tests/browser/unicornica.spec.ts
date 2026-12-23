@@ -285,6 +285,25 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
 
+test("the wizard is there from the start, paused at his beginning, when the ship lands with the screen fading", async ({
+  page,
+}) => {
+  // The ledge's templates arrive late, as over a slow connection, so they render well after the scene starts
+  await page.route("**/unicornica/ledge/ledge.html", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await page.locator("#title-start").click();
+  await expect(callScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  await expect(viewScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  const wizard = page.locator("#wizard");
+  await expect(wizard).toBeVisible({ timeout: 10000 });
+  expect(await wizard.evaluate((video: HTMLVideoElement) => [video.paused, video.currentTime])).toEqual([true, 0]);
+});
+
 test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
   test.slow();
   await openGame(page);

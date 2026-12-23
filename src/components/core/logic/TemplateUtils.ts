@@ -113,11 +113,11 @@ export const whenTemplatesRendered = (scope: string, run: number, then: () => vo
     stop();
     then();
   };
-  const stop = () => document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  const stop = () => {
+    clearTimeout(timer);
+    document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  };
   document.addEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
   const timer = setTimeout(onRendered, 0);
-  return () => {
-    clearTimeout(timer);
-    stop();
-  };
+  return stop;
 };
