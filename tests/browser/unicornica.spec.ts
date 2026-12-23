@@ -193,6 +193,43 @@ test("launches the spaceship through static, the three videos with static betwee
   await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
 });
 
+test("marks the journey's progress from Earth towards Unicornica, to elevator music, and touches down", async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const played: string[] = [];
+    Object.assign(window, { played });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src);
+      return play.call(this);
+    };
+  });
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/, { timeout: 10000 });
+  await nearEnd(page, "launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-travel/, { timeout: 10000 });
+  const ship = page.locator(".progress-ship");
+  await expect(ship).toBeVisible();
+  const earth = (await page.locator(".progress-earth").boundingBox())!;
+  const start = (await ship.boundingBox())!;
+  expect(Math.abs(start.x - (earth.x + earth.width / 2))).toBeLessThan(earth.width);
+  await page.waitForTimeout(1600);
+  expect((await ship.boundingBox())!.x).toBeGreaterThan(start.x);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
+    .toMatch(/elevator-music\.mp3/);
+  await nearEnd(page, "travel");
+  await expect(ship).toBeHidden();
+  await expect(viewScreen(page)).toHaveClass(/showing-landing/, { timeout: 10000 });
+  await nearEnd(page, "landing");
+  await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
+  await page.screenshot({ path: test.info().outputPath("ship-ledge.png") });
+});
+
 test("dims the room half way through the launch, but not its lights, and lights it again as it lands", async ({
   page,
 }) => {

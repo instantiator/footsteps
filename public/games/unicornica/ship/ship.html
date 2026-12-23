@@ -1,6 +1,6 @@
 <!--
   The ship's bridge: the rear wall is the view screen, under a row of blinking lights, which shows outside the house,
-  static, the launch, travel and landing videos, or the rocky ledge, as state.view says. Three chairs face the control
+  static, the launch, travel (with a progress marker from Earth to Unicornica) and landing videos, or the rocky ledge, as state.view says. Three chairs face the control
   desk, each with a light that is green while a player stands on its pad. In flight (state.dim) the room's lights dim,
   but not the screen's, the blinking lights' or the seats'.
 -->
@@ -20,6 +20,10 @@
         <img class="view-static" src="{{resources.static}}" alt="" />
         <video id="launch" class="view-launch" muted playsinline preload="auto" src="{{resources.video-launch}}"></video>
         <video id="travel" class="view-travel" muted playsinline preload="auto" src="{{resources.video-travel}}"></video>
+        <div class="view-progress view-travel" aria-hidden="true">
+          <b class="progress-earth"></b><b class="progress-unicornica"></b>
+          <svg class="progress-ship" viewBox="0 0 10 10"><path d="M1 1 L9 5 L1 9 Z" /></svg>
+        </div>
         <video id="landing" class="view-landing" muted playsinline preload="auto" src="{{resources.video-landing}}"></video>
         <img class="view-ledge" src="{{resources.ledge-image}}" alt="" />
       </div>

@@ -1082,6 +1082,9 @@
                         "stopSound": "rocket"
                       },
                       {
+                        "stopSound": "elevator-music"
+                      },
+                      {
                         "set": {
                           "launching": "false",
                           "view": "\"static\"",
@@ -1190,6 +1193,12 @@
                     "if": "state.launching",
                     "do": [
                       {
+                        "sound": "elevator-music",
+                        "loop": true,
+                        "fadeInMs": 1000,
+                        "stopWithScene": true
+                      },
+                      {
                         "set": {
                           "view": "\"travel\""
                         }
@@ -1197,6 +1206,19 @@
                       {
                         "play": "#travel",
                         "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#travel",
+                      "passes": 27
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "elevator-music",
+                        "fadeMs": 3000
                       }
                     ]
                   },
@@ -1300,7 +1322,31 @@
                     "do": [
                       {
                         "set": {
-                          "view": "\"ledge\"",
+                          "view": "\"ledge\""
+                        }
+                      },
+                      {
+                        "raise": "ship-touchdown",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-touchdown"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "effect": "quake",
+                        "dx": 1.2,
+                        "dy": 1.6,
+                        "durationMs": 700,
+                        "rampInMs": 0,
+                        "rampOutMs": 500
+                      },
+                      {
+                        "set": {
                           "launching": "false"
                         }
                       }

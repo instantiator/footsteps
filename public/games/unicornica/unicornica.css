@@ -333,6 +333,111 @@
   visibility: visible;
 }
 
+/* The ledge, a little zoomed, rises into place as the ship sets down on it */
+.showing-ledge .view-ledge {
+  scale: 1.12;
+  animation: ship-set-down 2s ease-out both;
+}
+
+@keyframes ship-set-down {
+  from {
+    translate: 0 5%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/*
+  The journey's progress: a line from Earth to Unicornica, and the ship, blinking off for 0.25 s and on for 0.5 s,
+  one step nearer Unicornica each time it comes back, arriving as the 30 s travel video ends.
+*/
+.view-progress {
+  container-type: size;
+  color: #ffe600;
+  font: bold 3cqw / 1 sans-serif;
+  text-transform: uppercase;
+}
+
+.view-progress::before {
+  content: "";
+  position: absolute;
+  top: 22cqh;
+  left: 8cqw;
+  right: 8cqw;
+  height: 0.5cqw;
+  translate: 0 -50%;
+  background: currentcolor;
+}
+
+.view-progress b {
+  position: absolute;
+  top: 22cqh;
+  width: 6cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0.5cqw solid;
+  border-radius: 50%;
+  background: black;
+}
+
+.view-progress b::before {
+  position: absolute;
+  bottom: 140%;
+}
+
+.progress-earth {
+  left: 8cqw;
+}
+
+.progress-unicornica {
+  left: 92cqw;
+}
+
+.view-progress b.progress-earth::before {
+  content: "Earth";
+  left: 0;
+}
+
+.view-progress b.progress-unicornica::before {
+  content: "Unicornica";
+  right: 0;
+}
+
+.progress-ship {
+  position: absolute;
+  top: 28cqh;
+  left: 8cqw;
+  width: 5cqw;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+}
+
+.showing-travel .progress-ship {
+  animation:
+    progress-blink 0.75s step-end infinite,
+    progress-advance 30s steps(40, jump-none) forwards;
+}
+
+@keyframes progress-blink {
+  0% {
+    opacity: 0;
+  }
+  33.333% {
+    opacity: 1;
+  }
+}
+
+@keyframes progress-advance {
+  from {
+    left: 8cqw;
+  }
+  to {
+    left: 84cqw;
+  }
+}
+
 /* A seat's light, above its chair: red, or green, glowing softly in its own colour */
 .seat-light {
   position: absolute;
@@ -672,8 +777,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-coin {
+  .map-coin,
+  .showing-ledge .view-ledge {
     animation: none;
+  }
+
+  .showing-travel .progress-ship {
+    animation: progress-advance 30s steps(40, jump-none) forwards;
   }
 }
 
