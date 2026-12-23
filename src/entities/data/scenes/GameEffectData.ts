@@ -205,6 +205,11 @@ export interface GamePlayerSpinAwayEffect extends GamePlayerEffectBase, GameSpin
 export interface GameItemSpinAwayEffect extends GameItemEffectBase, GameSpinAwayOptions {
   /** Which effect this is. */
   effect: "item-spin-away";
+  /**
+   * The point they turn about: `anchor`, the point a floor item stands on (or a 2D element's own origin), or `centre`,
+   * the middle of how they are drawn. Defaults to `anchor`.
+   */
+  pivot?: "anchor" | "centre";
 }
 
 /** Hides players, or shows them again. They are still active, and can still interact. */
@@ -234,6 +239,12 @@ export interface GamePlayerStaticEffect extends GamePlayerEffectBase {
    * @minimum 0
    */
   easeMs?: number;
+  /**
+   * How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.
+   *
+   * @minimum 0
+   */
+  easeOutMs?: number;
 }
 
 /** Stops players in place until `player-unfreeze`. They are still active, but can't interact. Applies at once. */

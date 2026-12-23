@@ -9,13 +9,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2cqh;
+  justify-content: flex-start;
+  gap: 1cqh;
+  padding-top: 3cqh;
   border: none;
   background: transparent;
   color: #fdf6ff;
   font: inherit;
-  text-shadow: 0 0 2cqh #c48bff;
+  text-shadow:
+    0 0 2cqh #c48bff,
+    0 0.3cqh 1cqh black;
   cursor: pointer;
 }
 
@@ -50,6 +53,16 @@
   transition: background 6s ease;
 }
 
+/* Below the horizon, behind the mountains' peaks: the sky's lowest colour, so there is no seam */
+.ledge-below-sky {
+  background: #18234a;
+  transition: background 6s ease;
+}
+
+.ledge-below-sky.ledge-dawn {
+  background: #3d63c9;
+}
+
 .ledge-sky.ledge-dawn {
   background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
 }
@@ -82,16 +95,27 @@
 }
 
 /* The valley floor, far below the ledge, in the dark */
-.ledge-valley {
-  background:
-    radial-gradient(ellipse at 50% 0%, #3d5a34, transparent 70%),
-    linear-gradient(#2c4426, #16220f);
+/* The mountains and cliffs, their sky cut away, standing just behind the ledge's edge and up to the horizon */
+.ledge-backdrop {
+  background: center bottom / 100% 100% no-repeat;
 }
 
-/* The mountains and cliffs, their sky cut away, standing well back */
-.ledge-backdrop {
-  aspect-ratio: 1344 / 310;
-  background: center bottom / 100% 100% no-repeat;
+/* The rocks either side of the ledge, at the screen's bottom corners, nudged out a little */
+.ledge-rocks {
+  position: absolute;
+  bottom: 0;
+  height: 66cqh;
+  pointer-events: none;
+}
+
+.ledge-rocks-left {
+  left: 0;
+  translate: -30% 0;
+}
+
+.ledge-rocks-right {
+  right: 0;
+  translate: 30% 0;
 }
 
 /* The ledge's back edge is ragged rock, not a straight line */
@@ -242,12 +266,53 @@
   right: calc(100% - 5.7cqh);
 }
 
-/* The spaceship: the bridge comes from the rules demo's videos.css; the view screen shows one view at a time */
+/*
+ * The spaceship: the bridge comes from the rules demo's videos.css. Here the view screen fills the rear wall under its
+ * (smaller) lights, as large as fits at 16 by 9, whatever the screen's shape; it shows one view at a time.
+ */
+.ship-room .ship-wall {
+  position: relative;
+  gap: calc(var(--m) * 0.04);
+  padding-top: calc(var(--m) * 0.1);
+  padding-bottom: calc(var(--m) * 0.12);
+}
+
+/* The rear wall's trim stays at waist height, meeting the side walls', behind the screen */
+.ship-room .ship-wall > .ship-trim {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--m) * 0.55);
+  left: 0;
+}
+
+.ship-room .ship-screen-frame {
+  display: grid;
+  flex: 1 1 0;
+  place-items: start center;
+  align-self: stretch;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  container-type: size;
+}
+
+.ship-room .ship-lights i {
+  width: calc(var(--m) * 0.06);
+}
+
 .ship-view {
   position: relative;
+  width: min(100cqw - 2 * var(--m) * 0.06, (100cqh - 2 * var(--m) * 0.06) * 16 / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border: calc(var(--m) * 0.04) solid #232b36;
+  border-radius: calc(var(--m) * 0.04);
   background: #05070a;
+  box-shadow:
+    0 0 0 calc(var(--m) * 0.02) #59d8ff55,
+    0 0 calc(var(--m) * 0.2) #59d8ff66;
 }
 
 .ship-view > * {
@@ -268,25 +333,112 @@
   visibility: visible;
 }
 
-/* Outside the house, at night: a placeholder until the real photo comes */
-.view-house {
-  background:
-    linear-gradient(#0b1026 55%, #26302a 55%),
-    #0b1026;
+/* The ledge, a little zoomed, rises into place as the ship sets down on it */
+.showing-ledge .view-ledge {
+  scale: 1.12;
+  animation: ship-set-down 2s ease-out both;
 }
 
-.house-door {
+@keyframes ship-set-down {
+  from {
+    translate: 0 5%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/*
+  The journey's progress: a line from Earth to Unicornica, and the ship, blinking off for 0.25 s and on for 0.5 s,
+  one step nearer Unicornica each time it comes back, arriving as the 30 s travel video ends.
+*/
+.view-progress {
+  container-type: size;
+  color: #ffe600;
+  font: bold 3cqw / 1 sans-serif;
+  text-transform: uppercase;
+}
+
+.view-progress::before {
+  content: "";
   position: absolute;
-  bottom: 20%;
-  left: 42%;
-  width: 16%;
-  height: 40%;
-  border: 0.4cqh solid #7a5a3a;
-  background: #3d2a1a;
-  box-shadow: 0 0 3cqh #ffd27a66;
+  top: 22cqh;
+  left: 8cqw;
+  right: 8cqw;
+  height: 0.5cqw;
+  translate: 0 -50%;
+  background: currentcolor;
 }
 
-/* A seat's light, above its chair: red, or green with a soft glow while a player stands on its pad */
+.view-progress b {
+  position: absolute;
+  top: 22cqh;
+  width: 6cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0.5cqw solid;
+  border-radius: 50%;
+  background: black;
+}
+
+.view-progress b::before {
+  position: absolute;
+  bottom: 140%;
+}
+
+.progress-earth {
+  left: 8cqw;
+}
+
+.progress-unicornica {
+  left: 92cqw;
+}
+
+.view-progress b.progress-earth::before {
+  content: "Earth";
+  left: 0;
+}
+
+.view-progress b.progress-unicornica::before {
+  content: "Unicornica";
+  right: 0;
+}
+
+.progress-ship {
+  position: absolute;
+  top: 28cqh;
+  left: 8cqw;
+  width: 5cqw;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+}
+
+.showing-travel .progress-ship {
+  animation:
+    progress-blink 0.75s step-end infinite,
+    progress-advance 30s steps(40, jump-none) forwards;
+}
+
+@keyframes progress-blink {
+  0% {
+    opacity: 0;
+  }
+  33.333% {
+    opacity: 1;
+  }
+}
+
+@keyframes progress-advance {
+  from {
+    left: 8cqw;
+  }
+  to {
+    left: 84cqw;
+  }
+}
+
+/* A seat's light, above its chair: red, or green, glowing softly in its own colour */
 .seat-light {
   position: absolute;
   top: -25%;
@@ -296,7 +448,9 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: #d33;
-  box-shadow: 0 0 2cqh #f44a;
+  box-shadow:
+    0 0 1.5cqh #f44,
+    0 0 5cqh 1.5cqh #f448;
   transition:
     background 0.3s,
     box-shadow 0.3s;
@@ -304,7 +458,59 @@
 
 .seat-light.green {
   background: #3d3;
-  box-shadow: 0 0 3cqh #6f6c;
+  box-shadow:
+    0 0 1.5cqh #6f6,
+    0 0 6cqh 2cqh #6f68;
+}
+
+/*
+ * The room's lighting: in flight it dims to a third over 1.5 s. The walls, console and floor darken under their
+ * contents, and the chairs by their colours, so the view screen, the blinking lights and the seat lights stay bright.
+ */
+@property --ship-dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.ship-lit {
+  --ship-dark: 0;
+  transition: --ship-dark 1.5s ease-in-out;
+}
+
+.ship-lit.dim {
+  --ship-dark: 1;
+}
+
+.ship-room .ship-wall,
+.ship-room .ship-side,
+.ship-room .ship-console {
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / calc(var(--ship-dark) * 0.65));
+}
+
+.ship-floor.ship-lit,
+.ship-dark.ship-lit,
+.ship-room .ship-trim,
+.ship-room .ship-panel,
+.ship-room .ship-desk {
+  filter: brightness(calc(1 - var(--ship-dark) * 0.65));
+}
+
+.ship-room .ship-chair {
+  --chair-light: calc(100% - var(--ship-dark) * 65%);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 44%,
+        color-mix(in srgb, #6c757d var(--chair-light), black) 44% 56%,
+        transparent 56%
+      )
+      bottom / 100% 35% no-repeat,
+    linear-gradient(
+        color-mix(in srgb, #5a6b8c var(--chair-light), black),
+        color-mix(in srgb, #3f4d68 var(--chair-light), black)
+      )
+      top / 100% 65% no-repeat;
 }
 
 /* The wizard, standing on the ledge like a player: the video's lowest 9% is empty, so it sits that much lower */
@@ -524,31 +730,60 @@
   border-radius: 40%;
   transition:
     background 0.4s,
-    border-color 0.4s;
+    border-color 0.4s,
+    box-shadow 0.4s;
 }
 
-.map-locked {
-  background: #0a183088;
-}
-
-.map-done {
-  border-color: #ffffffaa;
-}
-
-.map-next {
-  border-color: #ffe27a;
-  background: #ffe27a33;
-  box-shadow: 0 0 3cqh #ffe27a;
-  animation: map-pulse 1.6s ease-in-out infinite alternate;
-}
-
+/* The next place lights up, with a bright pulsing outline, only while a player stands on it */
 .map-next.map-here {
-  background: #ffe27a77;
+  border: 0.8cqh solid #fff6c0;
+  background: #ffe27a66;
+  filter: brightness(1.3);
+  box-shadow:
+    0 0 0 0.6cqh #ffe27a,
+    0 0 5cqh #ffe27a;
+  animation: map-pulse 1.6s ease-in-out infinite alternate;
 }
 
 @keyframes map-pulse {
   to {
-    box-shadow: 0 0 6cqh #fff2b0;
+    box-shadow:
+      0 0 0 0.6cqh #fff2b0,
+      0 0 8cqh #fff2b0;
+  }
+}
+
+/* A finished place's coin: green, with a white check mark, bobbing gently above it */
+.map-coin {
+  display: grid;
+  place-items: center;
+  width: 9cqw;
+  aspect-ratio: 1;
+  border: 0.6cqw solid #b8f5b0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6ee35f, #1f8a2a 70%);
+  box-shadow: 0 0 3cqw #4ccf4c99;
+  color: white;
+  font-size: 5.5cqw;
+  font-style: normal;
+  font-weight: bold;
+  animation: map-coin-bob 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes map-coin-bob {
+  to {
+    translate: 0 -1cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-coin,
+  .showing-ledge .view-ledge {
+    animation: none;
+  }
+
+  .showing-travel .progress-ship {
+    animation: progress-advance 30s steps(40, jump-none) forwards;
   }
 }
 

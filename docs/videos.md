@@ -181,6 +181,9 @@ scripts/video-alpha.sh in.mov out/npc --keep-alpha
 ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt:stream_tags=alpha_mode in.webm
 ```
 
+`scripts/unicornica/landing-video.sh planet.png out.mp4` draws Unicornica's landing video frame by frame with
+ImageMagick (`brew install imagemagick`), then encodes it with ffmpeg; its constants set the pan and the approach.
+
 ffmpeg can't decode HEVC with alpha, so `--keep-alpha` loses the transparency of a `.mov` that macOS made (ffprobe shows `yuv420p` for it). Keep that file as the Safari source, and make the WebM from its frames: `swift scripts/frames.swift in.mov frames/ 720` exports them as transparent PNGs on macOS. The script's header has the ffmpeg command that encodes them.
 
 ## Removing a background

@@ -55,7 +55,8 @@ The ledge again, its sky empty.
 
 The map of the island lies on the floor. From now on, the players come back to it after each place.
 
-- [Point out the glowing place: that's where to go next. Ask someone to stand on it, to see its name.]
+- [Point out the coins over the places you've finished. Ask someone to find where to go next by standing on it: it
+  lights up and shows its name.]
 - [Say where you're all going, and the operator takes you there.]
 
 ## Forest: the puppy-corns

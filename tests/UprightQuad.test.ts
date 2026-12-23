@@ -8,7 +8,7 @@ import {
   type FloorView,
 } from "../src/components/camera/FloorGeometry";
 import { DEFAULT_FLOOR_SIZE } from "../src/components/camera/FloorSize";
-import { uprightQuad, type UprightItem } from "../src/components/camera/UprightQuad";
+import { beyondViewportX, uprightQuad, type UprightItem } from "../src/components/camera/UprightQuad";
 import type { Point } from "../src/vision/VisionTypes";
 
 /** The default floor, square on to the camera. */
@@ -76,5 +76,31 @@ describe("uprightQuad", () => {
       x: (normal.frontLeft.x + normal.frontRight.x) / 2 - (normal.frontRight.x - normal.frontLeft.x) / 4,
       y: normal.frontLeft.y,
     });
+  });
+});
+
+describe("beyondViewportX", () => {
+  /** The door's quad, stood at x on its row: just past the screen's edge, by the keyword's x. */
+  const quadAt = (y: number, side: "beyond-viewport-left" | "beyond-viewport-right") => {
+    const x = beyondViewportX(VIEW, VIEWPORT, { ...DOOR, y }, side);
+    return quadOf({ floor: { x, y } });
+  };
+
+  it.each([20, 90, 150])("stands an item just past the left edge, at depth %d", (y) => {
+    const quad = quadAt(y, "beyond-viewport-left");
+    expect(quad.frontRight.x).toBeCloseTo(0, 0);
+    expect(quad.frontLeft.x).toBeLessThan(0);
+  });
+
+  it.each([20, 90, 150])("stands an item just past the right edge, at depth %d", (y) => {
+    const quad = quadAt(y, "beyond-viewport-right");
+    expect(quad.frontLeft.x).toBeCloseTo(VIEWPORT.width, 0);
+    expect(quad.frontRight.x).toBeGreaterThan(VIEWPORT.width);
+  });
+
+  it("stands further out, in floor units, nearer the back, where the floor is narrower on screen", () => {
+    const back = beyondViewportX(VIEW, VIEWPORT, { ...DOOR, y: 0 }, "beyond-viewport-left");
+    const front = beyondViewportX(VIEW, VIEWPORT, { ...DOOR, y: 100 }, "beyond-viewport-left");
+    expect(back).toBeLessThan(front);
   });
 });

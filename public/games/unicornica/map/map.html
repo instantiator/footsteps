@@ -1,0 +1,6 @@
+<!-- A green coin with a check mark floats above each finished place; its spot, in floor units, is the scene's data.coins -->
+{{#gameState.stages}}
+{{#showCompleted}}
+<i class="map-coin" data-floor-x="{{lookup (lookup @root.data.coins stage.id) "x"}}" data-floor-y="{{lookup (lookup @root.data.coins stage.id) "y"}}" data-floor-height="6">✓</i>
+{{/showCompleted}}
+{{/gameState.stages}}

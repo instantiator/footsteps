@@ -514,7 +514,8 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
   hold several clips: `{ "sound": "voices", "start": 4.5, "stop": 7 }`.
 - `{ "stopSound": "voices" }` stops the sounds rules are playing from that resource, at once; each one's action ends,
   so a series waiting on it carries on. With `"fadeMs"`, each falls silent over that many milliseconds first, and its
-  action ends once it has.
+  action ends once it has. A fade finishes even if its scene closes meanwhile, so a scene's music can fade out
+  through the transition to the next.
 - `"loop": true` plays the whole sound over and over (so it can't have a `start` or `stop`), until a `stopSound`, or
   its scene closing with `stopWithScene`, stops it. Its action doesn't end until then. `"fadeInMs"` makes any sound
   rise from silence over that many milliseconds: `{ "sound": "rocket", "loop": true, "fadeInMs": 2000 }`.

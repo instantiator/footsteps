@@ -3,7 +3,7 @@ import { PlayerRegistry } from "../src/components/camera/PlayerRegistry";
 import { sceneEnds } from "../src/components/core/effects/GameEffectsHook";
 import { ItemEffects } from "../src/components/core/effects/ItemEffects";
 import { PlayerEffects, silhouetteTop, type PlayerEffectRun } from "../src/components/core/effects/PlayerEffects";
-import { offscreenDistance } from "../src/components/core/effects/SpinAway";
+import { offscreenDistance, spinAwayKeyframes } from "../src/components/core/effects/SpinAway";
 import { NO_EVENT } from "../src/components/core/logic/GameRuleUtils";
 import type { ResolvedEffect } from "../src/entities/data/scenes/GameEffectData";
 import { noKeyPoints, type VisionFrame, type VisionPerson } from "../src/vision/VisionTypes";
@@ -31,6 +31,37 @@ describe("offscreenDistance", () => {
     const small = offscreenDistance({ x: 500, y: 250 }, 50, 0, scene);
     const large = offscreenDistance({ x: 500, y: 250 }, 500, 0, scene);
     expect(large - small).toBeCloseTo(450);
+  });
+});
+
+describe("spinAwayKeyframes", () => {
+  /** Where a keyframe draws a point, given as an offset from the origin, as CSS's translate, rotate and scale do. */
+  const drawn = (frame: Keyframe, point: { x: number; y: number }) => {
+    const [x, y] = String(frame.translate).split(" ").map(parseFloat);
+    const angle = (parseFloat(String(frame.rotate)) * Math.PI) / 180;
+    const scale = Number(frame.scale);
+    return {
+      x: x + scale * (point.x * Math.cos(angle) - point.y * Math.sin(angle)),
+      y: y + scale * (point.x * Math.sin(angle) + point.y * Math.cos(angle)),
+    };
+  };
+
+  it("turns about its origin in two keyframes, with no pivot", () => {
+    const frames = spinAwayKeyframes({ degrees: 90, turn: 720 }, 100, 1);
+    expect(frames).toHaveLength(2);
+    expect(drawn(frames[1], { x: 0, y: 0 })).toEqual({ x: 100, y: expect.closeTo(0) });
+  });
+
+  it("keeps a pivot on its straight path as it turns and grows, in every keyframe", () => {
+    const pivot = { x: 0, y: -80 };
+    const frames = spinAwayKeyframes({ degrees: 90, turn: -360 }, 300, 2, pivot);
+    expect(frames.length).toBeGreaterThan(30);
+    frames.forEach((frame, step) => {
+      const progress = step / (frames.length - 1);
+      const at = drawn(frame, pivot);
+      expect(at.x).toBeCloseTo(300 * progress);
+      expect(at.y).toBeCloseTo(-80);
+    });
   });
 });
 
@@ -483,6 +514,32 @@ describe("PlayerEffects", () => {
       vi.advanceTimersByTime(50);
       expect(players.staticOf(ids[0])).toBeUndefined();
       expect(onEnd).toHaveBeenCalledExactlyOnceWith(wrapperOf(1));
+    });
+
+    it("starts in full with no easing in, and fades over its own easeOutMs", () => {
+      const { players, ids, effects } = withPlayers(1);
+      effects.play(
+        { effect: "player-static", durationMs: 1000, easeMs: 0, easeOutMs: 800, proportion: 1 },
+        run({ onEnd: vi.fn() }),
+      );
+      expect(look(players, ids[0])?.proportion).toBe(1);
+      vi.advanceTimersByTime(200);
+      expect(look(players, ids[0])?.proportion).toBe(1);
+      vi.advanceTimersByTime(400);
+      expect(look(players, ids[0])?.proportion).toBeCloseTo(0.5);
+      vi.advanceTimersByTime(400);
+      expect(players.staticOf(ids[0])).toBeUndefined();
+    });
+
+    it("fades over easeOutMs when stopped", () => {
+      const { players, ids, effects } = withPlayers(1);
+      effects.play({ effect: "player-static", easeMs: 100, easeOutMs: 400, proportion: 1 }, run());
+      vi.advanceTimersByTime(200);
+      effects.play({ effect: "stop", players: "triggering", stop: "player-static" }, run());
+      vi.advanceTimersByTime(200);
+      expect(look(players, ids[0])?.proportion).toBeCloseTo(0.5);
+      vi.advanceTimersByTime(200);
+      expect(players.staticOf(ids[0])).toBeUndefined();
     });
 
     it("says it ended once when stopped, after it has faded out, and not again when its time would have run out", () => {

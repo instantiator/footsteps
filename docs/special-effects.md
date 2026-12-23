@@ -237,7 +237,8 @@ and of every [floor-placed item](game-data.md#floor-placed-items) inside it. The
 distances, so a shape and its shadow stay together; an item with no value on an axis stays as it is on that axis, so
 a shadow stays on the floor as its shape rises. Floor placement draws them where they now stand each frame: they grow
 as they come closer and sort among players by depth. The camera checks a player's depth (`data-floor-thickness`) at
-the depth the item has reached.
+the depth the item has reached. An item whose `data-floor-x` is `beyond-viewport-left` or `beyond-viewport-right`
+slides in from just past that edge of the screen.
 
 ```json
 { "effect": "item-slide", "target": "event", "to": { "y": 130 }, "durationMs": "max(2000, 5000 - state.score * 50)" }
@@ -280,7 +281,7 @@ naming a wall the scene lacks logs an error, and that axis doesn't move.
 ### Item spin away
 
 Knocks an element off the scene, turning as it goes, like [`player-spin-away`](#spin-away) for players. It stays
-off-screen until its scene resets. A floor item turns and grows about the point it stands on, and an effect on one
+off-screen until its scene resets. A floor item turns and grows about the point it stands on (or its middle, with `pivot`), and an effect on one
 that has just appeared waits for it to be placed on the floor.
 
 ```json
@@ -296,8 +297,11 @@ that has just appeared waits for it to be placed on the floor.
 | `opacity`    | number, 0–1                        | `1`                         | How opaque it is by the time it is off-screen.                                            |
 | `rotations`  | number                             | `2`                         | How many times it turns on the way. The direction of spin is random.                      |
 | `easing`     | CSS easing function                | `ease-out`                  | How the movement slows.                                                                   |
+| `pivot`      | `"anchor"`, `"centre"`             | `"anchor"`                  | The point it turns and grows about.                                                       |
 
-It turns about the element's transform origin: its centre, or its anchor if it is a floor item. It fades with a
+It turns about the element's transform origin: its centre, or its anchor if it is a floor item. With
+`"pivot": "centre"`, a floor item turns about its drawn middle instead, so it seems to tumble on the spot as it goes,
+rather than swing round its feet; an `"easing": "ease-in"` then makes it set off slowly. It fades with a
 `filter`, which adds to any filter it has. A player can't be its target: use `player-spin-away`.
 
 ### Highlight
@@ -520,9 +524,13 @@ Makes the player seem partly transparent, like a detuned TV.
 | `pixelSize`  | number                   | `0.5`          | The size of each block of static, as a % of the scene's width.                                             |
 | `proportion` | number, 0–1              | `0.5`          | The target proportion of the player's pixels made transparent.                                             |
 | `easeMs`     | number                   | `500`          | How long it takes to reach `proportion`, and to fade away again.                                           |
+| `easeOutMs`  | number                   | `easeMs`       | How long it takes to fade away, if different.                                                              |
 | `easing`     | CSS easing function      | `linear`       | How the proportion changes while easing.                                                                   |
 
 The player is still active and can still interact, as this only changes how they are drawn. It goes over a frozen image too.
+
+To bring players in out of static, as if they had just arrived, start it in full and fade it away:
+`{ "effect": "player-static", "players": "all", "proportion": 1, "easeMs": 0, "durationMs": 2700, "easeOutMs": 2500 }`.
 
 ### Restore
 

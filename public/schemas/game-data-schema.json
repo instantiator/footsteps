@@ -1123,6 +1123,14 @@
                     "minimum": 0,
                     "type": "number"
                 },
+                "pivot": {
+                    "description": "The point they turn about: `anchor`, the point a floor item stands on (or a 2D element's own origin), or `centre`,\nthe middle of how they are drawn. Defaults to `anchor`.",
+                    "enum": [
+                        "anchor",
+                        "centre"
+                    ],
+                    "type": "string"
+                },
                 "rotations": {
                     "description": "How many times they turn on the way. The direction is random. Defaults to 2.",
                     "type": "number"
@@ -1683,6 +1691,11 @@
                 },
                 "easeMs": {
                     "description": "How long it takes to reach `proportion`, and to fade away again. Defaults to 500.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "easeOutMs": {
+                    "description": "How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.",
                     "minimum": 0,
                     "type": "number"
                 },

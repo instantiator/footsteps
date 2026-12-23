@@ -1,10 +1,10 @@
 <!--
   The rocky ledge of Planet Unicornica: shared by the wizard, the reindeer-icorns and the spell. The night sky, with its
-  stars, is the horizon; the mountains and cliffs stand behind the floor with the sky cut away; the valley is a floor
-  far below; and the ledge is a floor area that ends at its ragged edge, floor y 22. Beyond it, #beyond-ledge is where a
+  stars, is the horizon; the mountains and cliffs, with the sky cut away, stand just behind the ledge, so nothing shows
+  between them; and the ledge is a floor area that ends at its ragged edge, floor y 22. Beyond it, #beyond-ledge is where a
   player has stepped off the ledge. Stars numbered below state.popped have gone; state.swelling swells before it pops.
 -->
-<div class="screen-background unicornica-night"></div>
+<div class="screen-background unicornica-night ledge-below-sky {{#if state.dawn}}ledge-dawn{{/if}}"></div>
 <div
   class="horizon-background ledge-sky {{#if state.dawn}}ledge-dawn{{/if}}"
   data-wall-distance="400"
@@ -71,10 +71,10 @@
   <i class="star" style="--n: 36; left: 63.4%; top: 11.8%; --size: 0.7"></i>
   <i class="star" style="--n: 50; left: 51.9%; top: 5.1%; --size: 1"></i>
 </div>
-<div class="floor-background ledge-valley" data-floor-depth="30"></div>
 <div
   class="rear-background ledge-backdrop"
-  data-wall-distance="140"
+  data-wall-distance="-26"
+  data-floor-height="55"
   data-fill-width
   style="background-image: url('{{resources.ledge-backdrop}}')"
 ></div>

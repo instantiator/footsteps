@@ -98,6 +98,21 @@ describe("goTo", () => {
     const solved = completeChallenge(blank(), "one", "a");
     expect(goTo(solved, { kind: "challenge", stageId: "one", challengeId: "a" })).toBeUndefined();
   });
+
+  it("unlocks a locked stage to reach it, or one of its challenges, when locked scenes are allowed", () => {
+    const stage = goTo(blank(), { kind: "stage", stageId: "two" }, true)!;
+    expect(stage.current.stageId).toBe("two");
+    expect(stage.stages[1].availability).toBe("unlocked");
+    expect(stage.stages[2].availability).toBe("locked");
+    const challenge = goTo(blank(), { kind: "challenge", stageId: "three", challengeId: "d" }, true);
+    expect(challenge?.current.stageId).toBe("three");
+  });
+
+  it("lets locked stages and their challenges be picked when locked scenes are allowed, still marked", () => {
+    const options = sceneOptions(blank(), true);
+    expect(options.every((option) => !option.disabled)).toBe(true);
+    expect(options.map((option) => option.label)).toContain("🔒 Stage 2");
+  });
 });
 
 describe("canReset and resetTo", () => {

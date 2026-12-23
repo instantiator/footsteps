@@ -12,8 +12,10 @@ export interface StaticLook {
 export interface StaticSettings extends Pick<StaticLook, "pixelSize" | "still"> {
   /** The proportion of blocks to reach. */
   proportion: number;
-  /** How long it takes to reach the proportion, and to fade away. */
+  /** How long it takes to reach the proportion. */
   easeMs: number;
+  /** How long it takes to fade away. */
+  easeOutMs: number;
   /** How long it lasts, including both, in milliseconds; undefined holds until it is stopped. */
   durationMs: number | undefined;
   /** The eased progress at each progress through the easing (0–1). */
@@ -41,8 +43,8 @@ export class PlayerStatic {
   }
 
   /** How long until it has faded away after being stopped. */
-  get easeMs(): number {
-    return this.settings.easeMs;
+  get easeOutMs(): number {
+    return this.settings.easeOutMs;
   }
 
   /** What it looks like at a time, in milliseconds. */
@@ -53,10 +55,11 @@ export class PlayerStatic {
 
   /** How strong it is at a time, from 0 to 1: the least of how far it has built and how far it has yet to fade. */
   private strengthAt(now: number): number {
-    const { easeMs, durationMs, easing } = this.settings;
-    const eased = (ms: number) => (easeMs <= 0 ? 1 : easing(Math.min(Math.max(ms / easeMs, 0), 1)));
-    const building = eased(now - this.startedAt);
-    const fadingFrom = this.stoppedAt ?? (durationMs === undefined ? undefined : this.startedAt + durationMs - easeMs);
-    return fadingFrom === undefined ? building : Math.min(building, eased(easeMs - (now - fadingFrom)));
+    const { easeMs, easeOutMs, durationMs, easing } = this.settings;
+    const eased = (ms: number, over: number) => (over <= 0 ? 1 : easing(Math.min(Math.max(ms / over, 0), 1)));
+    const building = eased(now - this.startedAt, easeMs);
+    const fadingFrom =
+      this.stoppedAt ?? (durationMs === undefined ? undefined : this.startedAt + durationMs - easeOutMs);
+    return fadingFrom === undefined ? building : Math.min(building, eased(easeOutMs - (now - fadingFrom), easeOutMs));
   }
 }

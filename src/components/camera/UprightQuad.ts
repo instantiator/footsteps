@@ -7,7 +7,7 @@
  * shows it no shorter at the top. Real 3D objects are prompt 997.
  */
 import type { Quad } from "./FloorSurfaces";
-import { floorToViewport, rowLength, type FloorView, type MaskSize } from "./FloorGeometry";
+import { floorToViewport, rowLength, viewportToFloor, type FloorView, type MaskSize } from "./FloorGeometry";
 import type { FloorSize } from "./FloorSize";
 import type { Point } from "../../vision/VisionTypes";
 
@@ -59,4 +59,30 @@ export const uprightQuad = (
     frontRight: corner(box.width, box.height),
     frontLeft: corner(0, box.height),
   };
+};
+
+/** The parts of an upright item that size it. */
+export type UprightSize = Pick<UprightItem, "box" | "anchor" | "scale">;
+
+/** The `data-floor-x` values that stand an item just past the screen's left or right edge, at its depth. */
+export const BEYOND_VIEWPORT = ["beyond-viewport-left", "beyond-viewport-right"] as const;
+
+/** A side of the screen an item can stand just past. */
+export type BeyondViewport = (typeof BEYOND_VIEWPORT)[number];
+
+/**
+ * The floor x at which an upright item, at its floor y, is just wholly past the screen's left or right edge: where
+ * that edge crosses its row of the floor, less (or plus) its width either side of its anchor.
+ */
+export const beyondViewportX = (
+  view: FloorView,
+  viewport: MaskSize,
+  { box, anchor, scale, y }: UprightSize & { y: number },
+  side: BeyondViewport,
+): number => {
+  const unit = (100 / rowLength(view, viewport, 100)) * scale;
+  const row = floorToViewport(view, { x: 50, y }).y;
+  const left = side === "beyond-viewport-left";
+  const edge = viewportToFloor(view, { x: left ? 0 : 1, y: row }).x;
+  return left ? edge - (box.width - anchor.x) * unit : edge + anchor.x * unit;
 };

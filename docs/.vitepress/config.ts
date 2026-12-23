@@ -5,16 +5,6 @@ import { defineConfig } from "vitepress";
 /** Docs are served at `<base>docs/`, so asset URLs survive the GitHub Pages base path. */
 const base = `${process.env.BASE_URL ?? "/"}docs/`.replace(/\/{2,}/g, "/");
 
-/** Prompt and plan files, listed so new ones appear in the sidebar without config edits. */
-const promptsDir = fileURLToPath(new URL("../prompts", import.meta.url));
-const promptPages = readdirSync(promptsDir)
-  .filter((name) => name.endsWith(".md") && name !== "README.md")
-  .sort()
-  .map((name) => ({
-    text: name.replace(/\.md$/, ""),
-    link: `/prompts/${name.replace(/\.md$/, "")}`,
-  }));
-
 /** ADRs, listed so new ones appear in the sidebar without config edits, each titled from its heading. */
 const adrsDir = fileURLToPath(new URL("../ADRs", import.meta.url));
 const adrPages = readdirSync(adrsDir)
@@ -34,10 +24,11 @@ export default defineConfig({
   title: "Footsteps",
   description: "A puzzle game engine and interface, built with React and TypeScript.",
   base,
-  // The TypeDoc HTML is copied in after the build; VitePress never sees it as a page
-  srcExclude: ["tsdoc/**"],
+  // The TypeDoc HTML is copied in after the build; VitePress never sees it as a page. Prompts and plans are for
+  // agents, read in the repository, so links to them are left for GitHub
+  srcExclude: ["tsdoc/**", "prompts/**"],
   outDir: "../docs-static",
-  ignoreDeadLinks: [/^\/tsdoc\//, /^http:\/\/localhost/],
+  ignoreDeadLinks: [/^\/tsdoc\//, /^http:\/\/localhost/, /(^|\/)prompts\//],
   // Local search's index of every page (~1.9 MB) loads only when search opens, and is one file by design; the limit
   // sits just above it, so a chunk that outgrows it still warns
   vite: { build: { chunkSizeWarningLimit: 2000 } },
@@ -108,11 +99,6 @@ export default defineConfig({
       {
         text: "Decisions",
         items: adrPages,
-      },
-      {
-        text: "Prompts and plans",
-        collapsed: true,
-        items: [{ text: "About prompts", link: "/prompts/README" }, ...promptPages],
       },
       {
         text: "Reference",

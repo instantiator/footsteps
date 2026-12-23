@@ -99,11 +99,12 @@ function KeywordPanel({ text, setText, showTyping, setShowTyping, submit }: Keyw
 
 /**
  * The game's scenes in a list, with Go to scene for one that can be reached, and Reset for one with solved
- * challenges, each after asking.
+ * challenges, each after asking. Allow locked scenes lets the operator go to a locked one too, for testing.
  */
 function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
   const { gameState, setGameState } = useGameState();
-  const options = sceneOptions(gameState);
+  const [allowLocked, setAllowLocked] = useState(false);
+  const options = sceneOptions(gameState, allowLocked);
   const [chosen, setChosen] = useState(0);
   // Keep a pick that is still allowed, else take the first that is, as stages unlock
   const index = options[chosen]?.disabled === false ? chosen : options.findIndex((option) => !option.disabled);
@@ -138,12 +139,13 @@ function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
         </button>
         <button
           style={{ ...hudControlStyle, flex: 1 }}
-          disabled={!picked || !goTo(gameState, picked.target)}
-          onClick={() => act("Go to", (state, target) => goTo(state, target) ?? state)}
+          disabled={!picked || !goTo(gameState, picked.target, allowLocked)}
+          onClick={() => act("Go to", (state, target) => goTo(state, target, allowLocked) ?? state)}
         >
           Go to scene
         </button>
       </div>
+      <Check label="Allow locked scenes" checked={allowLocked} onChange={() => setAllowLocked((allow) => !allow)} />
     </Panel>
   );
 }

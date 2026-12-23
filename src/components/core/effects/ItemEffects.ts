@@ -197,6 +197,32 @@ export interface EffectOn {
 }
 
 /**
+ * Where an element's drawn centre is from its transform origin, in the pixels its own turning and scaling use: those
+ * come before its transform (such as floor placement's), so the centre is where that transform draws it.
+ */
+const centreFromOrigin = (element: Element): ScreenPoint => {
+  if (!(element instanceof HTMLElement)) return { x: 0, y: 0 };
+  const style = getComputedStyle(element);
+  const [x, y] = style.transformOrigin.split(" ").map(parseFloat);
+  return drawnBy(style.transform, { x: element.offsetWidth / 2 - x, y: element.offsetHeight / 2 - y });
+};
+
+/** Where a computed `transform` (`none`, `matrix(…)` or `matrix3d(…)`) draws a point on the page's plane. */
+export const drawnBy = (transform: string, { x, y }: ScreenPoint): ScreenPoint => {
+  const m = transform.match(/-?[\d.e+-]+/g)?.map(Number) ?? [];
+  if (transform.startsWith("matrix3d") && m.length === 17) {
+    const [, a, b, , w, c, d, , v, , , , , e, f, , u] = m; // the 3 of matrix3d, then column by column
+    const depth = w * x + v * y + u;
+    return { x: (a * x + c * y + e) / depth, y: (b * x + d * y + f) / depth };
+  }
+  if (transform.startsWith("matrix(") && m.length === 6) {
+    const [a, b, c, d, e, f] = m;
+    return { x: a * x + c * y + e, y: b * x + d * y + f };
+  }
+  return { x, y };
+};
+
+/**
  * Plays effects on elements with the Web Animations API, which isn't kept in the `style` attribute that template
  * re-renders rewrite. An effect's own properties (`translate`, `scale`) apply before any `transform` of the element,
  * and add to any other effect's, so its template's positioning and other effects all still apply.
@@ -309,24 +335,24 @@ export class ItemEffects {
 
   /**
    * Knocks the elements off the scene, turning as they go, about the origin their placement gives them (their centre,
-   * unless floor placement anchors them). They fade with `filter`, as it adds to any filter they have, where `opacity`
-   * would replace their own.
+   * unless floor placement anchors them), or about their drawn centre with `pivot: "centre"`. They fade with `filter`,
+   * as it adds to any filter they have, where `opacity` would replace their own.
    */
   spinAway(effect: Resolved<GameItemSpinAwayEffect>, elements: Element[], run: EffectRun): void {
-    const { zoom = 1, opacity = 1, easing = "ease-out" } = effect;
+    const { zoom = 1, opacity = 1, easing = "ease-out", pivot = "anchor" } = effect;
     for (const element of elements) {
       this.cancel(element, "item-spin-away");
       const scene = sceneRect(element);
       const { x, y } = centreOnScreen(element);
       const { width, height } = element.getBoundingClientRect();
-      const { degrees, turn } = spinAwayPath(effect);
+      const path = spinAwayPath(effect);
       const reach = (Math.hypot(width, height) / 2) * Math.max(zoom, 1);
-      const distance = offscreenDistance({ x: x - scene.left, y: y - scene.top }, reach, degrees, scene);
-      const [from, to] = spinAwayKeyframes(degrees, turn, distance, zoom);
-      const keyframes = [
-        { ...from, filter: "opacity(1)" },
-        { ...to, filter: `opacity(${opacity})` },
-      ];
+      const distance = offscreenDistance({ x: x - scene.left, y: y - scene.top }, reach, path.degrees, scene);
+      const moves = spinAwayKeyframes(path, distance, zoom, pivot === "centre" ? centreFromOrigin(element) : undefined);
+      const keyframes = moves.map((move, step) => ({
+        ...move,
+        filter: `opacity(${1 + ((opacity - 1) * step) / (moves.length - 1)})`,
+      }));
       this.playToEnd({ element, name: "item-spin-away" }, keyframes, { ...effect, easing }, run);
     }
   }

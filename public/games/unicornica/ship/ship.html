@@ -1,32 +1,37 @@
 <!--
-  The ship's bridge: the rear wall is the view screen, which shows outside the house, static, the launch, travel and
-  landing videos, or the rocky ledge, as state.view says. Three chairs face the control desk, each with a light that
-  is green while a player stands on its pad.
+  The ship's bridge: the rear wall is the view screen, under a row of blinking lights, which shows outside the house,
+  static, the launch, travel (with a progress marker from Earth to Unicornica) and landing videos, or the rocky ledge, as state.view says. Three chairs face the control
+  desk, each with a light that is green while a player stands on its pad. In flight (state.dim) the room's lights dim,
+  but not the screen's, the blinking lights' or the seats'.
 -->
-<div class="ship-room" style="--metre: calc(1cqw * {{scale.metre}}); --metre-units: {{scale.metre}}">
+<div class="ship-room ship-lit{{#if state.dim}} dim{{/if}}" style="--metre: calc(1cqw * {{scale.metre}}); --metre-units: {{scale.metre}}">
   <div
     class="rear-wall ship-wall"
-    data-wall-distance="30"
+    data-wall-distance="0"
     data-fill-height
     data-extent-left="left-wall"
     data-extent-right="right-wall"
   >
+    <div class="ship-trim"></div>
+    <div class="ship-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="ship-screen-frame showing-{{state.view}}">
       <div class="ship-view">
-        <div class="view-house"><i class="house-door"></i></div>
+        <img class="view-house" src="{{resources.ship-front-door}}" alt="" />
         <img class="view-static" src="{{resources.static}}" alt="" />
         <video id="launch" class="view-launch" muted playsinline preload="auto" src="{{resources.video-launch}}"></video>
         <video id="travel" class="view-travel" muted playsinline preload="auto" src="{{resources.video-travel}}"></video>
+        <div class="view-progress view-travel" aria-hidden="true">
+          <b class="progress-earth"></b><b class="progress-unicornica"></b>
+          <svg class="progress-ship" viewBox="0 0 10 10"><path d="M1 1 L9 5 L1 9 Z" /></svg>
+        </div>
         <video id="landing" class="view-landing" muted playsinline preload="auto" src="{{resources.video-landing}}"></video>
         <img class="view-ledge" src="{{resources.ledge-image}}" alt="" />
       </div>
     </div>
-    <div class="ship-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ship-trim"></div>
   </div>
   <div
     class="left-wall ship-side"
-    data-wall-distance="20"
+    data-wall-distance="35"
     data-fill-height
     data-extent-rear="rear-wall"
     data-extent-front="fill"
@@ -36,7 +41,7 @@
   </div>
   <div
     class="right-wall ship-side"
-    data-wall-distance="20"
+    data-wall-distance="35"
     data-fill-height
     data-extent-rear="rear-wall"
     data-extent-front="fill"
