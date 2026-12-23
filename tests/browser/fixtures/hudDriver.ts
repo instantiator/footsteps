@@ -22,7 +22,7 @@ export const goToScene = async (page: Page, label: RegExp): Promise<void> => {
 export const fire = async (page: Page, name: string): Promise<void> => {
   await openMenu(page);
   await page.getByRole("button", { name: /^Manual trigger:/ }).click();
-  await page.getByRole("listbox", { name: "Manual trigger" }).getByRole("option", { name }).click();
+  await page.getByRole("listbox", { name: "Manual trigger" }).getByRole("option", { name, exact: true }).click();
   await page.getByRole("button", { name: "Fire once" }).click();
 };
 

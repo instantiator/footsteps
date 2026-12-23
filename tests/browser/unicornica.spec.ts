@@ -32,10 +32,10 @@ test("plays through every stage, returning to the map between the island's stage
   await page.locator("#title-start").click();
   await expect(callScreen(page)).toBeVisible();
   await completeChallenge(page);
-  for (const scene of ["Spaceship launch", "Wizard encounter"]) {
-    await expect(caption(page)).toHaveText(scene);
-    await completeChallenge(page);
-  }
+  await expect(viewScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  await expect(caption(page)).toHaveText("Wizard encounter");
+  await completeChallenge(page);
   await expect(caption(page)).toHaveText("Reindeer-icorn puzzle");
   const island = [
     { stage: /Stage 2: Forest/, scene: "Puppy-corn puzzle", keyword: "BEACH" },
@@ -102,4 +102,45 @@ test("rings, answers and ends the distress call from the operator's triggers", a
     .toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
   await fire(page, "End call");
   await expect(phone).toBeHidden();
+});
+
+/** The spaceship's view screen frame, whose class says what it shows. */
+const viewScreen = (page: Page) => page.locator(".ship-screen-frame");
+
+/** Jumps a playing video to just before its end. */
+const nearEnd = (page: Page, id: string) =>
+  page.locator(`#${id}`).evaluate((video: HTMLVideoElement) => {
+    video.currentTime = video.duration - 0.3;
+  });
+
+test("launches the spaceship through static, the three videos and static again, to the ledge", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await expect(viewScreen(page)).toHaveClass(/showing-house/);
+  await fire(page, "Player at seat 2 (off)");
+  await expect(page.locator(".seat-light.green")).toHaveCount(1);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  for (const id of ["launch", "travel", "landing"]) {
+    await expect(viewScreen(page)).toHaveClass(new RegExp(`showing-${id}`));
+    await expect.poll(() => page.locator(`#${id}`).evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
+    await nearEnd(page, id);
+  }
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  await expect(viewScreen(page)).toHaveClass(/showing-ledge/, { timeout: 5000 });
+});
+
+test("resets the launch mid-flight to static, and nothing carries on", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/);
+  await fire(page, "Reset to before the launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  await page.waitForTimeout(2500);
+  await expect(viewScreen(page)).toHaveClass(/showing-static/);
+  expect(await page.locator("#launch").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+  await fire(page, "Restart the launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });

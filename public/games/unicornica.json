@@ -63,6 +63,7 @@
     }
   ],
   "stylesheets": [
+    "ship-css",
     "unicornica-css"
   ],
   "sounds": {
@@ -185,6 +186,10 @@
     "ledge-rocks-right": {
       "type": "local",
       "target": "games/unicornica/ledge/rocks-right.webp"
+    },
+    "ship-css": {
+      "type": "local",
+      "target": "games/rules-demo/videos/videos.css"
     }
   },
   "scenes": [
@@ -537,14 +542,404 @@
                 "type": "template",
                 "data": {},
                 "backgroundTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<div class=\"screen-background unicornica-night\"></div>"
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ship/ship.background.html"
                 },
-                "overlayTemplate": {
-                  "sourceType": "embedded",
-                  "content": "<p class=\"unicornica-placeholder\">Spaceship launch</p>"
-                }
-              }
+                "interactionTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ship/ship.html"
+                },
+                "initialState": {
+                  "view": "house",
+                  "launching": false,
+                  "seat1": false,
+                  "seat2": false,
+                  "seat3": false
+                },
+                "resetStateOnShow": true,
+                "manualTriggers": [
+                  {
+                    "id": "launch",
+                    "name": "Launch",
+                    "order": 1
+                  },
+                  {
+                    "id": "reset",
+                    "name": "Reset to before the launch",
+                    "order": 2
+                  },
+                  {
+                    "id": "restart",
+                    "name": "Restart the launch",
+                    "order": 3
+                  },
+                  {
+                    "id": "at-seat-1",
+                    "name": "Player at seat 1",
+                    "order": 4,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-1"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "at-seat-2",
+                    "name": "Player at seat 2",
+                    "order": 5,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-2"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "at-seat-3",
+                    "name": "Player at seat 3",
+                    "order": 6,
+                    "overrides": [
+                      {
+                        "interact": "foot",
+                        "target": "#seat-3"
+                      }
+                    ]
+                  }
+                ],
+                "rules": [
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-1",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat1",
+                    "do": [
+                      {
+                        "set": {
+                          "seat1": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-1",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat1": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-2",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat2",
+                    "do": [
+                      {
+                        "set": {
+                          "seat2": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-2",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat2": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-enter"
+                      ],
+                      "target": "#seat-3",
+                      "threshold": 0.3
+                    },
+                    "if": "not state.seat3",
+                    "do": [
+                      {
+                        "set": {
+                          "seat3": "true"
+                        }
+                      },
+                      {
+                        "sound": "ding"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "interact": [
+                        "foot-exit"
+                      ],
+                      "target": "#seat-3",
+                      "threshold": 0.3
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "seat3": "false"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "launch"
+                    },
+                    "if": "not state.launching",
+                    "do": [
+                      {
+                        "raise": "ship-launch"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "reset"
+                    },
+                    "do": [
+                      {
+                        "raise": "ship-reset"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "restart"
+                    },
+                    "do": [
+                      {
+                        "raise": "ship-reset"
+                      },
+                      {
+                        "raise": "ship-launch",
+                        "delayMs": 100
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-reset"
+                    },
+                    "do": [
+                      {
+                        "pause": "#launch, #travel, #landing"
+                      },
+                      {
+                        "seek": "#launch, #travel, #landing",
+                        "to": 0,
+                        "skipPasses": true
+                      },
+                      {
+                        "effect": "stop",
+                        "stop": "quake"
+                      },
+                      {
+                        "stopSound": "rocket"
+                      },
+                      {
+                        "set": {
+                          "launching": "false",
+                          "view": "\"static\""
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-launch"
+                    },
+                    "if": "not state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "launching": "true",
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "sound": "rocket",
+                        "loop": true,
+                        "fadeInMs": 1500,
+                        "stopWithScene": true
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.6,
+                        "dy": 0.8,
+                        "durationMs": 10000,
+                        "rampInMs": 1500,
+                        "rampOutMs": 3000
+                      },
+                      {
+                        "raise": "ship-launch-video",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-launch-video"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"launch\""
+                        }
+                      },
+                      {
+                        "play": "#launch",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#launch",
+                      "passes": 5
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "rocket",
+                        "fadeMs": 3000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.launch.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"travel\""
+                        }
+                      },
+                      {
+                        "play": "#travel",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.travel.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"landing\""
+                        }
+                      },
+                      {
+                        "play": "#landing",
+                        "from": 0
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "video": "#landing",
+                      "passes": 5
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "sound": "rocket",
+                        "loop": true,
+                        "fadeInMs": 2000,
+                        "stopWithScene": true
+                      },
+                      {
+                        "effect": "quake",
+                        "dx": 0.6,
+                        "dy": 0.8,
+                        "durationMs": 6000,
+                        "rampInMs": 2000,
+                        "rampOutMs": 1000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "when": "game.videos.landing.ended"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "stopSound": "rocket",
+                        "fadeMs": 1000
+                      },
+                      {
+                        "set": {
+                          "view": "\"static\""
+                        }
+                      },
+                      {
+                        "raise": "ship-landed",
+                        "delayMs": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "ship-landed"
+                    },
+                    "if": "state.launching",
+                    "do": [
+                      {
+                        "set": {
+                          "view": "\"ledge\"",
+                          "launching": "false"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "requiredResources": [
+                "video-launch",
+                "video-travel",
+                "video-landing"
+              ]
             }
           ],
           "solution": {
