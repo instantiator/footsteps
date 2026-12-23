@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures/test";
-import { completeChallenge, fire, goToScene, submitKeyword } from "./fixtures/hudDriver";
+import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
 
 /** Unicornica blackout, played without the camera, with motion reduced so scene changes are immediate. */
 const openGame = async (page: Page) => {
@@ -89,6 +89,50 @@ test("plays through every stage, returning to the map between the island's stage
   await completeChallenge(page);
   await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+});
+
+/** Goes to a scene the game has locked so far, as the operator can. */
+const goToLockedScene = async (page: Page, label: RegExp) => {
+  await openMenu(page);
+  await page.getByRole("checkbox", { name: "Allow locked scenes" }).check();
+  await goToScene(page, label);
+};
+
+/** The island's painted places, with the scene each is in. */
+const PLACES = [
+  { place: "forest", scene: /Challenge 2\.1/ },
+  { place: "beach", scene: /Challenge 3\.1/ },
+  { place: "caves", scene: /Challenge 4\.1/ },
+  { place: "mountain", scene: /Challenge 5\.1/ },
+  { place: "waterfall", scene: /Challenge 6\.1/ },
+];
+
+test("paints each of the island's places behind the floor, filling the screen at 16:9 and 4:3", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  for (const { place, scene } of PLACES) {
+    await goToLockedScene(page, scene);
+    await page.keyboard.press("Escape");
+    const art = page.locator(".scene-art");
+    await expect(art).toHaveCSS("background-image", new RegExp(`${place}\\.webp`));
+    const loaded = await art.evaluate(async (element) => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5, -2);
+      await image.decode();
+      return image.naturalWidth;
+    });
+    expect(loaded).toBe(1920);
+    for (const [name, size] of [
+      ["16x9", { width: 1280, height: 720 }],
+      ["4x3", { width: 960, height: 720 }],
+    ] as const) {
+      await page.setViewportSize(size);
+      const screenBox = await page.locator("#game-viewport").boundingBox();
+      await expect.poll(() => art.boundingBox()).toEqual(screenBox);
+      await page.screenshot({ path: test.info().outputPath(`${place}-${name}.png`) });
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
 });
 
 test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page }) => {
