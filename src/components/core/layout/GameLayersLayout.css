@@ -80,15 +80,15 @@
 }
 
 /*
- * Weather over the whole scene, players included, between the interaction and overlay layers (2 and 4), so it never
- * hides the overlay: fog of war, darkness, a lightning flash
+ * Weather over the whole scene, players included, between the interaction and overlay layers, so it never hides the
+ * overlay: fog of war, darkness, a lightning flash
  */
 .weatherOverlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  z-index: var(--layer-scene-weather);
   pointer-events: none;
 }
 
@@ -339,7 +339,7 @@ img.mouse-feet-body {
 .camera-hand-markers {
   position: absolute;
   inset: 0;
-  z-index: 9;
+  z-index: var(--layer-hand-markers);
   pointer-events: none;
 }
 

@@ -10,6 +10,7 @@ import type { LayerHint } from "../scene/GameSceneComponent";
 import type { LayerNodes } from "./GameLayersLayout";
 import GameChallengeGrid from "./GameChallengeGrid";
 import { SCENE_BOX_CLASS } from "../../camera/PlayerPosition";
+import { LAYER_ORDER } from "./LayerOrder";
 
 /** The vision models, loaded only once a game turns the camera on, so mouse-played games never download them. */
 const CharacterCanvas = lazy(() => import("../../camera/CharacterCanvas"));
@@ -207,7 +208,7 @@ export const CharacterCanvasLayerWrapper = ({
  * beneath as `--hud-height`, so the camera preview sits below it; that bar's width as `--hud-width`, and the top-left
  * bar's as `--hud-left`, so the debug readouts run along the top between them.
  */
-export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword }: LayerNodeProps) => {
+export const HudLayerWrapper = ({ style, debug, onToggleDebug, onKeyword }: LayerNodeProps) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const hud = ref.current;
@@ -233,7 +234,12 @@ export const HudLayerWrapper = ({ style, zIndex, debug, onToggleDebug, onKeyword
     };
   }, []);
   return (
-    <div ref={ref} id="hud-layer-container" className="hudStyle childClicksOnly" style={{ ...style, zIndex: zIndex }}>
+    <div
+      ref={ref}
+      id="hud-layer-container"
+      className="hudStyle childClicksOnly"
+      style={{ ...style, zIndex: LAYER_ORDER.hud }}
+    >
       <HeadsUpDisplay debug={debug === true} onToggleDebug={onToggleDebug} onKeyword={onKeyword} />
     </div>
   );

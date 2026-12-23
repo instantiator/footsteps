@@ -135,6 +135,18 @@ test("turns a dialog's page when a camera player holds a hand over its arrow, an
 
   await expect(page.locator(".camera-hand-marker:not([hidden])").first()).toBeAttached({ timeout: MODEL_TIMEOUT });
   await expect(page.getByLabel("Previous page")).toBeVisible({ timeout: MODEL_TIMEOUT });
+
+  // The dialog is in the overlay; the camera preview draws over it, and the hand markers over both
+  const zIndex = (selector: string) =>
+    page.locator(selector).evaluate((element) => Number(getComputedStyle(element).zIndex));
+  await expect(page.locator("#scene-overlay .dialogContainer")).toBeAttached();
+  const [overlay, preview, markers] = await Promise.all([
+    zIndex("#scene-overlay"),
+    zIndex("#character-camera-layer"),
+    zIndex(".camera-hand-markers"),
+  ]);
+  expect(preview).toBeGreaterThan(overlay);
+  expect(markers).toBeGreaterThan(preview);
 });
 
 test("draws a challenge's scroll, paper and text, in front of the players", async ({ page }) => {

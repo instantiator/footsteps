@@ -1,6 +1,7 @@
 import type { GameTransitionData, GameTransitionType } from "../../../entities/data/scenes/GameTransitionData";
 import { staticGrid, staticPixels } from "../../camera/DrawPeople";
 import { INTERACTION_LAYER_CLASS } from "../../camera/PlayerPosition";
+import { LAYER_ORDER } from "./LayerOrder";
 
 /** A transition with every setting filled in. */
 export type ResolvedTransition = Required<GameTransitionData>;
@@ -138,7 +139,7 @@ export const snapshotScene = (scene: HTMLElement, includePlayers: boolean): HTML
   copy.classList.add("sceneTransitionCover");
   copy.inert = true;
   copy.setAttribute("aria-hidden", "true");
-  Object.assign(copy.style, { opacity: "1", zIndex: "8", pointerEvents: "none" });
+  Object.assign(copy.style, { opacity: "1", zIndex: String(LAYER_ORDER.covers), pointerEvents: "none" });
   return copy;
 };
 
@@ -174,7 +175,7 @@ interface TransitionStage {
 /** Fades or breaks up to a colour over the old scene, swaps, then clears to the new. */
 const throughColour = async ({ viewport, host, swap }: TransitionStage, transition: ResolvedTransition) => {
   const half = transition.durationMs / 2;
-  const zIndex = host === viewport ? 8 : 1;
+  const zIndex = host === viewport ? LAYER_ORDER.covers : 1;
   if (transition.type === "fade") {
     const cover = coverLayer("div", zIndex);
     cover.style.background = transition.colour;

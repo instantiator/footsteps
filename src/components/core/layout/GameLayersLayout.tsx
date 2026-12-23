@@ -28,6 +28,7 @@ import {
   type FloorView,
 } from "../../camera/FloorGeometry";
 import { SCENE_25D_CLASS, UNSORTED_PLAYER_Z_INDEX } from "../../camera/PlayerPosition";
+import { LAYER_ORDER, LAYER_ORDER_PROPERTIES } from "./LayerOrder";
 import type { PlayerFrame } from "../../camera/PlayerMonitor";
 import {
   cameraModeOf,
@@ -140,9 +141,6 @@ const viewportShapeOf = (
   camera: ResolvedCameraMode,
   cameraAspectRatio: number | undefined,
 ): ViewportTarget => (sceneMode === "2D" && camera.enabled ? cameraAspectRatio : "fill");
-
-/** Where each author layer stacks, back to front: the scene-wide weather goes between interaction and overlay, at 3. */
-const LAYER_Z_INDEX = { background: 1, interaction: 2, overlay: 4 } as const;
 
 /** The webcam's video and stream, forgotten when no camera remains mounted so re-enabling starts fresh. */
 function useCameraMedia(cameraEnabled: boolean) {
@@ -267,7 +265,7 @@ function InteractionLayer({
   "scene" | "media" | "aspectRatio" | "canvasRef" | "handlePlayers" | "mirror" | "debug" | "floor" | "feet" | "weather"
 >) {
   return (
-    <SceneLayerWrapper layerHint="interaction" nodes={scene.layers.interaction} zIndex={LAYER_Z_INDEX.interaction}>
+    <SceneLayerWrapper layerHint="interaction" nodes={scene.layers.interaction} zIndex={LAYER_ORDER.interaction}>
       <WeatherLayer weather={weather} floor={floor} />
       {feet && <MouseFeetAvatar look={feet.look} floor={floor} drawRef={feet.drawRef} />}
       {scene.camera.enabled && (
@@ -331,16 +329,16 @@ function Scene(props: SceneProps) {
     >
       {show && (
         <>
-          <SceneLayerWrapper layerHint="background" nodes={scene.layers.background} zIndex={LAYER_Z_INDEX.background} />
+          <SceneLayerWrapper layerHint="background" nodes={scene.layers.background} zIndex={LAYER_ORDER.background} />
           <InteractionLayer scene={scene} media={media} {...depth} />
           <SceneWeather scene={scene} playersAt={playersAt} {...depth} />
-          <SceneLayerWrapper layerHint="overlay" nodes={scene.layers.overlay} zIndex={LAYER_Z_INDEX.overlay} />
+          <SceneLayerWrapper layerHint="overlay" nodes={scene.layers.overlay} zIndex={LAYER_ORDER.overlay} />
         </>
       )}
       <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
       {cameraToMount && (
         <CharacterCameraLayerWrapper
-          zIndex={7}
+          zIndex={LAYER_ORDER.preview}
           video={media.video}
           setVideo={media.setVideo}
           characterStream={media.characterStream}
@@ -353,7 +351,7 @@ function Scene(props: SceneProps) {
       )}
       {show && debug && (
         <DebugLayerWrapper
-          zIndex={9}
+          zIndex={LAYER_ORDER.debug}
           players={scene.camera.enabled ? debugPlayers : undefined}
           corners={depth.floor?.corners}
           crop={depth.floor?.crop}
@@ -498,6 +496,7 @@ const sceneBoxStyle = (floor: FloorView | undefined): Record<string, string> => 
 const viewportStyle = (scene: SceneTransition<GameLayers>, floor: FloorView | undefined): CSSProperties => {
   const style: CSSProperties & { "--reshape-from"?: string; "--reshape-to"?: string } = {
     aspectRatio: scene.viewport.ratio,
+    ...LAYER_ORDER_PROPERTIES,
     ...sceneBoxStyle(floor),
   };
   if (scene.reshaping && isDefined(scene.viewport.from) && isDefined(scene.viewport.ratio)) {
@@ -607,7 +606,7 @@ export default function GameLayersLayout({
         {...input}
       />
       {scene.loading && <LoadingBar progress={loading?.progress} />}
-      <HudLayerWrapper zIndex={10} debug={debug} onToggleDebug={onToggleDebug} onKeyword={rules.onKeyword} />
+      <HudLayerWrapper debug={debug} onToggleDebug={onToggleDebug} onKeyword={rules.onKeyword} />
     </div>
   );
 }

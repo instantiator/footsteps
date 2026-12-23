@@ -193,6 +193,20 @@ test("outlines codes, and puts an element on one, hidden while there is none", a
   expect(await page.locator("#card").evaluate((element) => element.style.transform)).toMatch(/^matrix3d\(/);
   const [placed, outline] = [await page.locator("#card").boundingBox(), await page.locator("polygon").boundingBox()];
   expect(placed && outline && Math.abs(placed.x - outline.x) + Math.abs(placed.width - outline.width)).toBeLessThan(8);
+
+  // A dialog takes the players' focus: the outlines hide while it shows, and scanning carries on beneath
+  await page.evaluate(() => {
+    const dialog = Object.assign(document.createElement("div"), {
+      id: "stand-in-dialog",
+      className: "dialogContainer",
+    });
+    document.querySelector("#scene-overlay")!.append(dialog);
+  });
+  await expect(page.locator(".qrLayer")).toBeHidden();
+  await expect(page.locator('polygon.qr-outline[data-qr-text="door"]')).toBeAttached();
+  await page.evaluate(() => document.querySelector("#stand-in-dialog")!.remove());
+  await expect(page.locator(".qrLayer")).toBeVisible();
+
   await page.evaluate(() => window.__fakeCamera.setImage("room"));
   await expect(page.locator("#card")).toBeHidden();
   await expect(page.locator("polygon.qr-outline")).toHaveCount(0);

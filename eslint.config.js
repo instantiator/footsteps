@@ -8,7 +8,8 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 import devQualBaseline from "./dev-qual/guidance/languages/typescript/tools/eslint-baseline.mjs";
 
 export default defineConfig([
-  globalIgnores(["dist", "dev-qual", ".react-router", "docs/tsdoc", "docs-static", "docs/.vitepress/cache"]),
+  // .claude holds sub-agents' git worktrees, each checked in its own right
+  globalIgnores(["dist", "dev-qual", ".react-router", "docs/tsdoc", "docs-static", "docs/.vitepress/cache", ".claude"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
