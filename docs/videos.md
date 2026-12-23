@@ -186,8 +186,8 @@ ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt:stream_tags=al
 `scripts/video-alpha.sh` makes a transparent video from any file ffmpeg reads, writing `<stem>.webm`, `<stem>.mov` (on macOS only, as only it can encode HEVC with transparency; elsewhere Safari shows the poster) and a `<stem>.webp` poster.
 
 - **Green or blue screen:** `scripts/video-alpha.sh in.mp4 out/npc --key green` keys out the colour with ffmpeg's `chromakey`, the same every time, on every OS. `--key <hex>` keys any flat colour.
-- **Any other background:** `--matte rembg` (the default) removes it frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
-- **People, more steadily:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. Use `--matte rvm`; the script fetches the model through torch hub (cached in `~/.cache/torch/hub`) and runs it on the CPU. It is GPL-3.0, which applies to the tool, not to videos made with it.
+- **People:** [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) remembers earlier frames, so its edges are steadier. `--matte rvm` (the default) is quick; the script fetches the model through torch hub (cached in `~/.cache/torch/hub`) and runs it on the CPU. It is GPL-3.0, which applies to the tool, not to videos made with it.
+- **Anything else:** `--matte rembg` removes the background frame by frame with [rembg](https://github.com/danielgatis/rembg). For people, add `--model u2net_human_seg`. It works on any subject, but treats each frame alone, so edges can shimmer; it took about 3 minutes for 5 seconds of video on a laptop.
 - **Other tools:** [BackgroundRemover](https://github.com/nadermx/backgroundremover) (video in, video out), and hosted or desktop options such as Replicate's RVM, Runway, CapCut or DaVinci Resolve's Magic Mask.
 
 Claude (Opus, Sonnet or Haiku) can read pictures but can't make them, so it can't remove a background itself.

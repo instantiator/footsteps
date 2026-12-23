@@ -40,3 +40,6 @@ test-results/
 docs-static/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+out/
+
+.claude/worktrees/*
