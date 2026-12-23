@@ -476,6 +476,23 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   await expect(spell).toHaveCount(0);
 });
 
+test("casting rumbles, turns the storm to sparks, and celebrates only once every star is back", async ({ page }) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await expect.poll(() => popped(page)).toBe(60);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => timesPlayed(page, /rumble\.mp3/)).toBe(1);
+  await expect(page.locator(".weatherDark")).toHaveCount(0, { timeout: 10000 });
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+  await expect.poll(() => popped(page), { timeout: 10000 }).toBeLessThan(60);
+  expect(await timesPlayed(page, /music-2\.mp3/)).toBe(0);
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect.poll(() => timesPlayed(page, /music-2\.mp3/)).toBe(1);
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);

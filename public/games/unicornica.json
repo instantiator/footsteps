@@ -2889,16 +2889,16 @@
                         }
                       },
                       {
+                        "sound": "rumble",
+                        "stopWithScene": true
+                      },
+                      {
                         "effect": "quake",
                         "dx": 0.5,
                         "dy": 0.7,
-                        "durationMs": 12000,
+                        "durationMs": 14000,
                         "rampInMs": 3000,
                         "rampOutMs": 2000
-                      },
-                      {
-                        "sound": "music-closing",
-                        "stopWithScene": true
                       },
                       {
                         "clearWeather": {
@@ -2906,28 +2906,15 @@
                         }
                       },
                       {
-                        "raise": "spell-stars",
-                        "delayMs": 2000
-                      },
-                      {
-                        "raise": "spell-rainbow",
+                        "startWeather": {
+                          "type": "sparks",
+                          "intensity": 0.5
+                        },
                         "delayMs": 3000
                       },
                       {
-                        "raise": "spell-rainbow-end",
-                        "delayMs": 9000
-                      },
-                      {
-                        "raise": "spell-fireworks",
-                        "delayMs": 10000
-                      },
-                      {
-                        "raise": "spell-dawn",
-                        "delayMs": 11000
-                      },
-                      {
-                        "raise": "spell-dust",
-                        "delayMs": 12500
+                        "raise": "spell-stars",
+                        "delayMs": 4000
                       }
                     ]
                   },
@@ -2967,14 +2954,46 @@
                   },
                   {
                     "on": {
-                      "raised": "spell-rainbow"
+                      "when": "state.cast and state.popped == 0"
+                    },
+                    "do": [
+                      {
+                        "raise": "spell-celebrate"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-celebrate"
                     },
                     "if": "state.cast",
                     "do": [
                       {
+                        "sound": "music-closing",
+                        "stopWithScene": true
+                      },
+                      {
                         "set": {
-                          "rainbow": "true"
+                          "rainbow": "true",
+                          "dawn": "true",
+                          "swelling": "-1"
                         }
+                      },
+                      {
+                        "raise": "spell-rainbow-end",
+                        "delayMs": 4000
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "magicdust"
+                        },
+                        "players": "all",
+                        "delayMs": 1500
                       }
                     ]
                   },
@@ -2992,63 +3011,16 @@
                   },
                   {
                     "on": {
-                      "every": 400
+                      "every": 800
                     },
                     "if": "state.rainbow",
                     "do": [
                       {
                         "reward": {
                           "animation": "crystals",
-                          "particleCount": 30
+                          "particleCount": 15
                         },
                         "target": "#rainbow-source"
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-fireworks"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "fireworks"
-                        }
-                      },
-                      {
-                        "reward": {
-                          "animation": "fireworks"
-                        },
-                        "delayMs": 800
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-dawn"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "set": {
-                          "dawn": "true",
-                          "swelling": "-1"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-dust"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "magicdust"
-                        },
-                        "players": "all"
                       }
                     ]
                   },
@@ -3074,6 +3046,15 @@
                       },
                       {
                         "stopSound": "music-closing"
+                      },
+                      {
+                        "stopSound": "rumble"
+                      },
+                      {
+                        "stopWeather": {
+                          "type": "sparks",
+                          "fadeMs": 500
+                        }
                       },
                       {
                         "startWeather": {
