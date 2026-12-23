@@ -472,6 +472,12 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   expect(box.x).toBeGreaterThanOrEqual(screen.x);
   expect(box.x + box.width).toBeLessThanOrEqual(screen.x + screen.width);
   await page.screenshot({ path: test.info().outputPath("spell-4x3.png") });
+  // Casting it, the spell dissipates
+  await fire(page, "Cast the spell");
+  await expect(spell).toHaveClass(/spell-cast/);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: test.info().outputPath("spell-dissipating.png") });
+  await expect.poll(() => spell.evaluate((element) => Number(getComputedStyle(element).opacity))).toBe(0);
   await fire(page, "Reset the storm");
   await expect(spell).toHaveCount(0);
 });

@@ -64,8 +64,14 @@
   content: "";
 }
 
+/* Cast, the spell dissipates: its letters blur and float up into the sky as they fade, a few at a time */
 .spell.spell-cast {
   opacity: 0;
+  transition-delay: 1.5s;
+}
+
+.spell-cast .spell-line span {
+  animation: spell-dissipate 2.5s ease-in calc(var(--i) * 25ms + var(--line) * 60ms) both;
 }
 
 .spell-line {
@@ -118,6 +124,18 @@
 
   .spell-line span {
     animation: spell-fade 1.5s both;
+  }
+
+  .spell-cast .spell-line span {
+    animation: none;
+  }
+}
+
+@keyframes spell-dissipate {
+  to {
+    opacity: 0;
+    filter: blur(0.4em);
+    transform: translateY(-1.2em) scale(1.3);
   }
 }
 
