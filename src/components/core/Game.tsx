@@ -44,7 +44,7 @@ import {
   type GameSceneRenderData,
   type LayeredGameSceneRenderData,
 } from "./logic/RenderDataUtils";
-import { playAudio } from "./sfx/AudioUtils";
+import { playAudio, stopAllAudio } from "./sfx/AudioUtils";
 import { playRuleSound, stopRuleSound } from "./sfx/RuleSounds";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
@@ -468,6 +468,8 @@ export default function Game() {
   const rules = useGameRules(debug);
   const { onSceneEvent, playerEffects, onActionEnd } = rules;
   const ruleRewards = useRuleEffects(reducedMotion, playerEffects, onActionEnd);
+  // Nothing the game started outlives it: its sounds and music stop as it closes
+  useEffect(() => stopAllAudio, []);
   const onKeyword = useKeyword(rules.onQrCodes);
   const layers = useMemo(
     () => createLayers(renderData, { onAnswer, onSceneEvent }),

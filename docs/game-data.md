@@ -527,6 +527,7 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - `"loop": true` plays the whole sound over and over (so it can't have a `start` or `stop`), until a `stopSound`, or
   its scene closing with `stopWithScene`, stops it. Its action doesn't end until then. `"fadeInMs"` makes any sound
   rise from silence over that many milliseconds: `{ "sound": "rocket", "loop": true, "fadeInMs": 2000 }`.
+- Closing the game stops every sound it is playing, music included, and drops those still waiting on a `delayMs`.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative

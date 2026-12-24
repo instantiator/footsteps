@@ -51,6 +51,15 @@ const played = (page: Page) => page.evaluate(() => (window as unknown as { playe
 const timesPlayed = async (page: Page, pattern: RegExp) =>
   (await played(page)).split(" ").filter((source) => pattern.test(source)).length;
 
+test("closing the game silences its music", async ({ page }) => {
+  await recordPlays(page);
+  await openGame(page);
+  await expect.poll(() => stillPlaying(page, /music-1\.mp3/)).toBe(true);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect.poll(() => stillPlaying(page, /\.mp3/)).toBe(false);
+});
+
 test("goes from the title straight into the landing stage, not the map", async ({ page }) => {
   await openGame(page);
   await page.locator("#title-start").click();
