@@ -652,7 +652,8 @@
   width: 5cqw;
   fill: none;
   stroke: currentcolor;
-  stroke-width: 2.4;
+  /* In its viewBox's units: 10 across its 5cqw width, so 1 is the line's 0.5cqw */
+  stroke-width: 1;
   stroke-linejoin: round;
   overflow: visible;
 }
