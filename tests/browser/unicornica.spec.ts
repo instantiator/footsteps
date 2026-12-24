@@ -565,6 +565,10 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     if (arrive) await fire(page, "Bring them in");
     await fire(page, speak);
     await expect(figure).toHaveAttribute("data-speaking", /.*/);
+    // Every creature has two arms that jerk as it speaks: a spider's are its lowest legs
+    const arms = figure.locator('[data-role="arm"]');
+    await expect(arms).toHaveCount(2);
+    for (const arm of await arms.all()) await expect(arm).toHaveCSS("animation-name", "caricature-jerk");
     await fire(page, "Pause speaking");
     await expect(figure).toHaveAttribute("data-speaking", "paused");
     await fire(page, "Resume speaking");
