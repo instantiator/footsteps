@@ -1,8 +1,12 @@
 # Deployment
 
+## Serving locally
+
+`./start-static.sh` builds the static site (the app, then the docs at `/docs/`) under the base path `/`, and serves it with `vite preview` on <http://localhost:4173>. Any `vite preview` options pass through, e.g. `./start-static.sh --host --port 8080` to serve it to other machines on the network.
+
 ## Workflows
 
-On every push to `main`, GitHub Actions runs checks. If the checks pass, it builds the application statically and deploys it to GitHub Pages.
+On every push to `main`, GitHub Actions runs checks. The GitHub Pages deploy that used to follow is disabled: the site is served locally instead (see [serving locally](#serving-locally)). To re-enable it, uncomment the `deploy` job at the end of `check.yaml`.
 
 See:
 

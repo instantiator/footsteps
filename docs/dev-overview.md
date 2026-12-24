@@ -31,6 +31,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 | `npm run build`                | Typecheck, then prerender every page to a static site in `dist/client/`                                                 |
 | `npm run build:gh-pages`       | As `build`, under the GitHub Pages base path: `$BASE_URL`, or `/footsteps/` if unset (see: [deployment](deployment.md)) |
 | `npm run preview`              | Serve `dist/client/` locally                                                                                            |
+| `./start-static.sh`            | Build the app and docs, then serve them locally (see: [deployment](deployment.md#serving-locally))                      |
 | `npm test`                     | Validate the game data, then run the tests once                                                                         |
 | `scripts/run-browser-tests.sh` | Playwright browser tests against a fake webcam, locally and in CI's second stage (see [browser tests](#browser-tests))  |
 | `npm run test:run`             | The same: validate `public/game-repository.json`, then run the tests                                                    |

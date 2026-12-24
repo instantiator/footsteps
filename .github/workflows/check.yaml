@@ -6,8 +6,8 @@ name: Quality gate
 #   2. browser: only once the gate passes, the Playwright browser suite and npm audit, the
 #      rest of what `check.sh --comprehensive` runs locally.
 # Each job's summary page shows a table of test states, console warnings and errors, and
-# timings (scripts/test-summary.ts). On main, the GitHub Pages deploy (deploy-pages.yaml)
-# follows once both pass.
+# timings (scripts/test-summary.ts). The GitHub Pages deploy (deploy-pages.yaml) is disabled:
+# the site is served locally with start-static.sh instead.
 on:
   pull_request:
   push:
@@ -119,11 +119,12 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
-  deploy:
-    needs: [check, browser]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/deploy-pages.yaml
+  # Disabled: the site is served locally with start-static.sh. Uncomment to deploy to GitHub Pages again.
+  # deploy:
+  #   needs: [check, browser]
+  #   if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  #   permissions:
+  #     contents: read
+  #     pages: write
+  #     id-token: write
+  #   uses: ./.github/workflows/deploy-pages.yaml

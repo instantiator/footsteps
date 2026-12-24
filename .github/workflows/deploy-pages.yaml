@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Called by check.yaml once the quality gate passes on main, so nothing is deployed unchecked.
+# Disabled there for now (its deploy job is commented out): the site is served locally with start-static.sh.
 on:
   workflow_call:
 
