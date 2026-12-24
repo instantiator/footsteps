@@ -405,21 +405,27 @@ test("the wizard plays, spins away, and the stars all pop; restarting brings him
   expect(await wizard.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
 });
 
-test("gives each player a jetpack that fires past the ledge's edge", async ({ page }) => {
-  await openGame(page);
-  await goToScene(page, /Challenge 1\.3: Wizard/);
-  await page.keyboard.press("Escape");
-  const jetpack = page.locator(".player-attachments .jetpack");
-  await expect(page.locator("#wizard")).toBeAttached();
-  await expect(async () => {
-    await page.mouse.move(640, 650);
-    await page.mouse.move(641, 650);
-    await expect(jetpack).toHaveCount(1, { timeout: 500 });
-  }).toPass();
-  await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
-  await page.mouse.move(640, 400);
-  await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
-});
+for (const { scene, name } of [
+  { scene: /Challenge 1\.3: Wizard/, name: "the wizard's" },
+  { scene: /Challenge 1\.4/, name: "the reindeer-icorns'" },
+  { scene: /Challenge 6\.2/, name: "the spell's" },
+]) {
+  test(`gives each player a jetpack that fires past the ledge's edge, on ${name} ledge`, async ({ page }) => {
+    await openGame(page);
+    await goToLockedScene(page, scene);
+    await page.keyboard.press("Escape");
+    const jetpack = page.locator(".player-attachments .jetpack");
+    await expect(page.locator(".ledge-floor")).toBeAttached();
+    await expect(async () => {
+      await page.mouse.move(640, 650);
+      await page.mouse.move(641, 650);
+      await expect(jetpack).toHaveCount(1, { timeout: 500 });
+    }).toPass();
+    await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
+    await page.mouse.move(640, 400);
+    await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
+  });
+}
 
 /** The scenes with creatures, the ones each should have, and whether they must be brought in first. */
 const CREATURES = [

@@ -3,11 +3,17 @@
   <img class="ledge-rocks ledge-rocks-left" src="{{resources.ledge-rocks-left}}" alt="" />
   <img class="ledge-rocks ledge-rocks-right" src="{{resources.ledge-rocks-right}}" alt="" />
 </div>
+<!-- In every scene on the ledge, each player wears a jetpack, which fires while they stand beyond the ledge's edge -->
+<template data-player-attachment="torso">
+  <div class="jetpack">
+    <img src="{{resources.jetpack}}" alt="" />
+    <i class="jet"></i>
+  </div>
+</template>
 {{#if data.wizard}}
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
-  time the scene starts or the operator restarts him; and each player wears a jetpack, which fires while they stand
-  beyond the ledge's edge.
+  time the scene starts or the operator restarts him.
 -->
 <div id="wizard-spot"></div>
 <template id="wizard-template">
@@ -15,12 +21,6 @@
     <source src="{{resources.video-wizard-hevc}}" type='video/mp4; codecs="hvc1"' />
     <source src="{{resources.video-wizard-webm}}" type="video/webm" />
   </video>
-</template>
-<template data-player-attachment="torso">
-  <div class="jetpack">
-    <img src="{{resources.jetpack}}" alt="" />
-    <i class="jet"></i>
-  </div>
 </template>
 {{/if}}
 {{#if data.reindeer}}
