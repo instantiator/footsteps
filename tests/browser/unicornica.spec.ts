@@ -314,6 +314,28 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   await page.screenshot({ path: test.info().outputPath("ship-ledge.png") });
 });
 
+test("the journey's ship only moves well inside its blinks off, not at their edges", async ({ page }) => {
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-travel/, { timeout: 30_000 });
+  // Each frame of the 30 s journey, at 60 fps: where the ship is, and whether it shows
+  const frames = await page.locator(".progress-ship").evaluate((ship) => {
+    const animations = ship.getAnimations();
+    animations.forEach((animation) => animation.pause());
+    return Array.from({ length: 30 * 60 }, (_, frame) => {
+      animations.forEach((animation) => (animation.currentTime = (frame * 1000) / 60));
+      const style = getComputedStyle(ship);
+      return { left: style.left, shown: style.opacity !== "0" };
+    });
+  });
+  const moves = frames.flatMap((frame, index) => (index > 0 && frame.left !== frames[index - 1].left ? [index] : []));
+  expect(moves.length).toBe(39);
+  // Hidden for 3 frames (50 ms) either side of each move, as the blink and the move run on different threads
+  const shownNear = moves.filter((index) => frames.slice(index - 3, index + 3).some((frame) => frame.shown));
+  expect(shownNear).toEqual([]);
+});
+
 test("dims the room half way through the launch, but not its lights, and lights it again as it lands", async ({
   page,
 }) => {
