@@ -118,7 +118,7 @@ The ledge, in a storm, with no stars.
    storm clears, and the stars come back, faster and faster. Once the last star is back, the closing music
    plays, snow falls, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
    creature comes in from the sides to dance in a line at the back of the ledge, and dances away when the music ends.
-   About 40 s into the music, ten nyan cats cross the sky over about 30 s, left to right, each with a swoosh.
+   About 25 s into the music, ten nyan cats cross the sky over about 30 s, left to right, each with a swoosh.
 3. **Reset the storm** puts the storm back, with no stars and no spell, to cast it again. It stops the music, which
    sends the dancers away, and clears the nyan cats.
 4. **Complete challenge** to finish: _Thanks for playing!_ over the title picture, to the elevator music.

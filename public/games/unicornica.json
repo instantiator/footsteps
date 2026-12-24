@@ -3176,7 +3176,7 @@
                       },
                       {
                         "raise": "spell-nyan",
-                        "delayMs": 40000
+                        "delayMs": 25000
                       },
                       {
                         "reward": {

@@ -643,7 +643,7 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
 });
 
-test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dancers, and go on reset", async ({
+test("nyan cats cross the sky 25 s into the celebration, swooshing, over the dancers, and go on reset", async ({
   page,
 }) => {
   test.slow();
@@ -654,7 +654,7 @@ test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dan
   await fire(page, "Cast the spell");
   // The celebration starts as the last star comes back
   while ((await popped(page)) > 0) await page.clock.runFor(250);
-  await page.clock.runFor(39_000);
+  await page.clock.runFor(24_000);
   await expect(page.locator(".nyan")).toHaveCount(0);
   expect(await timesPlayed(page, /swoosh\.mp3/)).toBe(0);
   await page.clock.runFor(2_000);
