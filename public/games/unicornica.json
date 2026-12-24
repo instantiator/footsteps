@@ -2355,7 +2355,7 @@
                         "effect": "item-slide",
                         "target": "#spider-guide",
                         "to": {
-                          "z": 45
+                          "z": 30
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2365,7 +2365,7 @@
                         "effect": "item-slide",
                         "target": "#spider-avery",
                         "to": {
-                          "z": 45
+                          "z": 18
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2375,7 +2375,7 @@
                         "effect": "item-slide",
                         "target": "#spider-eden",
                         "to": {
-                          "z": 45
+                          "z": 40
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2385,7 +2385,7 @@
                         "effect": "item-slide",
                         "target": "#spider-ernie",
                         "to": {
-                          "z": 45
+                          "z": 26
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2395,7 +2395,7 @@
                         "effect": "item-slide",
                         "target": "#spider-twins",
                         "to": {
-                          "z": 45
+                          "z": 34
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",

@@ -451,6 +451,17 @@ test("draws every creature from its own parts, all loaded, at rest and speaking"
   await expect(page.locator("#puppy-2")).toHaveCount(0);
 });
 
+test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 4\.1/);
+  await fire(page, "Bring them in");
+  const heights = () =>
+    page
+      .locator(".critter-spider")
+      .evaluateAll((spiders) => spiders.map((spider) => Number(spider.getAttribute("data-floor-height"))));
+  await expect.poll(heights, { timeout: 10_000 }).toEqual([30, 18, 40, 26, 34]);
+});
+
 test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 2\.1/);

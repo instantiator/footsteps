@@ -705,7 +705,7 @@
 /* The ball of dung the beetle leans on */
 .dung-ball {
   position: absolute;
-  width: 14cqw;
+  width: 21cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #8a6a3c, #4a3418 60%, #2a1c0c);
