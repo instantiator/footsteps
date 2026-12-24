@@ -432,7 +432,7 @@ for (const { scene, name } of [
   { scene: /Challenge 1\.4/, name: "the reindeer-icorns'" },
   { scene: /Challenge 6\.2/, name: "the spell's" },
 ]) {
-  test(`gives each player a jetpack that fires past the ledge's edge, on ${name} ledge`, async ({ page }) => {
+  test(`gives each player a jetpack that fires near and past the ledge's edge, on ${name} ledge`, async ({ page }) => {
     await openGame(page);
     await goToLockedScene(page, scene);
     await page.keyboard.press("Escape");
@@ -444,7 +444,9 @@ for (const { scene, name } of [
       await expect(jetpack).toHaveCount(1, { timeout: 500 });
     }).toPass();
     await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
-    await page.mouse.move(640, 400);
+    // Just on the ledge, short of its edge, it already fires
+    const ledge = (await page.locator(".ledge-floor").boundingBox())!;
+    await page.mouse.move(640, ledge.y + 10);
     await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
   });
 }
