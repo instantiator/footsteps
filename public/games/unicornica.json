@@ -82,8 +82,7 @@
     "unicornica-css"
   ],
   "sounds": {
-    "stageCompletedSoundResource": "keyword-correct",
-    "closingMusicResource": "music-closing"
+    "stageCompletedSoundResource": "keyword-correct"
   },
   "resources": {
     "unicornica-css": {

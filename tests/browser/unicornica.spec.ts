@@ -20,17 +20,29 @@ const islandMap = (page: Page) => page.locator(".map-island");
 /** The phone of the distress call, the first scene. */
 const callScreen = (page: Page) => page.locator(".call-screen");
 
-/** Records the source of every sound and video the page plays, for {@link played}. */
+/** Records every sound and video the page plays, and its source, for {@link played} and {@link stillPlaying}. */
 const recordPlays = (page: Page) =>
   page.addInitScript(() => {
     const played: string[] = [];
-    Object.assign(window, { played });
+    const media: HTMLMediaElement[] = [];
+    Object.assign(window, { played, media });
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       played.push(this.src);
+      media.push(this);
       return play.call(this);
     };
   });
+
+/** Whether a sound or video whose source matches the pattern is still playing. */
+const stillPlaying = (page: Page, pattern: RegExp) =>
+  page.evaluate(
+    (source) =>
+      (window as unknown as { media: HTMLMediaElement[] }).media.some(
+        (element) => !element.paused && new RegExp(source).test(element.src),
+      ),
+    pattern.source,
+  );
 
 /** The sources played so far, oldest first, separated by spaces. */
 const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" "));
@@ -92,6 +104,8 @@ test("plays through every stage, returning to the map between the island's stage
   await expect(page.locator(".unicornica-backdrop")).toHaveCSS("background-image", /title/);
   await page.screenshot({ path: test.info().outputPath("thanks.png") });
   await expect.poll(() => timesPlayed(page, /elevator-music\.mp3/), { timeout: 5000 }).toBe(mapMusic + 1);
+  // Only the map music: the spell's closing music ends with its scene
+  expect(await stillPlaying(page, /music-2\.mp3/)).toBe(false);
 });
 
 /** Goes to a scene the game has locked so far, as the operator can. */
