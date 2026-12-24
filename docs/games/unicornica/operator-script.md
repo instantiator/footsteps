@@ -17,9 +17,9 @@ then **Fire once**. Keywords go in the **Keyword** box. **Complete challenge** f
 The screen is black.
 
 1. **Start call**: the phone shows, ringing, until it's answered.
-2. **Answer** when a player swipes: the ringing stops.
-3. **Call sound** whenever the host wants the caller to speak: a few seconds of mumbling. Fire it as often as needed;
-   it does nothing while the caller is still speaking.
+2. **Answer** when a player swipes: the ringing stops, and the caller speaks at once, a few seconds of mumbling.
+3. **Call sound** whenever the host wants the caller to speak again. Fire it as often as needed; it does nothing while
+   the caller is still speaking.
 4. **End call**: the screen goes black again.
 5. **Complete challenge** once the players have gone to find the spaceship keys.
 
@@ -39,6 +39,8 @@ someone, set **Player at seat 1, 2 or 3** on.
 3. **Complete challenge** once the players have landed.
 
 ### The wizard
+
+The wizard is there from the start, paused on his first frame.
 
 1. **Start the wizard** when the players are listening. **Pause the wizard** pauses him; **Start the wizard** carries
    on.
@@ -61,7 +63,7 @@ reindeer-icorns, and the spell).
 
 ## The island map
 
-Elevator music plays. Each finished place has a green coin with a check mark over it. While a player stands on the
+Elevator music fades in after a moment, once the stage's chimes are over. Each finished place has a green coin with a check mark over it. While a player stands on the
 next place, it lights up, its name shows, and a chime plays; **Player on the next place** does the same if the camera
 misses them.
 
@@ -72,7 +74,9 @@ misses them.
 
 ## Forest: the puppy-corns
 
-1. **Speak: puppy 1**, **2** or **3**; **Pause speaking**, **Resume speaking**, as for the reindeer-icorns.
+Puppy 1 speaks; puppies 2 and 3 are pictures.
+
+1. **Speak: puppy 1**; **Pause speaking**, **Resume speaking**, as for the reindeer-icorns.
 2. Enter `BEACH` when the players come back. The game returns to the map.
 
 ## Beach: the dungbeetle-corn
@@ -86,13 +90,14 @@ It rains here from the start.
 
 Smoke drifts along the floor. The spidey-corns hang out of sight.
 
-1. **Bring them in**: they drop down on their threads, one after another.
-2. **Speak: Avery's spider**, **Eden's spider**, **Ernie's spider** and **the twins' spider**, in turn.
-3. Enter `MOUNTAIN`. Back to the map.
+1. **Bring them in**: they drop down on their threads, one after another, the guide first, in the middle.
+2. **Speak: the guide** to introduce the puzzles.
+3. **Speak: Avery's spider**, **Eden's spider**, **Ernie's spider** and **the twins' spider**, in turn.
+4. Enter `MOUNTAIN`. Back to the map.
 
 ## Mountain: the dino-corns
 
-1. **Speak: red dino**, **yellow dino** and **green dino**, in turn, as the players come to each.
+1. **Speak: cyan dino, red stripes**, **cyan dino** and **yellow dino**, in turn, as the players come to each.
 2. Enter `WATERFALL` once they've opened the green box. Back to the map.
 
 ## Waterfall: the kitty-corn
@@ -104,11 +109,15 @@ Smoke drifts along the floor. The spidey-corns hang out of sight.
 
 The ledge, in a storm, with no stars.
 
-1. **Cast the spell** as the players finish chanting. Over about 15 s: the ground shakes, the music plays, the storm
-   clears, the stars come back, a rainbow shoots up, fireworks go off, the sky turns blue, and magic dust falls on the
-   players.
-2. **Reset the storm** puts the storm back, with no stars, to cast it again.
-3. **Complete challenge** to finish: _Planet Unicornica is saved!_
+1. **Show the spell** when the players are ready to chant: its six lines glow into the sky, letter by letter, over
+   about 10 s.
+2. **Cast the spell** as the players finish chanting. The spell dissipates, the ground rumbles and shakes (14 s), the
+   storm clears to sparks, and the stars come back, faster and faster. Once the last star is back, the closing music
+   plays, a rainbow shoots up, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
+   creature comes in from the sides to dance in a line at the back of the ledge, and dances away when the music ends.
+3. **Reset the storm** puts the storm back, with no stars and no spell, to cast it again. It stops the music, which
+   sends the dancers away.
+4. **Complete challenge** to finish: _Thanks for playing!_ over the title picture, to the elevator music.
 
 ## If something goes wrong
 

@@ -22,7 +22,9 @@ The jetpacks (placed at 35% down each player's outline), the jet past the ledge'
 on the map have only been tested with mouse-feet. Wizard playback is untested in Safari (HEVC with alpha), as are the
 rocket fades' volume levels. From 006.00.02: the static players leave the map in and arrive in, rocks in front of
 real players on the ledge, the reindeer-icorns' entry from off screen, squatting on the longer seat pads, and how the
-dimmed ship and the view screen look on the projector.
+dimmed ship and the view screen look on the projector. From 006.00.03: real players standing on the painted floors
+of the island's places (the art is anchored to the screen's bottom), the creatures' scale beside them, the spell's
+legibility on the projector, and the finale's dancers in their line behind the players.
 
 **Act when:** the next camera session. Add these as steps to its instructions.
 
