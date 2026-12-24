@@ -195,6 +195,96 @@
   background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
 }
 
+/* The finale's sky for nyan cats, over the whole screen, letting the pointer through */
+.nyan-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * A nyan cat crossing the sky once, left to right, --size wide, over --duration after --delay. Its track spans the screen,
+ * so moving the track by its own width (plus the cat's) carries the cat from just past the left edge to just past the
+ * right, on the compositor. Its rainbow, --trail long (3 s of its flight), fades out towards its tail.
+ */
+.nyan-sky .nyan {
+  --pixel: calc(var(--size) / 37);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(var(--size) * 0.627);
+  animation: nyan-fly var(--duration) linear var(--delay) both;
+}
+
+.nyan-sky .nyan img {
+  position: absolute;
+  right: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.nyan-sky .nyan-rainbow {
+  position: absolute;
+  right: calc(100% + var(--size) * 0.72);
+  top: 8%;
+  width: var(--trail);
+  height: 66%;
+  mask-image: linear-gradient(to left, #000, transparent);
+}
+
+/* The six stripes, in segments a pixel apart that swap up and down, as the cat's rainbow waves */
+.nyan-sky .nyan-rainbow::before,
+.nyan-sky .nyan-rainbow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #ff1a1a 0 16.7%,
+    #ff9a00 0 33.3%,
+    #ffef00 0 50%,
+    #33e800 0 66.7%,
+    #0099ff 0 83.3%,
+    #6633ff 0
+  );
+  mask-image: repeating-linear-gradient(to left, #000 0 calc(8 * var(--pixel)), transparent 0 calc(16 * var(--pixel)));
+  animation: nyan-wave 0.4s steps(1) infinite;
+}
+
+.nyan-sky .nyan-rainbow::after {
+  mask-image: repeating-linear-gradient(
+    to left,
+    transparent 0 calc(8 * var(--pixel)),
+    #000 0 calc(16 * var(--pixel))
+  );
+  animation-delay: -0.2s;
+}
+
+@keyframes nyan-fly {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + var(--size)));
+  }
+}
+
+@keyframes nyan-wave {
+  0% {
+    transform: translateY(calc(-1 * var(--pixel)));
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nyan-sky .nyan-rainbow::before,
+  .nyan-sky .nyan-rainbow::after {
+    animation: none;
+  }
+}
+
 /* Shown while its number is at or above --popped; swelling, bright and glowing, while it is --swelling */
 .ledge-sky .star {
   --gone: clamp(0, var(--popped) - var(--n), 1);

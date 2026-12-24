@@ -2868,7 +2868,8 @@
                   "rainbow": false,
                   "interval": 1000,
                   "elapsed": 0,
-                  "spellShown": false
+                  "spellShown": false,
+                  "nyan": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
@@ -3142,6 +3143,10 @@
                         "delayMs": 4000
                       },
                       {
+                        "raise": "spell-nyan",
+                        "delayMs": 40000
+                      },
+                      {
                         "reward": {
                           "animation": "fireworks"
                         }
@@ -3152,6 +3157,43 @@
                         },
                         "players": "all",
                         "delayMs": 1500
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-nyan"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "nyan": "true"
+                        }
+                      },
+                      {
+                        "sound": "whoosh-mid",
+                        "stopWithScene": true
+                      },
+                      {
+                        "sound": "whoosh-far",
+                        "stopWithScene": true,
+                        "delayMs": 2500
+                      },
+                      {
+                        "sound": "whoosh-near",
+                        "stopWithScene": true,
+                        "delayMs": 3500
+                      },
+                      {
+                        "sound": "whoosh-far",
+                        "stopWithScene": true,
+                        "delayMs": 7000
+                      },
+                      {
+                        "sound": "whoosh-mid",
+                        "stopWithScene": true,
+                        "delayMs": 9000
                       }
                     ]
                   },
@@ -3195,8 +3237,18 @@
                           "popped": "60",
                           "swelling": "-1",
                           "dawn": "false",
-                          "spellShown": "false"
+                          "spellShown": "false",
+                          "nyan": "false"
                         }
+                      },
+                      {
+                        "stopSound": "whoosh-near"
+                      },
+                      {
+                        "stopSound": "whoosh-mid"
+                      },
+                      {
+                        "stopSound": "whoosh-far"
                       },
                       {
                         "effect": "stop",

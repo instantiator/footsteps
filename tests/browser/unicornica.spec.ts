@@ -599,6 +599,37 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
 });
 
+test("nyan cats cross the sky 40 s into the celebration, whooshing, and go on reset", async ({ page }) => {
+  test.slow();
+  await recordPlays(page);
+  await page.clock.install();
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await fire(page, "Cast the spell");
+  // The celebration starts as the last star comes back
+  while ((await popped(page)) > 0) await page.clock.runFor(250);
+  await page.clock.runFor(39_000);
+  await expect(page.locator(".nyan")).toHaveCount(0);
+  expect(await timesPlayed(page, /whoosh-/)).toBe(0);
+  await page.clock.runFor(2_000);
+  const cats = page.locator(".nyan");
+  await expect(cats).toHaveCount(5);
+  await expect.poll(() => timesPlayed(page, /whoosh-mid\.mp3/)).toBe(1);
+  // The first sets off at once, left to right, across the sky
+  const x = () =>
+    cats
+      .first()
+      .locator("img")
+      .evaluate((cat) => cat.getBoundingClientRect().left);
+  const start = await x();
+  await expect.poll(x).toBeGreaterThan(start + 50);
+  await page.clock.runFor(10_000);
+  await expect.poll(() => timesPlayed(page, /whoosh-/)).toBe(5);
+  await page.screenshot({ path: test.info().outputPath("nyan-cats.png") });
+  await fire(page, "Reset the storm");
+  await expect(cats).toHaveCount(0);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);
