@@ -2761,6 +2761,11 @@
                     "id": "resume",
                     "name": "Resume speaking",
                     "order": 3
+                  },
+                  {
+                    "id": "ready-for-spell",
+                    "name": "Ready for the spell",
+                    "order": 4
                   }
                 ],
                 "rules": [
@@ -2824,6 +2829,16 @@
                     "do": [
                       {
                         "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "ready-for-spell"
+                    },
+                    "do": [
+                      {
+                        "completeChallenge": true
                       }
                     ]
                   }
