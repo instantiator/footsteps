@@ -2748,24 +2748,29 @@
                 },
                 "manualTriggers": [
                   {
-                    "id": "speak-kitty",
-                    "name": "Speak",
+                    "id": "speak-kitty-well",
+                    "name": "Speak: to the well!",
                     "order": 1
+                  },
+                  {
+                    "id": "speak-kitty-dominoes",
+                    "name": "Speak: dominoes",
+                    "order": 2
                   },
                   {
                     "id": "pause",
                     "name": "Pause speaking",
-                    "order": 2
+                    "order": 3
                   },
                   {
                     "id": "resume",
                     "name": "Resume speaking",
-                    "order": 3
+                    "order": 4
                   },
                   {
                     "id": "ready-for-spell",
                     "name": "Ready for the spell",
-                    "order": 4
+                    "order": 5
                   }
                 ],
                 "rules": [
@@ -2797,7 +2802,7 @@
                   },
                   {
                     "on": {
-                      "manual": "speak-kitty"
+                      "manual": "speak-kitty-well"
                     },
                     "do": [
                       {
@@ -2808,6 +2813,23 @@
                         "audio": "mumbling-1",
                         "audioStart": 0,
                         "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-kitty-dominoes"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#kitty",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
                         "delayMs": 50
                       }
                     ]

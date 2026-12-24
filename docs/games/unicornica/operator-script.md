@@ -104,7 +104,7 @@ Smoke drifts along the floor. The spidey-corns hang out of sight.
 
 ## Waterfall: the kitty-corn
 
-1. **Speak**; **Pause speaking**, **Resume speaking**.
+1. **Speak: to the well!** and **Speak: dominoes** when the host needs each; **Pause speaking**, **Resume speaking**.
 2. **Ready for the spell** (or **Complete challenge**) once the players have the spell and are back at the start. The
    game goes to the spell.
 

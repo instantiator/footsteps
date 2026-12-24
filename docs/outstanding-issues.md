@@ -8,7 +8,7 @@ Deferred work, each with the condition that says when to act on it.
 
 Unicornica blackout (006.00.01) is built with placeholder art and sounds, listed under "Outstanding placeholders" in
 `docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the wizard (a stand-in cut-out), the creatures'
-speech (two mumbles, sliced), the map's sections (rounded rectangles) and
+speech (two mumbles, sliced; the kitty-corn's two speeches, _to the well!_ and _dominoes_, each have one), the map's sections (rounded rectangles) and
 both pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions. From 006.00.03: the
 spell's quake rumble (`shared/rumble.mp3`, filtered brown noise from ffmpeg).
 

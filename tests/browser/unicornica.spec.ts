@@ -726,7 +726,8 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
     { creature: "spider-guide", speak: "Speak: the guide", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
     { creature: "dino-yellow", speak: "Speak: yellow dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
-    { creature: "kitty", speak: "Speak", arrive: false },
+    { creature: "kitty", speak: "Speak: to the well!", arrive: false },
+    { creature: "kitty", speak: "Speak: dominoes", arrive: false },
   ]) {
     const figure = page.locator(`#${creature}`);
     await expect(figure).toBeAttached();
