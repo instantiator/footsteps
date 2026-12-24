@@ -473,6 +473,14 @@ test("rains on the kitty-corn's waterfall", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
+test("'Ready for the spell' completes the kitty-corn's challenge, going on to the spell", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await fire(page, "Ready for the spell");
+  await expect(page.locator("#rainbow-source")).toBeAttached({ timeout: 10_000 });
+});
+
 test("snows on the dino-corns' mountain", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 5\.1/);
