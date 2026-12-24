@@ -2560,6 +2560,12 @@
                 "mode": "camera",
                 "fallback": "mouse-feet"
               },
+              "weather": [
+                {
+                  "type": "snow",
+                  "intensity": 0.5
+                }
+              ],
               "component": {
                 "type": "template",
                 "data": {},
@@ -2937,13 +2943,6 @@
                         }
                       },
                       {
-                        "startWeather": {
-                          "type": "snow",
-                          "intensity": 0.5
-                        },
-                        "delayMs": 3000
-                      },
-                      {
                         "raise": "spell-stars",
                         "delayMs": 4000
                       }
@@ -2999,6 +2998,12 @@
                     },
                     "if": "state.cast",
                     "do": [
+                      {
+                        "startWeather": {
+                          "type": "snow",
+                          "intensity": 0.5
+                        }
+                      },
                       {
                         "series": [
                           {

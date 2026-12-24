@@ -473,6 +473,13 @@ test("rains on the kitty-corn's waterfall", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
+test("snows on the dino-corns' mountain", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 5\.1/);
+  await expect(page.locator("#dino-striped")).toBeVisible();
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+});
+
 test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 4\.1/);
@@ -564,7 +571,7 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   await expect(spell).toHaveCount(0);
 });
 
-test("casting rumbles, turns the storm to snow, and celebrates only once every star is back", async ({ page }) => {
+test("casting rumbles, clears the storm, and celebrates with snow only once every star is back", async ({ page }) => {
   test.slow();
   await recordPlays(page);
   await openGame(page);
@@ -573,10 +580,11 @@ test("casting rumbles, turns the storm to snow, and celebrates only once every s
   await fire(page, "Cast the spell");
   await expect.poll(() => timesPlayed(page, /rumble\.mp3/)).toBe(1);
   await expect(page.locator(".weatherDark")).toHaveCount(0, { timeout: 10000 });
-  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   await expect.poll(() => popped(page), { timeout: 10000 }).toBeLessThan(60);
   expect(await timesPlayed(page, /music-2\.mp3/)).toBe(0);
+  await expect(page.locator("canvas.weatherLayer")).toHaveCount(0);
   await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   await expect.poll(() => timesPlayed(page, /music-2\.mp3/)).toBe(1);
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
 });

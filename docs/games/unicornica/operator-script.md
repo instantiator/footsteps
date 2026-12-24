@@ -114,8 +114,8 @@ The ledge, in a storm, with no stars.
 1. **Show the spell** when the players are ready to chant: its six lines glow into the sky, letter by letter, over
    about 10 s.
 2. **Cast the spell** as the players finish chanting. The spell dissipates, the ground rumbles and shakes (14 s), the
-   storm clears to snow, and the stars come back, faster and faster. Once the last star is back, the closing music
-   plays, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
+   storm clears, and the stars come back, faster and faster. Once the last star is back, the closing music
+   plays, snow falls, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
    creature comes in from the sides to dance in a line at the back of the ledge, and dances away when the music ends.
    About 40 s into the music, five nyan cats cross the sky, left to right, whooshing.
 3. **Reset the storm** puts the storm back, with no stars and no spell, to cast it again. It stops the music, which
