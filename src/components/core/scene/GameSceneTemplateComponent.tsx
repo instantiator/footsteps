@@ -1,3 +1,4 @@
+import { keepSlides } from "../effects/ItemSlide";
 import Handlebars from "handlebars";
 import { Idiomorph } from "idiomorph";
 import {
@@ -28,7 +29,6 @@ import {
   type SceneDomEvent,
 } from "../logic/TemplateUtils";
 import { FLOOR_ITEM_SELECTOR, keepPlacement } from "../layout/FloorPlacement";
-import { keepDodges } from "../layout/RemainVisibleHook";
 import { stackingContextWarnings } from "../layout/StackingContexts";
 import { keepDebugControls } from "../video/VideoElements";
 import { keepSpeaking, layoutCaricatures, layoutOnLoad, stopDisconnected, stopSpeakingIn } from "./Caricature";
@@ -235,19 +235,19 @@ const warnOfStackingContexts = (root: HTMLElement): void => {
   }
 };
 
-/** A morph's callbacks that keep floor items where placement, and remain visible, put them. */
-const keptPlacementAndDodges = () => {
+/** A morph's callbacks that keep floor items where placement, and slides (remain visible's too), put them. */
+const keptPlacementAndSlides = () => {
   const placement = keepPlacement();
-  const dodges = keepDodges();
+  const slides = keepSlides();
   return {
     ...placement,
     beforeNodeMorphed: (node: Node): boolean => {
-      dodges.beforeNodeMorphed(node);
+      slides.beforeNodeMorphed(node);
       return placement.beforeNodeMorphed(node);
     },
     afterNodeMorphed: (node: Node): void => {
       placement.afterNodeMorphed(node);
-      dodges.afterNodeMorphed(node);
+      slides.afterNodeMorphed(node);
     },
   };
 };
@@ -262,7 +262,7 @@ const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: 
   Idiomorph.morph(body, sanitise(html), {
     morphStyle: "innerHTML",
     callbacks: {
-      ...keptPlacementAndDodges(),
+      ...keptPlacementAndSlides(),
       beforeAttributeUpdated: (...change) => keepDebugControls(...change) && keepSpeaking(...change),
     },
   });

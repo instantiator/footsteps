@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { floorToViewport, maskRectForElement, type FloorView, type Rect } from "../../camera/FloorGeometry";
 import type { Point } from "../../../vision/VisionTypes";
 import type { AttachedPlayer } from "../scene/PlayerAttachments";
-import { isSliding, startSlide } from "../effects/ItemSlide";
+import { ATTRIBUTES, attributesOf, hasSlid, isSliding, startSlide } from "../effects/ItemSlide";
 import { numberOf } from "./FloorSurfacePlacement";
 import type { FloorAxis } from "./FloorValues";
 import {
@@ -20,57 +20,14 @@ import {
 /** How often items that must remain visible look at what obscures them, in milliseconds. */
 const CHECK_MS = 100;
 
-/** The floor attribute for each axis. */
-const ATTRIBUTES: Record<FloorAxis, string> = { x: "data-floor-x", y: "data-floor-y", z: "data-floor-height" };
-
-/** Where an item that has moved aside stands at home, and its attributes as its template wrote them. */
-interface Dodge {
-  home: Offset;
-  template: Record<FloorAxis, string | null>;
-}
-
-/** Items that have moved aside, by element. */
-const dodges = new WeakMap<Element, Dodge>();
-
-/** An element's floor attributes as written, on each axis. */
-const attributesOf = (element: Element): Record<FloorAxis, string | null> => ({
-  x: element.getAttribute(ATTRIBUTES.x),
-  y: element.getAttribute(ATTRIBUTES.y),
-  z: element.getAttribute(ATTRIBUTES.z),
-});
+/** Where each item that has moved aside stands at home, by element. */
+const dodges = new WeakMap<Element, Offset>();
 
 /** Where an element stands, as numbers; undefined unless its x and y are numbers. */
 const floorOf = (element: Element): Offset | undefined => {
   const { x, y, z } = attributesOf(element);
   const [fx, fy] = [numberOf(x), numberOf(y)];
   return fx === undefined || fy === undefined ? undefined : { x: fx, y: fy, z: numberOf(z) ?? 0 };
-};
-
-/**
- * Callbacks for a template re-render's morph that keep items moved aside where they went, while their template still
- * puts them at the same home. A template that moves one puts it where it says, and it forgets it moved aside.
- */
-export const keepDodges = () => {
-  const before = new Map<Node, Record<FloorAxis, string | null>>();
-  return {
-    /** Notes where a moved-aside item stands before the morph rewrites it. */
-    beforeNodeMorphed: (node: Node): void => {
-      if (node instanceof Element && dodges.has(node)) before.set(node, attributesOf(node));
-    },
-    /** Puts a moved-aside item back where it went, if its template still says the same. */
-    afterNodeMorphed: (node: Node): void => {
-      const dodge = node instanceof Element ? dodges.get(node) : undefined;
-      const was = before.get(node);
-      if (!(node instanceof Element) || !dodge || !was) return;
-      const now = attributesOf(node);
-      const axes = Object.keys(ATTRIBUTES) as FloorAxis[];
-      if (axes.some((axis) => now[axis] !== dodge.template[axis])) return void dodges.delete(node);
-      axes.forEach((axis) => {
-        const value = was[axis];
-        if (value !== null) node.setAttribute(ATTRIBUTES[axis], value);
-      });
-    },
-  };
 };
 
 /** One block of mask pixels per this many across and down, counted as one, so a silhouette is cheap to sum. */
@@ -175,7 +132,7 @@ interface Candidate {
  * grow large.
  */
 const placementOf = ({ element, box, floor }: Candidate, toScreen: (at: Point) => Point): Placement => {
-  const home = dodges.get(element)?.home ?? floor;
+  const home = dodges.get(element) ?? floor;
   const now = toScreen(floor);
   const pixelsPerUnit = Math.abs(toScreen({ ...floor, x: floor.x + 1 }).x - now.x);
   return {
@@ -197,11 +154,11 @@ interface Moves {
   resting: WeakSet<Element>;
 }
 
-/** Moves an item aside to an offset from home, remembering its home and template. */
+/** Moves an item aside to an offset from home, remembering its home. */
 const moveAside = (candidate: Candidate, placement: Placement, to: Offset, moves: Moves): void => {
   const { element, config, floor } = candidate;
-  const home = dodges.get(element)?.home ?? floor;
-  if (!dodges.has(element)) dodges.set(element, { home, template: attributesOf(element) });
+  const home = dodges.get(element) ?? floor;
+  dodges.set(element, home);
   const distance = Math.hypot(to.x - placement.offset.x, to.y - placement.offset.y, to.z - placement.offset.z);
   const durationMs = config.durationMs ?? (1000 * distance) / config.speed;
   const axes = (Object.keys(ATTRIBUTES) as FloorAxis[]).filter((axis) => to[axis] !== placement.offset[axis]);
@@ -234,7 +191,8 @@ const check = (viewport: HTMLElement, view: FloorView, players: PlayersNow, move
     const config = parseRemainVisible(element);
     const floor = floorOf(element);
     const box = element.getBoundingClientRect();
-    if (isSliding(element) && !moves.moving.has(element)) dodges.delete(element);
+    // A slide, or a template that moves it, gives it a new home
+    if ((isSliding(element) && !moves.moving.has(element)) || !hasSlid(element)) dodges.delete(element);
     return config && floor && shown(element, box) ? [{ element, config, box, floor }] : [];
   });
   if (candidates.length === 0) return;

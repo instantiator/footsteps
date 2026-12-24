@@ -5,7 +5,7 @@ import { wallsIn } from "../weather/WeatherExtent";
 import { easingFunction } from "./EasingProbe";
 
 /** The floor attribute an item slide moves on each axis. */
-const ATTRIBUTES: Record<FloorAxis, string> = { x: "data-floor-x", y: "data-floor-y", z: "data-floor-height" };
+export const ATTRIBUTES: Record<FloorAxis, string> = { x: "data-floor-x", y: "data-floor-y", z: "data-floor-height" };
 
 /** One axis of a slide: the items with a value on it, where each starts, and how far they all go. */
 interface AxisSlide {
@@ -36,6 +36,46 @@ const markSliding = (element: Element): (() => void) => {
       if (count > 0) slides.set(element, count);
       else slides.delete(element);
     });
+  };
+};
+
+/** An element's floor attributes as written, on each axis. */
+export const attributesOf = (element: Element): Record<FloorAxis, string | null> => ({
+  x: element.getAttribute(ATTRIBUTES.x),
+  y: element.getAttribute(ATTRIBUTES.y),
+  z: element.getAttribute(ATTRIBUTES.z),
+});
+
+/** Each slid item's floor attributes as its template wrote them, before its first slide. */
+const templates = new WeakMap<Element, Record<FloorAxis, string | null>>();
+
+/** Whether an item has slid from where its template puts it, and its template hasn't moved it since. */
+export const hasSlid = (element: Element): boolean => templates.has(element);
+
+/**
+ * Callbacks for a template re-render's morph that keep slid items where their slides took them, while their template
+ * still says the same. A template that moves one puts it where it says, and it forgets it slid.
+ */
+export const keepSlides = () => {
+  const before = new Map<Node, Record<FloorAxis, string | null>>();
+  return {
+    /** Notes where a slid item stands before the morph rewrites it. */
+    beforeNodeMorphed: (node: Node): void => {
+      if (node instanceof Element && templates.has(node)) before.set(node, attributesOf(node));
+    },
+    /** Puts a slid item back where it went, if its template still says the same. */
+    afterNodeMorphed: (node: Node): void => {
+      const template = node instanceof Element ? templates.get(node) : undefined;
+      const was = before.get(node);
+      if (!(node instanceof Element) || !template || !was) return;
+      const now = attributesOf(node);
+      const axes = Object.keys(ATTRIBUTES) as FloorAxis[];
+      if (axes.some((axis) => now[axis] !== template[axis])) return void templates.delete(node);
+      axes.forEach((axis) => {
+        const value = was[axis];
+        if (value !== null) node.setAttribute(ATTRIBUTES[axis], value);
+      });
+    },
   };
 };
 
@@ -97,6 +137,8 @@ export const startSlide = (
     .map((axis) => axisSlide(element, axis, place))
     .filter((axis) => axis !== undefined);
   if (axes.length === 0) return undefined;
+  for (const { items } of axes)
+    for (const item of items) if (!templates.has(item)) templates.set(item, attributesOf(item));
   const eased = easing === undefined ? (progress: number) => progress : easingFunction(easing);
   // ponytail: one animation frame loop per sliding element; share one loop if scenes slide dozens at once
   const begin = performance.now();

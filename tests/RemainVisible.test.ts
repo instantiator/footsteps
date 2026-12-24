@@ -17,7 +17,8 @@ import {
   type Placement,
   type RemainVisible,
 } from "../src/components/core/layout/RemainVisible";
-import { keepDodges, useRemainVisible } from "../src/components/core/layout/RemainVisibleHook";
+import { useRemainVisible } from "../src/components/core/layout/RemainVisibleHook";
+import { keepSlides } from "../src/components/core/effects/ItemSlide";
 import { startSlide } from "../src/components/core/effects/ItemSlide";
 import type { AttachedPlayer } from "../src/components/core/scene/PlayerAttachments";
 
@@ -285,7 +286,7 @@ describe("useRemainVisible", () => {
     vi.advanceTimersByTime(500);
     const went = xOf(item);
     const morph = (templateX: string) => {
-      const callbacks = keepDodges();
+      const callbacks = keepSlides();
       callbacks.beforeNodeMorphed(item);
       item.setAttribute("data-floor-x", templateX);
       callbacks.afterNodeMorphed(item);

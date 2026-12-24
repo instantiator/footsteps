@@ -9,7 +9,7 @@ import {
   moveOffsets,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
-import { isSliding, slidValues } from "../src/components/core/effects/ItemSlide";
+import { isSliding, keepSlides, slidValues } from "../src/components/core/effects/ItemSlide";
 import { quakeRamp, quakeSteps } from "../src/components/core/effects/QuakeSteps";
 
 const SCENE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
@@ -481,6 +481,25 @@ describe("ItemEffects", () => {
       expect(isSliding(holder)).toBe(true);
       vi.advanceTimersByTime(20);
       expect(isSliding(holder)).toBe(false);
+    });
+
+    it("stays where it slid through a re-render that writes the same template, not one that moves it", () => {
+      const holder = copy();
+      new ItemEffects().slide({ effect: "item-slide", to: { y: 100 }, durationMs: 100 }, [holder], run());
+      vi.advanceTimersByTime(130);
+      const morph = (templateY: string) => {
+        const callbacks = keepSlides();
+        const items = [...holder.querySelectorAll("[data-floor-y]")];
+        items.forEach((item) => callbacks.beforeNodeMorphed(item));
+        items.forEach((item) => item.setAttribute("data-floor-y", templateY));
+        items.forEach((item) => callbacks.afterNodeMorphed(item));
+      };
+      morph("-100");
+      expect(depths(holder)).toEqual([100, 100]);
+      morph("40");
+      expect(depths(holder)).toEqual([40, 40]);
+      morph("40");
+      expect(depths(holder)).toEqual([40, 40]);
     });
 
     it("stops where it is, without ending, when stopped or its element leaves the page", () => {

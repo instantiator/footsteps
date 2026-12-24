@@ -10,7 +10,7 @@ Unicornica blackout (006.00.01) is built with placeholder art and sounds, listed
 `docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the wizard (a stand-in cut-out), the creatures'
 speech (two mumbles, sliced), the map's sections (rounded rectangles) and
 both pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions. From 006.00.03: the
-spell's quake rumble (`shared/rumble.mp3`, filtered brown noise from ffmpeg). From 006.02.00: the nyan cats' whooshes (`ledge/whoosh-{near,mid,far}.mp3`, filtered pink noise from `scripts/unicornica/nyan-cat.sh`), each baked to its cat's crossing time (7, 9, 12 s).
+spell's quake rumble (`shared/rumble.mp3`, filtered brown noise from ffmpeg).
 
 **Act when:** each real asset or line arrives. Replace the file or resource, and retime what depends on it: the
 stars start popping 1 s into _dun dun dun_, on its long note; the wizard's `translate` follows the empty space under its feet; the

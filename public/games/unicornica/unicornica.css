@@ -146,20 +146,49 @@
   }
 }
 
-/* The finale's dancers hop left and right in step while they dance: all start in one render, so they keep together */
-.dancer[data-speaking] {
-  animation: dancer-bounce 1s ease-in-out infinite;
+/*
+ * The finale's dancers hop from side to side in step while they dance, resting at the bottom of each side and arcing
+ * over the middle: across eases in and out, up eases out and down eases in. All start in one render, so they keep
+ * together.
+ */
+@property --hop-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
-@keyframes dancer-bounce {
-  25% {
-    translate: 8% -6%;
+@property --hop-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.dancer[data-speaking] {
+  translate: var(--hop-x) var(--hop-y);
+  animation:
+    dancer-across 2s ease-in-out infinite,
+    dancer-up 1s infinite;
+}
+
+@keyframes dancer-across {
+  0%,
+  100% {
+    --hop-x: -8%;
   }
   50% {
-    translate: 0 0;
+    --hop-x: 8%;
   }
-  75% {
-    translate: -8% -6%;
+}
+
+@keyframes dancer-up {
+  0%,
+  100% {
+    --hop-y: 0%;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    --hop-y: -6%;
+    animation-timing-function: ease-in;
   }
 }
 

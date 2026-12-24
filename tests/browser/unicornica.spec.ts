@@ -620,7 +620,9 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
 });
 
-test("nyan cats cross the sky 40 s into the celebration, whooshing, and go on reset", async ({ page }) => {
+test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dancers, and go on reset", async ({
+  page,
+}) => {
   test.slow();
   await recordPlays(page);
   await page.clock.install();
@@ -631,11 +633,13 @@ test("nyan cats cross the sky 40 s into the celebration, whooshing, and go on re
   while ((await popped(page)) > 0) await page.clock.runFor(250);
   await page.clock.runFor(39_000);
   await expect(page.locator(".nyan")).toHaveCount(0);
-  expect(await timesPlayed(page, /whoosh-/)).toBe(0);
+  expect(await timesPlayed(page, /swoosh\.mp3/)).toBe(0);
   await page.clock.runFor(2_000);
   const cats = page.locator(".nyan");
   await expect(cats).toHaveCount(5);
-  await expect.poll(() => timesPlayed(page, /whoosh-mid\.mp3/)).toBe(1);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(1);
+  // The dancers dance on beneath them
+  expect(await dancersOnScreen(page)).toBe(6);
   // The first sets off at once, left to right, across the sky
   const x = () =>
     cats
@@ -645,7 +649,7 @@ test("nyan cats cross the sky 40 s into the celebration, whooshing, and go on re
   const start = await x();
   await expect.poll(x).toBeGreaterThan(start + 50);
   await page.clock.runFor(10_000);
-  await expect.poll(() => timesPlayed(page, /whoosh-/)).toBe(5);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(5);
   await page.screenshot({ path: test.info().outputPath("nyan-cats.png") });
   // Each ends its crossing with its whole rainbow past the screen's right edge
   const pastTheEdge = await page.evaluate(() => {

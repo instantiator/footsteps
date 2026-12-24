@@ -21,6 +21,10 @@
       "text": "Nyan Cat / Pop Tart Cat character originally created by Christopher Torres (prguitarman) and used as fan-art."
     },
     {
+      "text": "Swoosh by AleXZavesa (Freesound)",
+      "url": "https://freesound.org/people/AleXZavesa/sounds/854088/"
+    },
+    {
       "text": "Phone ringer by knova (Freesound)",
       "url": "https://freesound.org/people/knova/sounds/197226/"
     },
@@ -220,17 +224,9 @@
       "type": "local",
       "target": "games/unicornica/ledge/nyan-cat.webp"
     },
-    "whoosh-near": {
+    "swoosh": {
       "type": "local",
-      "target": "games/unicornica/ledge/whoosh-near.mp3"
-    },
-    "whoosh-mid": {
-      "type": "local",
-      "target": "games/unicornica/ledge/whoosh-mid.mp3"
-    },
-    "whoosh-far": {
-      "type": "local",
-      "target": "games/unicornica/ledge/whoosh-far.mp3"
+      "target": "games/unicornica/ledge/swoosh.mp3"
     },
     "elevator-music": {
       "type": "local",
@@ -3184,26 +3180,26 @@
                         }
                       },
                       {
-                        "sound": "whoosh-mid",
+                        "sound": "swoosh",
                         "stopWithScene": true
                       },
                       {
-                        "sound": "whoosh-far",
+                        "sound": "swoosh",
                         "stopWithScene": true,
                         "delayMs": 2500
                       },
                       {
-                        "sound": "whoosh-near",
+                        "sound": "swoosh",
                         "stopWithScene": true,
                         "delayMs": 3500
                       },
                       {
-                        "sound": "whoosh-far",
+                        "sound": "swoosh",
                         "stopWithScene": true,
                         "delayMs": 7000
                       },
                       {
-                        "sound": "whoosh-mid",
+                        "sound": "swoosh",
                         "stopWithScene": true,
                         "delayMs": 9000
                       }
@@ -3239,13 +3235,7 @@
                         }
                       },
                       {
-                        "stopSound": "whoosh-near"
-                      },
-                      {
-                        "stopSound": "whoosh-mid"
-                      },
-                      {
-                        "stopSound": "whoosh-far"
+                        "stopSound": "swoosh"
                       },
                       {
                         "effect": "stop",
