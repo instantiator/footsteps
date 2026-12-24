@@ -71,6 +71,8 @@ misses them.
   magic sound plays, the players dissolve into static, and after about 4 s the game goes there. Only the next place
   opens: the others are locked or done. The menu's **Go to scene** works too, but goes at once, without the magic.
 - Each place starts with the players appearing out of static, with a magic sound and a few stars.
+- The creatures, apart from the spiders, step aside when a player stands in front of them, so they stay in view. Nothing
+  needs doing.
 
 ## Forest: the puppy-corns
 
@@ -115,8 +117,9 @@ The ledge, in a storm, with no stars.
    storm clears to sparks, and the stars come back, faster and faster. Once the last star is back, the closing music
    plays, a rainbow shoots up, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
    creature comes in from the sides to dance in a line at the back of the ledge, and dances away when the music ends.
+   About 40 s into the music, five nyan cats cross the sky, left to right, whooshing.
 3. **Reset the storm** puts the storm back, with no stars and no spell, to cast it again. It stops the music, which
-   sends the dancers away.
+   sends the dancers away, and clears the nyan cats.
 4. **Complete challenge** to finish: _Thanks for playing!_ over the title picture, to the elevator music.
 
 ## If something goes wrong

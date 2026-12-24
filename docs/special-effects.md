@@ -260,6 +260,7 @@ when `stop` ends it or the element leaves the page (eg. a `despawn`). It runs ev
 motion. An axis with no floor attribute on the element or in it logs a warning and doesn't move; if no axis can move,
 it ends at once. Sliding a wrapper doesn't trap its floor items, so it logs no warning about sorting among players.
 To remove an item once it has gone far enough, follow it with an [out of bounds trigger](#out-of-bounds-trigger).
+While it slides, and for a frame after, the item doesn't [remain visible](templating.2.5D.md#floor-items-that-remain-visible): it neither steps aside nor counts as obscuring others. If it had stepped aside, where it ends is its new home.
 
 #### Floor values
 

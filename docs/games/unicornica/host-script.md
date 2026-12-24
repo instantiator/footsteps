@@ -112,4 +112,5 @@ Back on the rocky ledge, in a storm, with no stars.
 - [As it works: the spell dissipates, the ground rumbles and shakes, the storm clears to sparks, and the stars come
   back. Cheer them on.]
 - [Once every star is back: the music plays, a rainbow shoots up, and the creatures come to dance. Dance with them!]
+- [About 40 s into the music, nyan cats fly across the sky, trailing rainbows. Point them out!]
 - [The sky turns deep blue: Planet Unicornica is saved! _Thanks for playing!_ Thank the players.]
