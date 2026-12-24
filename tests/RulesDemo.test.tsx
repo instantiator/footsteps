@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -533,6 +533,7 @@ describe("rules demo, the bridge across lava, played by mouse-feet", { timeout: 
     });
   });
   afterEach(() => {
+    cleanup(); // the game closes, silencing its sounds, while playback is still stubbed
     Reflect.deleteProperty(document, "elementFromPoint");
     Reflect.deleteProperty(document, "elementsFromPoint");
     Reflect.deleteProperty(Element.prototype, "animate");

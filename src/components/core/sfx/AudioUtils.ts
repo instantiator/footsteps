@@ -61,6 +61,15 @@ export const warnUnplayed = (where: string, resource: string, error: unknown): v
   else console.warn(`${where}: "${resource}" didn't play (the page may need a click first):`, error);
 };
 
+/** The sounds {@link playAudio} has started that haven't ended, so they can all be stopped as the game closes. */
+const sounding = new Set<HTMLAudioElement>();
+
+/** Silences every sound {@link playAudio} has started, music included, as the game closes. */
+export const stopAllAudio = (): void => {
+  sounding.forEach((audio) => audio.pause());
+  sounding.clear();
+};
+
 /**
  * Plays a sound effect once, fire and forget, or only the `range` of it given.
  * @returns the playing audio, or undefined (after logging) if it could not play, e.g. blocked by the browser.
@@ -79,11 +88,14 @@ export const playAudio = async (
 > => {
   const audio = new Audio(res);
   clipAudio(audio, range);
+  sounding.add(audio);
+  audio.addEventListener("ended", () => sounding.delete(audio), { once: true });
   try {
     await audio.play();
     return { resource: res, audio };
   } catch (err) {
-    warnUnplayed("Sound", res, err);
+    // One stopped as the game closed, before it began, didn't fail
+    if (sounding.delete(audio)) warnUnplayed("Sound", res, err);
     return undefined;
   }
 };

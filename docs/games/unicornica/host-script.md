@@ -77,17 +77,19 @@ A beach in the rain, at night.
 
 Inside the caves, with smoke along the floor.
 
-- [Four spidey-corns drop down on their threads: one each for Avery, Eden and Ernie, and one for the twins.]
-- [Each speaks in turn, to its own player or players. Answer for them.]
+- [Five spidey-corns drop down on their threads: a guide in the middle, and one each for Avery, Eden and Ernie, and
+  one for the twins.]
+- [The guide speaks first, introducing the cave puzzles. Then each of the others speaks in turn, to its own player or
+  players. Answer for them.]
 - [Send the players off to their next puzzles. They come back with `MOUNTAIN`.]
 
 ## Mountain: the dino-corns
 
 A plateau near the mountain tops, with vines down the rocks.
 
-- [Three dino-corns, red, yellow and green, speak one after the other.]
-- [Red wants to know how many baby dino-corns are sitting on someone's shoulder; yellow, how many are sitting on the
-  floor; green, how many are flying in the sky.]
+- [Three dino-corns, cyan with red stripes, cyan, and yellow, speak one after the other.]
+- [The striped one wants to know how many baby dino-corns are sitting on someone's shoulder; the cyan one, how many
+  are sitting on the floor; the yellow one, how many are flying in the sky.]
 - [The players look at the photos in the room, which have been subtly altered, and count. The three numbers open a
   green locked box, which holds the keyword `WATERFALL`.]
 
@@ -106,7 +108,8 @@ By a waterfall, at night.
 
 Back on the rocky ledge, in a storm, with no stars.
 
-- [Gather everyone on the ledge. Lead the chant of the spell, all together, loud.]
-- [As it works: the ground shakes, the music plays, the storm clears, the stars come back, and a rainbow shoots up.
-  Cheer them on.]
-- [The sky turns deep blue: Planet Unicornica is saved! Thank the players.]
+- [Gather everyone on the ledge. The spell glows into the sky, line by line. Lead the chant, all together, loud.]
+- [As it works: the spell dissipates, the ground rumbles and shakes, the storm clears to sparks, and the stars come
+  back. Cheer them on.]
+- [Once every star is back: the music plays, a rainbow shoots up, and the creatures come to dance. Dance with them!]
+- [The sky turns deep blue: Planet Unicornica is saved! _Thanks for playing!_ Thank the players.]

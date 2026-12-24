@@ -4,6 +4,7 @@ import {
   matchTarget,
   parseLines,
   summariseTemplateSource,
+  TEMPLATE_HELPERS,
   TEMPLATE_RENDERED_EVENT,
   renderedMark,
   whenTemplatesRendered,
@@ -160,6 +161,16 @@ describe("whenTemplatesRendered", () => {
     expect(then).toHaveBeenCalledTimes(1);
   });
 
+  it("runs once when its templates render before its first check", () => {
+    vi.useFakeTimers();
+    const root = container("a");
+    const then = vi.fn();
+    whenTemplatesRendered("a", 1, then);
+    render(root, 1);
+    vi.advanceTimersByTime(0);
+    expect(then).toHaveBeenCalledOnce();
+  });
+
   it("doesn't run once stopped", () => {
     vi.useFakeTimers();
     const root = container("a");
@@ -168,5 +179,26 @@ describe("whenTemplatesRendered", () => {
     render(root, 0);
     vi.advanceTimersByTime(0);
     expect(then).not.toHaveBeenCalled();
+  });
+});
+
+describe("the chars template helper", () => {
+  const { chars } = TEMPLATE_HELPERS;
+
+  it("splits text into its letters", () => {
+    expect(chars("abc")).toEqual(["a", "b", "c"]);
+  });
+
+  it("keeps a character made of two code units whole", () => {
+    expect(chars("a🦄b")).toEqual(["a", "🦄", "b"]);
+  });
+
+  it("turns spaces into no-break spaces, so each keeps its width", () => {
+    expect(chars("a b")).toEqual(["a", "\u00a0", "b"]);
+  });
+
+  it("gives nothing for a value that isn't text", () => {
+    expect(chars(undefined)).toEqual([]);
+    expect(chars(42)).toEqual([]);
   });
 });

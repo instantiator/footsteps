@@ -288,6 +288,24 @@ describe("useGameRules", () => {
       rules.go("game-overview-stages");
       expect(rules.sceneState(STAGES)).toEqual({ n: 1 });
     });
+
+    it("waits for a template scene's templates to render, then fires once and starts its timers from there", () => {
+      const { root } = template();
+      root.dataset.sceneScope = TITLE;
+      const later: GameRule = { on: { after: 100 }, do: [{ set: { later: "true" } }] };
+      const rules = renderRules(
+        rulesGame({ [TITLE]: { type: "template", rules: [count(), later], initialState: { n: 0, later: false } } }),
+      );
+      advance(5000);
+      expect(rules.sceneState(TITLE)).toBeUndefined();
+
+      root.dataset.rendered = renderedMark(TITLE, rules.state().session.sceneRuns[TITLE] ?? 0);
+      act(() => root.dispatchEvent(new Event(TEMPLATE_RENDERED_EVENT, { bubbles: true })));
+      advance(99);
+      expect(rules.sceneState(TITLE)).toEqual({ n: 1, later: false });
+      advance(1);
+      expect(rules.sceneState(TITLE)).toEqual({ n: 1, later: true });
+    });
   });
 
   describe("reset scenes", () => {

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures/test";
-import { completeChallenge, fire, goToScene, submitKeyword } from "./fixtures/hudDriver";
+import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
 
 /** Unicornica blackout, played without the camera, with motion reduced so scene changes are immediate. */
 const openGame = async (page: Page) => {
@@ -9,7 +9,6 @@ const openGame = async (page: Page) => {
 };
 
 /** The caption a scene's placeholder shows. */
-const caption = (page: Page) => page.locator(".unicornica-placeholder");
 
 /** How many stars have popped, from the sky's style. */
 const popped = (page: Page) =>
@@ -20,6 +19,46 @@ const islandMap = (page: Page) => page.locator(".map-island");
 
 /** The phone of the distress call, the first scene. */
 const callScreen = (page: Page) => page.locator(".call-screen");
+
+/** Records every sound and video the page plays, and its source, for {@link played} and {@link stillPlaying}. */
+const recordPlays = (page: Page) =>
+  page.addInitScript(() => {
+    const played: string[] = [];
+    const media: HTMLMediaElement[] = [];
+    Object.assign(window, { played, media });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src);
+      media.push(this);
+      return play.call(this);
+    };
+  });
+
+/** Whether a sound or video whose source matches the pattern is still playing. */
+const stillPlaying = (page: Page, pattern: RegExp) =>
+  page.evaluate(
+    (source) =>
+      (window as unknown as { media: HTMLMediaElement[] }).media.some(
+        (element) => !element.paused && new RegExp(source).test(element.src),
+      ),
+    pattern.source,
+  );
+
+/** The sources played so far, oldest first, separated by spaces. */
+const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" "));
+
+/** How many times a source matching the pattern has played. */
+const timesPlayed = async (page: Page, pattern: RegExp) =>
+  (await played(page)).split(" ").filter((source) => pattern.test(source)).length;
+
+test("closing the game silences its music", async ({ page }) => {
+  await recordPlays(page);
+  await openGame(page);
+  await expect.poll(() => stillPlaying(page, /music-1\.mp3/)).toBe(true);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect.poll(() => stillPlaying(page, /\.mp3/)).toBe(false);
+});
 
 test("goes from the title straight into the landing stage, not the map", async ({ page }) => {
   await openGame(page);
@@ -35,6 +74,7 @@ test("lets the operator start the game from the title", async ({ page }) => {
 
 test("plays through every stage, returning to the map between the island's stages", async ({ page }) => {
   test.slow();
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   await expect(callScreen(page)).toBeVisible();
@@ -48,7 +88,7 @@ test("plays through every stage, returning to the map between the island's stage
     { stage: /Stage 2: Forest/, creature: "#puppy-1", keyword: "BEACH" },
     { stage: /Stage 3: Beach/, creature: "#dungbeetle", keyword: "CAVES" },
     { stage: /Stage 4: Caves/, creature: "#spider-avery", keyword: "MOUNTAIN" },
-    { stage: /Stage 5: Mountain/, creature: "#dino-red", keyword: "WATERFALL" },
+    { stage: /Stage 5: Mountain/, creature: "#dino-striped", keyword: "WATERFALL" },
   ];
   let keyword = "FOREST";
   for (const { stage, creature, keyword: next } of island) {
@@ -67,9 +107,58 @@ test("plays through every stage, returning to the map between the island's stage
   await fire(page, "Cast the spell");
   await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/, { timeout: 10000 });
+  const mapMusic = await timesPlayed(page, /elevator-music\.mp3/);
   await completeChallenge(page);
-  await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
-  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+  await expect(page.locator("#thanks")).toHaveText("Thanks for playing!");
+  await expect(page.locator(".unicornica-backdrop")).toHaveCSS("background-image", /title/);
+  await page.screenshot({ path: test.info().outputPath("thanks.png") });
+  await expect.poll(() => timesPlayed(page, /elevator-music\.mp3/), { timeout: 5000 }).toBe(mapMusic + 1);
+  // Only the map music: the spell's closing music ends with its scene
+  expect(await stillPlaying(page, /music-2\.mp3/)).toBe(false);
+});
+
+/** Goes to a scene the game has locked so far, as the operator can. */
+const goToLockedScene = async (page: Page, label: RegExp) => {
+  await openMenu(page);
+  await page.getByRole("checkbox", { name: "Allow locked scenes" }).check();
+  await goToScene(page, label);
+};
+
+/** The island's painted places, with the scene each is in. */
+const PLACES = [
+  { place: "forest", scene: /Challenge 2\.1/ },
+  { place: "beach", scene: /Challenge 3\.1/ },
+  { place: "caves", scene: /Challenge 4\.1/ },
+  { place: "mountain", scene: /Challenge 5\.1/ },
+  { place: "waterfall", scene: /Challenge 6\.1/ },
+];
+
+test("paints each of the island's places behind the floor, filling the screen at 16:9 and 4:3", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  for (const { place, scene } of PLACES) {
+    await goToLockedScene(page, scene);
+    await page.keyboard.press("Escape");
+    const art = page.locator(".scene-art");
+    await expect(art).toHaveCSS("background-image", new RegExp(`${place}\\.webp`));
+    const loaded = await art.evaluate(async (element) => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5, -2);
+      await image.decode();
+      return image.naturalWidth;
+    });
+    expect(loaded).toBe(1920);
+    for (const [name, size] of [
+      ["16x9", { width: 1280, height: 720 }],
+      ["4x3", { width: 960, height: 720 }],
+    ] as const) {
+      await page.setViewportSize(size);
+      const screenBox = await page.locator("#game-viewport").boundingBox();
+      await expect.poll(() => art.boundingBox()).toEqual(screenBox);
+      await page.screenshot({ path: test.info().outputPath(`${place}-${name}.png`) });
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
 });
 
 test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page }) => {
@@ -116,15 +205,8 @@ test("keeps the reindeer-icorns past the screen's edges, at 16:9 and 4:3, until 
 });
 
 test("rings, answers and ends the distress call from the operator's triggers", async ({ page }) => {
-  await page.addInitScript(() => {
-    const played: string[] = [];
-    Object.assign(window, { played });
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      played.push(this.src);
-      return play.call(this);
-    };
-  });
+  test.slow();
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   const phone = page.locator(".phone");
@@ -133,13 +215,16 @@ test("rings, answers and ends the distress call from the operator's triggers", a
   await expect(callScreen(page)).toHaveClass(/call-ringing/);
   await expect(phone).toBeVisible();
   await fire(page, "Call sound");
+  expect(await timesPlayed(page, /mumbling-\d\.mp3/)).toBe(0);
   await fire(page, "Answer");
   await expect(callScreen(page)).toHaveClass(/call-answered/);
   await expect(callScreen(page)).not.toHaveClass(/call-ringing/);
+  // Answering plays the call at once; Call sound plays it again once it has finished
+  await expect.poll(() => played(page)).toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  expect(await timesPlayed(page, /mumbling-\d\.mp3/)).toBe(1);
+  await page.waitForTimeout(7500);
   await fire(page, "Call sound");
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
-    .toMatch(/ringer[^ ]*\.mp3.* .*mumbling-\d\.mp3/);
+  await expect.poll(() => timesPlayed(page, /mumbling-\d\.mp3/)).toBe(2);
   await fire(page, "End call");
   await expect(phone).toBeHidden();
 });
@@ -197,15 +282,7 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   page,
 }) => {
   test.slow();
-  await page.addInitScript(() => {
-    const played: string[] = [];
-    Object.assign(window, { played });
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () {
-      played.push(this.src);
-      return play.call(this);
-    };
-  });
+  await recordPlays(page);
   await openGame(page);
   await goToScene(page, /Challenge 1\.2: Launch/);
   await fire(page, "Launch");
@@ -219,9 +296,7 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   expect(Math.abs(start.x - (earth.x + earth.width / 2))).toBeLessThan(earth.width);
   await page.waitForTimeout(1600);
   expect((await ship.boundingBox())!.x).toBeGreaterThan(start.x);
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.join(" ")))
-    .toMatch(/elevator-music\.mp3/);
+  await expect.poll(() => played(page)).toMatch(/elevator-music\.mp3/);
   await nearEnd(page, "travel");
   await expect(ship).toBeHidden();
   await expect(viewScreen(page)).toHaveClass(/showing-landing/, { timeout: 10000 });
@@ -285,6 +360,25 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
 
+test("the wizard is there from the start, paused at his beginning, when the ship lands with the screen fading", async ({
+  page,
+}) => {
+  // The ledge's templates arrive late, as over a slow connection, so they render well after the scene starts
+  await page.route("**/unicornica/ledge/ledge.html", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await page.locator("#title-start").click();
+  await expect(callScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  await expect(viewScreen(page)).toBeVisible();
+  await completeChallenge(page);
+  const wizard = page.locator("#wizard");
+  await expect(wizard).toBeVisible({ timeout: 10000 });
+  expect(await wizard.evaluate((video: HTMLVideoElement) => [video.paused, video.currentTime])).toEqual([true, 0]);
+});
+
 test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
   test.slow();
   await openGame(page);
@@ -318,6 +412,150 @@ test("gives each player a jetpack that fires past the ledge's edge", async ({ pa
   await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
 });
 
+/** The scenes with creatures, the ones each should have, and whether they must be brought in first. */
+const CREATURES = [
+  { scene: /Challenge 1\.4/, ids: ["reindeer-1", "reindeer-2"], arrive: true },
+  { scene: /Challenge 2\.1/, ids: ["puppy-1"], arrive: false },
+  { scene: /Challenge 3\.1/, ids: ["dungbeetle"], arrive: false },
+  {
+    scene: /Challenge 4\.1/,
+    ids: ["spider-guide", "spider-avery", "spider-eden", "spider-ernie", "spider-twins"],
+    arrive: true,
+  },
+  { scene: /Challenge 5\.1/, ids: ["dino-striped", "dino-cyan", "dino-yellow"], arrive: false },
+  { scene: /Challenge 6\.1/, ids: ["kitty"], arrive: false },
+];
+
+test("draws every creature from its own parts, all loaded, at rest and speaking", async ({ page }) => {
+  test.slow();
+  await openGame(page);
+  for (const { scene, ids, arrive } of CREATURES) {
+    await goToLockedScene(page, scene);
+    await expect(page.locator("[data-caricature]")).toHaveCount(ids.length);
+    if (arrive) await fire(page, "Bring them in");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    for (const id of ids) {
+      const parts = page.locator(`#${id} > img`);
+      await expect
+        .poll(() => parts.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.naturalWidth > 0)))
+        .toBe(true);
+      expect(await parts.count()).toBeGreaterThanOrEqual(5);
+    }
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: test.info().outputPath(`creatures-${ids[0]}.png`) });
+    for (const id of ids) await page.locator(`#${id}`).screenshot({ path: test.info().outputPath(`rest-${id}.png`) });
+    await page.locator(`#${ids[0]}`).evaluate((figure) => figure.setAttribute("data-speaking", ""));
+    await page.waitForTimeout(500);
+    await page.locator(`#${ids[0]}`).screenshot({ path: test.info().outputPath(`speaking-${ids[0]}.png`) });
+  }
+  await expect(page.locator("#puppy-2")).toHaveCount(0);
+});
+
+test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 2\.1/);
+  await expect(page.locator("#puppy-2")).toBeVisible();
+  await openMenu(page);
+  await page.getByRole("button", { name: /^Manual trigger:/ }).click();
+  const triggers = page.getByRole("listbox", { name: "Manual trigger" });
+  await expect(triggers.getByRole("option", { name: /puppy 1/ })).toBeVisible();
+  await expect(triggers.getByRole("option", { name: /puppy [23]/ })).toHaveCount(0);
+});
+
+/** The spell's lines, as the scene's data gives them. */
+const SPELL = [
+  "Blend the colours of Unicornica",
+  "to bring our magic back,",
+  "Cure the wizard's headache",
+  "With a magical snack!",
+  "Wave your hands and give a clap,",
+  "Now bring the stars back!",
+];
+
+test("shows the spell letter by letter when the operator asks, and hides it on reset", async ({ page }) => {
+  test.slow();
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await expect(page.locator("#rainbow-source")).toBeAttached();
+  const spell = page.locator(".spell");
+  await expect(spell).toHaveCount(0);
+  await fire(page, "Show the spell");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const lines = spell.locator(".spell-line");
+  await expect(lines).toHaveCount(SPELL.length);
+  expect(await lines.evaluateAll((all) => all.map((line) => line.textContent?.replaceAll("\u00a0", " ")))).toEqual(
+    SPELL,
+  );
+  for (const [n, line] of SPELL.entries()) await expect(lines.nth(n).locator("span")).toHaveCount(line.length);
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: test.info().outputPath("spell-appearing.png") });
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: test.info().outputPath("spell-16x9.png") });
+  await page.setViewportSize({ width: 960, height: 720 });
+  await page.waitForTimeout(500);
+  const box = (await lines.first().boundingBox())!;
+  const screen = (await page.locator("#game-viewport").boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(screen.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(screen.x + screen.width);
+  await page.screenshot({ path: test.info().outputPath("spell-4x3.png") });
+  // Casting it, the spell dissipates
+  await fire(page, "Cast the spell");
+  await expect(spell).toHaveClass(/spell-cast/);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: test.info().outputPath("spell-dissipating.png") });
+  await expect.poll(() => spell.evaluate((element) => Number(getComputedStyle(element).opacity))).toBe(0);
+  await fire(page, "Reset the storm");
+  await expect(spell).toHaveCount(0);
+});
+
+test("casting rumbles, turns the storm to sparks, and celebrates only once every star is back", async ({ page }) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await expect.poll(() => popped(page)).toBe(60);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => timesPlayed(page, /rumble\.mp3/)).toBe(1);
+  await expect(page.locator(".weatherDark")).toHaveCount(0, { timeout: 10000 });
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+  await expect.poll(() => popped(page), { timeout: 10000 }).toBeLessThan(60);
+  expect(await timesPlayed(page, /music-2\.mp3/)).toBe(0);
+  await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect.poll(() => timesPlayed(page, /music-2\.mp3/)).toBe(1);
+  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+});
+
+/** How many of the finale's dancers stand within the game's viewport (those just past it touch its edge). */
+const dancersOnScreen = (page: Page) =>
+  page.evaluate(() => {
+    const screen = document.querySelector("#game-viewport")?.getBoundingClientRect();
+    return [...document.querySelectorAll(".dancer")].filter((dancer) => {
+      const box = dancer.getBoundingClientRect();
+      return screen !== undefined && box.right > screen.left + 1 && box.left < screen.right - 1;
+    }).length;
+  });
+
+test("the creatures dance in a line while the closing music plays, and leave when it stops", async ({ page }) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  const dancers = page.locator(".dancer");
+  await expect(dancers).toHaveCount(6);
+  await expect.poll(() => dancersOnScreen(page)).toBe(0);
+  await fire(page, "Cast the spell");
+  await expect.poll(() => popped(page), { timeout: 30000 }).toBe(0);
+  await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(6);
+  for (const dancer of await dancers.all()) await expect(dancer).toHaveAttribute("data-speaking", /.*/);
+  const rows = await dancers.evaluateAll((all) => all.map((dancer) => dancer.getAttribute("data-floor-y")));
+  expect(new Set(rows)).toEqual(new Set(["28"]));
+  await page.screenshot({ path: test.info().outputPath("dancers.png") });
+  // Stopping the music, as the end of the piece would, sends them away
+  await fire(page, "Reset the storm");
+  for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-speaking");
+  await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
+});
+
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
   await openGame(page);
@@ -327,8 +565,8 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     { creature: "reindeer-2", speak: "Speak: reindeer 2", arrive: true, keyword: "FOREST", stage: /Stage 2/ },
     { creature: "puppy-1", speak: "Speak: puppy 1", arrive: false, keyword: "BEACH", stage: /Stage 3/ },
     { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
-    { creature: "spider-eden", speak: "Speak: Eden's spider", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
-    { creature: "dino-green", speak: "Speak: green dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
+    { creature: "spider-guide", speak: "Speak: the guide", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
+    { creature: "dino-yellow", speak: "Speak: yellow dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
     { creature: "kitty", speak: "Speak", arrive: false },
   ]) {
     const figure = page.locator(`#${creature}`);
@@ -336,6 +574,10 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     if (arrive) await fire(page, "Bring them in");
     await fire(page, speak);
     await expect(figure).toHaveAttribute("data-speaking", /.*/);
+    // Every creature has two arms that jerk as it speaks: a spider's are its lowest legs
+    const arms = figure.locator('[data-role="arm"]');
+    await expect(arms).toHaveCount(2);
+    for (const arm of await arms.all()) await expect(arm).toHaveCSS("animation-name", "caricature-jerk");
     await fire(page, "Pause speaking");
     await expect(figure).toHaveAttribute("data-speaking", "paused");
     await fire(page, "Resume speaking");
@@ -350,11 +592,15 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
 test("the map lights up where to go next only when stood on, names it, coins the finished, and goes there", async ({
   page,
 }) => {
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
   await submitKeyword(page, "FOREST");
   await expect(islandMap(page)).toBeVisible();
+  // The music comes in once the stage's completion sounds have had their moment
+  expect(await timesPlayed(page, /elevator-music\.mp3/)).toBe(0);
+  await expect.poll(() => timesPlayed(page, /elevator-music\.mp3/), { timeout: 5000 }).toBe(1);
   await page.keyboard.press("Escape");
   await expect(page.locator(".map-next")).toHaveAttribute("id", "area-forest");
   await expect(page.locator("#area-landing")).toHaveClass(/map-done/);

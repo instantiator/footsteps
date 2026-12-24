@@ -73,7 +73,7 @@
       "url": "https://pixabay.com/users/christianbodhi-9869182/"
     },
     {
-      "text": "Music from Nanny's Magic Trifle: Magical Christmas by Paul Yudin, Elves Workshop by Simon Folwar (uppbeat)",
+      "text": "Magical Christmas by Paul Yudin, Elves Workshop by Simon Folwar (uppbeat)",
       "url": "https://uppbeat.io/"
     }
   ],
@@ -82,8 +82,7 @@
     "unicornica-css"
   ],
   "sounds": {
-    "stageCompletedSoundResource": "keyword-correct",
-    "closingMusicResource": "music-closing"
+    "stageCompletedSoundResource": "keyword-correct"
   },
   "resources": {
     "unicornica-css": {
@@ -166,26 +165,6 @@
       "type": "local",
       "target": "games/unicornica/ledge/crumbles.webp"
     },
-    "caricature-head-top": {
-      "type": "local",
-      "target": "games/rules-demo/caricature/head-top.png"
-    },
-    "caricature-head-bottom": {
-      "type": "local",
-      "target": "games/rules-demo/caricature/head-bottom.png"
-    },
-    "caricature-torso": {
-      "type": "local",
-      "target": "games/rules-demo/caricature/torso.png"
-    },
-    "caricature-arm": {
-      "type": "local",
-      "target": "games/rules-demo/caricature/arm.png"
-    },
-    "caricature-legs": {
-      "type": "local",
-      "target": "games/rules-demo/caricature/legs.png"
-    },
     "ledge-backdrop": {
       "type": "local",
       "target": "games/unicornica/ledge/backdrop.webp"
@@ -210,6 +189,30 @@
       "type": "local",
       "target": "games/unicornica/ship/front-door.webp"
     },
+    "forest-art": {
+      "type": "local",
+      "target": "games/unicornica/forest/forest.webp"
+    },
+    "beach-art": {
+      "type": "local",
+      "target": "games/unicornica/beach/beach.webp"
+    },
+    "caves-art": {
+      "type": "local",
+      "target": "games/unicornica/caves/caves.webp"
+    },
+    "mountain-art": {
+      "type": "local",
+      "target": "games/unicornica/mountain/mountain.webp"
+    },
+    "waterfall-art": {
+      "type": "local",
+      "target": "games/unicornica/waterfall/waterfall.webp"
+    },
+    "rumble": {
+      "type": "local",
+      "target": "games/unicornica/shared/rumble.mp3"
+    },
     "elevator-music": {
       "type": "local",
       "target": "games/unicornica/map/elevator-music.mp3"
@@ -229,6 +232,306 @@
     "dundundun": {
       "type": "local",
       "target": "games/unicornica/ledge/dundundun.mp3"
+    },
+    "reindeer-1-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/head-top.webp"
+    },
+    "reindeer-1-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/head-bottom.webp"
+    },
+    "reindeer-1-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/legs.webp"
+    },
+    "reindeer-1-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/arm-left.webp"
+    },
+    "reindeer-1-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/torso.webp"
+    },
+    "reindeer-1-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-1/arm-right.webp"
+    },
+    "reindeer-2-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/head-top.webp"
+    },
+    "reindeer-2-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/head-bottom.webp"
+    },
+    "reindeer-2-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/legs.webp"
+    },
+    "reindeer-2-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/arm-left.webp"
+    },
+    "reindeer-2-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/torso.webp"
+    },
+    "reindeer-2-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/reindeer-2/arm-right.webp"
+    },
+    "puppy-1-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/head-top.webp"
+    },
+    "puppy-1-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/head-bottom.webp"
+    },
+    "puppy-1-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/legs.webp"
+    },
+    "puppy-1-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/arm-left.webp"
+    },
+    "puppy-1-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/torso.webp"
+    },
+    "puppy-1-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-1/arm-right.webp"
+    },
+    "dungbeetle-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/head-top.webp"
+    },
+    "dungbeetle-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/head-bottom.webp"
+    },
+    "dungbeetle-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/legs.webp"
+    },
+    "dungbeetle-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/arm-left.webp"
+    },
+    "dungbeetle-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/torso.webp"
+    },
+    "dungbeetle-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dungbeetle/arm-right.webp"
+    },
+    "dino-1-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/head-top.webp"
+    },
+    "dino-1-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/head-bottom.webp"
+    },
+    "dino-1-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/legs.webp"
+    },
+    "dino-1-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/arm-left.webp"
+    },
+    "dino-1-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/torso.webp"
+    },
+    "dino-1-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-1/arm-right.webp"
+    },
+    "dino-2-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/head-top.webp"
+    },
+    "dino-2-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/head-bottom.webp"
+    },
+    "dino-2-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/legs.webp"
+    },
+    "dino-2-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/arm-left.webp"
+    },
+    "dino-2-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/torso.webp"
+    },
+    "dino-2-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-2/arm-right.webp"
+    },
+    "dino-3-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/head-top.webp"
+    },
+    "dino-3-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/head-bottom.webp"
+    },
+    "dino-3-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/legs.webp"
+    },
+    "dino-3-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/arm-left.webp"
+    },
+    "dino-3-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/torso.webp"
+    },
+    "dino-3-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/dino-3/arm-right.webp"
+    },
+    "kitty-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/head-top.webp"
+    },
+    "kitty-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/head-bottom.webp"
+    },
+    "kitty-legs": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/legs.webp"
+    },
+    "kitty-arm-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/arm-left.webp"
+    },
+    "kitty-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/torso.webp"
+    },
+    "kitty-arm-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/kitty/arm-right.webp"
+    },
+    "spider-1-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-1/torso.webp"
+    },
+    "spider-1-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-1/head-top.webp"
+    },
+    "spider-1-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-1/head-bottom.webp"
+    },
+    "spider-1-leg-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-1/leg-left.webp"
+    },
+    "spider-1-leg-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-1/leg-right.webp"
+    },
+    "spider-2-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-2/torso.webp"
+    },
+    "spider-2-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-2/head-top.webp"
+    },
+    "spider-2-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-2/head-bottom.webp"
+    },
+    "spider-2-leg-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-2/leg-left.webp"
+    },
+    "spider-2-leg-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-2/leg-right.webp"
+    },
+    "spider-3-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-3/torso.webp"
+    },
+    "spider-3-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-3/head-top.webp"
+    },
+    "spider-3-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-3/head-bottom.webp"
+    },
+    "spider-3-leg-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-3/leg-left.webp"
+    },
+    "spider-3-leg-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-3/leg-right.webp"
+    },
+    "spider-4-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-4/torso.webp"
+    },
+    "spider-4-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-4/head-top.webp"
+    },
+    "spider-4-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-4/head-bottom.webp"
+    },
+    "spider-4-leg-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-4/leg-left.webp"
+    },
+    "spider-4-leg-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-4/leg-right.webp"
+    },
+    "spider-5-torso": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-5/torso.webp"
+    },
+    "spider-5-head-top": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-5/head-top.webp"
+    },
+    "spider-5-head-bottom": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-5/head-bottom.webp"
+    },
+    "spider-5-leg-left": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-5/leg-left.webp"
+    },
+    "spider-5-leg-right": {
+      "type": "local",
+      "target": "games/unicornica/creatures/spider-5/leg-right.webp"
+    },
+    "puppy-2": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-2.webp"
+    },
+    "puppy-3": {
+      "type": "local",
+      "target": "games/unicornica/creatures/puppy-3.webp"
     }
   },
   "scenes": [
@@ -410,7 +713,8 @@
               {
                 "sound": "elevator-music",
                 "loop": true,
-                "fadeInMs": 1000,
+                "fadeInMs": 3000,
+                "delayMs": 2500,
                 "stopWithScene": true
               }
             ]
@@ -575,34 +879,40 @@
       }
     },
     {
-      "purpose": "game-overview-complete",
-      "scene": "2.5D",
-      "avatar": {
-        "mode": "camera",
-        "fallback": "mouse-feet"
-      },
-      "component": {
-        "type": "template",
-        "data": {},
-        "backgroundTemplate": {
-          "sourceType": "relative",
-          "templateSource": "unicornica/ledge/ledge.background.html"
+  "purpose": "game-overview-complete",
+  "scene": "2D",
+  "avatar": {
+    "mode": "mouse"
+  },
+  "component": {
+    "type": "template",
+    "data": {},
+    "backgroundTemplate": {
+      "sourceType": "embedded",
+      "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.title-image}}') center / cover;\"></div>"
+    },
+    "interactionTemplate": {
+      "sourceType": "embedded",
+      "content": "<h1 id=\"thanks\" class=\"unicornica-title\"><span>Thanks for playing!</span></h1>"
+    },
+    "rules": [
+      {
+        "on": {
+          "start": true
         },
-        "overlayTemplate": {
-          "sourceType": "embedded",
-          "content": "<p class=\"unicornica-placeholder\">Planet Unicornica is saved!</p>"
-        },
-        "interactionTemplate": {
-          "sourceType": "relative",
-          "templateSource": "unicornica/ledge/ledge.html"
-        },
-        "initialState": {
-          "popped": 0,
-          "swelling": -1,
-          "dawn": true
-        }
+        "do": [
+          {
+            "sound": "elevator-music",
+            "loop": true,
+            "fadeInMs": 3000,
+            "delayMs": 2500,
+            "stopWithScene": true
+          }
+        ]
       }
-    }
+    ]
+  }
+}
   ],
   "stages": [
     {
@@ -685,10 +995,19 @@
                         "stopSound": "ringer"
                       },
                       {
-                        "set": {
-                          "ringing": "false",
-                          "answered": "true"
-                        }
+                        "series": [
+                          {
+                            "set": {
+                              "ringing": "false",
+                              "answered": "true",
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1418,7 +1737,7 @@
                 "rules": [
                   {
                     "on": {
-                      "after": 100
+                      "start": true
                     },
                     "do": [
                       {
@@ -1721,24 +2040,14 @@
                     "order": 1
                   },
                   {
-                    "id": "speak-puppy-2",
-                    "name": "Speak: puppy 2",
-                    "order": 2
-                  },
-                  {
-                    "id": "speak-puppy-3",
-                    "name": "Speak: puppy 3",
-                    "order": 3
-                  },
-                  {
                     "id": "pause",
                     "name": "Pause speaking",
-                    "order": 4
+                    "order": 2
                   },
                   {
                     "id": "resume",
                     "name": "Resume speaking",
-                    "order": 5
+                    "order": 3
                   }
                 ],
                 "rules": [
@@ -1781,40 +2090,6 @@
                         "audio": "mumbling-1",
                         "audioStart": 0,
                         "audioStop": 5.5,
-                        "delayMs": 50
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "manual": "speak-puppy-2"
-                    },
-                    "do": [
-                      {
-                        "stopSpeaking": "[data-caricature]"
-                      },
-                      {
-                        "speak": "#puppy-2",
-                        "audio": "mumbling-2",
-                        "audioStart": 0,
-                        "audioStop": 6.5,
-                        "delayMs": 50
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "manual": "speak-puppy-3"
-                    },
-                    "do": [
-                      {
-                        "stopSpeaking": "[data-caricature]"
-                      },
-                      {
-                        "speak": "#puppy-3",
-                        "audio": "mumbling-1",
-                        "audioStart": 5.5,
-                        "audioStop": 11,
                         "delayMs": 50
                       }
                     ]
@@ -2009,34 +2284,39 @@
                     "order": 1
                   },
                   {
+                    "id": "speak-spider-guide",
+                    "name": "Speak: the guide",
+                    "order": 2
+                  },
+                  {
                     "id": "speak-spider-avery",
                     "name": "Speak: Avery's spider",
-                    "order": 2
+                    "order": 3
                   },
                   {
                     "id": "speak-spider-eden",
                     "name": "Speak: Eden's spider",
-                    "order": 3
+                    "order": 4
                   },
                   {
                     "id": "speak-spider-ernie",
                     "name": "Speak: Ernie's spider",
-                    "order": 4
+                    "order": 5
                   },
                   {
                     "id": "speak-spider-twins",
                     "name": "Speak: the twins' spider",
-                    "order": 5
+                    "order": 6
                   },
                   {
                     "id": "pause",
                     "name": "Pause speaking",
-                    "order": 6
+                    "order": 7
                   },
                   {
                     "id": "resume",
                     "name": "Resume speaking",
-                    "order": 7
+                    "order": 8
                   }
                 ],
                 "rules": [
@@ -2073,7 +2353,7 @@
                     "do": [
                       {
                         "effect": "item-slide",
-                        "target": "#spider-avery",
+                        "target": "#spider-guide",
                         "to": {
                           "z": 45
                         },
@@ -2083,7 +2363,7 @@
                       },
                       {
                         "effect": "item-slide",
-                        "target": "#spider-eden",
+                        "target": "#spider-avery",
                         "to": {
                           "z": 45
                         },
@@ -2093,7 +2373,7 @@
                       },
                       {
                         "effect": "item-slide",
-                        "target": "#spider-ernie",
+                        "target": "#spider-eden",
                         "to": {
                           "z": 45
                         },
@@ -2103,13 +2383,40 @@
                       },
                       {
                         "effect": "item-slide",
-                        "target": "#spider-twins",
+                        "target": "#spider-ernie",
                         "to": {
                           "z": 45
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1200
+                      },
+                      {
+                        "effect": "item-slide",
+                        "target": "#spider-twins",
+                        "to": {
+                          "z": 45
+                        },
+                        "durationMs": 1800,
+                        "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
+                        "delayMs": 1600
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-spider-guide"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#spider-guide",
+                        "audio": "mumbling-1",
+                        "audioStart": 0,
+                        "audioStop": 11,
+                        "delayMs": 50
                       }
                     ]
                   },
@@ -2247,18 +2554,18 @@
                 },
                 "manualTriggers": [
                   {
-                    "id": "speak-dino-red",
-                    "name": "Speak: red dino",
+                    "id": "speak-dino-striped",
+                    "name": "Speak: cyan dino, red stripes",
                     "order": 1
+                  },
+                  {
+                    "id": "speak-dino-cyan",
+                    "name": "Speak: cyan dino",
+                    "order": 2
                   },
                   {
                     "id": "speak-dino-yellow",
                     "name": "Speak: yellow dino",
-                    "order": 2
-                  },
-                  {
-                    "id": "speak-dino-green",
-                    "name": "Speak: green dino",
                     "order": 3
                   },
                   {
@@ -2301,17 +2608,34 @@
                   },
                   {
                     "on": {
-                      "manual": "speak-dino-red"
+                      "manual": "speak-dino-striped"
                     },
                     "do": [
                       {
                         "stopSpeaking": "[data-caricature]"
                       },
                       {
-                        "speak": "#dino-red",
+                        "speak": "#dino-striped",
                         "audio": "mumbling-1",
                         "audioStart": 0,
                         "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-dino-cyan"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#dino-cyan",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
                         "delayMs": 50
                       }
                     ]
@@ -2326,23 +2650,6 @@
                       },
                       {
                         "speak": "#dino-yellow",
-                        "audio": "mumbling-2",
-                        "audioStart": 0,
-                        "audioStop": 6.5,
-                        "delayMs": 50
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "manual": "speak-dino-green"
-                    },
-                    "do": [
-                      {
-                        "stopSpeaking": "[data-caricature]"
-                      },
-                      {
-                        "speak": "#dino-green",
                         "audio": "mumbling-1",
                         "audioStart": 5.5,
                         "audioStop": 11,
@@ -2511,7 +2818,15 @@
               "component": {
                 "type": "template",
                 "data": {
-                  "spell": true
+                  "spell": true,
+                  "spellLines": [
+                    "Blend the colours of Unicornica",
+                    "to bring our magic back,",
+                    "Cure the wizard's headache",
+                    "With a magical snack!",
+                    "Wave your hands and give a clap,",
+                    "Now bring the stars back!"
+                  ]
                 },
                 "backgroundTemplate": {
                   "sourceType": "relative",
@@ -2521,6 +2836,10 @@
                   "sourceType": "relative",
                   "templateSource": "unicornica/ledge/ledge.html"
                 },
+                "overlayTemplate": {
+                  "sourceType": "relative",
+                  "templateSource": "unicornica/ledge/spell.overlay.html"
+                },
                 "initialState": {
                   "popped": 60,
                   "swelling": -1,
@@ -2529,22 +2848,40 @@
                   "unpopping": false,
                   "rainbow": false,
                   "interval": 1000,
-                  "elapsed": 0
+                  "elapsed": 0,
+                  "spellShown": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
                   {
+                    "id": "show-spell",
+                    "name": "Show the spell",
+                    "order": 1
+                  },
+                  {
                     "id": "cast",
                     "name": "Cast the spell",
-                    "order": 1
+                    "order": 2
                   },
                   {
                     "id": "reset",
                     "name": "Reset the storm",
-                    "order": 2
+                    "order": 3
                   }
                 ],
                 "rules": [
+                  {
+                    "on": {
+                      "manual": "show-spell"
+                    },
+                    "do": [
+                      {
+                        "set": {
+                          "spellShown": "true"
+                        }
+                      }
+                    ]
+                  },
                   {
                     "on": {
                       "manual": "cast"
@@ -2557,16 +2894,16 @@
                         }
                       },
                       {
+                        "sound": "rumble",
+                        "stopWithScene": true
+                      },
+                      {
                         "effect": "quake",
                         "dx": 0.5,
                         "dy": 0.7,
-                        "durationMs": 12000,
+                        "durationMs": 14000,
                         "rampInMs": 3000,
                         "rampOutMs": 2000
-                      },
-                      {
-                        "sound": "music-closing",
-                        "stopWithScene": true
                       },
                       {
                         "clearWeather": {
@@ -2574,28 +2911,15 @@
                         }
                       },
                       {
-                        "raise": "spell-stars",
-                        "delayMs": 2000
-                      },
-                      {
-                        "raise": "spell-rainbow",
+                        "startWeather": {
+                          "type": "sparks",
+                          "intensity": 0.5
+                        },
                         "delayMs": 3000
                       },
                       {
-                        "raise": "spell-rainbow-end",
-                        "delayMs": 9000
-                      },
-                      {
-                        "raise": "spell-fireworks",
-                        "delayMs": 10000
-                      },
-                      {
-                        "raise": "spell-dawn",
-                        "delayMs": 11000
-                      },
-                      {
-                        "raise": "spell-dust",
-                        "delayMs": 12500
+                        "raise": "spell-stars",
+                        "delayMs": 4000
                       }
                     ]
                   },
@@ -2635,14 +2959,180 @@
                   },
                   {
                     "on": {
-                      "raised": "spell-rainbow"
+                      "when": "state.cast and state.popped == 0"
+                    },
+                    "do": [
+                      {
+                        "raise": "spell-celebrate"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-celebrate"
                     },
                     "if": "state.cast",
                     "do": [
                       {
+                        "series": [
+                          {
+                            "parallel": [
+                              {
+                                "sound": "music-closing",
+                                "stopWithScene": true
+                              },
+                              {
+                                "series": [
+                                  {
+                                    "parallel": [
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-reindeer",
+                                        "to": {
+                                          "x": 15
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-puppy",
+                                        "to": {
+                                          "x": 29
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-dungbeetle",
+                                        "to": {
+                                          "x": 43
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-spider",
+                                        "to": {
+                                          "x": 57
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-dino",
+                                        "to": {
+                                          "x": 71
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      },
+                                      {
+                                        "effect": "item-slide",
+                                        "target": "#dancer-kitty",
+                                        "to": {
+                                          "x": 85
+                                        },
+                                        "durationMs": 1500,
+                                        "easing": "ease-out"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "speak": ".dancer"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "stopSpeaking": ".dancer"
+                          },
+                          {
+                            "parallel": [
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-reindeer",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-puppy",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-dungbeetle",
+                                "to": {
+                                  "x": -150
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-spider",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-dino",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              },
+                              {
+                                "effect": "item-slide",
+                                "target": "#dancer-kitty",
+                                "to": {
+                                  "x": 250
+                                },
+                                "durationMs": 2500,
+                                "easing": "ease-in"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "set": {
-                          "rainbow": "true"
+                          "rainbow": "true",
+                          "dawn": "true",
+                          "swelling": "-1"
                         }
+                      },
+                      {
+                        "raise": "spell-rainbow-end",
+                        "delayMs": 4000
+                      },
+                      {
+                        "reward": {
+                          "animation": "fireworks"
+                        }
+                      },
+                      {
+                        "reward": {
+                          "animation": "magicdust"
+                        },
+                        "players": "all",
+                        "delayMs": 1500
                       }
                     ]
                   },
@@ -2660,63 +3150,16 @@
                   },
                   {
                     "on": {
-                      "every": 400
+                      "every": 800
                     },
                     "if": "state.rainbow",
                     "do": [
                       {
                         "reward": {
                           "animation": "crystals",
-                          "particleCount": 30
+                          "particleCount": 15
                         },
                         "target": "#rainbow-source"
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-fireworks"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "fireworks"
-                        }
-                      },
-                      {
-                        "reward": {
-                          "animation": "fireworks"
-                        },
-                        "delayMs": 800
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-dawn"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "set": {
-                          "dawn": "true",
-                          "swelling": "-1"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
-                      "raised": "spell-dust"
-                    },
-                    "if": "state.cast",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "magicdust"
-                        },
-                        "players": "all"
                       }
                     ]
                   },
@@ -2732,7 +3175,8 @@
                           "rainbow": "false",
                           "popped": "60",
                           "swelling": "-1",
-                          "dawn": "false"
+                          "dawn": "false",
+                          "spellShown": "false"
                         }
                       },
                       {
@@ -2741,6 +3185,15 @@
                       },
                       {
                         "stopSound": "music-closing"
+                      },
+                      {
+                        "stopSound": "rumble"
+                      },
+                      {
+                        "stopWeather": {
+                          "type": "sparks",
+                          "fadeMs": 500
+                        }
                       },
                       {
                         "startWeather": {

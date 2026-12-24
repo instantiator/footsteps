@@ -1,0 +1,11 @@
+<!--
+  The spell, glowing in the sky over the ledge, in front of the storm: each line appears letter by letter, and it fades
+  once it has been cast
+-->
+{{#if state.spellShown}}
+<div class="spell {{#if state.cast}}spell-cast{{/if}}">
+  {{#each data.spellLines}}
+  <p class="spell-line" style="--line: {{@index}}">{{#each (chars this)}}<span style="--i: {{@index}}">{{this}}</span>{{/each}}</p>
+  {{/each}}
+</div>
+{{/if}}

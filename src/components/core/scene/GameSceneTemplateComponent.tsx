@@ -23,6 +23,7 @@ import { lastPointer, trackPointer } from "../../../util/PointerPosition";
 import {
   renderedMark,
   summariseTemplateSource,
+  TEMPLATE_HELPERS,
   TEMPLATE_RENDERED_EVENT,
   type SceneDomEvent,
 } from "../logic/TemplateUtils";
@@ -55,8 +56,12 @@ interface GameSceneTemplateProps {
   watchPointer?: boolean;
 }
 
-/** Game content may come from a remote repository: allow only Handlebars' built-in helpers. */
-const COMPILE_OPTIONS = { knownHelpersOnly: true };
+/** Game content may come from a remote repository: allow only Handlebars' built-in helpers, and ours. */
+const COMPILE_OPTIONS = {
+  knownHelpersOnly: true,
+  knownHelpers: Object.fromEntries(Object.keys(TEMPLATE_HELPERS).map((name) => [name, true])),
+};
+const RUNTIME_OPTIONS = { helpers: TEMPLATE_HELPERS };
 
 /** Style values are CSS, not HTML: escaping would corrupt values such as URLs. */
 const STYLE_COMPILE_OPTIONS = { ...COMPILE_OPTIONS, noEscape: true };
@@ -69,7 +74,8 @@ const STYLE_COMPILE_OPTIONS = { ...COMPILE_OPTIONS, noEscape: true };
 const renderStyle = (style: React.CSSProperties | undefined, data: object): React.CSSProperties =>
   Object.fromEntries(
     Object.entries(style ?? {}).map(([key, value]: [string, unknown]) => {
-      if (typeof value === "string") return [key, Handlebars.compile(value, STYLE_COMPILE_OPTIONS)(data)];
+      if (typeof value === "string")
+        return [key, Handlebars.compile(value, STYLE_COMPILE_OPTIONS)(data, RUNTIME_OPTIONS)];
       if (typeof value === "number" || value === undefined) return [key, value];
       throw new Error(`Style value for "${key}" must be a string or a number, not ${typeof value}`);
     }),
@@ -81,7 +87,7 @@ const renderStyle = (style: React.CSSProperties | undefined, data: object): Reac
  */
 const renderBody = (template: HandlebarsTemplateDelegate, data: object): string | undefined => {
   try {
-    return template(data);
+    return template(data, RUNTIME_OPTIONS);
   } catch (error) {
     console.error("Error rendering template:", error);
     return undefined;

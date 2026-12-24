@@ -362,7 +362,15 @@ These actions make it speak:
   their sound, so stopping one stops it for all of them.
 - With reduced motion, the head flaps but the arms keep still.
 
+The engine animates only the parts, so a game's stylesheet can move the figure itself while it speaks, with
+`[data-speaking]` and any property but `transform`, which floor placement sets: Unicornica's finale dancers bounce
+with `translate`.
+
 The rules demo's Caricature stage has an alien who talks while a player stands on the mat at its feet.
+
+`scripts/unicornica/cut-sprites.sh <sheets-dir> <out-dir>` cuts Unicornica's sprite sheets into parts with
+ImageMagick: each separate shape on a sheet's transparent background is one part, named by where it lies (the top
+shape is `head-top`, and so on). It prints each part's box on the sheet, to work out its `data-offset` from.
 
 ### Rules and state
 
@@ -465,8 +473,8 @@ open. Videos have their own trigger (`passes`) and actions (`play`, `pause`, `re
 | `{ "transitionEnd": "<property>", "target": "<selector>" }`  | When a CSS transition of that property ends on a matching element                                                                                                                             |
 | `{ "when": "<expression>", "forMs"?: <ms> }`                 | When the expression turns from false to true, after any change; with `forMs`, once it has stayed true that long                                                                               |
 | `{ "every": <ms or expression> }`                            | Repeatedly while the scene shows; an expression is worked out again each time                                                                                                                 |
-| `{ "after": <ms or expression> }`                            | Once, that long after the scene is shown                                                                                                                                                      |
-| `{ "start": true }`                                          | When the scene is shown                                                                                                                                                                       |
+| `{ "after": <ms or expression> }`                            | Once, that long after the scene is shown and its templates have rendered                                                                                                                      |
+| `{ "start": true }`                                          | When the scene is shown, once its templates have rendered                                                                                                                                     |
 | `{ "actionStart": "<name>" }`                                | When a [named action](#named-actions-and-raised-events) starts, in any shown scene                                                                                                            |
 | `{ "actionEnd": "<name>", "target"?: "<selector>" }`         | When a [named action](#named-actions-and-raised-events) ends, in any shown scene; with `target`, only if the element it ended with matches                                                    |
 | `{ "raised": "<name>" }`                                     | When a `raise` action raises the event, in any shown scene                                                                                                                                    |
@@ -519,6 +527,7 @@ Every action can have a [`delayMs`](special-effects.md#delay), and a [`name`](#n
 - `"loop": true` plays the whole sound over and over (so it can't have a `start` or `stop`), until a `stopSound`, or
   its scene closing with `stopWithScene`, stops it. Its action doesn't end until then. `"fadeInMs"` makes any sound
   rise from silence over that many milliseconds: `{ "sound": "rocket", "loop": true, "fadeInMs": 2000 }`.
+- Closing the game stops every sound it is playing, music included, and drops those still waiting on a `delayMs`.
 - `holdMs` and `forMs` restart from zero if the player moves away, or the expression turns false, before the time
   is up. `holdMs` works only with `-enter` interactions.
 - Everything is checked when the game loads: an expression that doesn't parse, an invalid selector, a negative
@@ -840,7 +849,8 @@ Templates are [Handlebars](https://handlebarsjs.com/guide/), rendered to HTML. I
 Handlebars differs from Mustache in two ways that matter here:
 
 - Inside a block such as `{{#gameState.stages}}`, names resolve against the current item only. To reach the top-level template data, prefix the name with `@root.`, for example `{{@root.resources.star}}`.
-- Only Handlebars' built-in helpers (`if`, `unless`, `each`, `with`, `lookup`, `log`) can be used. A template that calls any other helper fails to compile, is logged, and renders nothing.
+- Only Handlebars' built-in helpers (`if`, `unless`, `each`, `with`, `lookup`, `log`) and `chars` can be used. A template that calls any other helper fails to compile, is logged, and renders nothing.
+- `chars` splits text into its characters, to style each letter on its own: `{{#each (chars line)}}<span style="--i: {{@index}}">{{this}}</span>{{/each}}`. Spaces become no-break spaces, so a span holding one keeps its width.
 
 Game repositories may be remote, so the rendered HTML is sanitised with [DOMPurify](https://github.com/cure53/DOMPurify): scripts, event-handler attributes such as `onclick`, `javascript:` URLs and `<form>` elements are removed.
 

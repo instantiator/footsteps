@@ -24,6 +24,17 @@ export type DecoratedStageState = GameStageState & {
   showLocked: boolean;
 };
 
+/**
+ * The helpers templates may use besides Handlebars' own. `chars` splits text into its characters, for styling each
+ * letter (`{{#each (chars line)}}<span style="--i: {{@index}}">{{this}}</span>{{/each}}`); spaces become no-break
+ * spaces, so a span holding one keeps its width.
+ */
+export const TEMPLATE_HELPERS = {
+  /** The text's characters, or none if it isn't text. */
+  chars: (text: unknown): string[] =>
+    typeof text === "string" ? Array.from(text, (char) => (char === " " ? "\u00a0" : char)) : [],
+};
+
 /** Adds the derived template values to a game state. */
 export const decorateGameState = (gameState: GameState): DecoratedGameState => ({
   ...gameState,
@@ -113,11 +124,11 @@ export const whenTemplatesRendered = (scope: string, run: number, then: () => vo
     stop();
     then();
   };
-  const stop = () => document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  const stop = () => {
+    clearTimeout(timer);
+    document.removeEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
+  };
   document.addEventListener(TEMPLATE_RENDERED_EVENT, onRendered);
   const timer = setTimeout(onRendered, 0);
-  return () => {
-    clearTimeout(timer);
-    stop();
-  };
+  return stop;
 };
