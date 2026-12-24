@@ -109,8 +109,7 @@ By a waterfall, at night.
 Back on the rocky ledge, in a storm, with no stars.
 
 - [Gather everyone on the ledge. The spell glows into the sky, line by line. Lead the chant, all together, loud.]
-- [As it works: the spell dissipates, the ground rumbles and shakes, the storm clears to sparks, and the stars come
-  back. Cheer them on.]
-- [Once every star is back: the music plays, a rainbow shoots up, and the creatures come to dance. Dance with them!]
+- [As it works: the spell dissipates, the ground rumbles and shakes, the storm clears to snow, and the stars come back. Cheer them on.]
+- [Once every star is back: the music plays, fireworks go off, and the creatures come to dance. Dance with them!]
 - [About 40 s into the music, nyan cats fly across the sky, trailing rainbows. Point them out!]
 - [The sky turns deep blue: Planet Unicornica is saved! _Thanks for playing!_ Thank the players.]

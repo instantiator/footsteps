@@ -195,16 +195,8 @@
   background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
 }
 
-/* The finale's sky for nyan cats, over the whole screen, letting the pointer through */
-.nyan-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
 /*
- * A nyan cat crossing the sky once, left to right, --size wide, over --duration after --delay. Its track spans the screen,
+ * A nyan cat crossing the sky once, left to right, --size wide, over --duration after --delay. Its track spans the screen (a screen foreground),
  * so moving the track by its own width (plus the cat's) carries the cat from just past the left edge to just past the
  * right, on the compositor. Its rainbow, --trail long (3 s of its flight), fades out towards its tail.
  */
@@ -265,7 +257,7 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(calc(100% + var(--size)));
+    transform: translateX(calc(100% + var(--size) + var(--trail)));
   }
 }
 

@@ -466,6 +466,13 @@ test("draws every creature from its own parts, all loaded, at rest and speaking"
   await expect(page.locator("#puppy-2")).toHaveCount(0);
 });
 
+test("rains on the kitty-corn's waterfall", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+});
+
 test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 4\.1/);
@@ -557,7 +564,7 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   await expect(spell).toHaveCount(0);
 });
 
-test("casting rumbles, turns the storm to sparks, and celebrates only once every star is back", async ({ page }) => {
+test("casting rumbles, turns the storm to snow, and celebrates only once every star is back", async ({ page }) => {
   test.slow();
   await recordPlays(page);
   await openGame(page);
@@ -632,6 +639,16 @@ test("nyan cats cross the sky 40 s into the celebration, whooshing, and go on re
   await page.clock.runFor(10_000);
   await expect.poll(() => timesPlayed(page, /whoosh-/)).toBe(5);
   await page.screenshot({ path: test.info().outputPath("nyan-cats.png") });
+  // Each ends its crossing with its whole rainbow past the screen's right edge
+  const pastTheEdge = await page.evaluate(() => {
+    const right = document.querySelector("#game-viewport")!.getBoundingClientRect().right;
+    const flights = [...document.querySelectorAll(".nyan")].flatMap((cat) => cat.getAnimations());
+    flights.forEach((flight) => flight.finish());
+    return [...document.querySelectorAll(".nyan-rainbow")].map(
+      (rainbow) => rainbow.getBoundingClientRect().left >= right,
+    );
+  });
+  expect(pastTheEdge).toEqual([true, true, true, true, true]);
   await fire(page, "Reset the storm");
   await expect(cats).toHaveCount(0);
 });

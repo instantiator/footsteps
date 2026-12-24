@@ -63,6 +63,31 @@
 </div>
 {{/if}}
 {{#if data.spell}}
+<!-- Nyan cats crossing the far sky, above the mountains, during the closing music; the further, the smaller and slower -->
+{{#if state.nyan}}
+<div class="screen-foreground nyan-sky">
+  <div class="nyan" style="--delay: 0s; --duration: 9s; --trail: 33cqw; --size: 8cqw; top: 12%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 2.5s; --duration: 12s; --trail: 25cqw; --size: 5cqw; top: 22%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 3.5s; --duration: 7s; --trail: 43cqw; --size: 12cqw; top: 3%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 7s; --duration: 12s; --trail: 25cqw; --size: 5.5cqw; top: 16%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 9s; --duration: 9s; --trail: 33cqw; --size: 8.5cqw; top: 19%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+</div>
+{{/if}}
 <!-- Where the rainbow shoots up from, just beyond the ledge's edge -->
 <i id="rainbow-source" class="rainbow-source" data-floor-x="50" data-floor-y="5"></i>
 <!-- One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge -->

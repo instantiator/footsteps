@@ -2816,7 +2816,13 @@
                     ]
                   }
                 ]
-              }
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.5
+                }
+              ]
             }
           ],
           "solution": {
@@ -2932,7 +2938,7 @@
                       },
                       {
                         "startWeather": {
-                          "type": "sparks",
+                          "type": "snow",
                           "intensity": 0.5
                         },
                         "delayMs": 3000
@@ -3153,7 +3159,8 @@
                       },
                       {
                         "reward": {
-                          "animation": "magicdust"
+                          "animation": "magicdust",
+                          "particleCount": 60
                         },
                         "players": "all",
                         "delayMs": 1500
@@ -3211,21 +3218,6 @@
                   },
                   {
                     "on": {
-                      "every": 800
-                    },
-                    "if": "state.rainbow",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "crystals",
-                          "particleCount": 15
-                        },
-                        "target": "#rainbow-source"
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
                       "manual": "reset"
                     },
                     "do": [
@@ -3262,7 +3254,7 @@
                       },
                       {
                         "stopWeather": {
-                          "type": "sparks",
+                          "type": "snow",
                           "fadeMs": 500
                         }
                       },
