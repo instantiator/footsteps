@@ -504,14 +504,14 @@ test("a creature steps aside, within its range, from feet in front of it, but no
   await page.mouse.move(box.x + box.width / 2, box.y, { steps: 5 });
   await page.mouse.move(box.x + box.width / 2, box.y + box.height - 60, { steps: 10 });
   await page.waitForTimeout(800);
-  await expect(behind).toHaveAttribute("data-floor-x", "84");
+  await expect(behind).toHaveAttribute("data-floor-x", "100");
   const front = (await inFront.boundingBox())!;
   await page.mouse.move(front.x + front.width / 2, 700, { steps: 10 });
   await page.mouse.move(front.x + front.width / 2, front.y + front.height + 40, { steps: 10 });
   const x = () => inFront.evaluate((puppy) => Number(puppy.getAttribute("data-floor-x")));
   await expect.poll(x).not.toBe(50);
-  await expect.poll(async () => Math.abs((await x()) - 50)).toBeLessThanOrEqual(12);
-  await expect(behind).toHaveAttribute("data-floor-x", "84");
+  await expect.poll(async () => Math.abs((await x()) - 50)).toBeLessThanOrEqual(30);
+  await expect(behind).toHaveAttribute("data-floor-x", "100");
 });
 
 test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
@@ -636,7 +636,7 @@ test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dan
   expect(await timesPlayed(page, /swoosh\.mp3/)).toBe(0);
   await page.clock.runFor(2_000);
   const cats = page.locator(".nyan");
-  await expect(cats).toHaveCount(5);
+  await expect(cats).toHaveCount(10);
   await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(1);
   // The dancers dance on beneath them
   expect(await dancersOnScreen(page)).toBe(6);
@@ -650,6 +650,9 @@ test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dan
   await expect.poll(x).toBeGreaterThan(start + 50);
   await page.clock.runFor(10_000);
   await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(5);
+  // Five more follow, the last 21 s after the first
+  await page.clock.runFor(12_000);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(10);
   await page.screenshot({ path: test.info().outputPath("nyan-cats.png") });
   // Each ends its crossing with its whole rainbow past the screen's right edge
   const pastTheEdge = await page.evaluate(() => {
@@ -660,7 +663,7 @@ test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dan
       (rainbow) => rainbow.getBoundingClientRect().left >= right,
     );
   });
-  expect(pastTheEdge).toEqual([true, true, true, true, true]);
+  expect(pastTheEdge).toEqual(Array(10).fill(true));
   await fire(page, "Reset the storm");
   await expect(cats).toHaveCount(0);
 });

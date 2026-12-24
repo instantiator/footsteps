@@ -3202,6 +3202,31 @@
                         "sound": "swoosh",
                         "stopWithScene": true,
                         "delayMs": 9000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 12000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 14500
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 16000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 19000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 21000
                       }
                     ]
                   },
