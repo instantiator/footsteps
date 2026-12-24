@@ -18,6 +18,9 @@
   },
   "credits": [
     {
+      "text": "Nyan Cat / Pop Tart Cat character originally created by Christopher Torres (prguitarman) and used as fan-art."
+    },
+    {
       "text": "Phone ringer by knova (Freesound)",
       "url": "https://freesound.org/people/knova/sounds/197226/"
     },
@@ -212,6 +215,22 @@
     "rumble": {
       "type": "local",
       "target": "games/unicornica/shared/rumble.mp3"
+    },
+    "nyan-cat": {
+      "type": "local",
+      "target": "games/unicornica/ledge/nyan-cat.webp"
+    },
+    "whoosh-near": {
+      "type": "local",
+      "target": "games/unicornica/ledge/whoosh-near.mp3"
+    },
+    "whoosh-mid": {
+      "type": "local",
+      "target": "games/unicornica/ledge/whoosh-mid.mp3"
+    },
+    "whoosh-far": {
+      "type": "local",
+      "target": "games/unicornica/ledge/whoosh-far.mp3"
     },
     "elevator-music": {
       "type": "local",

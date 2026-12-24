@@ -51,6 +51,15 @@ const played = (page: Page) => page.evaluate(() => (window as unknown as { playe
 const timesPlayed = async (page: Page, pattern: RegExp) =>
   (await played(page)).split(" ").filter((source) => pattern.test(source)).length;
 
+test("credits the nyan cat in the home page's attributions", async ({ page }) => {
+  await page.goto("/#attributions");
+  await expect(
+    page.getByText(
+      "Nyan Cat / Pop Tart Cat character originally created by Christopher Torres (prguitarman) and used as fan-art.",
+    ),
+  ).toBeVisible();
+});
+
 test("closing the game silences its music", async ({ page }) => {
   await recordPlays(page);
   await openGame(page);
