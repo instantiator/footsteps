@@ -24,7 +24,11 @@ rocket fades' volume levels. From 006.00.02: the static players leave the map in
 real players on the ledge, the reindeer-icorns' entry from off screen, squatting on the longer seat pads, and how the
 dimmed ship and the view screen look on the projector. From 006.00.03: real players standing on the painted floors
 of the island's places (the art is anchored to the screen's bottom), the creatures' scale beside them, the spell's
-legibility on the projector, and the finale's dancers in their line behind the players.
+legibility on the projector, and the finale's dancers in their line behind the players. From 006.02.00:
+
+- the 1.5× creatures standing further back, beside real players;
+- remain visible with real silhouettes: whether the per-creature thresholds (0.25, and 0.1 for the dinos), ranges and margins suit, whether camera jitter makes creatures twitch, and the HUD fps with several players;
+- a camera browser spec for remain visible, which waits on the fake-camera fixtures taking a game other than the default. The silhouette sums are unit-tested (`tests/RemainVisible.test.ts`).
 
 **Act when:** the next camera session. Add these as steps to its instructions.
 

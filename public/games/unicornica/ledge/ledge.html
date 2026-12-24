@@ -11,7 +11,7 @@
 -->
 <div id="wizard-spot"></div>
 <template id="wizard-template">
-  <video id="wizard" class="ledge-wizard" playsinline preload="auto" poster="{{resources.video-wizard-poster}}" data-floor-x="72" data-floor-y="38" data-floor-player-sized>
+  <video id="wizard" class="ledge-wizard npc" data-remain-visible="players .npc" data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25" playsinline preload="auto" poster="{{resources.video-wizard-poster}}" data-floor-x="72" data-floor-y="38" data-floor-player-sized>
     <source src="{{resources.video-wizard-hevc}}" type='video/mp4; codecs="hvc1"' />
     <source src="{{resources.video-wizard-webm}}" type="video/webm" />
   </video>
@@ -28,6 +28,9 @@
 <div
   id="reindeer-1"
   data-caricature
+  class="npc"
+  data-remain-visible="players .npc"
+  data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25"
   data-floor-x="beyond-viewport-left"
   data-floor-y="45"
   data-floor-player-sized
@@ -43,6 +46,9 @@
 <div
   id="reindeer-2"
   data-caricature
+  class="npc"
+  data-remain-visible="players .npc"
+  data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25"
   data-floor-x="beyond-viewport-right"
   data-floor-y="50"
   data-floor-player-sized
@@ -62,8 +68,10 @@
 <!-- One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge -->
 <div
   id="dancer-reindeer"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -78,8 +86,10 @@
 </div>
 <div
   id="dancer-puppy"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -94,8 +104,10 @@
 </div>
 <div
   id="dancer-dungbeetle"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -110,8 +122,10 @@
 </div>
 <div
   id="dancer-spider"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -125,8 +139,10 @@
 </div>
 <div
   id="dancer-dino"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -141,8 +157,10 @@
 </div>
 <div
   id="dancer-kitty"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized

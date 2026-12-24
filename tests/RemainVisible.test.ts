@@ -165,7 +165,6 @@ const boxOf = (element: Element): DOMRect => {
     x: Number(element.getAttribute("data-floor-x") ?? 0),
     y: Number(element.getAttribute("data-floor-y") ?? 0),
   });
-  if (element.classList.contains("mouse-feet-avatar")) return new DOMRect(x * SIZE - 20, y * SIZE - 10, 40, 20);
   return new DOMRect(x * SIZE - 30, y * SIZE - 100, 60, 100);
 };
 
@@ -212,14 +211,13 @@ describe("useRemainVisible", () => {
   };
   /** Stands the pointer's feet on the floor. */
   const feetAt = (x: number, y: number) => {
-    const feet = withAttributes({ "data-floor-x": String(x), "data-floor-y": String(y) });
-    feet.className = "mouse-feet-avatar";
-    viewport.append(feet);
     positions.current = new Map([[1, { x, y }]]);
   };
   const xOf = (element: Element) => Number(element.getAttribute("data-floor-x"));
   const start = () =>
-    renderHook(() => useRemainVisible({ current: viewport }, VIEW, { positions, camera, mirrored: false }));
+    renderHook(() =>
+      useRemainVisible({ current: viewport }, VIEW, { positions, camera, mirrored: false, feetSize: 4 }),
+    );
 
   it("steps aside, within its range, from feet in front of it", () => {
     const front = npc("front", 30);

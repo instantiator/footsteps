@@ -434,7 +434,12 @@ function usePlayerInput(
   const { clear } = positions;
   useEffect(() => clear(), [mouseFeet, scene.camera.enabled, clear]);
   useUnreachableWarnings(viewportRef, { view: floor, rules: rules.cameraRules, debug: debug === true });
-  useRemainVisible(viewportRef, floor, { positions: positions.latest, camera: positions.camera, mirrored: mirror });
+  useRemainVisible(viewportRef, floor, {
+    positions: positions.latest,
+    camera: positions.camera,
+    mirrored: mirror,
+    feetSize: size,
+  });
   const feet = isDefined(look) ? { look, drawRef: drawFeetRef } : undefined;
   return { canvasRef, debugPlayers, handlePlayers: onPlayers, feet, playersAt: positions.latest };
 }

@@ -118,14 +118,28 @@ export interface PlayersNow {
   camera: RefObject<readonly AttachedPlayer[]>;
   /** Whether the camera image is drawn mirrored. */
   mirrored: boolean;
+  /** How wide the pointer's feet are, in floor units, when the mouse is player 1's feet; undefined otherwise. */
+  feetSize: number | undefined;
 }
 
 /** The players, and the pointer's feet, as obscurers, in screen pixels. */
-const playerObscurers = (viewport: HTMLElement, { positions, camera, mirrored }: PlayersNow): Obscurer[] => {
-  const feet = viewport.querySelector(".mouse-feet-avatar");
+const playerObscurers = (
+  viewport: HTMLElement,
+  toScreen: (at: Point) => Point,
+  { positions, camera, mirrored, feetSize }: PlayersNow,
+): Obscurer[] => {
   const footing = positions.current?.get(1);
   // The feet obscure the whole line in front of them, as a body standing there would
-  const feetObscurers = feet && footing ? [rectObscurer(columnOf(feet.getBoundingClientRect()), footing.y)] : [];
+  const half = (feetSize ?? 0) / 2;
+  const feetObscurers =
+    footing && feetSize !== undefined
+      ? [
+          rectObscurer(
+            columnOf(toScreen({ ...footing, x: footing.x - half }), toScreen({ ...footing, x: footing.x + half })),
+            footing.y,
+          ),
+        ]
+      : [];
   const cameraObscurers = (camera.current ?? []).flatMap((player) => {
     const canvas = viewport.querySelector(`.playerWrapper.player-${player.number} canvas`);
     return canvas && player.position
@@ -135,8 +149,13 @@ const playerObscurers = (viewport: HTMLElement, { positions, camera, mirrored }:
   return [...feetObscurers, ...cameraObscurers];
 };
 
-/** A rectangle stretched to the top and bottom of the screen. */
-const columnOf = ({ left, right }: Rect): Rect => ({ left, right, top: -Infinity, bottom: Infinity });
+/** The column of screen between two points, from its top to its bottom. */
+const columnOf = (from: Point, to: Point): Rect => ({
+  left: Math.min(from.x, to.x),
+  right: Math.max(from.x, to.x),
+  top: -Infinity,
+  bottom: Infinity,
+});
 
 /** Whether two rectangles overlap. */
 const overlaps = (a: Rect, b: Rect): boolean =>
@@ -155,12 +174,8 @@ interface Candidate {
  * perspective moves its anchor. ponytail: the box keeps its size off its own floor row; project its quad if y ranges
  * grow large.
  */
-const placementOf = ({ element, box, floor }: Candidate, view: FloorView, viewport: DOMRect): Placement => {
+const placementOf = ({ element, box, floor }: Candidate, toScreen: (at: Point) => Point): Placement => {
   const home = dodges.get(element)?.home ?? floor;
-  const toScreen = (at: Offset): Point => {
-    const { x, y } = floorToViewport(view, { x: at.x, y: at.y });
-    return { x: x * viewport.width, y: y * viewport.height };
-  };
   const now = toScreen(floor);
   const pixelsPerUnit = Math.abs(toScreen({ ...floor, x: floor.x + 1 }).x - now.x);
   return {
@@ -168,7 +183,7 @@ const placementOf = ({ element, box, floor }: Candidate, view: FloorView, viewpo
     homeDepth: home.y,
     pixelsPerUnit,
     boxAt: (offset) => {
-      const to = toScreen({ x: home.x + offset.x, y: home.y + offset.y, z: 0 });
+      const to = toScreen({ x: home.x + offset.x, y: home.y + offset.y });
       const dz = (home.z + offset.z - floor.z) * pixelsPerUnit;
       const [dx, dy] = [to.x - now.x, to.y - now.y - dz];
       return { left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy };
@@ -205,6 +220,11 @@ const check = (viewport: HTMLElement, view: FloorView, players: PlayersNow, move
   const elements = Array.from(viewport.querySelectorAll<HTMLElement>(`[${REMAIN_VISIBLE_ATTRIBUTE}]`));
   if (elements.length === 0) return;
   const screen = viewport.getBoundingClientRect();
+  /** A floor point's place on the screen, in client pixels. */
+  const toScreen = (at: Point): Point => {
+    const { x, y } = floorToViewport(view, at);
+    return { x: screen.left + x * screen.width, y: screen.top + y * screen.height };
+  };
   // Every box is read before anything moves, so the layout is worked out once a check
   const shown = (element: Element, box: Rect) =>
     !isSliding(element) &&
@@ -218,7 +238,9 @@ const check = (viewport: HTMLElement, view: FloorView, players: PlayersNow, move
     return config && floor && shown(element, box) ? [{ element, config, box, floor }] : [];
   });
   if (candidates.length === 0) return;
-  const forPlayers = candidates.some(({ config }) => config.players) ? playerObscurers(viewport, players) : [];
+  const forPlayers = candidates.some(({ config }) => config.players)
+    ? playerObscurers(viewport, toScreen, players)
+    : [];
   const elementObscurers = new Map<string, { element: Element; obscurer: Obscurer }[]>();
   const obscurersFor = (selector: string) => {
     const found =
@@ -242,7 +264,7 @@ const check = (viewport: HTMLElement, view: FloorView, players: PlayersNow, move
       ...(config.players ? forPlayers : []),
       ...others.filter((other) => other.element !== element && !isSliding(other.element)).map((o) => o.obscurer),
     ];
-    const placement = placementOf(candidate, view, screen);
+    const placement = placementOf(candidate, toScreen);
     if (!needsToMove(placement, config, obscurers)) continue;
     const to = clearestOffset(placement, config, obscurers);
     if (to) moveAside(candidate, placement, to, moves);
@@ -260,12 +282,12 @@ export function useRemainVisible(
   view: FloorView | undefined,
   players: PlayersNow,
 ): void {
-  const { positions, camera, mirrored } = players;
+  const { positions, camera, mirrored, feetSize } = players;
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport || !view) return;
     const moves: Moves = { moving: new WeakSet(), resting: new WeakSet() };
-    const timer = setInterval(() => check(viewport, view, { positions, camera, mirrored }, moves), CHECK_MS);
+    const timer = setInterval(() => check(viewport, view, { positions, camera, mirrored, feetSize }, moves), CHECK_MS);
     return () => clearInterval(timer);
-  }, [viewportRef, view, positions, camera, mirrored]);
+  }, [viewportRef, view, positions, camera, mirrored, feetSize]);
 }

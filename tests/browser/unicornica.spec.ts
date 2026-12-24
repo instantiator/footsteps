@@ -462,6 +462,29 @@ test("drops the spiders to different heights, so the larger spiders fit the cave
   await expect.poll(heights, { timeout: 10_000 }).toEqual([30, 18, 40, 26, 34]);
 });
 
+test("a creature steps aside, within its range, from feet in front of it, but not from feet behind it", async ({
+  page,
+}) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 2\.1/);
+  await page.keyboard.press("Escape");
+  const [inFront, behind] = [page.locator("#puppy-2"), page.locator("#puppy-3")];
+  await expect(inFront).toBeVisible();
+  const box = (await behind.boundingBox())!;
+  // Walk in from the back of the floor to behind puppy 3's feet, so it is always in front of them
+  await page.mouse.move(box.x + box.width / 2, box.y, { steps: 5 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 60, { steps: 10 });
+  await page.waitForTimeout(800);
+  await expect(behind).toHaveAttribute("data-floor-x", "84");
+  const front = (await inFront.boundingBox())!;
+  await page.mouse.move(front.x + front.width / 2, 700, { steps: 10 });
+  await page.mouse.move(front.x + front.width / 2, front.y + front.height + 40, { steps: 10 });
+  const x = () => inFront.evaluate((puppy) => Number(puppy.getAttribute("data-floor-x")));
+  await expect.poll(x).not.toBe(50);
+  await expect.poll(async () => Math.abs((await x()) - 50)).toBeLessThanOrEqual(12);
+  await expect(behind).toHaveAttribute("data-floor-x", "84");
+});
+
 test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 2\.1/);
