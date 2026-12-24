@@ -880,34 +880,40 @@
       }
     },
     {
-      "purpose": "game-overview-complete",
-      "scene": "2.5D",
-      "avatar": {
-        "mode": "camera",
-        "fallback": "mouse-feet"
-      },
-      "component": {
-        "type": "template",
-        "data": {},
-        "backgroundTemplate": {
-          "sourceType": "relative",
-          "templateSource": "unicornica/ledge/ledge.background.html"
+  "purpose": "game-overview-complete",
+  "scene": "2D",
+  "avatar": {
+    "mode": "mouse"
+  },
+  "component": {
+    "type": "template",
+    "data": {},
+    "backgroundTemplate": {
+      "sourceType": "embedded",
+      "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.title-image}}') center / cover;\"></div>"
+    },
+    "interactionTemplate": {
+      "sourceType": "embedded",
+      "content": "<h1 id=\"thanks\" class=\"unicornica-title\"><span>Thanks for playing!</span></h1>"
+    },
+    "rules": [
+      {
+        "on": {
+          "start": true
         },
-        "overlayTemplate": {
-          "sourceType": "embedded",
-          "content": "<p class=\"unicornica-placeholder\">Planet Unicornica is saved!</p>"
-        },
-        "interactionTemplate": {
-          "sourceType": "relative",
-          "templateSource": "unicornica/ledge/ledge.html"
-        },
-        "initialState": {
-          "popped": 0,
-          "swelling": -1,
-          "dawn": true
-        }
+        "do": [
+          {
+            "sound": "elevator-music",
+            "loop": true,
+            "fadeInMs": 3000,
+            "delayMs": 2500,
+            "stopWithScene": true
+          }
+        ]
       }
-    }
+    ]
+  }
+}
   ],
   "stages": [
     {

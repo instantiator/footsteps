@@ -9,7 +9,6 @@ const openGame = async (page: Page) => {
 };
 
 /** The caption a scene's placeholder shows. */
-const caption = (page: Page) => page.locator(".unicornica-placeholder");
 
 /** How many stars have popped, from the sky's style. */
 const popped = (page: Page) =>
@@ -54,6 +53,7 @@ test("lets the operator start the game from the title", async ({ page }) => {
 
 test("plays through every stage, returning to the map between the island's stages", async ({ page }) => {
   test.slow();
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   await expect(callScreen(page)).toBeVisible();
@@ -86,9 +86,12 @@ test("plays through every stage, returning to the map between the island's stage
   await fire(page, "Cast the spell");
   await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/, { timeout: 10000 });
+  const mapMusic = await timesPlayed(page, /elevator-music\.mp3/);
   await completeChallenge(page);
-  await expect(caption(page)).toHaveText("Planet Unicornica is saved!");
-  await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
+  await expect(page.locator("#thanks")).toHaveText("Thanks for playing!");
+  await expect(page.locator(".unicornica-backdrop")).toHaveCSS("background-image", /title/);
+  await page.screenshot({ path: test.info().outputPath("thanks.png") });
+  await expect.poll(() => timesPlayed(page, /elevator-music\.mp3/), { timeout: 5000 }).toBe(mapMusic + 1);
 });
 
 /** Goes to a scene the game has locked so far, as the operator can. */

@@ -1,4 +1,4 @@
-/* Unicornica blackout: the night sky, the title, and placeholder captions shared by its scenes */
+/* Unicornica blackout: the night sky and the title, shared by its scenes */
 .unicornica-night {
   background: linear-gradient(#05060f, #10183a 70%, #1c2a52);
 }
@@ -11,6 +11,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 1cqh;
+  margin: 0;
   padding-top: 3cqh;
   border: none;
   background: transparent;
@@ -166,16 +167,6 @@
   .dancer[data-speaking] {
     animation: none;
   }
-}
-
-.unicornica-placeholder {
-  position: absolute;
-  inset: auto 0 6cqh;
-  margin: 0;
-  color: #fdf6ff;
-  font-size: 4cqh;
-  text-align: center;
-  text-shadow: 0 0 1cqh black;
 }
 
 /* A 2D scene's full-screen background */
