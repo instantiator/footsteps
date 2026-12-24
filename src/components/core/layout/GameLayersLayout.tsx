@@ -1,3 +1,4 @@
+import { useRemainVisible } from "./RemainVisibleHook";
 import { useMediaQuery } from "@uidotdev/usehooks";
 import {
   useCallback,
@@ -433,6 +434,7 @@ function usePlayerInput(
   const { clear } = positions;
   useEffect(() => clear(), [mouseFeet, scene.camera.enabled, clear]);
   useUnreachableWarnings(viewportRef, { view: floor, rules: rules.cameraRules, debug: debug === true });
+  useRemainVisible(viewportRef, floor, { positions: positions.latest, camera: positions.camera, mirrored: mirror });
   const feet = isDefined(look) ? { look, drawRef: drawFeetRef } : undefined;
   return { canvasRef, debugPlayers, handlePlayers: onPlayers, feet, playersAt: positions.latest };
 }

@@ -15,6 +15,30 @@ interface AxisSlide {
   by: number;
 }
 
+/** How many slides each element is in, for {@link isSliding}. */
+const slides = new Map<Element, number>();
+
+/**
+ * Whether an element is sliding, or stopped sliding less than a frame ago, so that whatever else would move it
+ * (remain visible) leaves it alone until its slide is done.
+ */
+export const isSliding = (element: Element): boolean => slides.has(element);
+
+/** Counts an element into a slide, and returns how to count it out a frame after the slide stops. */
+const markSliding = (element: Element): (() => void) => {
+  slides.set(element, (slides.get(element) ?? 0) + 1);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    requestAnimationFrame(() => {
+      const count = (slides.get(element) ?? 1) - 1;
+      if (count > 0) slides.set(element, count);
+      else slides.delete(element);
+    });
+  };
+};
+
 /** Where items that start at `starts` are when a slide moving them all `by` is `progress` (eased, 0–1) through. */
 export const slidValues = (starts: number[], by: number, progress: number): number[] =>
   starts.map((start) => start + by * progress);
@@ -83,16 +107,21 @@ export const startSlide = (
         items[index].setAttribute(attribute, String(value)),
       ),
     );
+  const unmark = markSliding(element);
   const slide: Slide = {
-    cancel: () => cancelAnimationFrame(frame),
+    cancel: () => {
+      cancelAnimationFrame(frame);
+      unmark();
+    },
     finish: () => {
       cancelAnimationFrame(frame);
       moveTo(1);
+      unmark();
       onEnd();
     },
   };
   const step = () => {
-    if (!element.isConnected) return;
+    if (!element.isConnected) return unmark();
     const progress = durationMs > 0 ? (performance.now() - begin) / durationMs : 1;
     if (progress >= 1) slide.finish();
     else {

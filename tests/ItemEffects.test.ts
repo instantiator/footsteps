@@ -9,7 +9,7 @@ import {
   moveOffsets,
   type EffectRun,
 } from "../src/components/core/effects/ItemEffects";
-import { slidValues } from "../src/components/core/effects/ItemSlide";
+import { isSliding, slidValues } from "../src/components/core/effects/ItemSlide";
 import { quakeRamp, quakeSteps } from "../src/components/core/effects/QuakeSteps";
 
 const SCENE = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
@@ -471,6 +471,16 @@ describe("ItemEffects", () => {
       vi.advanceTimersByTime(500);
       expect(depths(holder)[0]).toBeGreaterThan(-100);
       expect(depths(holder)[0]).toBeLessThan(100);
+    });
+
+    it("marks its element sliding until a frame after it stops", () => {
+      const holder = copy();
+      new ItemEffects().slide({ effect: "item-slide", to: { y: 100 }, durationMs: 100 }, [holder], run());
+      expect(isSliding(holder)).toBe(true);
+      vi.advanceTimersByTime(110);
+      expect(isSliding(holder)).toBe(true);
+      vi.advanceTimersByTime(20);
+      expect(isSliding(holder)).toBe(false);
     });
 
     it("stops where it is, without ending, when stopped or its element leaves the page", () => {

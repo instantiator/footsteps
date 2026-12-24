@@ -118,7 +118,7 @@ export interface AttachedPlayer {
  * so the attachments sort, mirror, move and spin away with them. Players without a wrapper yet get theirs next frame.
  * ponytail: drawn straight into the DOM each frame, as React would re-render the layout at the camera's frame rate.
  */
-export const attachToPlayers = (viewport: HTMLElement, players: AttachedPlayer[]): void => {
+export const attachToPlayers = (viewport: HTMLElement, players: readonly AttachedPlayer[]): void => {
   const templates = Array.from(
     viewport.querySelectorAll<HTMLTemplateElement>(`template[${PLAYER_ATTACHMENT_ATTRIBUTE}]`),
   );
