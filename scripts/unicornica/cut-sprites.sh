@@ -112,7 +112,10 @@ for entry in "${SPIDERS[@]}"; do
   read -r creature file <<<"$entry"
   cut_sheet "$creature" "$src/006.00.03 - $file" spider 5
 done
+# The still puppies are cropped to where they are opaque (their faint edges would defeat -trim), so their boxes are
+# just the puppy, for remain visible to measure
 for n in 2 3; do
-  magick "$src/006.00.03 - puppycorn-$n.png" -trim +repage -quality 85 -define webp:alpha-quality=100 \
-    "$out/puppy-$n.webp"
+  still="$src/006.00.03 - puppycorn-$n.png"
+  box=$(magick "$still" -alpha extract -threshold 10% -format "%@" info:)
+  magick "$still" -crop "$box" +repage -quality 85 -define webp:alpha-quality=100 "$out/puppy-$n.webp"
 done

@@ -146,20 +146,49 @@
   }
 }
 
-/* The finale's dancers hop left and right in step while they dance: all start in one render, so they keep together */
-.dancer[data-speaking] {
-  animation: dancer-bounce 1s ease-in-out infinite;
+/*
+ * The finale's dancers hop from side to side in step while they dance, resting at the bottom of each side and arcing
+ * over the middle: across eases in and out, up eases out and down eases in. All start in one render, so they keep
+ * together.
+ */
+@property --hop-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
-@keyframes dancer-bounce {
-  25% {
-    translate: 8% -6%;
+@property --hop-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.dancer[data-speaking] {
+  translate: var(--hop-x) var(--hop-y);
+  animation:
+    dancer-across 2s ease-in-out infinite,
+    dancer-up 1s infinite;
+}
+
+@keyframes dancer-across {
+  0%,
+  100% {
+    --hop-x: -8%;
   }
   50% {
-    translate: 0 0;
+    --hop-x: 8%;
   }
-  75% {
-    translate: -8% -6%;
+}
+
+@keyframes dancer-up {
+  0%,
+  100% {
+    --hop-y: 0%;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    --hop-y: -6%;
+    animation-timing-function: ease-in;
   }
 }
 
@@ -193,6 +222,88 @@
 
 .ledge-sky.ledge-dawn {
   background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
+}
+
+/*
+ * A nyan cat crossing the sky once, left to right, --size wide, over --duration after --delay. Its track spans the screen (a screen foreground),
+ * so moving the track by its own width (plus the cat's) carries the cat from just past the left edge to just past the
+ * right, on the compositor. Its rainbow, --trail long (3 s of its flight), fades out towards its tail.
+ */
+.nyan-sky .nyan {
+  --pixel: calc(var(--size) / 37);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(var(--size) * 0.627);
+  animation: nyan-fly var(--duration) linear var(--delay) both;
+}
+
+.nyan-sky .nyan img {
+  position: absolute;
+  right: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.nyan-sky .nyan-rainbow {
+  position: absolute;
+  right: calc(100% + var(--size) * 0.72);
+  top: 8%;
+  width: var(--trail);
+  height: 66%;
+  mask-image: linear-gradient(to left, #000, transparent);
+}
+
+/* The six stripes, in segments a pixel apart that swap up and down, as the cat's rainbow waves */
+.nyan-sky .nyan-rainbow::before,
+.nyan-sky .nyan-rainbow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #ff1a1a 0 16.7%,
+    #ff9a00 0 33.3%,
+    #ffef00 0 50%,
+    #33e800 0 66.7%,
+    #0099ff 0 83.3%,
+    #6633ff 0
+  );
+  mask-image: repeating-linear-gradient(to left, #000 0 calc(8 * var(--pixel)), transparent 0 calc(16 * var(--pixel)));
+  animation: nyan-wave 0.4s steps(1) infinite;
+}
+
+.nyan-sky .nyan-rainbow::after {
+  mask-image: repeating-linear-gradient(
+    to left,
+    transparent 0 calc(8 * var(--pixel)),
+    #000 0 calc(16 * var(--pixel))
+  );
+  animation-delay: -0.2s;
+}
+
+@keyframes nyan-fly {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + var(--size) + var(--trail)));
+  }
+}
+
+@keyframes nyan-wave {
+  0% {
+    transform: translateY(calc(-1 * var(--pixel)));
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nyan-sky .nyan-rainbow::before,
+  .nyan-sky .nyan-rainbow::after {
+    animation: none;
+  }
 }
 
 /* Shown while its number is at or above --popped; swelling, bright and glowing, while it is --swelling */
@@ -705,7 +816,7 @@
 /* The ball of dung the beetle leans on */
 .dung-ball {
   position: absolute;
-  width: 14cqw;
+  width: 21cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #8a6a3c, #4a3418 60%, #2a1c0c);

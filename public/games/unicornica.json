@@ -18,6 +18,13 @@
   },
   "credits": [
     {
+      "text": "Nyan Cat / Pop Tart Cat character originally created by Christopher Torres (prguitarman) and used as fan-art."
+    },
+    {
+      "text": "Swoosh by AleXZavesa (Freesound)",
+      "url": "https://freesound.org/people/AleXZavesa/sounds/854088/"
+    },
+    {
       "text": "Phone ringer by knova (Freesound)",
       "url": "https://freesound.org/people/knova/sounds/197226/"
     },
@@ -212,6 +219,14 @@
     "rumble": {
       "type": "local",
       "target": "games/unicornica/shared/rumble.mp3"
+    },
+    "nyan-cat": {
+      "type": "local",
+      "target": "games/unicornica/ledge/nyan-cat.webp"
+    },
+    "swoosh": {
+      "type": "local",
+      "target": "games/unicornica/ledge/swoosh.mp3"
     },
     "elevator-music": {
       "type": "local",
@@ -2355,7 +2370,7 @@
                         "effect": "item-slide",
                         "target": "#spider-guide",
                         "to": {
-                          "z": 45
+                          "z": 30
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2365,7 +2380,7 @@
                         "effect": "item-slide",
                         "target": "#spider-avery",
                         "to": {
-                          "z": 45
+                          "z": 18
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2375,7 +2390,7 @@
                         "effect": "item-slide",
                         "target": "#spider-eden",
                         "to": {
-                          "z": 45
+                          "z": 40
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2385,7 +2400,7 @@
                         "effect": "item-slide",
                         "target": "#spider-ernie",
                         "to": {
-                          "z": 45
+                          "z": 26
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2395,7 +2410,7 @@
                         "effect": "item-slide",
                         "target": "#spider-twins",
                         "to": {
-                          "z": 45
+                          "z": 34
                         },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
@@ -2541,6 +2556,12 @@
                 "mode": "camera",
                 "fallback": "mouse-feet"
               },
+              "weather": [
+                {
+                  "type": "snow",
+                  "intensity": 0.5
+                }
+              ],
               "component": {
                 "type": "template",
                 "data": {},
@@ -2797,7 +2818,13 @@
                     ]
                   }
                 ]
-              }
+              },
+              "weather": [
+                {
+                  "type": "rain",
+                  "intensity": 0.5
+                }
+              ]
             }
           ],
           "solution": {
@@ -2849,7 +2876,8 @@
                   "rainbow": false,
                   "interval": 1000,
                   "elapsed": 0,
-                  "spellShown": false
+                  "spellShown": false,
+                  "nyan": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
@@ -2911,13 +2939,6 @@
                         }
                       },
                       {
-                        "startWeather": {
-                          "type": "sparks",
-                          "intensity": 0.5
-                        },
-                        "delayMs": 3000
-                      },
-                      {
                         "raise": "spell-stars",
                         "delayMs": 4000
                       }
@@ -2973,6 +2994,12 @@
                     },
                     "if": "state.cast",
                     "do": [
+                      {
+                        "startWeather": {
+                          "type": "snow",
+                          "intensity": 0.5
+                        }
+                      },
                       {
                         "series": [
                           {
@@ -3123,16 +3150,83 @@
                         "delayMs": 4000
                       },
                       {
+                        "raise": "spell-nyan",
+                        "delayMs": 40000
+                      },
+                      {
                         "reward": {
                           "animation": "fireworks"
                         }
                       },
                       {
                         "reward": {
-                          "animation": "magicdust"
+                          "animation": "magicdust",
+                          "particleCount": 60
                         },
                         "players": "all",
                         "delayMs": 1500
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "raised": "spell-nyan"
+                    },
+                    "if": "state.cast",
+                    "do": [
+                      {
+                        "set": {
+                          "nyan": "true"
+                        }
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 2500
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 3500
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 7000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 9000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 12000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 14500
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 16000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 19000
+                      },
+                      {
+                        "sound": "swoosh",
+                        "stopWithScene": true,
+                        "delayMs": 21000
                       }
                     ]
                   },
@@ -3150,21 +3244,6 @@
                   },
                   {
                     "on": {
-                      "every": 800
-                    },
-                    "if": "state.rainbow",
-                    "do": [
-                      {
-                        "reward": {
-                          "animation": "crystals",
-                          "particleCount": 15
-                        },
-                        "target": "#rainbow-source"
-                      }
-                    ]
-                  },
-                  {
-                    "on": {
                       "manual": "reset"
                     },
                     "do": [
@@ -3176,8 +3255,12 @@
                           "popped": "60",
                           "swelling": "-1",
                           "dawn": "false",
-                          "spellShown": "false"
+                          "spellShown": "false",
+                          "nyan": "false"
                         }
+                      },
+                      {
+                        "stopSound": "swoosh"
                       },
                       {
                         "effect": "stop",
@@ -3191,7 +3274,7 @@
                       },
                       {
                         "stopWeather": {
-                          "type": "sparks",
+                          "type": "snow",
                           "fadeMs": 500
                         }
                       },

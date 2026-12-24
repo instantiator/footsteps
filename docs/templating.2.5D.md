@@ -160,6 +160,28 @@ the validator warns; `data-depth`, which came before them, fails validation.
 These keywords are only for floor items. In 2D scenes and overlay layers, CSS already puts an element past an edge:
 `position: absolute` with `right: 100%` (left), `left: 100%` (right), `bottom: 100%` (top) or `top: 100%` (bottom).
 
+### Floor items that remain visible
+
+A floor item with `data-remain-visible` steps aside, within its range, when something obscures it:
+
+- a camera player's silhouette in front of it;
+- the pointer's feet anywhere in the line in front of it;
+- an element it is sensitive to, in front of it or on its plane.
+
+It goes to the nearest place in its range that is clear, keeping its margin clear. If nowhere is clear, it stays put. If its range changes so it is outside it, it moves back in.
+
+| Attribute                                                      | Meaning                                                                                                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-remain-visible`                                          | Turns it on. Its value is `players`, a CSS selector of elements, or both (`players .npc`). Empty means `players`.                                    |
+| `data-remain-visible-x`, `-y`, `-z`                            | How far from home it may go on that axis, in floor units, as `min max`. Default `-10 10` across, with no range on any axis. Axes with none stay put. |
+| `data-remain-visible-margin`                                   | How clear, in floor units, its new place must be of what obscures it. It is also how close in depth an element counts as on its plane. Default 2.    |
+| `data-remain-visible-threshold`                                | How much of its box (0–1) must be covered for it to move. Default 0.1.                                                                               |
+| `data-remain-visible-speed`, `data-remain-visible-duration-ms` | How fast it moves, in floor units a second (default 25), or how long each move takes.                                                                |
+
+Its home is where its template puts it. A re-render that keeps that home leaves it where it went. A rule changes the attributes as it changes anything in a template: set state, and write the attribute or its value from it, e.g. `{{#if state.calm}}data-remain-visible{{/if}}`.
+
+It is left alone, and obscures nothing, while it is off screen, hidden (`visibility: hidden`, or opacity 0), or sliding. That covers an `item-slide` and its own moves, until a frame after the slide ends. An item that has just stopped waits one check, about 100 ms, before moving again, so an item it settled over moves first.
+
 ### CSS variables and scale
 
 | Name                      | What it is                                                                                                                                                                                                                                               |

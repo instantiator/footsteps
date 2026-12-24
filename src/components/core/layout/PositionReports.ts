@@ -35,6 +35,8 @@ interface PositionReports {
   clear: () => void;
   /** The latest positions, every frame, for the weather to clear fog around. */
   latest: RefObject<ReadonlyMap<number, Point>>;
+  /** The camera's latest players, with their silhouettes, for what they obscure. */
+  camera: RefObject<readonly AttachedPlayer[]>;
 }
 
 /**
@@ -60,6 +62,7 @@ export function usePositionReports(
   const publishPositions = usePositionVariables(publish);
   // The latest positions, every frame, for the weather to clear fog around
   const latest = useRef<ReadonlyMap<number, Point>>(new Map());
+  const camera = useRef<readonly AttachedPlayer[]>([]);
   const report = useCallback(
     (positions: Map<number, Point>) => {
       latest.current = positions;
@@ -77,8 +80,9 @@ export function usePositionReports(
     (players: PlayerFrame[], timestamp: number) => {
       handlePlayers(players, timestamp);
       report(numberedPositions(players, registry));
+      camera.current = attachedPlayers(players, registry);
       const viewport = viewportRef.current;
-      if (viewport) attachToPlayers(viewport, attachedPlayers(players, registry));
+      if (viewport) attachToPlayers(viewport, camera.current);
     },
     [handlePlayers, report, registry, viewportRef],
   );
@@ -97,5 +101,5 @@ export function usePositionReports(
     },
     [viewportRef, report],
   );
-  return { onCameraPlayers, onFeet, clear: useCallback(() => report(new Map()), [report]), latest };
+  return { onCameraPlayers, onFeet, clear: useCallback(() => report(new Map()), [report]), latest, camera };
 }

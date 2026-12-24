@@ -51,6 +51,15 @@ const played = (page: Page) => page.evaluate(() => (window as unknown as { playe
 const timesPlayed = async (page: Page, pattern: RegExp) =>
   (await played(page)).split(" ").filter((source) => pattern.test(source)).length;
 
+test("credits the nyan cat in the home page's attributions", async ({ page }) => {
+  await page.goto("/#attributions");
+  await expect(
+    page.getByText(
+      "Nyan Cat / Pop Tart Cat character originally created by Christopher Torres (prguitarman) and used as fan-art.",
+    ),
+  ).toBeVisible();
+});
+
 test("closing the game silences its music", async ({ page }) => {
   await recordPlays(page);
   await openGame(page);
@@ -396,21 +405,27 @@ test("the wizard plays, spins away, and the stars all pop; restarting brings him
   expect(await wizard.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
 });
 
-test("gives each player a jetpack that fires past the ledge's edge", async ({ page }) => {
-  await openGame(page);
-  await goToScene(page, /Challenge 1\.3: Wizard/);
-  await page.keyboard.press("Escape");
-  const jetpack = page.locator(".player-attachments .jetpack");
-  await expect(page.locator("#wizard")).toBeAttached();
-  await expect(async () => {
-    await page.mouse.move(640, 650);
-    await page.mouse.move(641, 650);
-    await expect(jetpack).toHaveCount(1, { timeout: 500 });
-  }).toPass();
-  await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
-  await page.mouse.move(640, 400);
-  await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
-});
+for (const { scene, name } of [
+  { scene: /Challenge 1\.3: Wizard/, name: "the wizard's" },
+  { scene: /Challenge 1\.4/, name: "the reindeer-icorns'" },
+  { scene: /Challenge 6\.2/, name: "the spell's" },
+]) {
+  test(`gives each player a jetpack that fires past the ledge's edge, on ${name} ledge`, async ({ page }) => {
+    await openGame(page);
+    await goToLockedScene(page, scene);
+    await page.keyboard.press("Escape");
+    const jetpack = page.locator(".player-attachments .jetpack");
+    await expect(page.locator(".ledge-floor")).toBeAttached();
+    await expect(async () => {
+      await page.mouse.move(640, 650);
+      await page.mouse.move(641, 650);
+      await expect(jetpack).toHaveCount(1, { timeout: 500 });
+    }).toPass();
+    await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
+    await page.mouse.move(640, 400);
+    await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
+  });
+}
 
 /** The scenes with creatures, the ones each should have, and whether they must be brought in first. */
 const CREATURES = [
@@ -449,6 +464,54 @@ test("draws every creature from its own parts, all loaded, at rest and speaking"
     await page.locator(`#${ids[0]}`).screenshot({ path: test.info().outputPath(`speaking-${ids[0]}.png`) });
   }
   await expect(page.locator("#puppy-2")).toHaveCount(0);
+});
+
+test("rains on the kitty-corn's waterfall", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+});
+
+test("snows on the dino-corns' mountain", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 5\.1/);
+  await expect(page.locator("#dino-striped")).toBeVisible();
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
+});
+
+test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 4\.1/);
+  await fire(page, "Bring them in");
+  const heights = () =>
+    page
+      .locator(".critter-spider")
+      .evaluateAll((spiders) => spiders.map((spider) => Number(spider.getAttribute("data-floor-height"))));
+  await expect.poll(heights, { timeout: 10_000 }).toEqual([30, 18, 40, 26, 34]);
+});
+
+test("a creature steps aside, within its range, from feet in front of it, but not from feet behind it", async ({
+  page,
+}) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 2\.1/);
+  await page.keyboard.press("Escape");
+  const [inFront, behind] = [page.locator("#puppy-2"), page.locator("#puppy-3")];
+  await expect(inFront).toBeVisible();
+  const box = (await behind.boundingBox())!;
+  // Walk in from the back of the floor to behind puppy 3's feet, so it is always in front of them
+  await page.mouse.move(box.x + box.width / 2, box.y, { steps: 5 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 60, { steps: 10 });
+  await page.waitForTimeout(800);
+  await expect(behind).toHaveAttribute("data-floor-x", "100");
+  const front = (await inFront.boundingBox())!;
+  await page.mouse.move(front.x + front.width / 2, 700, { steps: 10 });
+  await page.mouse.move(front.x + front.width / 2, front.y + front.height + 40, { steps: 10 });
+  const x = () => inFront.evaluate((puppy) => Number(puppy.getAttribute("data-floor-x")));
+  await expect.poll(x).not.toBe(50);
+  await expect.poll(async () => Math.abs((await x()) - 50)).toBeLessThanOrEqual(30);
+  await expect(behind).toHaveAttribute("data-floor-x", "100");
 });
 
 test("leaves the still puppies out of the forest's speaking triggers", async ({ page }) => {
@@ -508,7 +571,7 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   await expect(spell).toHaveCount(0);
 });
 
-test("casting rumbles, turns the storm to sparks, and celebrates only once every star is back", async ({ page }) => {
+test("casting rumbles, clears the storm, and celebrates with snow only once every star is back", async ({ page }) => {
   test.slow();
   await recordPlays(page);
   await openGame(page);
@@ -517,10 +580,11 @@ test("casting rumbles, turns the storm to sparks, and celebrates only once every
   await fire(page, "Cast the spell");
   await expect.poll(() => timesPlayed(page, /rumble\.mp3/)).toBe(1);
   await expect(page.locator(".weatherDark")).toHaveCount(0, { timeout: 10000 });
-  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   await expect.poll(() => popped(page), { timeout: 10000 }).toBeLessThan(60);
   expect(await timesPlayed(page, /music-2\.mp3/)).toBe(0);
+  await expect(page.locator("canvas.weatherLayer")).toHaveCount(0);
   await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   await expect.poll(() => timesPlayed(page, /music-2\.mp3/)).toBe(1);
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
 });
@@ -554,6 +618,54 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await fire(page, "Reset the storm");
   for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-speaking");
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
+});
+
+test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dancers, and go on reset", async ({
+  page,
+}) => {
+  test.slow();
+  await recordPlays(page);
+  await page.clock.install();
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.2/);
+  await fire(page, "Cast the spell");
+  // The celebration starts as the last star comes back
+  while ((await popped(page)) > 0) await page.clock.runFor(250);
+  await page.clock.runFor(39_000);
+  await expect(page.locator(".nyan")).toHaveCount(0);
+  expect(await timesPlayed(page, /swoosh\.mp3/)).toBe(0);
+  await page.clock.runFor(2_000);
+  const cats = page.locator(".nyan");
+  await expect(cats).toHaveCount(10);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(1);
+  // The dancers dance on beneath them
+  expect(await dancersOnScreen(page)).toBe(6);
+  // The first sets off at once, left to right, across the sky
+  const x = () =>
+    cats
+      .first()
+      .locator("img")
+      .evaluate((cat) => cat.getBoundingClientRect().left);
+  const start = await x();
+  await expect.poll(x).toBeGreaterThan(start + 50);
+  await page.clock.runFor(10_000);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(5);
+  // Five more follow, the last 21 s after the first
+  await page.clock.runFor(12_000);
+  await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(10);
+  await page.screenshot({ path: test.info().outputPath("nyan-cats.png") });
+  // Each ends its crossing with its whole rainbow past the screen's right edge
+  const pastTheEdge = await page.evaluate(() => {
+    const right = document.querySelector("#game-viewport")!.getBoundingClientRect().right;
+    const flights = [...document.querySelectorAll(".nyan")].flatMap((cat) => cat.getAnimations());
+    flights.forEach((flight) => flight.finish());
+    return [...document.querySelectorAll(".nyan-rainbow")].map(
+      (rainbow) => rainbow.getBoundingClientRect().left >= right,
+    );
+  });
+  expect(pastTheEdge).toEqual(Array(10).fill(true));
+  await fire(page, "Reset the storm");
+  await expect(cats).toHaveCount(0);
 });
 
 test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {

@@ -3,24 +3,24 @@
   <img class="ledge-rocks ledge-rocks-left" src="{{resources.ledge-rocks-left}}" alt="" />
   <img class="ledge-rocks ledge-rocks-right" src="{{resources.ledge-rocks-right}}" alt="" />
 </div>
-{{#if data.wizard}}
-<!--
-  The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
-  time the scene starts or the operator restarts him; and each player wears a jetpack, which fires while they stand
-  beyond the ledge's edge.
--->
-<div id="wizard-spot"></div>
-<template id="wizard-template">
-  <video id="wizard" class="ledge-wizard" playsinline preload="auto" poster="{{resources.video-wizard-poster}}" data-floor-x="72" data-floor-y="38" data-floor-player-sized>
-    <source src="{{resources.video-wizard-hevc}}" type='video/mp4; codecs="hvc1"' />
-    <source src="{{resources.video-wizard-webm}}" type="video/webm" />
-  </video>
-</template>
+<!-- In every scene on the ledge, each player wears a jetpack, which fires while they stand beyond the ledge's edge -->
 <template data-player-attachment="torso">
   <div class="jetpack">
     <img src="{{resources.jetpack}}" alt="" />
     <i class="jet"></i>
   </div>
+</template>
+{{#if data.wizard}}
+<!--
+  The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
+  time the scene starts or the operator restarts him.
+-->
+<div id="wizard-spot"></div>
+<template id="wizard-template">
+  <video id="wizard" class="ledge-wizard npc" data-remain-visible="players .npc" data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25" playsinline preload="auto" poster="{{resources.video-wizard-poster}}" data-floor-x="72" data-floor-y="38" data-floor-player-sized>
+    <source src="{{resources.video-wizard-hevc}}" type='video/mp4; codecs="hvc1"' />
+    <source src="{{resources.video-wizard-webm}}" type="video/webm" />
+  </video>
 </template>
 {{/if}}
 {{#if data.reindeer}}
@@ -28,6 +28,9 @@
 <div
   id="reindeer-1"
   data-caricature
+  class="npc"
+  data-remain-visible="players .npc"
+  data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25"
   data-floor-x="beyond-viewport-left"
   data-floor-y="45"
   data-floor-player-sized
@@ -43,6 +46,9 @@
 <div
   id="reindeer-2"
   data-caricature
+  class="npc"
+  data-remain-visible="players .npc"
+  data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25"
   data-floor-x="beyond-viewport-right"
   data-floor-y="50"
   data-floor-player-sized
@@ -57,13 +63,60 @@
 </div>
 {{/if}}
 {{#if data.spell}}
+<!-- Nyan cats crossing the far sky, above the mountains, during the closing music; the further, the smaller and slower -->
+{{#if state.nyan}}
+<div class="screen-foreground nyan-sky">
+  <div class="nyan" style="--delay: 0s; --duration: 9s; --trail: 33cqw; --size: 8cqw; top: 12%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 2.5s; --duration: 12s; --trail: 25cqw; --size: 5cqw; top: 22%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 3.5s; --duration: 7s; --trail: 43cqw; --size: 12cqw; top: 3%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 7s; --duration: 12s; --trail: 25cqw; --size: 5.5cqw; top: 16%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 9s; --duration: 9s; --trail: 33cqw; --size: 8.5cqw; top: 19%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 12s; --duration: 10s; --trail: 30cqw; --size: 7cqw; top: 8%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 14.5s; --duration: 13s; --trail: 23cqw; --size: 4.5cqw; top: 25%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 16s; --duration: 8s; --trail: 38cqw; --size: 10cqw; top: 6%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 19s; --duration: 11s; --trail: 27cqw; --size: 6cqw; top: 14%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+  <div class="nyan" style="--delay: 21s; --duration: 7.5s; --trail: 40cqw; --size: 11cqw; top: 20%">
+    <i class="nyan-rainbow"></i>
+    <img src="{{resources.nyan-cat}}" alt="" />
+  </div>
+</div>
+{{/if}}
 <!-- Where the rainbow shoots up from, just beyond the ledge's edge -->
 <i id="rainbow-source" class="rainbow-source" data-floor-x="50" data-floor-y="5"></i>
 <!-- One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge -->
 <div
   id="dancer-reindeer"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -78,8 +131,10 @@
 </div>
 <div
   id="dancer-puppy"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -94,8 +149,10 @@
 </div>
 <div
   id="dancer-dungbeetle"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -110,8 +167,10 @@
 </div>
 <div
   id="dancer-spider"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -125,8 +184,10 @@
 </div>
 <div
   id="dancer-dino"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -141,8 +202,10 @@
 </div>
 <div
   id="dancer-kitty"
-  class="dancer"
+  class="dancer npc"
   data-caricature
+  data-remain-visible="players"
+  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized

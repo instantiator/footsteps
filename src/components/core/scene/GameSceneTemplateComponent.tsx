@@ -1,3 +1,4 @@
+import { keepSlides } from "../effects/ItemSlide";
 import Handlebars from "handlebars";
 import { Idiomorph } from "idiomorph";
 import {
@@ -234,6 +235,23 @@ const warnOfStackingContexts = (root: HTMLElement): void => {
   }
 };
 
+/** A morph's callbacks that keep floor items where placement, and slides (remain visible's too), put them. */
+const keptPlacementAndSlides = () => {
+  const placement = keepPlacement();
+  const slides = keepSlides();
+  return {
+    ...placement,
+    beforeNodeMorphed: (node: Node): boolean => {
+      slides.beforeNodeMorphed(node);
+      return placement.beforeNodeMorphed(node);
+    },
+    afterNodeMorphed: (node: Node): void => {
+      placement.afterNodeMorphed(node);
+      slides.afterNodeMorphed(node);
+    },
+  };
+};
+
 /**
  * Patches the template's DOM in place, matching elements by id, so CSS transitions run between renders, lays out
  * its caricatures again, as the patch rewrites their styles, and stops those it removed speaking. Then warns of floor
@@ -244,7 +262,7 @@ const patchTemplate = (body: HTMLDivElement, root: HTMLDivElement | null, html: 
   Idiomorph.morph(body, sanitise(html), {
     morphStyle: "innerHTML",
     callbacks: {
-      ...keepPlacement(),
+      ...keptPlacementAndSlides(),
       beforeAttributeUpdated: (...change) => keepDebugControls(...change) && keepSpeaking(...change),
     },
   });
