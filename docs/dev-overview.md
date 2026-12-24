@@ -1,6 +1,6 @@
 # Developer overview
 
-Footsteps is a Vite + React + TypeScript app. It uses React Router's framework mode to prerender every page to static HTML for GitHub Pages ([ADR 0001](ADRs/0001-replace-vite-react-ssg-with-react-router-framework-mode.md)).
+Footsteps is a Vite + React + TypeScript app. It uses React Router's framework mode to prerender every page to static HTML, served locally by `./start-static.sh` ([ADR 0001](ADRs/0001-replace-vite-react-ssg-with-react-router-framework-mode.md)).
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`                  | Dev server on <http://localhost:5173>                                                                                   |
 | `npm run build`                | Typecheck, then prerender every page to a static site in `dist/client/`                                                 |
-| `npm run build:gh-pages`       | As `build`, under the GitHub Pages base path: `$BASE_URL`, or `/footsteps/` if unset (see: [deployment](deployment.md)) |
+| `npm run build:gh-pages`       | As `build`, under the base path: `$BASE_URL`, or `/footsteps/` if unset; CI tests it (see: [deployment](deployment.md)) |
 | `npm run preview`              | Serve `dist/client/` locally                                                                                            |
 | `./start-static.sh`            | Build the app and docs, then serve them locally (see: [deployment](deployment.md#serving-locally))                      |
 | `npm test`                     | Validate the game data, then run the tests once                                                                         |
@@ -47,10 +47,12 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 
 ## Documentation
 
-- [Documentation](https://instantiator.dev/footsteps/docs/)
-- [API reference](https://instantiator.dev/footsteps/docs/tsdoc/)
+Served locally by `./start-static.sh`:
 
-`docs/` is published as a static site at `/docs/` on GitHub Pages. VitePress renders the Markdown pages with its default theme (sidebar, page outline, and local search), and TypeDoc renders the TSDoc comments in `src/` to HTML in `docs/tsdoc/`. `build-docs-site.sh` builds both and assembles them into `dist/client/docs/`; `npm run build:gh-pages` runs it after the app build, so the docs deploy with the app.
+- Documentation: <http://localhost:4173/docs/>
+- API reference: <http://localhost:4173/docs/tsdoc/>
+
+`docs/` is built as a static site at `/docs/`, served alongside the app by `./start-static.sh`. VitePress renders the Markdown pages with its default theme (sidebar, page outline, and local search), and TypeDoc renders the TSDoc comments in `src/` to HTML in `docs/tsdoc/`. `build-docs-site.sh` builds both and assembles them into `dist/client/docs/`; `start-static.sh` and `npm run build:gh-pages` run it after the app build.
 
 Use `npm run docs:dev` for the Markdown pages locally, and `npm run docs:api` to regenerate the API reference after changing `src/`.
 

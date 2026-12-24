@@ -39,8 +39,10 @@ A game's landing page warns when the browser is offline.
 
 ### Documentation
 
-- [Documentation](https://instantiator.dev/footsteps/docs/)
-- [API reference](https://instantiator.dev/footsteps/docs/tsdoc/)
+Served locally by `./start-static.sh`:
+
+- Documentation: <http://localhost:4173/docs/>
+- API reference: <http://localhost:4173/docs/tsdoc/>
 
 ## Licence
 

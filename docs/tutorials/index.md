@@ -27,7 +27,7 @@ Start with "Your first game"; the others build on it.
 - [Videos](../videos.md): cut-scenes, videos on walls and floors, video rules, and scene transitions.
 - [Positions, sizes and units](../positions-sizes-units.md): how a 2.5D scene measures things, with examples, and
   every class and attribute.
-- **The scene renderer**, at `/scene-renderer` in the app (<https://instantiator.dev/footsteps/scene-renderer>, or
-  <http://localhost:5173/scene-renderer> when running locally): paste a scene's HTML for each layer (background,
+- **The scene renderer**, at `/scene-renderer` in the app (<http://localhost:5173/scene-renderer> with `npm run dev`, or
+  <http://localhost:4173/scene-renderer> with `./start-static.sh`): paste a scene's HTML for each layer (background,
   interaction and overlay) on the left, and see it on the right as it would play, in 2.5D with your mouse as the
   player's feet. Each layer's tab lists what the validator would say about its HTML underneath it.

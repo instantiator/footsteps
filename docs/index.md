@@ -1,6 +1,6 @@
 # Documentation
 
-Published as HTML at <https://instantiator.dev/footsteps/docs/>, with the API reference under `/tsdoc/`.
+Built as HTML and served locally by `./start-static.sh` at <http://localhost:4173/docs/>, with the API reference under `/tsdoc/`.
 
 - [Developer overview](dev-overview.md): running locally, schemas, and validating game data.
 - [Playing a game](game-play.md): routes, the home page, the landing page, permissions, saved progress, and keep-awake.
