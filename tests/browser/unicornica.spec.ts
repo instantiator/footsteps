@@ -3,9 +3,9 @@ import { expect, test } from "./fixtures/test";
 import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
 
 /** Unicornica blackout, played without the camera, with motion reduced so scene changes are immediate. */
-const openGame = async (page: Page) => {
+const openGame = async (page: Page, query = "") => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/game/unicornica/play?noCamera=true");
+  await page.goto(`/game/unicornica/play?noCamera=true${query}`);
 };
 
 /** The caption a scene's placeholder shows. */
@@ -480,15 +480,30 @@ test("snows on the dino-corns' mountain", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
-test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
-  await openGame(page);
-  await goToLockedScene(page, /Challenge 4\.1/);
-  await fire(page, "Bring them in");
-  const heights = () =>
-    page
-      .locator(".critter-spider")
-      .evaluateAll((spiders) => spiders.map((spider) => Number(spider.getAttribute("data-floor-height"))));
-  await expect.poll(heights, { timeout: 10_000 }).toEqual([30, 18, 40, 26, 34]);
+test("drops the spiders wholly on screen, even with large players, at 16:9 and 4:3", async ({ page }) => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await openGame(page, "&playerScale=1.6");
+    await goToLockedScene(page, /Challenge 4\.1/);
+    await fire(page, "Bring them in");
+    const screen = (await page.locator("#game-viewport").boundingBox())!;
+    /** How far the spider furthest out of view is past an edge of the screen, in pixels: 0 or less once all are in. */
+    const furthestOut = () =>
+      page.locator(".critter-spider").evaluateAll(
+        (spiders, { x, y, width, height }) =>
+          Math.max(
+            ...spiders.map((spider) => {
+              const box = spider.getBoundingClientRect();
+              return Math.max(y - box.top, x - box.left, box.right - x - width, box.bottom - y - height);
+            }),
+          ),
+        screen,
+      );
+    await expect.poll(furthestOut, { timeout: 10_000 }).toBeLessThanOrEqual(1);
+  }
 });
 
 test("a creature steps aside, within its range, from feet in front of it, but not from feet behind it", async ({

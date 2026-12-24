@@ -1,7 +1,12 @@
-import type { GameFloorPlace } from "../../../entities/data/scenes/GameEffectData";
-import { placedFloorX } from "../layout/FloorPlacement";
+import {
+  GAME_SCREEN_EDGES,
+  type GameFloorLimits,
+  type GameFloorPlace,
+  type GameScreenEdge,
+} from "../../../entities/data/scenes/GameEffectData";
+import { placedFloorX, placedScreenEdge } from "../layout/FloorPlacement";
 import { floorValue, type FloorAxis } from "../layout/FloorValues";
-import { wallsIn } from "../weather/WeatherExtent";
+import { wallsIn, type SceneWalls } from "../weather/WeatherExtent";
 import { easingFunction } from "./EasingProbe";
 
 /** The floor attribute an item slide moves on each axis. */
@@ -99,12 +104,44 @@ export interface SlideTiming {
   easing?: string;
 }
 
+/** Where a slide goes, and how far it may go on each axis. */
+interface SlideTo {
+  to: GameFloorPlace;
+  atLeast?: GameFloorLimits;
+  atMost?: GameFloorLimits;
+}
+
+/** Every screen edge, of any axis. */
+const SCREEN_EDGES: readonly string[] = [...GAME_SCREEN_EDGES.x, ...GAME_SCREEN_EDGES.z];
+
+/** Whether a limit names a screen edge. */
+const isScreenEdge = (limit: unknown): limit is GameScreenEdge =>
+  typeof limit === "string" && SCREEN_EDGES.includes(limit);
+
+/**
+ * Where an item may go no further than, on one axis: a screen edge where placement last drew it, or a floor value.
+ * Undefined, so no limit, if there is none on the axis or placement hasn't drawn the item.
+ */
+const limitOf = (
+  item: Element,
+  limit: GameFloorLimits[FloorAxis],
+  walls: SceneWalls,
+  where: string,
+): number | undefined => {
+  if (limit === undefined) return undefined;
+  return isScreenEdge(limit) ? placedScreenEdge(item, limit) : floorValue(limit, { walls }, where);
+};
+
 /**
  * How one axis of a slide moves an element's floor items: the element (or its first item with a value on the axis)
  * goes to the place, and the others keep their distance from it. Items with no value on the axis stay as they are.
  * @returns the axis's slide, or undefined (after logging) if no item has a value on it or the place isn't in the scene
  */
-const axisSlide = (element: Element, axis: FloorAxis, place: GameFloorPlace): AxisSlide | undefined => {
+const axisSlide = (
+  element: Element,
+  axis: FloorAxis,
+  { to: place, atLeast, atMost }: SlideTo,
+): AxisSlide | undefined => {
   const attribute = ATTRIBUTES[axis];
   const items = [element, ...element.querySelectorAll(`[${attribute}]`)].filter((item) => item.hasAttribute(attribute));
   // An x past the screen's edge is a keyword, which starts from wherever placement worked out it was
@@ -118,23 +155,29 @@ const axisSlide = (element: Element, axis: FloorAxis, place: GameFloorPlace): Ax
   }
   const walls = wallsIn(element.closest("#game-viewport") ?? element.ownerDocument.body);
   const to = floorValue(place[axis] ?? starts[0], { current: starts[0], walls }, `item-slide.to.${axis}`);
-  return to === undefined ? undefined : { attribute, items, starts, by: to - starts[0] };
+  if (to === undefined) return undefined;
+  // ponytail: the limits are where the item is now on the other axes; work them out at its end if it slides on those too
+  const least = limitOf(items[0], atLeast?.[axis], walls, `item-slide.atLeast.${axis}`) ?? -Infinity;
+  const most = limitOf(items[0], atMost?.[axis], walls, `item-slide.atMost.${axis}`) ?? Infinity;
+  return { attribute, items, starts, by: Math.min(Math.max(to, least), most) - starts[0] };
 };
 
 /**
  * Starts sliding an element's floor items to a place, rewriting their floor attributes each frame. It stops, without
  * ending, if the element leaves the page.
+ * @param move where it goes, and its limits on each axis, which also slide an axis not in the place back within them
  * @param onEnd called as it reaches the place
  * @returns the slide, or undefined (after a warning) if no axis can slide
  */
 export const startSlide = (
   element: Element,
-  place: GameFloorPlace,
+  move: SlideTo,
   { durationMs, easing }: SlideTiming,
   onEnd: () => void,
 ): Slide | undefined => {
-  const axes = (Object.keys(place) as FloorAxis[])
-    .map((axis) => axisSlide(element, axis, place))
+  const named = new Set([move.to, move.atLeast ?? {}, move.atMost ?? {}].flatMap((axes) => Object.keys(axes)));
+  const axes = ([...named] as FloorAxis[])
+    .map((axis) => axisSlide(element, axis, move))
     .filter((axis) => axis !== undefined);
   if (axes.length === 0) return undefined;
   for (const { items } of axes)

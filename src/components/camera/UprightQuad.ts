@@ -10,6 +10,7 @@ import type { Quad } from "./FloorSurfaces";
 import { floorToViewport, rowLength, viewportToFloor, type FloorView, type MaskSize } from "./FloorGeometry";
 import type { FloorSize } from "./FloorSize";
 import type { Point } from "../../vision/VisionTypes";
+import type { GameScreenEdge } from "../../entities/data/scenes/GameEffectData";
 
 /** A standing item, as placement sees it. */
 export interface UprightItem {
@@ -85,4 +86,28 @@ export const beyondViewportX = (
   const left = side === "beyond-viewport-left";
   const edge = viewportToFloor(view, { x: left ? 0 : 1, y: row }).x;
   return left ? edge - (box.width - anchor.x) * unit : edge + anchor.x * unit;
+};
+
+/**
+ * Where an upright item, at its floor y, is wholly on screen and touches an edge: the floor x that puts its side on the
+ * screen's left or right edge, or the height (before its scale) that puts its top on the screen's top, or its bottom on
+ * the screen's bottom. The sides mirror {@link beyondViewportX}; the heights invert the rise {@link uprightQuad} gives.
+ */
+export const screenEdgeValue = (
+  view: FloorView,
+  viewport: MaskSize,
+  { box, anchor, scale, y }: UprightSize & { y: number },
+  edge: GameScreenEdge,
+): number => {
+  const unit = (100 / rowLength(view, viewport, 100)) * scale;
+  const row = floorToViewport(view, { x: 50, y }).y;
+  if (edge === "at-left-edge") return viewportToFloor(view, { x: 0, y: row }).x + anchor.x * unit;
+  if (edge === "at-right-edge") return viewportToFloor(view, { x: 1, y: row }).x - (box.width - anchor.x) * unit;
+  // Pixels per floor unit of height, along this row
+  const perUnit = rowLength(view, viewport, y) / 100;
+  const height =
+    edge === "at-top-edge"
+      ? (row * viewport.height) / perUnit - anchor.y * unit
+      : ((row - 1) * viewport.height) / perUnit + (box.height - anchor.y) * unit;
+  return height / scale;
 };

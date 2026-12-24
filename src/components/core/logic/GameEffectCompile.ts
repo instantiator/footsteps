@@ -8,8 +8,11 @@ import { type GameEffectEndTrigger, type GameInteractTrigger } from "../../../en
 import { type GameAvatarMode } from "../../../entities/data/scenes/GameAvatarData";
 import {
   GAME_EFFECT_NAMES,
+  GAME_FLOOR_KEYWORDS,
+  GAME_SCREEN_EDGES,
   type GameEffect,
   type GameEffectPosition,
+  type GameFloorLimits,
   type GameHighlightStep,
   type GameQuakeEffect,
 } from "../../../entities/data/scenes/GameEffectData";
@@ -111,13 +114,25 @@ const moveProblem = ({ start, end }: Extract<GameEffect, { effect: "item-move" }
   return firstProblem(positionProblem(start, "start"), positionProblem(end, "end"));
 };
 
+/** Why a slide's limits can't be: a limit that isn't a number, or a place or screen edge on its axis. */
+const limitsProblem = (name: string, limits: GameFloorLimits | undefined): Problem => {
+  const wrong = (["x", "y", "z"] as const).find((axis) => {
+    const limit = limits?.[axis];
+    if (limit === undefined || (typeof limit === "number" && Number.isFinite(limit))) return false;
+    return ![...GAME_FLOOR_KEYWORDS[axis], ...GAME_SCREEN_EDGES[axis]].some((place) => place === limit);
+  });
+  return wrong === undefined
+    ? undefined
+    : `item-slide's ${name}.${wrong} must be a number, or a place or screen edge on the ${wrong} axis`;
+};
+
 /** Why an item slide can't happen. */
-const slideProblem = ({ to }: Extract<GameEffect, { effect: "item-slide" }>): Problem => {
+const slideProblem = ({ to, atLeast, atMost }: Extract<GameEffect, { effect: "item-slide" }>): Problem => {
   if (typeof to !== "object" || to === null) return "item-slide needs a place to slide to";
   if (!["x", "y", "z"].some((axis) => axis in to)) return "item-slide needs to slide on at least one of x, y and z";
-  return Object.values(to).some((value) => typeof value === "number" && !Number.isFinite(value))
-    ? "item-slide's place must be finite"
-    : undefined;
+  if (Object.values(to).some((value) => typeof value === "number" && !Number.isFinite(value)))
+    return "item-slide's place must be finite";
+  return firstProblem(limitsProblem("atLeast", atLeast), limitsProblem("atMost", atMost));
 };
 
 /** Why a spin away can't happen. */

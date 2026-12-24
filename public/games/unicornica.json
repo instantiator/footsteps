@@ -2372,6 +2372,8 @@
                         "to": {
                           "z": 30
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 0
@@ -2382,6 +2384,8 @@
                         "to": {
                           "z": 18
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 400
@@ -2392,6 +2396,8 @@
                         "to": {
                           "z": 40
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 800
@@ -2402,6 +2408,8 @@
                         "to": {
                           "z": 26
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1200
@@ -2412,6 +2420,8 @@
                         "to": {
                           "z": 34
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1600

@@ -248,9 +248,28 @@ slides in from just past that edge of the screen.
 { "effect": "item-slide", "target": "#bird", "to": { "x": "right-wall", "z": "scale.chest" }, "easing": "ease-in-out" }
 ```
 
+`atLeast` and `atMost` keep where it ends within limits, so an item can drop to a height and still end wholly on
+screen, whatever the room or screen. A limit is a number, a floor keyword, or a screen edge: `at-left-edge` and
+`at-right-edge` on `x`, where its side meets that edge of the screen at its depth; `at-top-edge` and `at-bottom-edge` on
+`z`, the height that puts its top on the screen's top, or its bottom on the screen's bottom. A screen edge is worked
+out from where the item was last drawn, so it is ignored until it has been. An axis named in a limit but not in `to`
+stays where it is unless that is past the limit, when it slides back inside.
+
+```json
+{
+  "effect": "item-slide",
+  "target": "#spider",
+  "to": { "z": 18 },
+  "atLeast": { "x": "at-left-edge" },
+  "atMost": { "x": "at-right-edge", "z": "at-top-edge" }
+}
+```
+
 | Property     | Type                          | Default  | Meaning                                                                                                                                                                                                   |
 | ------------ | ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `to`         | `{ x?, y?, z? }` floor values | required | Where it ends, on at least one axis: see [floor values](#floor-values). Below 0 on `y` is behind the floor, towards the horizon; past 100 is in front of it.                                              |
+| `atLeast`    | `{ x?, y?, z? }` limits       | none     | The least it ends at on each axis named: a number, a [floor keyword](#floor-values), or a screen edge (above).                                                                                            |
+| `atMost`     | `{ x?, y?, z? }` limits       | none     | The most it ends at on each axis named, as `atLeast`.                                                                                                                                                     |
 | `durationMs` | time                          | `1000`   | How long the slide takes. It can't be `"indefinite"`.                                                                                                                                                     |
 | `easing`     | CSS easing                    | `linear` | How it speeds up and slows down: `ease-in`, `cubic-bezier()`, `steps()`, or any curve as points with `linear()`, eg. `linear(0, 0.1 50%, 1)`. A JavaScript function can't be given, as game data is JSON. |
 

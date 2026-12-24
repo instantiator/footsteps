@@ -113,6 +113,25 @@ export interface GameFloorOffset {
  */
 export type GameFloorValue = number | GameExpressionSource | GameFloorOffset;
 
+/**
+ * The places, on each axis, where an item touches an edge of the screen from inside it, at its depth: its side on the
+ * screen's left or right, or its top or bottom on the screen's top or bottom. Only a slide's limits take them.
+ */
+export const GAME_SCREEN_EDGES = {
+  /** Across: its left side on the screen's left edge, or its right side on the right edge. */
+  x: ["at-left-edge", "at-right-edge"],
+  /** Into the scene: none. */
+  y: [],
+  /** Up: its top on the screen's top edge, or its bottom on the bottom edge. */
+  z: ["at-top-edge", "at-bottom-edge"],
+} as const;
+
+/** An edge of the screen; see {@link GAME_SCREEN_EDGES} for which axis each belongs to. */
+export type GameScreenEdge = (typeof GAME_SCREEN_EDGES)["x" | "z"][number];
+
+/** How far a slide may go on each axis: a number of floor units, a floor keyword, or a screen edge. */
+export type GameFloorLimits = Partial<Record<"x" | "y" | "z", number | GameFloorKeyword | GameScreenEdge>>;
+
 /** Where a floor item goes, on any of its axes: across (x), into the scene (y), and up from the floor (z). */
 export interface GameFloorPlace {
   /** `data-floor-x`: 0–100 from the floor's left. */
@@ -134,6 +153,13 @@ export interface GameItemSlideEffect extends Omit<GameItemEffectBase, "cycleMs">
   effect: "item-slide";
   /** Where the element ends, on one or more axes. Floor items in it keep their distance from it. */
   to: GameFloorPlace;
+  /**
+   * The least it ends at, on each axis named, eg. `{ "x": "at-left-edge" }` to end wholly on screen. An axis named
+   * here and not in `to` stays where it is, unless that is past the limit.
+   */
+  atLeast?: GameFloorLimits;
+  /** The most it ends at, on each axis named, eg. `{ "z": "at-top-edge" }`; as `atLeast`. */
+  atMost?: GameFloorLimits;
 }
 
 /** One step of a highlight. */

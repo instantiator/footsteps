@@ -5,13 +5,21 @@ import { matrix3dFor } from "../../camera/FloorSurfaces";
 import {
   BEYOND_VIEWPORT,
   beyondViewportX,
+  screenEdgeValue,
   uprightQuad,
   type BeyondViewport,
   type UprightSize,
 } from "../../camera/UprightQuad";
 import useAppConfig from "../../../providers/AppConfigHook";
 import { isDefined } from "../../../util/ObjectUtils";
-import { floorHomography, sceneBoxOf, viewportToFloor, type FloorView, type Rect } from "../../camera/FloorGeometry";
+import {
+  floorHomography,
+  sceneBoxOf,
+  viewportToFloor,
+  type FloorView,
+  type MaskSize,
+  type Rect,
+} from "../../camera/FloorGeometry";
 import type { FloorArea } from "../../camera/FloorSurfaces";
 import { SPAWNED_ATTRIBUTE } from "../effects/Spawns";
 import { sceneRoots } from "../logic/TemplateUtils";
@@ -19,6 +27,7 @@ import type { CameraRuleTarget } from "./PlayerInteractionHook";
 import { SCENE_25D_CLASS, itemZIndex } from "../../camera/PlayerPosition";
 import type { Point } from "../../../vision/VisionTypes";
 import { FLOOR_AREA_ATTRIBUTE } from "./FloorSurfaceClasses";
+import type { GameScreenEdge } from "../../../entities/data/scenes/GameEffectData";
 import {
   numberOf,
   parseFloorArea,
@@ -34,6 +43,21 @@ const placedX = new WeakMap<Element, number>();
 
 /** Where placement last stood an item whose `data-floor-x` is a `beyond-viewport-*` keyword, if it has. */
 export const placedFloorX = (element: Element): number | undefined => placedX.get(element);
+
+/** The floor, viewport and size placement last drew each item with, for working out where the screen's edges are. */
+const placedSizes = new WeakMap<Element, { view: FloorView; viewport: MaskSize; upright: UprightSize }>();
+
+/**
+ * Where an item placement has drawn, at its floor y, would sit just inside a screen edge; undefined if placement
+ * hasn't drawn it.
+ */
+export const placedScreenEdge = (element: Element, edge: GameScreenEdge): number | undefined => {
+  const placed = placedSizes.get(element);
+  const y = numberOf(element.getAttribute("data-floor-y"));
+  return placed && isDefined(y)
+    ? screenEdgeValue(placed.view, placed.viewport, { ...placed.upright, y }, edge)
+    : undefined;
+};
 
 /** The selector for items placed on the floor. */
 export const FLOOR_ITEM_SELECTOR = "[data-floor-y]";
@@ -199,6 +223,7 @@ const placeItem = (element: HTMLElement, view: FloorView, viewport: HTMLElement,
   const box = { width: element.offsetWidth, height: element.offsetHeight };
   const scale = element.hasAttribute(PLAYER_SIZED_ATTRIBUTE) ? settings.playerScale : 1;
   const upright = { box, anchor: { x: originX, y: originY }, height: item.height * scale, rotate: item.rotate, scale };
+  placedSizes.set(element, { view, viewport: size, upright });
   const floor = { x: item.x ?? beyondX(element, item, { view, viewport: size, upright }) ?? 100 * across, y: item.y };
   const quad = uprightQuad(view, size, { ...upright, floor }, settings.floorSize);
   // From the viewport's pixels to the item's own, before its wrapper moves and scales them

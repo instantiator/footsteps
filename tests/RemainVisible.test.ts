@@ -258,7 +258,7 @@ describe("useRemainVisible", () => {
     hidden.hidden = true;
     const sliding = npc("sliding", 60);
     feetAt(30, 70);
-    startSlide(sliding, { y: 50 }, { durationMs: 5000 }, () => undefined);
+    startSlide(sliding, { to: { y: 50 } }, { durationMs: 5000 }, () => undefined);
     feetAt(60, 70);
     start();
     vi.advanceTimersByTime(500);

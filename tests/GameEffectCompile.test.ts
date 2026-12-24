@@ -86,6 +86,16 @@ describe("effects when the game loads", () => {
     ["a slide with nowhere to go", invalid('{ "effect": "item-slide" }'), "item-slide needs a place to slide to"],
     ["a slide to a number", invalid('{ "effect": "item-slide", "to": 115 }'), "needs a place"],
     ["a slide on no axis", { effect: "item-slide", to: {} }, "at least one of x, y and z"],
+    [
+      "a slide limited by a screen edge on the wrong axis",
+      { effect: "item-slide", to: { z: 0 }, atMost: { z: "at-left-edge" } },
+      "atMost.z must be a number, or a place or screen edge on the z axis",
+    ],
+    [
+      "a slide limited by something that isn't a place",
+      invalid('{ "effect": "item-slide", "to": { "x": 0 }, "atLeast": { "x": "state.x" } }'),
+      "atLeast.x must be",
+    ],
     ["indefinite sliding", { effect: "item-slide", to: { y: 0 }, durationMs: "indefinite" }, "as it must finish"],
     [
       "a slide on a player",

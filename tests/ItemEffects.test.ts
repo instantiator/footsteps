@@ -536,6 +536,25 @@ describe("ItemEffects", () => {
       ]);
     });
 
+    it("ends within its limits, sliding an axis named only in them back inside, and ignores an edge never drawn", () => {
+      const holder = element();
+      holder.innerHTML = '<i data-floor-x="-20" data-floor-y="0" data-floor-height="160"></i>';
+      new ItemEffects().slide(
+        {
+          effect: "item-slide",
+          to: { z: 18 },
+          atLeast: { x: "left", z: 30 },
+          atMost: { z: "at-top-edge" },
+          durationMs: 1000,
+        },
+        [holder],
+        run(),
+      );
+      vi.advanceTimersByTime(1100);
+      const item = holder.querySelector("i");
+      expect([item?.getAttribute("data-floor-x"), item?.getAttribute("data-floor-height")]).toEqual(["0", "30"]);
+    });
+
     it("follows its easing through the slide", () => {
       const easing = vi.fn((progress: number) => progress * progress);
       vi.stubGlobal(
