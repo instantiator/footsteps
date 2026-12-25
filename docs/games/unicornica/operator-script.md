@@ -30,7 +30,7 @@ its pad, which runs from behind the chair to in front of it, so they can squat t
 someone, set **Player at seat 1, 2 or 3** on.
 
 1. **Launch** when the players are seated: the ship shakes and roars, the view screen goes to static, then shows the
-   take-off (15 s), the journey through space (30 s, to elevator music, with a blinking ship marker crossing from
+   take-off (15 s), the journey through space (40 s, to elevator music, with a blinking ship marker crossing from
    Earth to Unicornica) and the landing (15 s), with 2 s of static between them. It ends on the rocky ledge, which
    sets down for 2 s before a bump for touchdown (about a minute and a quarter). The room's lights dim half
    way through the launch, and come back up near the end of the landing.

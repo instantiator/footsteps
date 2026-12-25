@@ -589,8 +589,8 @@
 
 /*
   The journey's progress: a line from Earth to Unicornica, and the ship, blinking off for 0.25 s and on for 0.5 s,
-  one step nearer Unicornica each time it comes back, arriving as the 30 s travel video ends. Each step takes one
-  blink, and they start 0.1 s late, so it moves well inside the blink's off time: the blink runs on the compositor and
+  one step nearer Unicornica each time it comes back, arriving as the 40 s travel video ends. Each step takes one
+  blink exactly (53 places, 0.75 s each), and they start 0.1 s late, so it moves well inside the blink's off time: the blink runs on the compositor and
   the move on the main thread, so a move at the blink's own edge can show for a frame.
 */
 .view-progress {
@@ -661,7 +661,7 @@
 .showing-travel .progress-ship {
   animation:
     progress-blink 0.75s step-end infinite,
-    progress-advance 30s steps(40, jump-none) 0.1s forwards;
+    progress-advance 39.75s steps(53, jump-none) 0.1s forwards;
 }
 
 @keyframes progress-blink {
@@ -897,7 +897,7 @@
   }
 
   .showing-travel .progress-ship {
-    animation: progress-advance 30s steps(40, jump-none) 0.1s forwards;
+    animation: progress-advance 39.75s steps(53, jump-none) 0.1s forwards;
   }
 }
 
