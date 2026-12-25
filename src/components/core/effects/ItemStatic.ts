@@ -62,10 +62,14 @@ const maskImage = (
 };
 
 /**
- * Covers an element in static, by masking away its blocks, until it runs out or is cancelled: then the mask goes.
- * It stops quietly if the element leaves the page.
+ * Covers an element in static, by masking away its blocks, until it runs out or is cancelled: then the mask goes,
+ * calling `onEnd` only if it ran out. It stops quietly if the element leaves the page.
  */
-export const startItemStatic = (element: HTMLElement, settings: StaticSettings): ItemStaticRun => {
+export const startItemStatic = (
+  element: HTMLElement,
+  settings: StaticSettings,
+  onEnd: (element: HTMLElement) => void,
+): ItemStaticRun => {
   const startedAt = performance.now();
   const look = new PlayerStatic(settings, startedAt);
   const { width, height } = element.getBoundingClientRect();
@@ -87,7 +91,7 @@ export const startItemStatic = (element: HTMLElement, settings: StaticSettings):
     element.style.removeProperty("mask-repeat");
   };
   const run: ItemStaticRun = {
-    onfinish: null,
+    onfinish: () => onEnd(element),
     cancel: unmask,
     finish: () => {
       unmask();

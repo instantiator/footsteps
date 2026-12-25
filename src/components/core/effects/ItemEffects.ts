@@ -363,14 +363,9 @@ export class ItemEffects {
   static(effect: Resolved<GameItemStaticEffect>, elements: Element[], run: EffectRun): void {
     const settings = staticSettings(effect, run.safeMotion);
     for (const element of elements) {
-      if (!(element instanceof HTMLElement)) {
-        run.onEnd(element);
-        continue;
-      }
-      this.cancel(element, "item-static"); // first, as cancelling takes the mask off, and would take off the new one's
-      const running = startItemStatic(element, settings);
-      running.onfinish = () => run.onEnd(element);
-      this.track({ element, name: "item-static" }, running, run);
+      this.cancel(element, "item-static"); // first, as cancelling takes off the mask, the new one's too
+      if (!(element instanceof HTMLElement)) run.onEnd(element);
+      else this.track({ element, name: "item-static" }, startItemStatic(element, settings, run.onEnd), run);
     }
   }
 

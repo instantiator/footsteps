@@ -41,6 +41,12 @@ legibility on the projector, and the finale's dancers in their line behind the p
 - remain visible with real silhouettes: whether the per-creature thresholds (0.25, and 0.1 for the dinos), ranges and margins suit, whether camera jitter makes creatures twitch, and the HUD fps with several players;
 - a camera browser spec for remain visible, which waits on the fake-camera fixtures taking a game other than the default. The silhouette sums are unit-tested (`tests/RemainVisible.test.ts`).
 
+From 006.03.04:
+
+- Crumbles materialising out of static, and the jet under his feet, on the projector;
+- the stars' bursts as they pop: whether they're bright enough, or too big when they pop quickly;
+- whether the finale's dancers dance with real players. In the browser tests they dance with and without remain visible, so if they don't, check first whether the machine's reduce-motion setting is on.
+
 **Act when:** the next camera session. Add these as steps to its instructions.
 
 ## TypeScript 7 upgrade blocked by typescript-eslint

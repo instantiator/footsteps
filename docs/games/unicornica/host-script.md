@@ -39,7 +39,7 @@ The players come back with the keys to the ship's bridge, with three seats at th
 The players are on the rocky ledge, under a sky full of stars, each wearing a jetpack.
 
 - [Point out the jetpacks: step back off the ledge, and the jet keeps you up.]
-- [A wizard is waiting at the back of the ledge. Hush everyone to listen to him.]
+- [A wizard appears out of static at the back of the ledge. Hush everyone to listen to him.]
 - [He spins away, and the stars start going out, one after another, faster and faster. React: "He's putting out the
   stars!"]
 

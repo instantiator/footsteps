@@ -73,7 +73,7 @@ misses them.
   magic sound plays, the players dissolve into static, and after about 4 s the game goes there. Only the next place
   opens: the others are locked or done. The menu's **Go to scene** works too, but goes at once, without the magic.
 - Each place starts with the players appearing out of static, with a magic sound and a few stars.
-- The creatures, apart from the spiders, step aside when a player stands in front of them, so they stay in view. Nothing
+- The creatures, apart from the spiders and the finale's dancers, step aside when a player stands in front of them, so they stay in view. Nothing
   needs doing.
 
 ## Forest: the puppy-corns
@@ -94,7 +94,7 @@ It rains here from the start.
 
 Smoke drifts along the floor. The spidey-corns hang out of sight.
 
-1. **Bring them in**: they drop down on their threads, one after another, the guide first, in the middle.
+1. **Bring them in**: they drop down on their threads, one after another with a boing, the guide first, in the middle.
 2. **Speak: the guide** to introduce the puzzles.
 3. **Speak: Avery's spider**, **Eden's spider**, **Ernie's spider** and **the twins' spider**, in turn.
 4. Enter `MOUNTAIN`. Back to the map.
