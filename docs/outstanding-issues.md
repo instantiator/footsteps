@@ -45,7 +45,7 @@ From 006.03.04:
 
 - Crumbles materialising out of static, and the jet under his feet, on the projector;
 - the stars' bursts as they pop: whether they're bright enough, or too big when they pop quickly;
-- whether the finale's dancers dance with real players. In the browser tests they dance with and without remain visible, so if they don't, check first whether the machine's reduce-motion setting is on.
+- whether the finale's dancers dance in step with real players. Their own random hops and leans (`data-bounce-factor`, `data-lean-factor`) put them out of step, so they now have neither; a browser test checks they stay in step with motion on.
 
 From 006.04.01:
 

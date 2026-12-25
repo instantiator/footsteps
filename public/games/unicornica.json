@@ -3273,12 +3273,6 @@
                     "if": "state.cast",
                     "do": [
                       {
-                        "startWeather": {
-                          "type": "snow",
-                          "intensity": 0.5
-                        }
-                      },
-                      {
                         "series": [
                           {
                             "parallel": [
@@ -3456,6 +3450,13 @@
                         "set": {
                           "nyan": "true"
                         }
+                      },
+                      {
+                        "startWeather": {
+                          "type": "snow",
+                          "intensity": 0.5
+                        },
+                        "delayMs": 5000
                       },
                       {
                         "sound": "swoosh",
