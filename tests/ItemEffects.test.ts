@@ -675,6 +675,7 @@ describe("item static", () => {
     const first = vi.fn();
     effects.static({ effect: "item-static", durationMs: "indefinite" }, [target], run(first));
     effects.static({ effect: "item-static", durationMs: 1000 }, [target], run());
+    expect(mask(target)).not.toBe("");
     vi.advanceTimersByTime(1100);
     expect(mask(target)).toBe("");
     expect(first).not.toHaveBeenCalled();

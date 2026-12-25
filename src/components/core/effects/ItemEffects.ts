@@ -367,6 +367,7 @@ export class ItemEffects {
         run.onEnd(element);
         continue;
       }
+      this.cancel(element, "item-static"); // first, as cancelling takes the mask off, and would take off the new one's
       const running = startItemStatic(element, settings);
       running.onfinish = () => run.onEnd(element);
       this.track({ element, name: "item-static" }, running, run);
