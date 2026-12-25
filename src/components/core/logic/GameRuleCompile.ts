@@ -293,9 +293,14 @@ const clueProblem = ({ name, text, sound, timeoutMs }: GameClueData, gameData: G
   return soundResourceProblem(sound, gameData);
 };
 
-/** Why a caricature can't say its sound, or undefined if it can. */
-const speakProblem = ({ audio, audioStart, audioStop }: GameSpeakAction, gameData: GameData): string | undefined =>
-  soundResourceProblem(audio, gameData) ?? rangeProblem(audioStart, audioStop);
+/** Why a caricature can't say its sound, or show its clue, or undefined if it can. */
+const speakProblem = (
+  { audio, audioStart, audioStop, clue }: GameSpeakAction,
+  gameData: GameData,
+): string | undefined =>
+  soundResourceProblem(audio, gameData) ??
+  rangeProblem(audioStart, audioStop) ??
+  (isDefined(clue) ? clueProblem(clue, gameData) : undefined);
 
 /** Why a video, caricature or resource action can't be carried out, or undefined if it can. */
 const mediaProblem = (action: GameMediaAction, gameData: GameData): string | undefined => {

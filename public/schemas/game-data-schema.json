@@ -3005,6 +3005,10 @@
                     "description": "Seconds into `audio` to stop saying it at; defaults to its end.",
                     "type": "number"
                 },
+                "clue": {
+                    "$ref": "#/definitions/GameClueData",
+                    "description": "A clue scroll to show once they have said it right to its end: not if they are stopped first, or say nothing."
+                },
                 "delayMs": {
                     "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
                     "type": [

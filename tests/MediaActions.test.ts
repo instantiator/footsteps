@@ -102,6 +102,55 @@ describe("runMediaAction", () => {
   });
 });
 
+/** Runs a speak on the scene, returning the spy told once it has been said. */
+const speak = (action: GameMediaAction) => {
+  const onSpoken = vi.fn();
+  runMediaAction({ scope: SCOPE, action, where: "rule" }, () => {}, {
+    cache: undefined,
+    resources: { talk: "talk.wav" },
+    onSpoken,
+  });
+  return onSpoken;
+};
+
+describe("a speech said to its end", () => {
+  it("is told once its sound ends", () => {
+    const { played } = fakeAudio();
+    sceneCaricature();
+    const onSpoken = speak({ speak: "#alien", audio: "talk" });
+    expect(onSpoken).not.toHaveBeenCalled();
+    played[0].dispatchEvent(new Event("ended"));
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+  });
+
+  it("isn't told of a speech stopped part-way, or whose sound fails", () => {
+    const { played } = fakeAudio();
+    sceneCaricature();
+    const stopped = speak({ speak: "#alien", audio: "talk" });
+    run({ stopSpeaking: "#alien" });
+    const failed = speak({ speak: "#alien", audio: "talk" });
+    played[1].dispatchEvent(new Event("error"));
+    expect(stopped).not.toHaveBeenCalled();
+    expect(failed).not.toHaveBeenCalled();
+  });
+
+  it("isn't told of a sound that won't play", async () => {
+    fakeAudio(new Error("NotAllowedError"));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const alien = sceneCaricature();
+    const onSpoken = speak({ speak: "#alien", audio: "talk" });
+    await vi.waitFor(() => expect(alien).not.toHaveAttribute("data-speaking"));
+    expect(onSpoken).not.toHaveBeenCalled();
+  });
+
+  it("is told at once with no sound, but not when the caricature was already speaking", () => {
+    fakeAudio();
+    sceneCaricature();
+    expect(speak({ speak: "#alien" })).toHaveBeenCalledTimes(1);
+    expect(speak({ speak: "#alien" })).not.toHaveBeenCalled();
+  });
+});
+
 describe("caricature speech", () => {
   it("speaks while its sound plays, then stops and ends", () => {
     const { played } = fakeAudio();

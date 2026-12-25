@@ -94,16 +94,21 @@ const runVideoAction = (
  * Carries out a video, caricature or resource action on its scene's videos or caricatures, or on the game's cache.
  * `settle` ends the action: once the resource is in for `load`, when a video ends for `play` and `resume`, when its
  * sound ends for `speak`, and at once for the others.
- * @param resources resource names to their URLs, for the sounds caricatures say
+ * @param media the resource cache; resource names to their URLs, for the sounds caricatures say; and what to do
+ * once a `speak` is said right to its end
  */
 export const runMediaAction = (
   queued: { scope: string; action: GameMediaAction; where: string },
   settle: (element?: Element) => void,
-  { cache, resources }: { cache: ResourceCache | undefined; resources: Record<string, string> },
+  {
+    cache,
+    resources,
+    onSpoken,
+  }: { cache: ResourceCache | undefined; resources: Record<string, string>; onSpoken?: () => void },
 ): void => {
   const { action } = queued;
   if ("load" in action || "unload" in action) runResourceAction(action, queued.where, () => settle(), cache);
-  else if (isSpeech(action)) runSpeechAction({ ...queued, action }, () => settle(), resources);
+  else if (isSpeech(action)) runSpeechAction({ ...queued, action }, () => settle(), resources, onSpoken);
   else runVideoAction({ ...queued, action }, settle);
 };
 

@@ -176,6 +176,13 @@ describe("compileGameRules", () => {
     expect(() => compileGameRules(gameWithRules([rule]))).toThrow(`${OVERVIEW}.do[0]: ${message}`);
   });
 
+  it("rejects a speak whose clue has no text", () => {
+    const rule: GameRule = { on: { start: true }, do: [{ speak: "#alien", clue: { name: "Clue", text: "" } }] };
+    expect(() => compileGameRules(gameWithRules([rule]))).toThrow(
+      `${OVERVIEW}.do[0]: a clue needs a name and some text`,
+    );
+  });
+
   it("rejects a negative forMs", () => {
     const rule: GameRule = { on: { when: "true", forMs: -1 }, do: [] };
     expect(() => compileGameRules(gameWithRules([rule]))).toThrow(`${OVERVIEW}.on.forMs: a duration can't be negative`);

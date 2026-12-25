@@ -128,13 +128,15 @@ export const speechSelector = (action: GameSpeechAction): string =>
 /**
  * Makes a scene's caricatures speak, pause, resume or stop. `speak` leaves those already speaking as they are, and plays its sound
  * once for the rest, which stop as it ends, fails, or finds them gone with their scene; `settle` ends the action then,
- * or at once if there's no sound or no one to say it. The others end at once.
+ * or at once if there's no sound or no one to say it. The others end at once. `onSpoken` runs as well only if the
+ * sound plays right to its end (or its `audioStop`), or at once if there is no sound for those who started speaking.
  * ponytail: caricatures that speak together share one sound, so stopping one of them stops it for all.
  */
 export const runSpeechAction = (
   { scope, action, where }: { scope: string; action: GameSpeechAction; where: string },
   settle: () => void,
   resources: Record<string, string>,
+  onSpoken?: () => void,
 ): void => {
   const selector = speechSelector(action);
   const caricatures = caricaturesIn(scope, selector);
@@ -149,6 +151,7 @@ export const runSpeechAction = (
   const url = action.audio === undefined ? undefined : resources[action.audio];
   if (quiet.length === 0 || url === undefined) {
     quiet.forEach((caricature) => startMotion(caricature));
+    if (quiet.length > 0) onSpoken?.();
     return settle();
   }
 
@@ -157,7 +160,14 @@ export const runSpeechAction = (
   clipAudio(audio, { start: action.audioStart, stop: action.audioStop });
   const finish = () => quiet.forEach(stopSpeaking);
   quiet.forEach((caricature) => speeches.set(caricature, { audio, end: settle }));
-  audio.addEventListener("ended", finish, { once: true });
+  audio.addEventListener(
+    "ended",
+    () => {
+      finish();
+      onSpoken?.();
+    },
+    { once: true },
+  );
   audio.addEventListener("error", finish, { once: true });
   audio.addEventListener("timeupdate", () => {
     if (!quiet.some((caricature) => caricature.isConnected)) finish();

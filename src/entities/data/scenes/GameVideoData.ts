@@ -1,3 +1,4 @@
+import type { GameClueData } from "./GameClueData";
 import type { GameActionBase } from "./GameSceneData";
 
 /**
@@ -88,6 +89,8 @@ export interface GameSpeakAction extends GameActionBase {
   audioStart?: number;
   /** Seconds into `audio` to stop saying it at; defaults to its end. */
   audioStop?: number;
+  /** A clue scroll to show once they have said it right to its end: not if they are stopped first, or say nothing. */
+  clue?: GameClueData;
 }
 
 /** Stops the caricatures matching a selector speaking, and their sound. Ends at once, as does the `speak` it cuts short. */
