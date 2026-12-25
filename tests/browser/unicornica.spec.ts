@@ -391,7 +391,7 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
 
-test("the wizard is there from the start, paused at his beginning, when the ship lands with the screen fading", async ({
+test("the wizard is there from the start, not yet speaking, when the ship lands with the screen fading", async ({
   page,
 }) => {
   // The ledge's templates arrive late, as over a slow connection, so they render well after the scene starts
@@ -407,24 +407,87 @@ test("the wizard is there from the start, paused at his beginning, when the ship
   await completeChallenge(page);
   const wizard = page.locator("#wizard");
   await expect(wizard).toBeVisible({ timeout: 10000 });
-  expect(await wizard.evaluate((video: HTMLVideoElement) => [video.paused, video.currentTime])).toEqual([true, 0]);
+  await expect(wizard).not.toHaveAttribute("data-speaking");
 });
 
-test("the wizard plays, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
+/** The wizard's voice, as the page plays it. */
+const CRUMBLES = /voices\/crumbles\.mp3/;
+
+/** How far into the wizard's speech its sound is, in seconds. */
+const crumblesAt = (page: Page) =>
+  page.evaluate(
+    (source) =>
+      (window as unknown as { media: HTMLMediaElement[] }).media
+        .filter((element) => new RegExp(source).test(element.src))
+        .at(-1)?.currentTime,
+    CRUMBLES.source,
+  );
+
+/** How many sounds of the wizard's speech the page has played. */
+const crumblesVoices = (page: Page) =>
+  page.evaluate(
+    (source) =>
+      new Set(
+        (window as unknown as { media: HTMLMediaElement[] }).media.filter((element) =>
+          new RegExp(source).test(element.src),
+        ),
+      ).size,
+    CRUMBLES.source,
+  );
+
+/** Jumps the wizard's speech to just before its end. */
+const crumblesNearEnd = (page: Page) =>
+  page.evaluate((source) => {
+    const voice = (window as unknown as { media: HTMLMediaElement[] }).media
+      .filter((element) => new RegExp(source).test(element.src))
+      .at(-1)!;
+    voice.currentTime = voice.duration - 0.3;
+  }, CRUMBLES.source);
+
+test("the wizard speaks, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
   test.slow();
+  await recordPlays(page);
   await openGame(page);
   await goToScene(page, /Challenge 1\.3: Wizard/);
   const wizard = page.locator("#wizard");
   await expect(wizard).toHaveCount(1);
   await fire(page, "Start the wizard");
-  await expect.poll(() => wizard.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
-  await nearEnd(page, "wizard");
+  await expect(wizard).toHaveAttribute("data-speaking", "");
+  await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
+  await crumblesNearEnd(page);
   await expect.poll(() => popped(page), { timeout: 20000 }).toBeGreaterThan(0);
   await expect.poll(() => popped(page), { timeout: 30000 }).toBe(60);
   await fire(page, "Restart the wizard");
   await expect(wizard).toHaveCount(1);
   await expect.poll(() => popped(page)).toBe(0);
-  expect(await wizard.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
+  await expect(wizard).not.toHaveAttribute("data-speaking");
+});
+
+test("pausing the wizard and starting him again carries on his speech; restarting mid-speech doesn't spin him away", async ({
+  page,
+}) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await fire(page, "Start the wizard");
+  await expect.poll(() => crumblesAt(page)).toBeGreaterThan(1);
+  await fire(page, "Pause the wizard");
+  await expect(wizard).toHaveAttribute("data-speaking", "paused");
+  const pausedAt = (await crumblesAt(page))!;
+  await fire(page, "Start the wizard");
+  await expect(wizard).toHaveAttribute("data-speaking", "");
+  await expect.poll(() => crumblesAt(page)).toBeGreaterThan(pausedAt);
+  // The same sound carried on: no second one started
+  expect(await crumblesVoices(page)).toBe(1);
+  await fire(page, "Restart the wizard");
+  await expect(wizard).toHaveCount(1);
+  await expect(wizard).not.toHaveAttribute("data-speaking");
+  await expect.poll(() => stillPlaying(page, CRUMBLES)).toBe(false);
+  // The speech the restart cut short ends, but the new wizard stays where he is
+  await page.waitForTimeout(1500);
+  expect(await wizard.evaluate((figure) => figure.getAnimations().length)).toBe(0);
 });
 
 for (const { scene, name } of [
@@ -453,6 +516,8 @@ for (const { scene, name } of [
 
 /** The scenes with creatures, the ones each should have, and whether they must be brought in first. */
 const CREATURES = [
+  // Crumbles, until he is filmed: a head and a cloak, his arms under it
+  { scene: /Challenge 1\.3: Wizard/, ids: ["wizard"], arrive: false, parts: 3 },
   { scene: /Challenge 1\.4/, ids: ["reindeer-1", "reindeer-2"], arrive: true },
   { scene: /Challenge 2\.1/, ids: ["puppy-1"], arrive: false },
   { scene: /Challenge 3\.1/, ids: ["dungbeetle"], arrive: false },
@@ -468,7 +533,7 @@ const CREATURES = [
 test("draws every creature from its own parts, all loaded, at rest and speaking", async ({ page }) => {
   test.slow();
   await openGame(page);
-  for (const { scene, ids, arrive } of CREATURES) {
+  for (const { scene, ids, arrive, parts: least = 5 } of CREATURES) {
     await goToLockedScene(page, scene);
     await expect(page.locator("[data-caricature]")).toHaveCount(ids.length);
     if (arrive) await fire(page, "Bring them in");
@@ -478,7 +543,7 @@ test("draws every creature from its own parts, all loaded, at rest and speaking"
       await expect
         .poll(() => parts.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.naturalWidth > 0)))
         .toBe(true);
-      expect(await parts.count()).toBeGreaterThanOrEqual(5);
+      expect(await parts.count()).toBeGreaterThanOrEqual(least);
     }
     await page.waitForTimeout(3500);
     await page.screenshot({ path: test.info().outputPath(`creatures-${ids[0]}.png`) });

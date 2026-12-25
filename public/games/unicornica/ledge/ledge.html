@@ -13,14 +13,26 @@
 {{#if data.wizard}}
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
-  time the scene starts or the operator restarts him.
+  time the scene starts or the operator restarts him. Until he is filmed, he is a caricature, his arms under his cloak:
+  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video.
 -->
 <div id="wizard-spot"></div>
 <template id="wizard-template">
-  <video id="wizard" class="ledge-wizard npc" data-remain-visible="players .npc" data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25" playsinline preload="auto" poster="{{resources.video-wizard-poster}}" data-floor-x="72" data-floor-y="38" data-floor-player-sized>
-    <source src="{{resources.video-wizard-hevc}}" type='video/mp4; codecs="hvc1"' />
-    <source src="{{resources.video-wizard-webm}}" type="video/webm" />
-  </video>
+  <div
+    id="wizard"
+    data-caricature
+    class="npc"
+    data-remain-visible="players .npc"
+    data-remain-visible-x="-20 20" data-remain-visible-threshold="0.25"
+    data-floor-x="72"
+    data-floor-y="38"
+    data-floor-player-sized
+    style="height: calc(1cqw * {{scale.person}})"
+  >
+    <img data-role="torso" src="{{resources.crumbles-torso}}" alt="" />
+    <img data-role="head-bottom" src="{{resources.crumbles-head-bottom}}" alt="" data-attach="torso top" data-offset="-2 45" />
+    <img data-role="head-top" src="{{resources.crumbles-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 20" />
+  </div>
 </template>
 {{/if}}
 {{#if data.reindeer}}

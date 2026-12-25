@@ -757,12 +757,6 @@
       top / 100% 65% no-repeat;
 }
 
-/* The wizard, standing on the ledge like a player: the video's lowest 9% is empty, so it sits that much lower */
-.ledge-wizard {
-  object-fit: contain;
-  translate: 0 9%;
-}
-
 /*
  * A small jetpack on a player's back, scaled to their height; past the ledge's edge its jet fires: a plume of sparkles streaming down
  * and fading, like magic dust falling.

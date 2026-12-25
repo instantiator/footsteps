@@ -208,17 +208,17 @@
       "type": "local",
       "target": "games/unicornica/ship/landing.mp4"
     },
-    "video-wizard-hevc": {
+    "crumbles-torso": {
       "type": "local",
-      "target": "games/unicornica/ledge/crumbles.mov"
+      "target": "games/unicornica/creatures/crumbles/torso.webp"
     },
-    "video-wizard-webm": {
+    "crumbles-head-bottom": {
       "type": "local",
-      "target": "games/unicornica/ledge/crumbles.webm"
+      "target": "games/unicornica/creatures/crumbles/head-bottom.webp"
     },
-    "video-wizard-poster": {
+    "crumbles-head-top": {
       "type": "local",
-      "target": "games/unicornica/ledge/crumbles.webp"
+      "target": "games/unicornica/creatures/crumbles/head-top.webp"
     },
     "ledge-backdrop": {
       "type": "local",
@@ -1777,7 +1777,8 @@
                   "dawn": false,
                   "popping": false,
                   "interval": 1000,
-                  "elapsed": 0
+                  "elapsed": 0,
+                  "crumblesTalking": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
@@ -1815,7 +1816,17 @@
                     },
                     "do": [
                       {
-                        "play": "#wizard"
+                        "resumeSpeaking": "#wizard"
+                      },
+                      {
+                        "speak": "#wizard",
+                        "audio": "voice-crumbles",
+                        "name": "crumbles-speech"
+                      },
+                      {
+                        "set": {
+                          "crumblesTalking": "true"
+                        }
                       }
                     ]
                   },
@@ -1825,7 +1836,7 @@
                     },
                     "do": [
                       {
-                        "pause": "#wizard"
+                        "pauseSpeaking": "#wizard"
                       }
                     ]
                   },
@@ -1834,6 +1845,11 @@
                       "manual": "wizard-restart"
                     },
                     "do": [
+                      {
+                        "set": {
+                          "crumblesTalking": "false"
+                        }
+                      },
                       {
                         "despawn": "#wizard"
                       },
@@ -1855,12 +1871,10 @@
                   },
                   {
                     "on": {
-                      "when": "game.videos.wizard.ended"
+                      "actionEnd": "crumbles-speech"
                     },
+                    "if": "state.crumblesTalking",
                     "do": [
-                      {
-                        "pause": "#wizard"
-                      },
                       {
                         "effect": "item-spin-away",
                         "target": "#wizard",
