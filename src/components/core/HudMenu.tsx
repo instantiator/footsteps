@@ -5,6 +5,7 @@ import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
 import HudCameraPanel from "./HudCameraPanel";
 import HudClues from "./HudClues";
+import HudNotes from "./HudNotes";
 import HudManualTriggers from "./HudManualTriggers";
 import { CompleteChallengeButton, FeedbackControls } from "./HudGameControls";
 import { RecordButtons } from "./HudRecording";
@@ -257,7 +258,7 @@ function LeavePanel() {
 
 /**
  * The menu's panels, top to bottom: a keyword to answer with (and manual triggers, and completing the challenge), the
- * clue scrolls to show again or dismiss, a reward or sound to play, the scenes to go to or reset, the switches, the play-test factors, the camera (in a game that uses one), Reset settings
+ * clue scrolls to show again or dismiss, the operator's notes for the challenge shown, a reward or sound to play, the scenes to go to or reset, the switches, the play-test factors, the camera (in a game that uses one), Reset settings
  * (play-test settings and debug, back to what the game started with), and the ways out of the game.
  */
 export default function HudMenu({ debug, onToggleDebug, onDone, keyword }: HudMenuProps) {
@@ -269,6 +270,9 @@ export default function HudMenu({ debug, onToggleDebug, onDone, keyword }: HudMe
       {keyword && <KeywordPanel {...keyword} />}
       <Panel label="Clue scrolls">
         <HudClues />
+      </Panel>
+      <Panel label="Operator notes">
+        <HudNotes />
       </Panel>
       <Panel label="Feedback">
         <FeedbackControls />

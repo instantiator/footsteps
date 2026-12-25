@@ -269,6 +269,10 @@
                     "description": "A very short name for the challenge, eg. \"Ring collection\", shown in the HUD's scene list. Optional.",
                     "type": "string"
                 },
+                "notes": {
+                    "description": "Reminders for the operator while the challenge is shown, eg. what to set out; shown in the HUD. Optional.",
+                    "type": "string"
+                },
                 "scenes": {
                     "description": "Scenes for this challenge, chosen by purpose: title, in progress, and completed.",
                     "items": {
