@@ -1076,6 +1076,27 @@
                   },
                   {
                     "on": {
+                      "manual": "answer"
+                    },
+                    "if": "state.answered and not state.talking",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
                       "manual": "call-sound"
                     },
                     "if": "state.answered and not state.talking",

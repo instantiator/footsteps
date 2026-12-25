@@ -234,6 +234,10 @@ test("rings, answers and ends the distress call from the operator's triggers", a
   await page.waitForTimeout(7500);
   await fire(page, "Call sound");
   await expect.poll(() => timesPlayed(page, /mumbling-\d\.mp3/)).toBe(2);
+  // Answering again, once answered, plays the call again too
+  await page.waitForTimeout(7500);
+  await fire(page, "Answer");
+  await expect.poll(() => timesPlayed(page, /mumbling-\d\.mp3/)).toBe(3);
   await fire(page, "End call");
   await expect(phone).toBeHidden();
 });
