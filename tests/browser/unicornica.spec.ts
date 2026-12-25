@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures/test";
 import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
@@ -683,6 +684,18 @@ const CREATURES = [
   { scene: /Challenge 6\.1/, ids: ["kitty"], arrive: false },
 ];
 
+test("every creature's head flaps on either side", () => {
+  const templates = readdirSync("public/games/unicornica", { recursive: true, encoding: "utf8" }).filter((file) =>
+    file.endsWith(".html"),
+  );
+  const figures = templates.flatMap(
+    (file) =>
+      readFileSync(`public/games/unicornica/${file}`, "utf8").match(/<div[^>]*\bdata-caricature\b[^>]*>/g) ?? [],
+  );
+  expect(figures.length).toBeGreaterThanOrEqual(20);
+  for (const figure of figures) expect(figure).toContain("data-talk-animation-mirror");
+});
+
 test("draws every creature from its own parts, all loaded, at rest and speaking", async ({ page }) => {
   test.slow();
   await openGame(page);
@@ -893,6 +906,13 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-quiet");
   const rows = await dancers.evaluateAll((all) => all.map((dancer) => dancer.getAttribute("data-floor-y")));
   expect(new Set(rows)).toEqual(new Set(["28"]));
+  // With motion, they hop from side to side
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const placed = () => dancers.evaluateAll((all) => all.map((dancer) => getComputedStyle(dancer).translate));
+  const before = await placed();
+  await page.waitForTimeout(500);
+  const after = await placed();
+  expect(after.filter((place, i) => place !== before[i])).toHaveLength(6);
   await page.screenshot({ path: test.info().outputPath("dancers.png") });
   // Stopping the music, as the end of the piece would, sends them away
   await fire(page, "Reset the storm");
