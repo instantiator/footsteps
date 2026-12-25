@@ -440,6 +440,7 @@ test("the wizard materialises out of static to its sound, then speaks; once seen
   await goToScene(page, /Challenge 1\.3: Wizard/);
   const wizard = page.locator("#wizard");
   await expect.poll(() => masked(wizard)).toBe(true);
+  await expect(wizard).toHaveCSS("visibility", "visible");
   await fire(page, "Start the wizard");
   await expect.poll(() => played(page)).toMatch(/materialise\.mp3/);
   // Starting again while he materialises does nothing more
@@ -468,6 +469,30 @@ test("restarting the wizard before he has materialised keeps him unseen", async 
   const wizard = page.locator("#wizard");
   await expect(wizard).toHaveCount(1);
   await expect.poll(() => masked(wizard)).toBe(true);
+});
+
+test("the wizard never shows unmasked before he has first been seen", async ({ page }) => {
+  // Records every moment the wizard is drawn without his static, from the page's first frame
+  await page.addInitScript(() => {
+    const seenBare: number[] = [];
+    Object.assign(window, { seenBare });
+    const check = () => {
+      const wizard = document.querySelector<HTMLElement>("#wizard");
+      if (wizard && getComputedStyle(wizard).visibility === "visible" && wizard.style.maskImage === "") {
+        seenBare.push(performance.now());
+      }
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await expect.poll(() => masked(wizard)).toBe(true);
+  await fire(page, "Restart the wizard");
+  await page.waitForTimeout(500);
+  await expect.poll(() => masked(wizard)).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { seenBare: number[] }).seenBare.length)).toBe(0);
 });
 
 /** The wizard's voice, as the page plays it. */

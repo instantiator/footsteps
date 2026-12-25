@@ -14,10 +14,10 @@
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
   time the scene starts or the operator restarts him. Until he is filmed, he is a caricature, his arms under his cloak:
-  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video. As he leaves, a jet fires under
-  his feet.
+  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video. Until he is first seen, he is
+  hidden until his static covers him; as he leaves, a jet fires under his feet.
 -->
-<div id="wizard-spot" {{#if state.crumblesLeaving}}data-leaving{{/if}}></div>
+<div id="wizard-spot" {{#if state.crumblesSeen}}data-seen{{/if}} {{#if state.crumblesLeaving}}data-leaving{{/if}}></div>
 <template id="wizard-template">
   <div
     id="wizard"

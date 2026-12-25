@@ -804,6 +804,11 @@
   opacity: 1;
 }
 
+/* Not yet seen, the wizard is hidden until his static masks him, so he doesn't flash into view as he is spawned */
+#wizard-spot:not([data-seen]) > #wizard:not([style*="mask-image"]) {
+  visibility: hidden;
+}
+
 /* The wizard's jet, under his feet, fires as he leaves */
 .wizard-jet {
   top: 96%;
