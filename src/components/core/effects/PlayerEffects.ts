@@ -16,7 +16,7 @@ import { PlayerStatic } from "../../camera/PlayerStatic";
 import { groundPointOf } from "../../camera/PlayerPosition";
 import { fallKeyframes, fallLine, floorTilesIn } from "./FallClip";
 import type { RuleEvent } from "../logic/GameRuleUtils";
-import { easingFunction } from "./EasingProbe";
+import { staticSettings } from "./ItemStatic";
 import type { ScreenPoint } from "./EffectTargets";
 import type { EffectRun, ItemEffects } from "./ItemEffects";
 import { offscreenDistance, spinAwayKeyframes, spinAwayPath, type ScreenSize } from "./SpinAway";
@@ -161,20 +161,12 @@ export class PlayerEffects {
     effect: Resolved<GamePlayerStaticEffect>,
     run: EffectRun,
   ): void {
-    const { pixelSize = 0.5, proportion = 0.5, easeMs = 500, durationMs = "indefinite", easing = "linear" } = effect;
-    const settings = {
-      pixelSize,
-      proportion,
-      easeMs,
-      easeOutMs: effect.easeOutMs ?? easeMs,
-      durationMs: durationMs === "indefinite" ? undefined : durationMs,
-      easing: easing === "linear" ? (progress: number) => progress : easingFunction(easing),
-      still: run.safeMotion,
-    };
+    const settings = staticSettings(effect, run.safeMotion);
+    const { durationMs } = settings;
     const running = new PlayerStatic(settings, performance.now());
     this.players.setStatic(id, running);
     this.staticEnds.set(running, () => wrapper !== null && run.onEnd(wrapper));
-    if (durationMs === "indefinite") return;
+    if (durationMs === undefined) return;
     setTimeout(() => {
       if (this.players.staticOf(id) !== running) return; // restored, stopped or started again since
       this.players.setStatic(id, undefined);

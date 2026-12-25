@@ -616,3 +616,67 @@ describe("quakeRamp", () => {
     expect([0, 0.5, 1].map(quakeRamp(undefined, undefined, 1000))).toEqual([1, 1, 1]);
   });
 });
+
+describe("item static", () => {
+  const run = (onEnd = vi.fn()): EffectRun => ({
+    onEnd,
+    reducedMotion: false,
+    safeMotion: false,
+    find: () => undefined,
+  });
+  const element = () => {
+    const made = document.createElement("div");
+    vi.spyOn(made, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ width: 100, height: 200 }));
+    document.body.append(made);
+    return made;
+  };
+  const mask = (of: HTMLElement) => of.style.getPropertyValue("mask-image");
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  it("masks the element while it runs, and unmasks it once, at its end", () => {
+    const target = element();
+    const onEnd = vi.fn();
+    new ItemEffects().static(
+      { effect: "item-static", proportion: 1, easeMs: 0, durationMs: 1000 },
+      [target],
+      run(onEnd),
+    );
+    expect(mask(target)).toMatch(/^url\("?data:image\/png/);
+    vi.advanceTimersByTime(500);
+    expect(mask(target)).not.toBe("");
+    vi.advanceTimersByTime(600);
+    expect(mask(target)).toBe("");
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds until stopped, which unmasks it without ending it", () => {
+    const target = element();
+    const effects = new ItemEffects();
+    const onEnd = vi.fn();
+    effects.static({ effect: "item-static", proportion: 1, durationMs: "indefinite" }, [target], run(onEnd));
+    vi.advanceTimersByTime(5000);
+    expect(mask(target)).not.toBe("");
+    effects.stop([target], "item-static");
+    expect(mask(target)).toBe("");
+    expect(effects.isRunning(target)).toBe(false);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it("keeps only the latest on an element when started again", () => {
+    const target = element();
+    const effects = new ItemEffects();
+    const first = vi.fn();
+    effects.static({ effect: "item-static", durationMs: "indefinite" }, [target], run(first));
+    effects.static({ effect: "item-static", durationMs: 1000 }, [target], run());
+    vi.advanceTimersByTime(1100);
+    expect(mask(target)).toBe("");
+    expect(first).not.toHaveBeenCalled();
+  });
+});

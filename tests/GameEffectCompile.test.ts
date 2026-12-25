@@ -112,6 +112,7 @@ describe("effects when the game loads", () => {
     ["too much static", { effect: "player-static", proportion: -1 }, "proportion must be between"],
     ["negative easing time", { effect: "player-static", easeMs: -1 }, "easeMs can't be negative"],
     ["negative fade time", { effect: "player-static", easeOutMs: -1 }, "easeOutMs can't be negative"],
+    ["too much item static", { effect: "item-static", proportion: 2 }, "proportion must be between"],
     ["a fall on a player", { effect: "item-fall", target: ".player-1" }, "use player-fall instead"],
     ["a spin away on a player", { effect: "item-spin-away", target: ".player" }, "use player-spin-away instead"],
     ["an item spin with no zoom", { effect: "item-spin-away", zoom: 0 }, "zoom must be above 0"],

@@ -68,6 +68,7 @@ const runEffect = (effects: ItemEffects, effect: ResolvedEffect, elements: Eleme
   else if (effect.effect === "item-move") effects.move(effect, elements, run);
   else if (effect.effect === "item-slide") effects.slide(effect, elements, run);
   else if (effect.effect === "item-spin-away") effects.spinAway(effect, elements, run);
+  else if (effect.effect === "item-static") effects.static(effect, elements, run);
   else if (effect.effect === "highlight") effects.highlight(effect, elements, run);
   else if (effect.effect === "stop") effects.stop(elements, effect.stop);
 };

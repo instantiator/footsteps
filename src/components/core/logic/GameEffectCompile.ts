@@ -152,7 +152,7 @@ const staticProblem = ({
   proportion,
   easeMs,
   easeOutMs,
-}: Extract<GameEffect, { effect: "player-static" }>): Problem => {
+}: Extract<GameEffect, { effect: "player-static" | "item-static" }>): Problem => {
   if (isDefined(pixelSize) && pixelSize <= 0) return "pixelSize must be above 0";
   return firstProblem(
     fractionProblem(proportion, "proportion"),
@@ -200,6 +200,7 @@ const ownProblem = (effect: GameEffect): Problem => {
     case "item-spin-away":
       return spinProblem(effect);
     case "player-static":
+    case "item-static":
       return staticProblem(effect);
     case "stop":
       return stopProblem(effect);

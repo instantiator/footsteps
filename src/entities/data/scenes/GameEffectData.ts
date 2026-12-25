@@ -244,16 +244,14 @@ export interface GamePlayerOpacityEffect extends GamePlayerEffectBase {
   effect: "player-invisible" | "player-visible";
 }
 
-/** Makes players look partly transparent, like a detuned TV. They are still active, and can still interact. */
-export interface GamePlayerStaticEffect extends GamePlayerEffectBase {
-  /** Which effect this is. */
-  effect: "player-static";
+/** How static looks and builds: blocks made transparent, like a detuned TV. */
+export interface GameStaticOptions {
   /**
    * The size of each block of static, as a % of the scene's width, above 0. Defaults to 0.5.
    */
   pixelSize?: number;
   /**
-   * The target proportion of the player's pixels made transparent. Defaults to 0.5.
+   * The target proportion of the pixels made transparent. Defaults to 0.5.
    *
    * @minimum 0
    * @maximum 1
@@ -266,11 +264,23 @@ export interface GamePlayerStaticEffect extends GamePlayerEffectBase {
    */
   easeMs?: number;
   /**
-   * How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.
+   * How long it takes to fade away, if not `easeMs`: with `easeMs` 0, it starts fully in static and fades back in.
    *
    * @minimum 0
    */
   easeOutMs?: number;
+}
+
+/** Makes players look partly transparent, like a detuned TV. They are still active, and can still interact. */
+export interface GamePlayerStaticEffect extends GamePlayerEffectBase, GameStaticOptions {
+  /** Which effect this is. */
+  effect: "player-static";
+}
+
+/** Makes elements look partly transparent, like a detuned TV, as `player-static` does players. */
+export interface GameItemStaticEffect extends GameItemEffectBase, GameStaticOptions {
+  /** Which effect this is. */
+  effect: "item-static";
 }
 
 /** Stops players in place until `player-unfreeze`. They are still active, but can't interact. Applies at once. */
@@ -318,6 +328,7 @@ export type GameEffect =
   | GameItemMoveEffect
   | GameItemSlideEffect
   | GameItemSpinAwayEffect
+  | GameItemStaticEffect
   | GameHighlightEffect
   | GamePlayerFallEffect
   | GamePlayerSpinAwayEffect
@@ -350,6 +361,7 @@ export const GAME_EFFECT_NAMES = [
   "item-move",
   "item-slide",
   "item-spin-away",
+  "item-static",
   "highlight",
   "player-fall",
   "player-spin-away",
