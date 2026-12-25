@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 56** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 57** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## Unicornica placeholders
 
@@ -17,6 +17,15 @@ a speaking caricature cut from a photo, standing in for his video.
 stars start popping 1 s into _dun dun dun_, on its long note; the map's `data.areas` follow the picture. A new voice
 goes through `scripts/unicornica/voices.sh`. When the wizard is filmed, follow "Restoring the Crumbles video" in
 `docs/prompts/006.03.01.plan - voice recordings.md`; the video's `translate` follows the empty space under his feet.
+
+## Unicornica's launch lighting flickered once
+
+In one run the ship's room flickered as it dimmed for the launch, instead of fading over 1.5 s (`--ship-dark` in
+`unicornica.css`). A re-test on 2026-12-25 faded smoothly, and the cause wasn't found; other work was in progress then.
+
+**Act when:** it flickers again. Note what ran just before (other changes in progress, the camera, load). Then record
+the launch, and compare `--ship-dark` on `.ship-room`, `.ship-dark` and `.ship-floor` frame by frame, to see if one
+of them restarts its transition.
 
 ## Unicornica needs a camera check
 
