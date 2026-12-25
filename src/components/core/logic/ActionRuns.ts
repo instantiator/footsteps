@@ -4,6 +4,7 @@ import type { GameTrigger } from "../../../entities/data/scenes/GameTriggerData"
 import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import type { DelayedAction, FiredRule, GameState, RunningAction, SceneScope } from "../../../entities/state/GameState";
 import { isDefined } from "../../../util/ObjectUtils";
+import { applyClueAction, dismissClue, isClueAction } from "./Clues";
 import { sceneRun } from "./GameStateUtils";
 import { getShownScenes } from "./RenderDataUtils";
 import {
@@ -102,6 +103,7 @@ const play = (
   }
   if (isMediaAction(action)) return queueMedia(run, state, action, { where, actionId });
   if ("raise" in action) return [fireEverywhere(run.env, state, raisedPick(action.raise, run.event), where), true];
+  if (isClueAction(action)) return [applyClueAction(state, run.scene.scope, action), true];
   return [applyAction(run, state, action, where), true];
 };
 
@@ -117,7 +119,9 @@ const queueMedia = (
   at: { where: string; actionId?: number },
 ): [GameState, boolean] => {
   const media = withEventVideo(run, action, at.where);
-  return isDefined(media) ? [queueOnScreen(run, state, media, at), false] : [state, true];
+  if (!isDefined(media)) return [state, true];
+  // A caricature starting to speak hides the clue scroll showing, which is now out of date
+  return [queueOnScreen(run, "speak" in media ? dismissClue(state) : state, media, at), false];
 };
 
 /** Whether something waits on an action ending, so it needs a record while it runs. (A group waits on its own.) */

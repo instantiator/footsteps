@@ -1,3 +1,4 @@
+import { showClue } from "../logic/Clues";
 import {
   useCallback,
   useContext,
@@ -271,18 +272,30 @@ const startSpawn = (
 
 /**
  * Carries out a video, caricature or resource action once its scene's run and its elements are on screen; it ends as
- * `runMediaAction` says.
+ * `runMediaAction` says. A `speak` with a clue shows it once it has been said.
  */
 const startMedia = (
   { scope, run, action, where }: Pick<QueuedVisualEffect, "scope" | "run" | "where"> & { action: GameMediaAction },
   settle: (element?: Element) => void,
   waiting: Waiting,
-  media: Parameters<typeof runMediaAction>[2],
+  { setGameState, ...media }: Parameters<typeof runMediaAction>[2] & Pick<GameEffectsContext, "setGameState">,
 ): void => {
-  const play = () => runMediaAction({ scope, action, where }, settle, media);
+  const onSpoken = clueAfter(action, { scope, run }, setGameState);
+  const play = () => runMediaAction({ scope, action, where }, settle, { ...media, onSpoken });
   const attempt = () => isOnScreen(scope, run) && mediaReady(scope, action) && (play(), true);
   // Giving up plays it anyway, which warns of the videos it can't find and ends the action
   eachFrameUntil({ scope, run }, waiting, { attempt, giveUp: play });
+};
+
+/** Shows a `speak`'s clue scroll once it has been said, if it has one and its scene's run is still on. */
+const clueAfter = (
+  action: GameMediaAction,
+  { scope, run }: Pick<QueuedVisualEffect, "scope" | "run">,
+  setGameState: GameEffectsContext["setGameState"],
+): (() => void) | undefined => {
+  if (!("speak" in action) || !isDefined(action.clue)) return undefined;
+  const { clue } = action;
+  return () => setGameState((state) => (sceneRun(state, scope) === run ? showClue(state, scope, clue) : state));
 };
 
 /**
@@ -336,7 +349,7 @@ export function useGameEffects(
   const { visionSmoothing } = useAppConfig();
   const cache = useContext(ResourceCacheContext);
   const { resources } = useGameData();
-  const media = useMemo(() => ({ cache, resources }), [cache, resources]);
+  const media = useMemo(() => ({ cache, resources, setGameState }), [cache, resources, setGameState]);
   const warnedRef = useRef(false);
 
   const start = useCallback(

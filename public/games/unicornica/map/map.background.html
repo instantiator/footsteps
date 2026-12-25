@@ -1,10 +1,11 @@
 <!--
-  The island map, laid on the floor (and well beyond it), with the dark sea all round. Each stage's section of the
-  island is a floor area, drawn only while a player stands on the next one to play: it lights up and its outline
-  pulses. Finished places get a coin (map.html). Their rectangles, in floor units, are the scene's data.areas.
+  The island map, laid on the floor so that the island's land fills it edge to edge (in the picture, the land runs
+  from pixel 162 to 1163 across and 58 to 701 down), with the sea beyond it and the dark sea all round. Each stage's
+  section of the island is a floor area, drawn only while a player stands on the next one to play: it lights up and
+  its outline pulses. Finished places get a coin (map.html). Their rectangles, in floor units, are the scene's data.areas.
 -->
 <div class="screen-background map-sea"></div>
-<div class="map-island" data-floor-area="-25 -60 125 100" style="background-image: url('{{resources.map-image}}')"></div>
+<div class="map-island" data-floor-area="-16.2 -9 118.1 108.6" style="background-image: url('{{resources.map-image}}')"></div>
 {{#gameState.stages}}
 <div
   id="area-{{stage.id}}"

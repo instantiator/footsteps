@@ -133,14 +133,15 @@
 {{/if}}
 <!-- Where the rainbow shoots up from, just beyond the ledge's edge -->
 <i id="rainbow-source" class="rainbow-source" data-floor-x="50" data-floor-y="5"></i>
-<!-- One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge -->
+<!--
+  One of each creature, waiting past either edge of the screen to dance in a line at the back of the ledge. They have
+  no bounce or lean, which would add hops and leans of their own to the dance and put them out of step.
+-->
 <div
   id="dancer-reindeer"
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -158,8 +159,6 @@
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -177,8 +176,6 @@
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -196,8 +193,6 @@
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -214,8 +209,6 @@
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -233,8 +226,6 @@
   class="dancer npc"
   data-caricature
   data-talk-animation-mirror
-  data-bounce-factor="0.2"
-  data-lean-factor="0.2"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized

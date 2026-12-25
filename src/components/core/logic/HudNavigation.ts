@@ -90,6 +90,38 @@ export const sceneOptions = (state: GameState, allowLocked = false): SceneOption
   return options;
 };
 
+/** The stage and challenge the operator's notes are for, named as in the scene list, and the challenge's notes. */
+export interface OperatorNotes {
+  /** The stage open, eg. "Stage 2: Ring collection". */
+  stage: string;
+  /** The challenge shown, eg. "Challenge 2.1", if one is. */
+  challenge?: string;
+  /** The challenge's notes, if it has any. */
+  notes?: string;
+}
+
+/**
+ * The notes for the open stage's challenge: the one the operator chose to go to, if it is shown, or else the first
+ * shown. Undefined with no stage open.
+ */
+export const operatorNotes = (state: GameState): OperatorNotes | undefined => {
+  const s = state.stages.findIndex(({ stage }) => stage.id === state.current.stageId);
+  if (s < 0) return undefined;
+  const { stage, challengeStates } = state.stages[s];
+  const shown = getShownScenes(state).flatMap(({ challengeId }) => (challengeId === undefined ? [] : [challengeId]));
+  const focused = state.session.focusedChallenge?.challengeId;
+  const challengeId = focused !== undefined && shown.includes(focused) ? focused : shown[0];
+  const c = challengeStates.findIndex(({ challenge }) => challenge.id === challengeId);
+  const stageName = named("Stage", `${s + 1}`, stage.label);
+  if (c < 0) return { stage: stageName };
+  const { challenge } = challengeStates[c];
+  return {
+    stage: stageName,
+    challenge: named("Challenge", `${s + 1}.${c + 1}`, challenge.label),
+    notes: challenge.notes,
+  };
+};
+
 /** The game state with a stage unlocked, so the operator can go to it out of turn. */
 const unlocked = (state: GameState, stageId: GameStageId): GameState => ({
   ...state,

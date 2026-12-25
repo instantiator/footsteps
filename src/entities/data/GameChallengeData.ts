@@ -17,4 +17,7 @@ export interface GameChallengeData {
 
   /** How the player's answer is checked for this challenge. */
   solution: GameChallengeSolution;
+
+  /** Reminders for the operator while the challenge is shown, eg. what to set out; shown in the HUD. Optional. */
+  notes?: string;
 }

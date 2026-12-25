@@ -1,3 +1,4 @@
+import type { GameClueData } from "../../../entities/data/scenes/GameClueData";
 import type { GameData } from "../../../entities/data/GameData";
 import type { GameStageData } from "../../../entities/data/GameStageData";
 import {
@@ -280,13 +281,24 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
 const contentProblem = (action: GameAction, gameData: GameData): string | undefined => {
   if (isFeedback(action)) return feedbackProblem(action, gameData);
   if ("speak" in action) return speakProblem(action, gameData);
+  if ("clue" in action) return clueProblem(action.clue, gameData);
   if (isMediaAction(action)) return mediaProblem(action, gameData);
   return "effect" in action ? effectProblem(action) : undefined;
 };
 
-/** Why a caricature can't say its sound, or undefined if it can. */
-const speakProblem = ({ audio, audioStart, audioStop }: GameSpeakAction, gameData: GameData): string | undefined =>
-  soundResourceProblem(audio, gameData) ?? rangeProblem(audioStart, audioStop);
+/** Why a clue scroll (if any) can't be shown: no name or text, a sound the game lacks, or a timeout that isn't positive. */
+const clueProblem = (clue: GameClueData | undefined, gameData: GameData): string | undefined => {
+  if (!isDefined(clue)) return undefined;
+  if (clue.name.trim() === "" || clue.text.trim() === "") return "a clue needs a name and some text";
+  if ((clue.timeoutMs ?? 1) <= 0) return "a clue's timeoutMs has to be more than 0";
+  return soundResourceProblem(clue.sound, gameData);
+};
+
+/** Why a caricature can't say its sound, or show its clue, or undefined if it can. */
+const speakProblem = (speak: GameSpeakAction, gameData: GameData): string | undefined =>
+  soundResourceProblem(speak.audio, gameData) ??
+  rangeProblem(speak.audioStart, speak.audioStop) ??
+  clueProblem(speak.clue, gameData);
 
 /** Why a video, caricature or resource action can't be carried out, or undefined if it can. */
 const mediaProblem = (action: GameMediaAction, gameData: GameData): string | undefined => {

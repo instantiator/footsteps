@@ -861,7 +861,9 @@ test("shows the spell letter by letter when the operator asks, and hides it on r
   await expect(spell).toHaveCount(0);
 });
 
-test("casting rumbles, clears the storm, and celebrates with snow only once every star is back", async ({ page }) => {
+test("casting rumbles, clears the storm, and celebrates once every star is back, without snow yet", async ({
+  page,
+}) => {
   test.slow();
   await recordPlays(page);
   await openGame(page);
@@ -874,8 +876,8 @@ test("casting rumbles, clears the storm, and celebrates with snow only once ever
   expect(await timesPlayed(page, /music-2\.mp3/)).toBe(0);
   await expect(page.locator("canvas.weatherLayer")).toHaveCount(0);
   await expect.poll(() => popped(page), { timeout: 20000 }).toBe(0);
-  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   await expect.poll(() => timesPlayed(page, /music-2\.mp3/)).toBe(1);
+  await expect(page.locator("canvas.weatherLayer")).toHaveCount(0);
   await expect(page.locator(".ledge-sky")).toHaveClass(/ledge-dawn/);
 });
 
@@ -897,6 +899,8 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   const dancers = page.locator(".dancer");
   await expect(dancers).toHaveCount(6);
   await expect.poll(() => dancersOnScreen(page)).toBe(0);
+  // With motion from the start, as a caricature's own hops and leans would start with it
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await fire(page, "Cast the spell");
   await expect.poll(() => popped(page), { timeout: 30000 }).toBe(0);
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(6);
@@ -906,13 +910,30 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-quiet");
   const rows = await dancers.evaluateAll((all) => all.map((dancer) => dancer.getAttribute("data-floor-y")));
   expect(new Set(rows)).toEqual(new Set(["28"]));
-  // With motion, they hop from side to side
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // They hop from side to side
   const placed = () => dancers.evaluateAll((all) => all.map((dancer) => getComputedStyle(dancer).translate));
   const before = await placed();
   await page.waitForTimeout(500);
   const after = await placed();
   expect(after.filter((place, i) => place !== before[i])).toHaveLength(6);
+  await page.waitForTimeout(3000);
+  // In step, a few seconds in: each dances only to the shared CSS dance, no hops or leans of its own, at the same point in it
+  const steps = await dancers.evaluateAll((all) =>
+    all.map((dancer) => {
+      const animations = dancer.getAnimations();
+      const dance = animations.filter((animation) => animation instanceof CSSAnimation);
+      const style = getComputedStyle(dancer);
+      return {
+        own: animations.length - dance.length,
+        times: dance.map((animation) => Number(animation.currentTime)),
+        hop: `${style.getPropertyValue("--hop-x")} ${style.getPropertyValue("--hop-y")}`,
+      };
+    }),
+  );
+  expect(steps.map(({ own }) => own)).toEqual([0, 0, 0, 0, 0, 0]);
+  const times = steps.flatMap(({ times }) => times);
+  expect(Math.max(...times) - Math.min(...times)).toBeLessThan(50);
+  expect(new Set(steps.map(({ hop }) => hop)).size).toBe(1);
   await page.screenshot({ path: test.info().outputPath("dancers.png") });
   // Stopping the music, as the end of the piece would, sends them away
   await fire(page, "Reset the storm");
@@ -937,6 +958,8 @@ test("nyan cats cross the sky 25 s into the celebration, swooshing, over the dan
   await page.clock.runFor(2_000);
   const cats = page.locator(".nyan");
   await expect(cats).toHaveCount(10);
+  // It snows 5 s after the first sets off
+  await expect(page.locator("canvas.weatherLayer")).toHaveCount(0);
   await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(1);
   // The dancers dance on beneath them
   expect(await dancersOnScreen(page)).toBe(6);
@@ -950,6 +973,7 @@ test("nyan cats cross the sky 25 s into the celebration, swooshing, over the dan
   await expect.poll(x).toBeGreaterThan(start + 50);
   await page.clock.runFor(10_000);
   await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(5);
+  await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
   // Five more follow, the last 21 s after the first
   await page.clock.runFor(12_000);
   await expect.poll(() => timesPlayed(page, /swoosh\.mp3/)).toBe(10);
@@ -1073,4 +1097,69 @@ test("the map lights up where to go next only when stood on, names it, coins the
   await page.waitForTimeout(2000);
   await expect(islandMap(page)).toBeVisible(); // the players dissolve into static first
   await expect(page.locator("#puppy-1")).toBeAttached({ timeout: 10000 });
+});
+
+/** Moves the sound playing from a source matching the pattern to just before its end, so it ends soon. */
+const skipToEnd = (page: Page, pattern: RegExp) =>
+  expect
+    .poll(() =>
+      page.evaluate((source) => {
+        const playing = (window as unknown as { media: HTMLMediaElement[] }).media.filter(
+          (element) => !element.paused && Number.isFinite(element.duration) && new RegExp(source).test(element.src),
+        );
+        playing.forEach((element) => (element.currentTime = element.duration - 0.3));
+        return playing.length;
+      }, pattern.source),
+    )
+    .toBe(1);
+
+test("shows the kitty-corn's clues once said, and the operator's notes; the HUD shows a clue again", async ({
+  page,
+}) => {
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await openMenu(page);
+  await expect(page.getByRole("group", { name: "Operator notes" })).toContainText("Challenge 6.1: Kitty-corn");
+  await expect(page.getByLabel("Notes", { exact: true })).toContainText("- the dominos board");
+
+  const scroll = page.locator(".clueScroll");
+  await fire(page, "Speak: to the well!");
+  await expect.poll(() => stillPlaying(page, /kitty-well/)).toBe(true);
+  await expect(scroll).not.toBeAttached();
+  await skipToEnd(page, /kitty-well/);
+  await expect(page.getByRole("status", { name: /do not enter/ })).toBeAttached();
+
+  // The next speech hides the clue; cut short by the well again, it shows no clue of its own
+  await fire(page, "Speak: dominoes");
+  await expect(scroll).not.toBeAttached();
+  await expect.poll(() => stillPlaying(page, /kitty-dominoes/)).toBe(true);
+  await fire(page, "Speak: to the well!");
+  await skipToEnd(page, /kitty-well/);
+  await expect(page.getByRole("status", { name: /do not enter/ })).toBeAttached();
+  const clues = page.getByRole("combobox", { name: "Clue scrolls" });
+  await expect(clues.locator("option:not([disabled])")).toHaveText(["Kittycorn 1"]);
+
+  await page.getByRole("button", { name: "Dismiss clue" }).click();
+  await expect(scroll).not.toBeAttached();
+  await clues.selectOption("Kittycorn 1");
+  await page.getByRole("button", { name: "Show clue" }).click();
+  await expect(scroll).toBeAttached();
+
+  await goToLockedScene(page, /Challenge 5\.1/);
+  await expect(page.locator("#dino-striped")).toBeVisible();
+  await expect(scroll).not.toBeAttached();
+});
+
+test("every place on the map, and its coin, is on the floor, so players can stand on it", () => {
+  const game = JSON.parse(readFileSync("public/games/unicornica.json", "utf8"));
+  const map = game.scenes.find((scene: { purpose: string }) => scene.purpose === "game-overview-stages");
+  const { areas, coins } = map.component.data as {
+    areas: Record<string, string>;
+    coins: Record<string, { x: number; y: number }>;
+  };
+  const onFloor = (value: number) => value >= 0 && value <= 100;
+  for (const area of Object.values(areas)) expect(area.split(" ").map(Number).every(onFloor)).toBe(true);
+  for (const { x, y } of Object.values(coins)) expect(onFloor(x) && onFloor(y)).toBe(true);
 });

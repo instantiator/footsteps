@@ -95,6 +95,8 @@ interface GameLayersLayoutProps {
   qr?: QrLayoutSettings;
   /** The weather the scenes shown ask for; none if not given. */
   weather?: ShownWeather;
+  /** The engine's own content for the overlay layer, over the scenes' overlay templates, eg. a clue scroll. */
+  overlay?: ReactNode;
 }
 
 /** How the scenes shown read QR codes, and what is given the codes after each scan. */
@@ -192,6 +194,8 @@ interface SceneProps {
   floor: FloorView | undefined;
   /** The weather the scenes shown ask for. */
   weather: ShownWeather;
+  /** The engine's own content for the overlay layer. */
+  overlay?: ReactNode;
   /** Where each player stands, every frame: floor points in 2.5D, scene percentages in 2D. */
   playersAt: RefObject<ReadonlyMap<number, Point>>;
   /** In `mouse-feet` mode, how the pointer's feet look, and where the avatar puts its draw function. */
@@ -307,19 +311,41 @@ function SceneWeather({
   );
 }
 
-/** The scene and camera layers, grouped so a scene change can fade them together. */
-function Scene(props: SceneProps) {
-  const { scene, cameraToMount, showPreview, show, media, debugPlayers, setAspectRatio, qr, playersAt, ...depth } =
-    props;
-  const { mirror, debug } = depth;
-  const typed = useTypedCodes(qr, scene.camera.enabled, depth.floor);
-  const codes = useQrScanning(media.video, {
+/** The codes typed in the HUD, and the QR codes read from the camera and those typed, for the scene shown. */
+function useSceneQr(
+  qr: QrLayoutSettings,
+  scene: SceneProps["scene"],
+  video: SceneProps["media"]["video"],
+  { floor, mirror }: Pick<SceneProps, "floor" | "mirror">,
+) {
+  const typed = useTypedCodes(qr, scene.camera.enabled, floor);
+  const codes = useQrScanning(video, {
     ...qr,
     camera: scene.camera.enabled,
     simulated: typed.simulated,
-    floor: depth.floor,
+    floor,
     mirrored: mirror,
   });
+  return { typed, codes };
+}
+
+/** The scene and camera layers, grouped so a scene change can fade them together. */
+function Scene(props: SceneProps) {
+  const {
+    scene,
+    cameraToMount,
+    showPreview,
+    show,
+    media,
+    debugPlayers,
+    setAspectRatio,
+    qr,
+    playersAt,
+    overlay,
+    ...depth
+  } = props;
+  const { mirror, debug } = depth;
+  const { typed, codes } = useSceneQr(qr, scene, media.video, depth);
   const aids = { mirror, debug };
   return (
     <div
@@ -333,7 +359,9 @@ function Scene(props: SceneProps) {
           <SceneLayerWrapper layerHint="background" nodes={scene.layers.background} zIndex={LAYER_ORDER.background} />
           <InteractionLayer scene={scene} media={media} {...depth} />
           <SceneWeather scene={scene} playersAt={playersAt} {...depth} />
-          <SceneLayerWrapper layerHint="overlay" nodes={scene.layers.overlay} zIndex={LAYER_ORDER.overlay} />
+          <SceneLayerWrapper layerHint="overlay" nodes={scene.layers.overlay} zIndex={LAYER_ORDER.overlay}>
+            {overlay}
+          </SceneLayerWrapper>
         </>
       )}
       <QrLayer shown={show} codesRef={codes} {...depth} {...qr} {...typed} />
@@ -548,10 +576,11 @@ const NO_LAYERS: GameLayers = { background: {}, interaction: {}, overlay: {} };
 /** No weather. */
 const NO_WEATHER: ShownWeather = new Map();
 
-/** The QR and weather settings the scene takes, with none of either if not given. */
-const sceneSettingsOf = ({ qr, weather }: Pick<GameLayersLayoutProps, "qr" | "weather">) => ({
+/** The QR, weather and engine overlay settings the scene takes, with no QR scanning or weather if not given. */
+const sceneSettingsOf = ({ qr, weather, overlay }: Pick<GameLayersLayoutProps, "qr" | "weather" | "overlay">) => ({
   qr: qr ?? NO_QR_SCANNING,
   weather: weather ?? NO_WEATHER,
+  overlay,
 });
 
 /** Stacks the game's scene layers, the optional camera character, debug overlay, and HUD, and runs mouse-feet input. */

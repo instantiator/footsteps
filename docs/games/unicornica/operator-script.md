@@ -4,6 +4,11 @@ A draft. The operator runs _Save Planet Unicornica!_ from the HUD menu (☰), wh
 the [host script](host-script.md). Each scene's manual triggers are in the menu's **Manual trigger** list: pick one,
 then **Fire once**. Keywords go in the **Keyword** box. **Complete challenge** finishes the scene on screen.
 
+A creature that finishes giving a clue shows it on a scroll at the top of the screen. The scroll goes when another
+creature starts speaking, or the scene ends. In the menu, **Clue scrolls** lists the clues shown in this scene:
+**Show clue** brings one back, and **Dismiss clue** hides the one showing. **Operator notes** shows the stage and
+challenge on screen, with any reminders for it.
+
 ## Title
 
 1. Wait for the host's welcome.
@@ -119,9 +124,10 @@ The ledge, in a storm, with no stars.
    about 10 s.
 2. **Cast the spell** as the players finish chanting. The spell dissipates, the ground rumbles and shakes (14 s), the
    storm clears, and the stars come back, faster and faster. Once the last star is back, the closing music
-   plays, snow falls, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
+   plays, fireworks go off, the sky turns blue, and magic dust falls on the players. One of each
    creature comes in from the sides to dance in a line at the back of the ledge, and dances away when the music ends.
-   About 25 s into the music, ten nyan cats cross the sky over about 30 s, left to right, each with a swoosh.
+   About 25 s into the music, ten nyan cats cross the sky over about 30 s, left to right, each with a swoosh. Snow starts
+   to fall 5 s after the first.
 3. **Reset the storm** puts the storm back, with no stars and no spell, to cast it again. It stops the music, which
    sends the dancers away, and clears the nyan cats.
 4. **Complete challenge** to finish: _Thanks for playing!_ over the title picture, to the elevator music.
