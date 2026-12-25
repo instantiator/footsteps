@@ -5,6 +5,7 @@
 import { EXTENT_ATTRIBUTES, FLOOR_AREA_ATTRIBUTE, SURFACE_CLASSES } from "../layout/FloorSurfaceClasses.ts";
 import { codePattern } from "../../../vision/qr/QrGeometry.ts";
 import { layoutCaricature } from "../scene/CaricatureLayout.ts";
+import { MOTION_ATTRIBUTES } from "../scene/CaricatureMotion.ts";
 import { ATTACHMENT_PLACES, PLAYER_ATTACHMENT_ATTRIBUTE } from "../scene/PlayerAttachmentNames.ts";
 import type { LayerHint } from "../scene/GameSceneComponent.tsx";
 
@@ -98,8 +99,24 @@ const pointerClassWarnings = (text: string): string[] =>
     ),
   );
 
+/** Why a caricature's motion attribute can't work: a factor is a chance, 0 to 1, a time more than 0, a level a number. */
+const motionProblem = (attribute: string, value: string): string | undefined => {
+  if (value.includes("{{")) return undefined;
+  const number = Number(value);
+  const kind = attribute.endsWith("-factor")
+    ? "a number from 0 to 1"
+    : attribute.endsWith("-ms")
+      ? "more than 0 ms"
+      : "a number";
+  const ok =
+    value.trim() !== "" &&
+    Number.isFinite(number) &&
+    (kind === "a number" || (kind === "more than 0 ms" ? number > 0 : number >= 0 && number <= 1));
+  return ok ? undefined : `${attribute}="${value}" should be ${kind}`;
+};
+
 /**
- * Why each caricature's parts can't be laid out, and caricatures without an id. A caricature's parts are the tags
+ * Why each caricature's parts can't be laid out, or its motion attributes can't work, and caricatures without an id. A caricature's parts are the tags
  * with a `data-role` after it, up to the next caricature.
  * ponytail: parts are found by order, not nesting; parse the markup if templates put other `data-role` tags after one.
  */
@@ -122,7 +139,13 @@ const caricatureMessages = (text: string): TemplateMessages => {
       }));
     const id = tag.value("id");
     const layout = layoutCaricature(parts);
-    if (typeof layout === "string") messages.problems.push(`${id ? `#${id}` : "a caricature"}: ${layout}`);
+    const name = id ? `#${id}` : "a caricature";
+    if (typeof layout === "string") messages.problems.push(`${name}: ${layout}`);
+    for (const attribute of Object.keys(MOTION_ATTRIBUTES)) {
+      const value = tag.value(attribute);
+      const problem = value === undefined ? undefined : motionProblem(attribute, value);
+      if (problem) messages.problems.push(`${name}: ${problem}`);
+    }
     if (!id) messages.warnings.push("a caricature has no id, which rules need to find it and re-renders to keep it");
   });
   return messages;
