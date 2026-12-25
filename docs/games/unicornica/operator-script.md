@@ -4,6 +4,11 @@ A draft. The operator runs _Save Planet Unicornica!_ from the HUD menu (☰), wh
 the [host script](host-script.md). Each scene's manual triggers are in the menu's **Manual trigger** list: pick one,
 then **Fire once**. Keywords go in the **Keyword** box. **Complete challenge** finishes the scene on screen.
 
+A creature that finishes giving a clue shows it on a scroll at the top of the screen. The scroll goes when another
+creature starts speaking, or the scene ends. In the menu, **Clue scrolls** lists the clues shown in this scene:
+**Show clue** brings one back, and **Dismiss clue** hides the one showing. **Operator notes** shows the stage and
+challenge on screen, with any reminders for it.
+
 ## Title
 
 1. Wait for the host's welcome.

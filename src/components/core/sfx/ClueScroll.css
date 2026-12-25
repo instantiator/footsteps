@@ -9,6 +9,14 @@
   translate: -50% 0;
   width: min(70%, 60rem);
   aspect-ratio: 1200 / 281;
+  /* The glow is outside the paper, as the paper's mask would cut it off */
+  filter: drop-shadow(0 0 0.6rem rgba(255, 236, 180, 0.9)) drop-shadow(0 0 2rem rgba(255, 236, 180, 0.6));
+  pointer-events: none;
+  animation: clue-scroll-in 400ms ease-out both;
+}
+
+.clueScrollPaper {
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,13 +25,10 @@
   background-size: 100% 100%;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 1.2 L4 0.4 L9 1.4 L14 0.6 L19 1.6 L25 0.5 L31 1.3 L36 0.3 L42 1.5 L48 0.7 L54 1.4 L60 0.4 L66 1.2 L71 0.6 L77 1.5 L83 0.5 L89 1.3 L95 0.4 L100 1.1 L100 18.9 L96 19.6 L90 18.7 L85 19.5 L79 18.6 L73 19.4 L67 18.5 L61 19.6 L55 18.8 L49 19.5 L43 18.4 L37 19.3 L31 18.6 L26 19.6 L20 18.7 L14 19.4 L8 18.5 L3 19.5 L0 18.8 Z'/%3E%3C/svg%3E");
   mask-size: 100% 100%;
-  filter: drop-shadow(0 0 1.5rem rgba(255, 240, 200, 0.8));
   color: #3b2410;
-  font-size: clamp(1rem, 2.4vw, 2.2rem);
+  font-size: clamp(1.1rem, 2.7vw, 2.5rem);
   line-height: 1.3;
   text-align: center;
-  pointer-events: none;
-  animation: clue-scroll-in 400ms ease-out both;
 }
 
 .clueScrollText {

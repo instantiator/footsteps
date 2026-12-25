@@ -2155,7 +2155,11 @@
                       {
                         "speak": "#reindeer-1",
                         "audio": "voice-reindeer-1",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Reindeericorn",
+                          "text": "In a room where everything’s cookin’...\nBy a cold place, go a lookin’"
+                        }
                       }
                     ]
                   },
@@ -2289,7 +2293,11 @@
                       {
                         "speak": "#puppy-1",
                         "audio": "voice-puppy-1",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Puppycorn",
+                          "text": "Up the stairs, go take a peek,\nWhere the ceiling's slanty, there's a box to seek!"
+                        }
                       }
                     ]
                   },
@@ -2406,7 +2414,11 @@
                       {
                         "speak": "#dungbeetle",
                         "audio": "voice-dungbeetle",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Dungbeetlecorn",
+                          "text": "In Eden's room, the stars all show,\nJoin them up from dot to dot you go!"
+                        }
                       }
                     ]
                   },
@@ -2641,7 +2653,11 @@
                       {
                         "speak": "#spider-guide",
                         "audio": "voice-spider-guide",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Spideycorn 1",
+                          "text": "There's a clue\nfor each of you!"
+                        }
                       }
                     ]
                   },
@@ -2656,7 +2672,11 @@
                       {
                         "speak": "#spider-avery",
                         "audio": "voice-spider-avery",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Spideycorn 2",
+                          "text": "Avery! Your hunt begins where you rest your head,\nFind the room, more clues lay ahead!"
+                        }
                       }
                     ]
                   },
@@ -2671,7 +2691,11 @@
                       {
                         "speak": "#spider-eden",
                         "audio": "voice-spider-eden",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Spideycorn 3",
+                          "text": "Eden! There's a clue by the tree,\nIt’s long and it’s round and it’s knitted and cosy"
+                        }
                       }
                     ]
                   },
@@ -2686,7 +2710,11 @@
                       {
                         "speak": "#spider-ernie",
                         "audio": "voice-spider-ernie",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Spideycorn 4",
+                          "text": "Ernie's team! Build the tower in the picture\nFind a code and tell your sisters!"
+                        }
                       }
                     ]
                   },
@@ -2701,7 +2729,11 @@
                       {
                         "speak": "#spider-twins",
                         "audio": "voice-spider-twins",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Spideycorn 5",
+                          "text": "H&M! A picture shows a train for you\nMum and Dad can help build it too"
+                        }
                       }
                     ]
                   },
@@ -2857,7 +2889,11 @@
                       {
                         "speak": "#dino-cyan",
                         "audio": "voice-dino-cyan",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Dinocorn 1",
+                          "text": "Find the green box, and open it with\na code from the dragoncorns in this room."
+                        }
                       }
                     ]
                   },
@@ -2917,6 +2953,7 @@
         {
           "id": "kitty",
           "label": "Kitty-corn",
+          "notes": "While the players are at the well, get out:\n- the dominos board\n- cipher box (transparent)\n\nRemember to complete the scene when it's time for the magic spell.",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -3001,7 +3038,11 @@
                       {
                         "speak": "#kitty",
                         "audio": "voice-kitty-well",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Kittycorn 1",
+                          "text": "Find the room that says \"do not enter\"\nRescue the kittycorns!"
+                        }
                       }
                     ]
                   },
@@ -3016,7 +3057,11 @@
                       {
                         "speak": "#kitty",
                         "audio": "voice-kitty-dominoes",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "clue": {
+                          "name": "Kittycorn 2",
+                          "text": "Find the board and dominoes too\nThere's a game that's waiting just for you!"
+                        }
                       }
                     ]
                   },

@@ -20,24 +20,20 @@ interface ClueScrollProps {
  */
 export default function ClueScroll({ text }: ClueScrollProps) {
   return (
-    <div
-      className="clueScroll"
-      role="status"
-      aria-live="polite"
-      aria-label={text}
-      style={{ backgroundImage: `url(${cluePaperImage})` }}
-    >
-      <p className="clueScrollText" aria-hidden="true">
-        {[...text].map((character, index) =>
-          character === "\n" ? (
-            <br key={index} />
-          ) : (
-            <span key={index} style={{ "--clue-delay": `${index * CHARACTER_STAGGER_MS}ms` } as CSSProperties}>
-              {character}
-            </span>
-          ),
-        )}
-      </p>
+    <div className="clueScroll" role="status" aria-live="polite" aria-label={text}>
+      <div className="clueScrollPaper" style={{ backgroundImage: `url(${cluePaperImage})` }}>
+        <p className="clueScrollText" aria-hidden="true">
+          {[...text].map((character, index) =>
+            character === "\n" ? (
+              <br key={index} />
+            ) : (
+              <span key={index} style={{ "--clue-delay": `${index * CHARACTER_STAGGER_MS}ms` } as CSSProperties}>
+                {character}
+              </span>
+            ),
+          )}
+        </p>
+      </div>
     </div>
   );
 }

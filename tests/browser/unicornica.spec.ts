@@ -1074,3 +1074,56 @@ test("the map lights up where to go next only when stood on, names it, coins the
   await expect(islandMap(page)).toBeVisible(); // the players dissolve into static first
   await expect(page.locator("#puppy-1")).toBeAttached({ timeout: 10000 });
 });
+
+/** Moves the sound playing from a source matching the pattern to just before its end, so it ends soon. */
+const skipToEnd = (page: Page, pattern: RegExp) =>
+  expect
+    .poll(() =>
+      page.evaluate((source) => {
+        const playing = (window as unknown as { media: HTMLMediaElement[] }).media.filter(
+          (element) => !element.paused && Number.isFinite(element.duration) && new RegExp(source).test(element.src),
+        );
+        playing.forEach((element) => (element.currentTime = element.duration - 0.3));
+        return playing.length;
+      }, pattern.source),
+    )
+    .toBe(1);
+
+test("shows the kitty-corn's clues once said, and the operator's notes; the HUD shows a clue again", async ({
+  page,
+}) => {
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await openMenu(page);
+  await expect(page.getByRole("group", { name: "Operator notes" })).toContainText("Challenge 6.1: Kitty-corn");
+  await expect(page.getByLabel("Notes", { exact: true })).toContainText("- the dominos board");
+
+  const scroll = page.locator(".clueScroll");
+  await fire(page, "Speak: to the well!");
+  await expect.poll(() => stillPlaying(page, /kitty-well/)).toBe(true);
+  await expect(scroll).not.toBeAttached();
+  await skipToEnd(page, /kitty-well/);
+  await expect(page.getByRole("status", { name: /do not enter/ })).toBeAttached();
+
+  // The next speech hides the clue; cut short by the well again, it shows no clue of its own
+  await fire(page, "Speak: dominoes");
+  await expect(scroll).not.toBeAttached();
+  await expect.poll(() => stillPlaying(page, /kitty-dominoes/)).toBe(true);
+  await fire(page, "Speak: to the well!");
+  await skipToEnd(page, /kitty-well/);
+  await expect(page.getByRole("status", { name: /do not enter/ })).toBeAttached();
+  const clues = page.getByRole("combobox", { name: "Clue scrolls" });
+  await expect(clues.locator("option:not([disabled])")).toHaveText(["Kittycorn 1"]);
+
+  await page.getByRole("button", { name: "Dismiss clue" }).click();
+  await expect(scroll).not.toBeAttached();
+  await clues.selectOption("Kittycorn 1");
+  await page.getByRole("button", { name: "Show clue" }).click();
+  await expect(scroll).toBeAttached();
+
+  await goToLockedScene(page, /Challenge 5\.1/);
+  await expect(page.locator("#dino-striped")).toBeVisible();
+  await expect(scroll).not.toBeAttached();
+});
