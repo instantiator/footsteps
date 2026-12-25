@@ -40,13 +40,14 @@ someone, set **Player at seat 1, 2 or 3** on.
 
 ### The wizard
 
-The wizard is there from the start, paused on his first frame.
+The wizard is there from the start, silent. Until he is filmed he is a caricature, whose head moves as his
+recording plays.
 
 1. **Start the wizard** when the players are listening. **Pause the wizard** pauses him; **Start the wizard** carries
    on.
 2. When he finishes, he tumbles slowly away (3 s), _dun dun dun_ plays, and the stars pop out by themselves, faster
    and faster (about 10 s).
-3. **Restart the wizard** puts him back, paused at the start, and puts every star back.
+3. **Restart the wizard** puts him back, silent, to speak from the start, and puts every star back.
 4. **Complete challenge** once the stars have gone.
 
 ### The reindeer-icorns
@@ -54,7 +55,7 @@ The wizard is there from the start, paused on his first frame.
 1. **Bring them in**: the two reindeer-icorns slide in from beyond the sides of the screen.
 2. **Speak: reindeer 1** or **Speak: reindeer 2** as the host needs. A speaking reindeer-icorn stops when another
    starts; firing the same one again starts it from the beginning. **Pause speaking** and **Resume speaking** act on
-   whoever is speaking.
+   whoever is speaking. Reindeer 2 has no recording yet, so it mumbles.
 3. When the players come back from their puzzles, enter the keyword `FOREST`. A chime plays, and the game goes to
    the island map.
 
@@ -100,6 +101,7 @@ Smoke drifts along the floor. The spidey-corns hang out of sight.
 ## Mountain: the dino-corns
 
 1. **Speak: cyan dino, red stripes**, **cyan dino** and **yellow dino**, in turn, as the players come to each.
+   Only the cyan dino has a recording yet; the other two mumble.
 2. Enter `WATERFALL` once they've opened the green box. Back to the map.
 
 ## Waterfall: the kitty-corn

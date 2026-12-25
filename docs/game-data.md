@@ -371,6 +371,9 @@ The rules demo's Caricature stage has an alien who talks while a player stands o
 `scripts/unicornica/cut-sprites.sh <sheets-dir> <out-dir>` cuts Unicornica's sprite sheets into parts with
 ImageMagick: each separate shape on a sheet's transparent background is one part, named by where it lies (the top
 shape is `head-top`, and so on). It prints each part's box on the sheet, to work out its `data-offset` from.
+`scripts/unicornica/cut-crumbles.py` does the same for the wizard's three parts, with Pillow, and closes the hand-cut
+gap above his jaw. `scripts/unicornica/voices.sh <recordings-dir> <out-dir>` trims the creatures' recordings of the
+silence at either end and makes them MP3.
 
 ### Rules and state
 

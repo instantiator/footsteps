@@ -33,10 +33,14 @@ def bands(opaque: np.ndarray) -> list[tuple[int, int]]:
     """The sheet's runs of rows holding any of the figure, top to bottom, as (first, last)."""
     rows = np.flatnonzero(opaque.any(axis=1))
     breaks = np.flatnonzero(np.diff(rows) > 1)
-    return list(zip(rows[np.r_[0, breaks + 1]], rows[np.r_[breaks, len(rows) - 1]], strict=True))
+    return list(
+        zip(rows[np.r_[0, breaks + 1]], rows[np.r_[breaks, len(rows) - 1]], strict=True)
+    )
 
 
-def close_seam(sheet: np.ndarray, top: tuple[int, int], jaw: tuple[int, int]) -> tuple[int, int]:
+def close_seam(
+    sheet: np.ndarray, top: tuple[int, int], jaw: tuple[int, int]
+) -> tuple[int, int]:
     """Fills the gap under head-top, on the sheet.
 
     Returns how far up the jaw moves to meet head-top, and the fill's lowest row.
@@ -52,7 +56,11 @@ def close_seam(sheet: np.ndarray, top: tuple[int, int], jaw: tuple[int, int]) ->
         above, below = sheet[lip[x] - EDGE, x, :3], sheet[chin[x] + EDGE, x, :3]
         cheek = (above.astype(float) + below) / 2
         # The mouth's dark fades into the cheeks over its last few columns, so it has no hard corners.
-        dark = np.clip(min(x - MOUTH.start + 1, MOUTH.stop - x) / EDGE, 0, 1) if x in MOUTH else 0
+        dark = (
+            np.clip(min(x - MOUTH.start + 1, MOUTH.stop - x) / EDGE, 0, 1)
+            if x in MOUTH
+            else 0
+        )
         colour = dark * np.array(MOUTH_COLOUR) + (1 - dark) * cheek
         # From inside head-top's anti-aliased edge, laid under it, to one row past the jaw's, which covers its rim.
         span = sheet[lip[x] - EDGE : chin[x] - rise + 2, x].astype(float)
@@ -79,7 +87,9 @@ def main(src: Path, out: Path) -> None:
         w, h = cols[-1] - cols[0] + 1 + 2 * PAD, last - first + 1 + 2 * PAD
         image = Image.fromarray(sheet[y : y + h, x : x + w])
         size = (round(w * SCALE), round(h * SCALE))
-        image.resize(size, Image.Resampling.LANCZOS).save(out / f"{role}.webp", quality=85, method=6)
+        image.resize(size, Image.Resampling.LANCZOS).save(
+            out / f"{role}.webp", quality=85, method=6
+        )
         # The jaw's box is where it sits once risen to meet head-top.
         y -= rise if role == "head-bottom" else 0
         print(role, *(round(v * SCALE) for v in (x, y)), *size)
