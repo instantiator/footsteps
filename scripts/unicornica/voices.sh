@@ -18,11 +18,12 @@ command -v ffmpeg >/dev/null 2>&1 || { echo "ffmpeg is required: brew install ff
 
 src=$1 out=$2
 
-# Voice name, then the recording's file name after "006.03.00 - ".
+# Voice name, then the recording's file name after "006.03.00 - ", then optionally the seconds to keep past the speech's
+# detected end, for a soft last sound shorter than MIN_SPEECH that would otherwise be cut as a click.
 readonly VOICES=(
   "reindeer-1 reindeericorns.m4a"
   "puppy-1 puppycorn.m4a"
-  "dungbeetle dungbeetlecorn.m4a"
+  "dungbeetle dungbeetlecorn.m4a 0.4"
   "spider-guide spideycorn-1-intro.m4a"
   "spider-avery spideycorn-2-avery.m4a"
   "spider-eden spideycorn-3-eden.m4a"
@@ -42,28 +43,30 @@ readonly MIN_SPEECH=0.1 PAD=0.1
 
 duration() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
 
-# Prints the atrim filter that keeps a recording's speech, from its first to its last sound of at least MIN_SPEECH, plus PAD.
+# Prints the atrim filter that keeps a recording's speech, from its first to its last sound of at least MIN_SPEECH, plus
+# PAD, and the extra seconds given (default 0) at the end.
 speech_trim() {
   ffmpeg -hide_banner -nostats -i "$1" -af "silencedetect=noise=$NOISE:d=$MIN_SPEECH" -f null - 2>&1 |
-    awk -v dur="$(duration "$1")" -v min="$MIN_SPEECH" -v pad="$PAD" '
+    awk -v dur="$(duration "$1")" -v min="$MIN_SPEECH" -v pad="$PAD" -v extra="${2:-0}" '
       function sound(to) { if (to - from >= min) { if (!found++) first = from; last = to } }
       /silence_start:/ { sound($NF + 0); quiet = 1 }
       /silence_end:/ { sub(/.*silence_end: /, ""); from = $1 + 0; quiet = 0 }
       END {
         if (!quiet) sound(dur + 0)
         if (!found) { print "no speech found" > "/dev/stderr"; exit 1 }
-        start = first - pad; end = last + pad
+        start = first - pad; end = last + pad + extra
         printf "atrim=start=%.3f:end=%.3f\n", (start < 0 ? 0 : start), (end > dur ? dur : end)
       }'
 }
 
 for f in "${VOICES[@]}"; do
-  [[ -f "$src/006.03.00 - ${f#* }" ]] || { echo "missing: $src/006.03.00 - ${f#* }" >&2; exit 1; }
+  read -r _ file _ <<<"$f"
+  [[ -f "$src/006.03.00 - $file" ]] || { echo "missing: $src/006.03.00 - $file" >&2; exit 1; }
 done
 mkdir -p "$out"
 for entry in "${VOICES[@]}"; do
-  read -r voice file <<<"$entry"
+  read -r voice file extra <<<"$entry"
   in="$src/006.03.00 - $file"
-  ffmpeg -v error -y -i "$in" -af "$(speech_trim "$in"),asetpts=PTS-STARTPTS" -map_metadata -1 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
+  ffmpeg -v error -y -i "$in" -af "$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS" -map_metadata -1 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
   printf '%s %.2f -> %.2f\n' "$voice" "$(duration "$in")" "$(duration "$out/$voice.mp3")"
 done
