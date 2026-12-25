@@ -1034,6 +1034,14 @@
         "GameItemSlideEffect": {
             "description": "Slides elements through a 2.5D scene: moves their floor attributes, and those of every floor item in them, so they\ngrow, shrink and sort by depth as they go, and players reach them where they are drawn. It always runs (even for\nplayers who prefer reduced motion), as it is how an item moves, not a flourish, and it needs a `durationMs` that\nends.",
             "properties": {
+                "atLeast": {
+                    "$ref": "#/definitions/Partial%3CRecord%3C%22x%22%7C%22y%22%7C%22z%22%2Cnumber%7C%22left%22%7C%22right%22%7C%22left-wall%22%7C%22right-wall%22%7C%22back%22%7C%22front%22%7C%22rear-wall%22%7C%22horizon%22%7C%22at-left-edge%22%7C%22at-right-edge%22%7C%22at-top-edge%22%7C%22at-bottom-edge%22%3E%3E",
+                    "description": "The least it ends at, on each axis named, eg. `{ \"x\": \"at-left-edge\" }` to end wholly on screen. An axis named\nhere and not in `to` stays where it is, unless that is past the limit."
+                },
+                "atMost": {
+                    "$ref": "#/definitions/Partial%3CRecord%3C%22x%22%7C%22y%22%7C%22z%22%2Cnumber%7C%22left%22%7C%22right%22%7C%22left-wall%22%7C%22right-wall%22%7C%22back%22%7C%22front%22%7C%22rear-wall%22%7C%22horizon%22%7C%22at-left-edge%22%7C%22at-right-edge%22%7C%22at-top-edge%22%7C%22at-bottom-edge%22%3E%3E",
+                    "description": "The most it ends at, on each axis named, eg. `{ \"z\": \"at-top-edge\" }`; as `atLeast`."
+                },
                 "delayMs": {
                     "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
                     "type": [
@@ -3501,6 +3509,83 @@
             "required": [
                 "when"
             ],
+            "type": "object"
+        },
+        "Partial<Record<\"x\"|\"y\"|\"z\",number|\"left\"|\"right\"|\"left-wall\"|\"right-wall\"|\"back\"|\"front\"|\"rear-wall\"|\"horizon\"|\"at-left-edge\"|\"at-right-edge\"|\"at-top-edge\"|\"at-bottom-edge\">>": {
+            "properties": {
+                "x": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "at-bottom-edge",
+                                "at-left-edge",
+                                "at-right-edge",
+                                "at-top-edge",
+                                "back",
+                                "front",
+                                "horizon",
+                                "left",
+                                "left-wall",
+                                "rear-wall",
+                                "right",
+                                "right-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ]
+                },
+                "y": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "at-bottom-edge",
+                                "at-left-edge",
+                                "at-right-edge",
+                                "at-top-edge",
+                                "back",
+                                "front",
+                                "horizon",
+                                "left",
+                                "left-wall",
+                                "rear-wall",
+                                "right",
+                                "right-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ]
+                },
+                "z": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "at-bottom-edge",
+                                "at-left-edge",
+                                "at-right-edge",
+                                "at-top-edge",
+                                "back",
+                                "front",
+                                "horizon",
+                                "left",
+                                "left-wall",
+                                "rear-wall",
+                                "right",
+                                "right-wall"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ]
+                }
+            },
             "type": "object"
         },
         "React.CSSProperties": {

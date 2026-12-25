@@ -8,7 +8,7 @@ import {
   type FloorView,
 } from "../src/components/camera/FloorGeometry";
 import { DEFAULT_FLOOR_SIZE } from "../src/components/camera/FloorSize";
-import { beyondViewportX, uprightQuad, type UprightItem } from "../src/components/camera/UprightQuad";
+import { beyondViewportX, screenEdgeValue, uprightQuad, type UprightItem } from "../src/components/camera/UprightQuad";
 import type { Point } from "../src/vision/VisionTypes";
 
 /** The default floor, square on to the camera. */
@@ -102,5 +102,24 @@ describe("beyondViewportX", () => {
     const back = beyondViewportX(VIEW, VIEWPORT, { ...DOOR, y: 0 }, "beyond-viewport-left");
     const front = beyondViewportX(VIEW, VIEWPORT, { ...DOOR, y: 100 }, "beyond-viewport-left");
     expect(back).toBeLessThan(front);
+  });
+});
+
+describe("screenEdgeValue", () => {
+  /** A player-sized door, drawn at 1.5 times its box. */
+  const sized = { ...DOOR, scale: 1.5 };
+  const edge = (y: number, at: Parameters<typeof screenEdgeValue>[3]) =>
+    screenEdgeValue(VIEW, VIEWPORT, { ...sized, y }, at);
+  const quadWith = (y: number, item: Partial<UprightItem>) =>
+    quadOf({ ...sized, floor: { x: 50, y }, ...item, height: (item.height ?? 0) * sized.scale });
+
+  it.each([20, 90, 150])("puts an item's sides on the screen's sides, at depth %d", (y) => {
+    expect(quadWith(y, { floor: { x: edge(y, "at-left-edge"), y } }).frontLeft.x).toBeCloseTo(0, 0);
+    expect(quadWith(y, { floor: { x: edge(y, "at-right-edge"), y } }).frontRight.x).toBeCloseTo(VIEWPORT.width, 0);
+  });
+
+  it.each([20, 90, 150])("raises an item's top to the screen's top, and its bottom to the bottom, at depth %d", (y) => {
+    expect(quadWith(y, { height: edge(y, "at-top-edge") }).backLeft.y).toBeCloseTo(0, 0);
+    expect(quadWith(y, { height: edge(y, "at-bottom-edge") }).frontLeft.y).toBeCloseTo(VIEWPORT.height, 0);
   });
 });

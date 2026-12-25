@@ -649,11 +649,11 @@
             },
             "forest": {
               "x": 74,
-              "y": 29.6
+              "y": 42
             },
             "beach": {
-              "x": 78.5,
-              "y": 68.8
+              "x": 84,
+              "y": 80
             },
             "caves": {
               "x": 31.3,
@@ -2372,6 +2372,8 @@
                         "to": {
                           "z": 30
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 0
@@ -2382,6 +2384,8 @@
                         "to": {
                           "z": 18
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 400
@@ -2392,6 +2396,8 @@
                         "to": {
                           "z": 40
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 800
@@ -2402,6 +2408,8 @@
                         "to": {
                           "z": 26
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1200
@@ -2412,6 +2420,8 @@
                         "to": {
                           "z": 34
                         },
+                        "atLeast": { "x": "at-left-edge" },
+                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1600
@@ -2738,19 +2748,29 @@
                 },
                 "manualTriggers": [
                   {
-                    "id": "speak-kitty",
-                    "name": "Speak",
+                    "id": "speak-kitty-well",
+                    "name": "Speak: to the well!",
                     "order": 1
+                  },
+                  {
+                    "id": "speak-kitty-dominoes",
+                    "name": "Speak: dominoes",
+                    "order": 2
                   },
                   {
                     "id": "pause",
                     "name": "Pause speaking",
-                    "order": 2
+                    "order": 3
                   },
                   {
                     "id": "resume",
                     "name": "Resume speaking",
-                    "order": 3
+                    "order": 4
+                  },
+                  {
+                    "id": "ready-for-spell",
+                    "name": "Ready for the spell",
+                    "order": 5
                   }
                 ],
                 "rules": [
@@ -2782,7 +2802,7 @@
                   },
                   {
                     "on": {
-                      "manual": "speak-kitty"
+                      "manual": "speak-kitty-well"
                     },
                     "do": [
                       {
@@ -2793,6 +2813,23 @@
                         "audio": "mumbling-1",
                         "audioStart": 0,
                         "audioStop": 5.5,
+                        "delayMs": 50
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "speak-kitty-dominoes"
+                    },
+                    "do": [
+                      {
+                        "stopSpeaking": "[data-caricature]"
+                      },
+                      {
+                        "speak": "#kitty",
+                        "audio": "mumbling-2",
+                        "audioStart": 0,
+                        "audioStop": 6.5,
                         "delayMs": 50
                       }
                     ]
@@ -2814,6 +2851,16 @@
                     "do": [
                       {
                         "resumeSpeaking": "[data-caricature]"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "ready-for-spell"
+                    },
+                    "do": [
+                      {
+                        "completeChallenge": true
                       }
                     ]
                   }
@@ -3151,7 +3198,7 @@
                       },
                       {
                         "raise": "spell-nyan",
-                        "delayMs": 40000
+                        "delayMs": 25000
                       },
                       {
                         "reward": {

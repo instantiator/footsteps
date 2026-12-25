@@ -3,9 +3,9 @@ import { expect, test } from "./fixtures/test";
 import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
 
 /** Unicornica blackout, played without the camera, with motion reduced so scene changes are immediate. */
-const openGame = async (page: Page) => {
+const openGame = async (page: Page, query = "") => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/game/unicornica/play?noCamera=true");
+  await page.goto(`/game/unicornica/play?noCamera=true${query}`);
 };
 
 /** The caption a scene's placeholder shows. */
@@ -314,6 +314,28 @@ test("marks the journey's progress from Earth towards Unicornica, to elevator mu
   await page.screenshot({ path: test.info().outputPath("ship-ledge.png") });
 });
 
+test("the journey's ship only moves well inside its blinks off, not at their edges", async ({ page }) => {
+  await page.goto("/game/unicornica/play?noCamera=true");
+  await goToScene(page, /Challenge 1\.2: Launch/);
+  await fire(page, "Launch");
+  await expect(viewScreen(page)).toHaveClass(/showing-travel/, { timeout: 30_000 });
+  // Each frame of the 30 s journey, at 60 fps: where the ship is, and whether it shows
+  const frames = await page.locator(".progress-ship").evaluate((ship) => {
+    const animations = ship.getAnimations();
+    animations.forEach((animation) => animation.pause());
+    return Array.from({ length: 30 * 60 }, (_, frame) => {
+      animations.forEach((animation) => (animation.currentTime = (frame * 1000) / 60));
+      const style = getComputedStyle(ship);
+      return { left: style.left, shown: style.opacity !== "0" };
+    });
+  });
+  const moves = frames.flatMap((frame, index) => (index > 0 && frame.left !== frames[index - 1].left ? [index] : []));
+  expect(moves.length).toBe(39);
+  // Hidden for 3 frames (50 ms) either side of each move, as the blink and the move run on different threads
+  const shownNear = moves.filter((index) => frames.slice(index - 3, index + 3).some((frame) => frame.shown));
+  expect(shownNear).toEqual([]);
+});
+
 test("dims the room half way through the launch, but not its lights, and lights it again as it lands", async ({
   page,
 }) => {
@@ -410,7 +432,7 @@ for (const { scene, name } of [
   { scene: /Challenge 1\.4/, name: "the reindeer-icorns'" },
   { scene: /Challenge 6\.2/, name: "the spell's" },
 ]) {
-  test(`gives each player a jetpack that fires past the ledge's edge, on ${name} ledge`, async ({ page }) => {
+  test(`gives each player a jetpack that fires near and past the ledge's edge, on ${name} ledge`, async ({ page }) => {
     await openGame(page);
     await goToLockedScene(page, scene);
     await page.keyboard.press("Escape");
@@ -422,7 +444,9 @@ for (const { scene, name } of [
       await expect(jetpack).toHaveCount(1, { timeout: 500 });
     }).toPass();
     await expect(jetpack).not.toHaveAttribute("data-on", /beyond-ledge/);
-    await page.mouse.move(640, 400);
+    // Just on the ledge, short of its edge, it already fires
+    const ledge = (await page.locator(".ledge-floor").boundingBox())!;
+    await page.mouse.move(640, ledge.y + 10);
     await expect(jetpack).toHaveAttribute("data-on", /beyond-ledge/);
   });
 }
@@ -473,6 +497,14 @@ test("rains on the kitty-corn's waterfall", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
+test("'Ready for the spell' completes the kitty-corn's challenge, going on to the spell", async ({ page }) => {
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 6\.1/);
+  await expect(page.locator("#kitty")).toBeVisible();
+  await fire(page, "Ready for the spell");
+  await expect(page.locator("#rainbow-source")).toBeAttached({ timeout: 10_000 });
+});
+
 test("snows on the dino-corns' mountain", async ({ page }) => {
   await openGame(page);
   await goToLockedScene(page, /Challenge 5\.1/);
@@ -480,15 +512,30 @@ test("snows on the dino-corns' mountain", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
-test("drops the spiders to different heights, so the larger spiders fit the cave", async ({ page }) => {
-  await openGame(page);
-  await goToLockedScene(page, /Challenge 4\.1/);
-  await fire(page, "Bring them in");
-  const heights = () =>
-    page
-      .locator(".critter-spider")
-      .evaluateAll((spiders) => spiders.map((spider) => Number(spider.getAttribute("data-floor-height"))));
-  await expect.poll(heights, { timeout: 10_000 }).toEqual([30, 18, 40, 26, 34]);
+test("drops the spiders wholly on screen, even with large players, at 16:9 and 4:3", async ({ page }) => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await openGame(page, "&playerScale=1.6");
+    await goToLockedScene(page, /Challenge 4\.1/);
+    await fire(page, "Bring them in");
+    const screen = (await page.locator("#game-viewport").boundingBox())!;
+    /** How far the spider furthest out of view is past an edge of the screen, in pixels: 0 or less once all are in. */
+    const furthestOut = () =>
+      page.locator(".critter-spider").evaluateAll(
+        (spiders, { x, y, width, height }) =>
+          Math.max(
+            ...spiders.map((spider) => {
+              const box = spider.getBoundingClientRect();
+              return Math.max(y - box.top, x - box.left, box.right - x - width, box.bottom - y - height);
+            }),
+          ),
+        screen,
+      );
+    await expect.poll(furthestOut, { timeout: 10_000 }).toBeLessThanOrEqual(1);
+  }
 });
 
 test("a creature steps aside, within its range, from feet in front of it, but not from feet behind it", async ({
@@ -620,7 +667,7 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(0);
 });
 
-test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dancers, and go on reset", async ({
+test("nyan cats cross the sky 25 s into the celebration, swooshing, over the dancers, and go on reset", async ({
   page,
 }) => {
   test.slow();
@@ -631,7 +678,7 @@ test("nyan cats cross the sky 40 s into the celebration, swooshing, over the dan
   await fire(page, "Cast the spell");
   // The celebration starts as the last star comes back
   while ((await popped(page)) > 0) await page.clock.runFor(250);
-  await page.clock.runFor(39_000);
+  await page.clock.runFor(24_000);
   await expect(page.locator(".nyan")).toHaveCount(0);
   expect(await timesPlayed(page, /swoosh\.mp3/)).toBe(0);
   await page.clock.runFor(2_000);
@@ -679,7 +726,8 @@ test("each creature speaks, pauses and resumes on the operator's triggers", asyn
     { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
     { creature: "spider-guide", speak: "Speak: the guide", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
     { creature: "dino-yellow", speak: "Speak: yellow dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
-    { creature: "kitty", speak: "Speak", arrive: false },
+    { creature: "kitty", speak: "Speak: to the well!", arrive: false },
+    { creature: "kitty", speak: "Speak: dominoes", arrive: false },
   ]) {
     const figure = page.locator(`#${creature}`);
     await expect(figure).toBeAttached();

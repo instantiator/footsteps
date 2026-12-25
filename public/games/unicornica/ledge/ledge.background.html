@@ -1,8 +1,8 @@
 <!--
   The rocky ledge of Planet Unicornica: shared by the wizard, the reindeer-icorns and the spell. The night sky, with its
   stars, is the horizon; the mountains and cliffs, with the sky cut away, stand just behind the ledge, so nothing shows
-  between them; and the ledge is a floor area that ends at its ragged edge, floor y 22. Beyond it, #beyond-ledge is where a
-  player has stepped off the ledge. Stars numbered below state.popped have gone; state.swelling swells before it pops.
+  between them; and the ledge is a floor area that ends at its ragged edge, floor y 22. #beyond-ledge is where a
+  player's jetpack fires: past the edge, and the last 20 floor units before it, so it is firing as they step off. Stars numbered below state.popped have gone; state.swelling swells before it pops.
 -->
 <div class="screen-background unicornica-night ledge-below-sky {{#if state.dawn}}ledge-dawn{{/if}}"></div>
 <div
@@ -83,4 +83,4 @@
   data-floor-area="-60 22 160 125"
   style="background-image: url('{{resources.ledge-stone}}')"
 ></div>
-<div id="beyond-ledge" data-floor-area="-60 -400 160 22"></div>
+<div id="beyond-ledge" data-floor-area="-60 -400 160 42"></div>

@@ -169,7 +169,7 @@ const moveAside = (candidate: Candidate, placement: Placement, to: Offset, moves
     moves.moving.delete(element);
     moves.resting.add(element);
   };
-  if (!startSlide(element, place, { durationMs, easing: "ease-in-out" }, settle)) settle();
+  if (!startSlide(element, { to: place }, { durationMs, easing: "ease-in-out" }, settle)) settle();
 };
 
 /** One look at every item that must remain visible: each that is obscured moves to the nearest clear place. */
