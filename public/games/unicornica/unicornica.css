@@ -306,7 +306,10 @@
   }
 }
 
-/* Shown while its number is at or above --popped; swelling, bright and glowing, while it is --swelling */
+/*
+ * Shown while its number is at or above --popped; swelling, bright and glowing, while it is --swelling. As it pops it
+ * bursts: it flares bright and wide as it fades, a tiny explosion, and coming back it shrinks in from the same flash.
+ */
 .ledge-sky .star {
   --gone: clamp(0, var(--popped) - var(--n), 1);
   --swell: calc(clamp(0, 1 - (var(--n) - var(--swelling)), 1) * clamp(0, 1 + (var(--n) - var(--swelling)), 1));
@@ -315,16 +318,24 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fffbe8;
-  box-shadow: 0 0 calc((0.6cqh + 1.4cqh * var(--swell)) * var(--size)) calc(0.15cqh * var(--size)) #fff6c4;
+  box-shadow: 0 0 calc((0.6cqh + 1.4cqh * var(--swell) + 0.4cqh * var(--gone)) * var(--size))
+    calc((0.15cqh + 0.1cqh * var(--gone)) * var(--size)) #fff6c4;
   opacity: calc(1 - var(--gone));
-  scale: calc((1 + 1.4 * var(--swell)) * (1 - var(--gone)));
-  filter: brightness(calc(1 + var(--swell)));
+  scale: calc((1 + 1.4 * var(--swell)) * (1 - var(--gone)) + 4 * var(--gone));
+  filter: brightness(calc(1 + var(--swell) + 4 * var(--gone)));
   transition:
-    scale 0.2s ease-out,
-    box-shadow 0.2s ease-out,
-    filter 0.2s ease-out;
+    scale 0.35s ease-out,
+    box-shadow 0.35s ease-out,
+    filter 0.2s ease-out,
+    opacity 0.4s ease-in;
   animation: ledge-twinkle 3s ease-in-out infinite alternate;
   animation-delay: calc(var(--n) * -0.37s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledge-sky .star {
+    transition: none;
+  }
 }
 
 @keyframes ledge-twinkle {
@@ -788,8 +799,29 @@
   animation: jet-stream 0.4s linear infinite;
 }
 
-[data-on~="beyond-ledge"] .jet {
+[data-on~="beyond-ledge"] .jet,
+#wizard-spot[data-leaving] .jet {
   opacity: 1;
+}
+
+/*
+ * Until he is first seen, the wizard is spawned clear, and fades in over 0.5 s once his static masks him, so he never
+ * flashes into view before it
+ */
+#wizard-spot:not([data-seen]) > #wizard {
+  opacity: 0;
+}
+
+#wizard-spot:not([data-seen]) > #wizard[style*="mask-image"] {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+/* The wizard's jet, under his feet, fires as he leaves */
+.wizard-jet {
+  top: 96%;
+  width: 30%;
+  height: 40%;
 }
 
 @keyframes jet-stream {

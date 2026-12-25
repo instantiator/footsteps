@@ -69,6 +69,14 @@
       "url": "https://freesound.org/people/copyc4t/sounds/153405/"
     },
     {
+      "text": "TARDIS materialisation sound (MyInstants)",
+      "url": "https://www.myinstants.com/en/instant/tardis-materialization-sound-14078"
+    },
+    {
+      "text": "Boing by juskiddink (Freesound)",
+      "url": "https://freesound.org/people/juskiddink/sounds/140867/"
+    },
+    {
       "text": "TV static by tbh-1138 (DeviantArt)",
       "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
     },
@@ -295,6 +303,14 @@
     "dundundun": {
       "type": "local",
       "target": "games/unicornica/ledge/dundundun.mp3"
+    },
+    "boing": {
+      "type": "local",
+      "target": "games/unicornica/caves/boing.mp3"
+    },
+    "materialise": {
+      "type": "local",
+      "target": "games/unicornica/ledge/materialise.mp3"
     },
     "reindeer-1-head-top": {
       "type": "local",
@@ -1076,6 +1092,27 @@
                   },
                   {
                     "on": {
+                      "manual": "answer"
+                    },
+                    "if": "state.answered and not state.talking",
+                    "do": [
+                      {
+                        "series": [
+                          {
+                            "set": {
+                              "talking": "true",
+                              "clip": "random(0, 4)"
+                            }
+                          },
+                          {
+                            "raise": "call-talk"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
                       "manual": "call-sound"
                     },
                     "if": "state.answered and not state.talking",
@@ -1778,7 +1815,9 @@
                   "popping": false,
                   "interval": 1000,
                   "elapsed": 0,
-                  "crumblesTalking": false
+                  "crumblesTalking": false,
+                  "crumblesSeen": 0,
+                  "crumblesLeaving": false
                 },
                 "resetStateOnShow": true,
                 "manualTriggers": [
@@ -1805,8 +1844,19 @@
                     },
                     "do": [
                       {
-                        "spawn": "#wizard-template",
-                        "into": "#wizard-spot"
+                        "series": [
+                          {
+                            "spawn": "#wizard-template",
+                            "into": "#wizard-spot"
+                          },
+                          {
+                            "effect": "item-static",
+                            "target": "#wizard",
+                            "proportion": 1,
+                            "easeMs": 0,
+                            "durationMs": "indefinite"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1814,6 +1864,7 @@
                     "on": {
                       "manual": "wizard-start"
                     },
+                    "if": "state.crumblesSeen == 2",
                     "do": [
                       {
                         "resumeSpeaking": "#wizard"
@@ -1827,6 +1878,54 @@
                         "set": {
                           "crumblesTalking": "true"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "manual": "wizard-start"
+                    },
+                    "if": "state.crumblesSeen == 0",
+                    "do": [
+                      {
+                        "set": {
+                          "crumblesSeen": "1"
+                        }
+                      },
+                      {
+                        "series": [
+                          {
+                            "parallel": [
+                              {
+                                "sound": "materialise",
+                                "stopWithScene": true
+                              },
+                              {
+                                "effect": "item-static",
+                                "target": "#wizard",
+                                "proportion": 1,
+                                "easeMs": 0,
+                                "durationMs": 8000,
+                                "easeOutMs": 8000
+                              }
+                            ]
+                          },
+                          {
+                            "parallel": [
+                              {
+                                "speak": "#wizard",
+                                "audio": "voice-crumbles",
+                                "name": "crumbles-speech"
+                              },
+                              {
+                                "set": {
+                                  "crumblesTalking": "true",
+                                  "crumblesSeen": "2"
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1847,8 +1946,14 @@
                     "do": [
                       {
                         "set": {
-                          "crumblesTalking": "false"
+                          "crumblesTalking": "false",
+                          "crumblesLeaving": "false"
                         }
+                      },
+                      {
+                        "effect": "stop",
+                        "target": "#wizard",
+                        "stop": "item-static"
                       },
                       {
                         "despawn": "#wizard"
@@ -1865,7 +1970,23 @@
                       {
                         "spawn": "#wizard-template",
                         "into": "#wizard-spot",
-                        "delayMs": 50
+                        "delayMs": 50,
+                        "name": "wizard-respawn"
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
+                      "actionEnd": "wizard-respawn"
+                    },
+                    "if": "state.crumblesSeen == 0",
+                    "do": [
+                      {
+                        "effect": "item-static",
+                        "target": "event",
+                        "proportion": 1,
+                        "easeMs": 0,
+                        "durationMs": "indefinite"
                       }
                     ]
                   },
@@ -1875,6 +1996,14 @@
                     },
                     "if": "state.crumblesTalking",
                     "do": [
+                      {
+                        "sound": "dundundun"
+                      },
+                      {
+                        "set": {
+                          "crumblesLeaving": "true"
+                        }
+                      },
                       {
                         "effect": "item-spin-away",
                         "target": "#wizard",
@@ -1895,9 +2024,6 @@
                       "target": "#wizard"
                     },
                     "do": [
-                      {
-                        "sound": "dundundun"
-                      },
                       {
                         "set": {
                           "popping": "true",
@@ -2435,6 +2561,10 @@
                         "delayMs": 0
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 810
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-avery",
                         "to": {
@@ -2445,6 +2575,10 @@
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 400
+                      },
+                      {
+                        "sound": "boing",
+                        "delayMs": 1210
                       },
                       {
                         "effect": "item-slide",
@@ -2459,6 +2593,10 @@
                         "delayMs": 800
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 1610
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-ernie",
                         "to": {
@@ -2471,6 +2609,10 @@
                         "delayMs": 1200
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 2010
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-twins",
                         "to": {
@@ -2481,6 +2623,10 @@
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1600
+                      },
+                      {
+                        "sound": "boing",
+                        "delayMs": 2410
                       }
                     ]
                   },

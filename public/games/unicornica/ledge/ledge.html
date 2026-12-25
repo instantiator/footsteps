@@ -14,9 +14,10 @@
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
   time the scene starts or the operator restarts him. Until he is filmed, he is a caricature, his arms under his cloak:
-  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video.
+  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video. Until he is first seen, he is
+  hidden until his static covers him; as he leaves, a jet fires under his feet.
 -->
-<div id="wizard-spot"></div>
+<div id="wizard-spot" {{#if state.crumblesSeen}}data-seen{{/if}} {{#if state.crumblesLeaving}}data-leaving{{/if}}></div>
 <template id="wizard-template">
   <div
     id="wizard"
@@ -30,11 +31,12 @@
     data-floor-x="72"
     data-floor-y="38"
     data-floor-player-sized
-    style="height: calc(1cqw * {{scale.person}})"
+    style="height: calc(1cqw * {{scale.person}} * 2 / 3)"
   >
     <img data-role="torso" src="{{resources.crumbles-torso}}" alt="" />
     <img data-role="head-bottom" src="{{resources.crumbles-head-bottom}}" alt="" data-attach="torso top" data-offset="-2 45" />
     <img data-role="head-top" src="{{resources.crumbles-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 20" />
+    <i class="jet wizard-jet"></i>
   </div>
 </template>
 {{/if}}
@@ -43,6 +45,7 @@
 <div
   id="reindeer-1"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
   class="npc"
@@ -63,6 +66,7 @@
 <div
   id="reindeer-2"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
   class="npc"
@@ -134,10 +138,9 @@
   id="dancer-reindeer"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -154,10 +157,9 @@
   id="dancer-puppy"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -174,10 +176,9 @@
   id="dancer-dungbeetle"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-left"
   data-floor-y="28"
   data-floor-player-sized
@@ -194,10 +195,9 @@
   id="dancer-spider"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -213,10 +213,9 @@
   id="dancer-dino"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized
@@ -233,10 +232,9 @@
   id="dancer-kitty"
   class="dancer npc"
   data-caricature
+  data-talk-animation-mirror
   data-bounce-factor="0.2"
   data-lean-factor="0.2"
-  data-remain-visible="players"
-  data-remain-visible-x="-6 6"
   data-floor-x="beyond-viewport-right"
   data-floor-y="28"
   data-floor-player-sized

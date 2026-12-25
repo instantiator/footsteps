@@ -70,7 +70,7 @@ These apply to every effect:
 
 - **Bad values** are an error when the game loads, naming the rule: a negative number for a time, an expression that doesn't parse, an `easing` or `target` the browser can't parse, an effect that doesn't exist, or one of the mistakes listed under each effect.
 - **Firing again:** an effect fired on an element or player already running the same effect restarts it. Different effects run together. A player already leaving ignores another `player-fall` or `player-spin-away`.
-- **Reduced motion:** for players who prefer reduced motion, nothing moves. `quake` doesn't play. `item-fall`, `item-move`, `player-fall` and `player-spin-away` jump straight to their end. `item-slide` is the exception: it still runs, as it is how an item moves, and the game can't be played without it. `player-static` shows, but doesn't flicker. Game state changes as it would otherwise, and `effectEnd` still fires and each effect still ends, so a series runs in order and these players can still finish the game.
+- **Reduced motion:** for players who prefer reduced motion, nothing moves. `quake` doesn't play. `item-fall`, `item-move`, `player-fall` and `player-spin-away` jump straight to their end. `item-slide` is the exception: it still runs, as it is how an item moves, and the game can't be played without it. `player-static` and `item-static` show, but don't flicker. Game state changes as it would otherwise, and `effectEnd` still fires and each effect still ends, so a series runs in order and these players can still finish the game.
 - **Ending, for what waits on it:** a named effect, or one in a [series or parallel group](game-data.md#series-and-parallel-groups), ends as it first finishes, or is stopped or started again, on one of its elements; on players, once every chosen player's has finished or been cut short, as they can finish at different times. It ends at once if it found nothing to play on, or chose no players (as in `mouse-feet`). `stop` ends at once; a `player-static` it stops ends once it has faded out, so a series waiting on an endless static carries on. The elements of one effect start together and last as long.
 - **Not saved:** effects and player states last for the session, like rewards. Reloading shows items where their templates put them.
 
@@ -92,7 +92,7 @@ A fallen item stays off-screen during the scene's fade as its scene closes, rath
 | `item-slide`                                           | Error on load  | It must have an end, to reach its place      |
 | `item-spin-away`                                       | Allowed        | `cycleMs`, then it starts again from rest    |
 | `highlight`                                            | Allowed        | The length of its `sequence`                 |
-| `player-static`                                        | Allowed        | Doesn't loop: it holds                       |
+| `item-static`, `player-static`                         | Allowed        | Doesn't loop: it holds                       |
 | `player-fall`, `player-spin-away`                      | Error on load  | They must finish, to remove the player       |
 | `player-freeze`, `player-unfreeze`                     | Doesn't apply  | They have no duration, and apply at once     |
 | `player-invisible`, `player-visible`, `player-restore` | Error on load  | They are one-way changes                     |
@@ -154,6 +154,7 @@ An effect on an element can't be applied to everything a player's canvas does:
 | `highlight` with `shadow` or `outline` | Error on load               | These draw around the canvas's rectangle, which is the whole scene. Use `filter: drop-shadow()`.                                  |
 | `item-fall`                            | Error on load               | The silhouette would leave while the player stays active. Use `player-fall`.                                                      |
 | `item-move`, `item-slide`              | Error on load               | The silhouette would move away from where the player is really interacting.                                                       |
+| `item-static`                          | Error on load               | Use `player-static`.                                                                                                              |
 
 ## Item effects
 
@@ -323,6 +324,23 @@ It turns about the element's transform origin: its centre, or its anchor if it i
 `"pivot": "centre"`, a floor item turns about its drawn middle instead, so it seems to tumble on the spot as it goes,
 rather than swing round its feet; an `"easing": "ease-in"` then makes it set off slowly. It fades with a
 `filter`, which adds to any filter it has. A player can't be its target: use `player-spin-away`.
+
+### Item static
+
+Covers an element in blocks of static, like [`player-static`](#static) for players, so it seems partly there. It takes
+the same keys, with `target` in place of `players`.
+
+```json
+{ "effect": "item-static", "target": "#ghost", "proportion": 1, "easeMs": 0, "durationMs": 3000, "easeOutMs": 3000 }
+```
+
+That one starts the ghost wholly in static, so unseen, and brings it fully into view over 3 s. To keep an element
+unseen until then, start it with `"proportion": 1`, `"easeMs": 0` and `"durationMs": "indefinite"`. Starting it again
+replaces it.
+
+It masks the element (`mask-image`), with blocks sized against the scene's width as on players, and changes its pattern
+about 15 times a second. Its end, `stop`, or its scene closing takes the mask away at once: unlike `player-static`, a
+stopped one doesn't fade out. A player can't be its target: use `player-static`.
 
 ### Highlight
 

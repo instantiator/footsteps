@@ -34,6 +34,9 @@
                     "$ref": "#/definitions/GamePlayerStaticEffect"
                 },
                 {
+                    "$ref": "#/definitions/GameItemStaticEffect"
+                },
+                {
                     "$ref": "#/definitions/GamePlayerFreezeEffect"
                 },
                 {
@@ -1291,6 +1294,73 @@
             ],
             "type": "object"
         },
+        "GameItemStaticEffect": {
+            "description": "Makes elements look partly transparent, like a detuned TV, as `player-static` does players.",
+            "properties": {
+                "cycleMs": {
+                    "description": "The length of one loop, when `durationMs` is `\"indefinite\"`: milliseconds, or an expression.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "durationMs": {
+                    "description": "How long it runs.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "easeMs": {
+                    "description": "How long it takes to reach `proportion`, and to fade away again. Defaults to 500.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "easeOutMs": {
+                    "description": "How long it takes to fade away, if not `easeMs`: with `easeMs` 0, it starts fully in static and fades back in.",
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "easing": {
+                    "description": "A CSS easing function: how it speeds up and slows down.",
+                    "type": "string"
+                },
+                "effect": {
+                    "const": "item-static",
+                    "description": "Which effect this is.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                },
+                "pixelSize": {
+                    "description": "The size of each block of static, as a % of the scene's width, above 0. Defaults to 0.5.",
+                    "type": "number"
+                },
+                "proportion": {
+                    "description": "The target proportion of the pixels made transparent. Defaults to 0.5.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                },
+                "target": {
+                    "description": "CSS selector for the elements. Defaults to every item in the shown scenes.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "effect"
+            ],
+            "type": "object"
+        },
         "GameLoadAction": {
             "description": "Downloads a resource into the game's cache, so a later scene has it at once. Ends when it is in (or fails).",
             "properties": {
@@ -1837,7 +1907,7 @@
                     "type": "number"
                 },
                 "easeOutMs": {
-                    "description": "How long it takes to fade away, if not `easeMs`: with `easeMs` 0, players start fully in static and fade back in.",
+                    "description": "How long it takes to fade away, if not `easeMs`: with `easeMs` 0, it starts fully in static and fades back in.",
                     "minimum": 0,
                     "type": "number"
                 },
@@ -1867,7 +1937,7 @@
                     "type": "string"
                 },
                 "proportion": {
-                    "description": "The target proportion of the player's pixels made transparent. Defaults to 0.5.",
+                    "description": "The target proportion of the pixels made transparent. Defaults to 0.5.",
                     "maximum": 1,
                     "minimum": 0,
                     "type": "number"

@@ -6,12 +6,14 @@ import type {
   GameItemMoveEffect,
   GameItemSlideEffect,
   GameItemSpinAwayEffect,
+  GameItemStaticEffect,
   GameQuakeEffect,
   Resolved,
 } from "../../../entities/data/scenes/GameEffectData";
 import { isDefined } from "../../../util/ObjectUtils";
 import { easingFunction } from "./EasingProbe";
 import { startSlide } from "./ItemSlide";
+import { startItemStatic, staticSettings } from "./ItemStatic";
 import { SCENE_FRAME_CLASS, centreOnScreen, sceneDistance, sceneRect, type ScreenPoint } from "./EffectTargets";
 import { quakeRamp, quakeSteps } from "./QuakeSteps";
 import { offscreenDistance, spinAwayKeyframes, spinAwayPath } from "./SpinAway";
@@ -354,6 +356,16 @@ export class ItemEffects {
         filter: `opacity(${1 + ((opacity - 1) * step) / (moves.length - 1)})`,
       }));
       this.playToEnd({ element, name: "item-spin-away" }, keyframes, { ...effect, easing }, run);
+    }
+  }
+
+  /** Covers the elements in static, as `player-static` does players, until it runs out or is stopped. */
+  static(effect: Resolved<GameItemStaticEffect>, elements: Element[], run: EffectRun): void {
+    const settings = staticSettings(effect, run.safeMotion);
+    for (const element of elements) {
+      this.cancel(element, "item-static"); // first, as cancelling takes off the mask, the new one's too
+      if (!(element instanceof HTMLElement)) run.onEnd(element);
+      else this.track({ element, name: "item-static" }, startItemStatic(element, settings, run.onEnd), run);
     }
   }
 
