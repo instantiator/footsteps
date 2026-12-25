@@ -128,6 +128,54 @@
       "type": "local",
       "target": "games/unicornica/shared/mumbling-2.mp3"
     },
+    "voice-reindeer-1": {
+      "type": "local",
+      "target": "games/unicornica/voices/reindeer-1.mp3"
+    },
+    "voice-puppy-1": {
+      "type": "local",
+      "target": "games/unicornica/voices/puppy-1.mp3"
+    },
+    "voice-dungbeetle": {
+      "type": "local",
+      "target": "games/unicornica/voices/dungbeetle.mp3"
+    },
+    "voice-spider-guide": {
+      "type": "local",
+      "target": "games/unicornica/voices/spider-guide.mp3"
+    },
+    "voice-spider-avery": {
+      "type": "local",
+      "target": "games/unicornica/voices/spider-avery.mp3"
+    },
+    "voice-spider-eden": {
+      "type": "local",
+      "target": "games/unicornica/voices/spider-eden.mp3"
+    },
+    "voice-spider-ernie": {
+      "type": "local",
+      "target": "games/unicornica/voices/spider-ernie.mp3"
+    },
+    "voice-spider-twins": {
+      "type": "local",
+      "target": "games/unicornica/voices/spider-twins.mp3"
+    },
+    "voice-dino-cyan": {
+      "type": "local",
+      "target": "games/unicornica/voices/dino-cyan.mp3"
+    },
+    "voice-kitty-well": {
+      "type": "local",
+      "target": "games/unicornica/voices/kitty-well.mp3"
+    },
+    "voice-kitty-dominoes": {
+      "type": "local",
+      "target": "games/unicornica/voices/kitty-dominoes.mp3"
+    },
+    "voice-crumbles": {
+      "type": "local",
+      "target": "games/unicornica/voices/crumbles.mp3"
+    },
     "ding": {
       "type": "local",
       "target": "games/unicornica/shared/ding.mp3"
@@ -1966,9 +2014,7 @@
                       },
                       {
                         "speak": "#reindeer-1",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 5.5,
+                        "audio": "voice-reindeer-1",
                         "delayMs": 50
                       }
                     ]
@@ -2102,9 +2148,7 @@
                       },
                       {
                         "speak": "#puppy-1",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 5.5,
+                        "audio": "voice-puppy-1",
                         "delayMs": 50
                       }
                     ]
@@ -2221,9 +2265,7 @@
                       },
                       {
                         "speak": "#dungbeetle",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 5.5,
+                        "audio": "voice-dungbeetle",
                         "delayMs": 50
                       }
                     ]
@@ -2438,9 +2480,7 @@
                       },
                       {
                         "speak": "#spider-guide",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 11,
+                        "audio": "voice-spider-guide",
                         "delayMs": 50
                       }
                     ]
@@ -2455,9 +2495,7 @@
                       },
                       {
                         "speak": "#spider-avery",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 5.5,
+                        "audio": "voice-spider-avery",
                         "delayMs": 50
                       }
                     ]
@@ -2472,9 +2510,7 @@
                       },
                       {
                         "speak": "#spider-eden",
-                        "audio": "mumbling-2",
-                        "audioStart": 0,
-                        "audioStop": 6.5,
+                        "audio": "voice-spider-eden",
                         "delayMs": 50
                       }
                     ]
@@ -2489,9 +2525,7 @@
                       },
                       {
                         "speak": "#spider-ernie",
-                        "audio": "mumbling-1",
-                        "audioStart": 5.5,
-                        "audioStop": 11,
+                        "audio": "voice-spider-ernie",
                         "delayMs": 50
                       }
                     ]
@@ -2506,9 +2540,7 @@
                       },
                       {
                         "speak": "#spider-twins",
-                        "audio": "mumbling-2",
-                        "audioStart": 6.5,
-                        "audioStop": 13,
+                        "audio": "voice-spider-twins",
                         "delayMs": 50
                       }
                     ]
@@ -2664,9 +2696,7 @@
                       },
                       {
                         "speak": "#dino-cyan",
-                        "audio": "mumbling-2",
-                        "audioStart": 0,
-                        "audioStop": 6.5,
+                        "audio": "voice-dino-cyan",
                         "delayMs": 50
                       }
                     ]
@@ -2810,9 +2840,7 @@
                       },
                       {
                         "speak": "#kitty",
-                        "audio": "mumbling-1",
-                        "audioStart": 0,
-                        "audioStop": 5.5,
+                        "audio": "voice-kitty-well",
                         "delayMs": 50
                       }
                     ]
@@ -2827,9 +2855,7 @@
                       },
                       {
                         "speak": "#kitty",
-                        "audio": "mumbling-2",
-                        "audioStart": 0,
-                        "audioStop": 6.5,
+                        "audio": "voice-kitty-dominoes",
                         "delayMs": 50
                       }
                     ]

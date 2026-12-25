@@ -715,25 +715,63 @@ test("nyan cats cross the sky 25 s into the celebration, swooshing, over the dan
   await expect(cats).toHaveCount(0);
 });
 
-test("each creature speaks, pauses and resumes on the operator's triggers", async ({ page }) => {
+test("each creature speaks its own voice, pauses and resumes on the operator's triggers", async ({ page }) => {
   test.slow();
+  await recordPlays(page);
   await openGame(page);
   await page.locator("#title-start").click();
   for (let landing = 0; landing < 3; landing++) await completeChallenge(page);
-  for (const { creature, speak, arrive, keyword, stage } of [
-    { creature: "reindeer-2", speak: "Speak: reindeer 2", arrive: true, keyword: "FOREST", stage: /Stage 2/ },
-    { creature: "puppy-1", speak: "Speak: puppy 1", arrive: false, keyword: "BEACH", stage: /Stage 3/ },
-    { creature: "dungbeetle", speak: "Speak", arrive: false, keyword: "CAVES", stage: /Stage 4/ },
-    { creature: "spider-guide", speak: "Speak: the guide", arrive: true, keyword: "MOUNTAIN", stage: /Stage 5/ },
-    { creature: "dino-yellow", speak: "Speak: yellow dino", arrive: false, keyword: "WATERFALL", stage: /Stage 6/ },
-    { creature: "kitty", speak: "Speak: to the well!", arrive: false },
-    { creature: "kitty", speak: "Speak: dominoes", arrive: false },
+  for (const { creature, speak, voice, arrive, keyword, stage } of [
+    // Reindeer 2 and the yellow dino have no recording yet, so they mumble
+    {
+      creature: "reindeer-2",
+      speak: "Speak: reindeer 2",
+      voice: "shared/mumbling-2",
+      arrive: true,
+      keyword: "FOREST",
+      stage: /Stage 2/,
+    },
+    {
+      creature: "puppy-1",
+      speak: "Speak: puppy 1",
+      voice: "voices/puppy-1",
+      arrive: false,
+      keyword: "BEACH",
+      stage: /Stage 3/,
+    },
+    {
+      creature: "dungbeetle",
+      speak: "Speak",
+      voice: "voices/dungbeetle",
+      arrive: false,
+      keyword: "CAVES",
+      stage: /Stage 4/,
+    },
+    {
+      creature: "spider-guide",
+      speak: "Speak: the guide",
+      voice: "voices/spider-guide",
+      arrive: true,
+      keyword: "MOUNTAIN",
+      stage: /Stage 5/,
+    },
+    {
+      creature: "dino-yellow",
+      speak: "Speak: yellow dino",
+      voice: "shared/mumbling-1",
+      arrive: false,
+      keyword: "WATERFALL",
+      stage: /Stage 6/,
+    },
+    { creature: "kitty", speak: "Speak: to the well!", voice: "voices/kitty-well", arrive: false },
+    { creature: "kitty", speak: "Speak: dominoes", voice: "voices/kitty-dominoes", arrive: false },
   ]) {
     const figure = page.locator(`#${creature}`);
     await expect(figure).toBeAttached();
     if (arrive) await fire(page, "Bring them in");
     await fire(page, speak);
     await expect(figure).toHaveAttribute("data-speaking", /.*/);
+    await expect.poll(async () => (await played(page)).split(" ").at(-1)).toContain(`/unicornica/${voice}.mp3`);
     // Every creature has two arms that jerk as it speaks: a spider's are its lowest legs
     const arms = figure.locator('[data-role="arm"]');
     await expect(arms).toHaveCount(2);
