@@ -788,8 +788,16 @@
   animation: jet-stream 0.4s linear infinite;
 }
 
-[data-on~="beyond-ledge"] .jet {
+[data-on~="beyond-ledge"] .jet,
+#wizard-spot[data-leaving] .jet {
   opacity: 1;
+}
+
+/* The wizard's jet, under his feet, fires as he leaves */
+.wizard-jet {
+  top: 96%;
+  width: 30%;
+  height: 40%;
 }
 
 @keyframes jet-stream {

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures/test";
 import { completeChallenge, fire, goToScene, openMenu, submitKeyword } from "./fixtures/hudDriver";
 
@@ -395,7 +395,7 @@ test("resets the launch mid-flight to static, and nothing carries on", async ({ 
   await expect(viewScreen(page)).toHaveClass(/showing-launch/);
 });
 
-test("the wizard is there from the start, not yet speaking, when the ship lands with the screen fading", async ({
+test("the wizard is there from the start, unseen and not yet speaking, when the ship lands with the screen fading", async ({
   page,
 }) => {
   // The ledge's templates arrive late, as over a slow connection, so they render well after the scene starts
@@ -412,6 +412,55 @@ test("the wizard is there from the start, not yet speaking, when the ship lands 
   const wizard = page.locator("#wizard");
   await expect(wizard).toBeVisible({ timeout: 10000 });
   await expect(wizard).not.toHaveAttribute("data-speaking");
+  await expect.poll(() => masked(wizard)).toBe(true);
+});
+
+/** Whether the wizard is masked by static, so not fully seen. */
+const masked = (wizard: Locator) => wizard.evaluate((figure) => figure.style.maskImage !== "");
+
+/** Starts the wizard for the first time, and waits out his materialising until he speaks. */
+const startWizard = async (page: Page) => {
+  await fire(page, "Start the wizard");
+  await expect(page.locator("#wizard")).toHaveAttribute("data-speaking", "", { timeout: 12000 });
+};
+
+test("the wizard materialises out of static to its sound, then speaks; once seen, he speaks at once", async ({
+  page,
+}) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await expect.poll(() => masked(wizard)).toBe(true);
+  await fire(page, "Start the wizard");
+  await expect.poll(() => played(page)).toMatch(/materialise\.mp3/);
+  // Starting again while he materialises does nothing more
+  await fire(page, "Start the wizard");
+  await expect(wizard).not.toHaveAttribute("data-speaking");
+  expect(await masked(wizard)).toBe(true);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: test.info().outputPath("wizard-materialising.png") });
+  await expect(wizard).toHaveAttribute("data-speaking", "", { timeout: 12000 });
+  expect(await masked(wizard)).toBe(false);
+  expect(await timesPlayed(page, /materialise\.mp3/)).toBe(1);
+  // Restarted, he stays seen, and starts speaking at once
+  await fire(page, "Restart the wizard");
+  await expect(wizard).toHaveCount(1);
+  await expect(wizard).not.toHaveAttribute("data-speaking");
+  expect(await masked(wizard)).toBe(false);
+  await fire(page, "Start the wizard");
+  await expect(wizard).toHaveAttribute("data-speaking", "", { timeout: 2000 });
+  expect(await timesPlayed(page, /materialise\.mp3/)).toBe(1);
+});
+
+test("restarting the wizard before he has materialised keeps him unseen", async ({ page }) => {
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  await fire(page, "Restart the wizard");
+  const wizard = page.locator("#wizard");
+  await expect(wizard).toHaveCount(1);
+  await expect.poll(() => masked(wizard)).toBe(true);
 });
 
 /** The wizard's voice, as the page plays it. */
@@ -458,10 +507,18 @@ test("the wizard speaks, spins away, and the stars all pop; restarting brings hi
   await goToScene(page, /Challenge 1\.3: Wizard/);
   const wizard = page.locator("#wizard");
   await expect(wizard).toHaveCount(1);
-  await fire(page, "Start the wizard");
-  await expect(wizard).toHaveAttribute("data-speaking", "");
+  await startWizard(page);
   await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
+  // With motion, so he is seen leaving rather than gone at once
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await crumblesSeek(page);
+  // Dun dun dun plays as he leaves, on a jet, not after
+  await expect.poll(() => played(page), { timeout: 5000 }).toMatch(/dundundun\.mp3/);
+  await expect(page.locator("#wizard-spot")).toHaveAttribute("data-leaving", "");
+  expect(await wizard.evaluate((figure) => figure.getAnimations().length)).toBeGreaterThan(0);
+  await expect(wizard.locator(".wizard-jet")).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: test.info().outputPath("wizard-leaving.png") });
   await expect.poll(() => popped(page), { timeout: 20000 }).toBeGreaterThan(0);
   await expect.poll(() => popped(page), { timeout: 30000 }).toBe(60);
   await fire(page, "Restart the wizard");
@@ -478,7 +535,7 @@ test("the wizard shuts his mouth and rests in his long pauses, and moves again t
   await openGame(page);
   await goToScene(page, /Challenge 1\.3: Wizard/);
   const wizard = page.locator("#wizard");
-  await fire(page, "Start the wizard");
+  await startWizard(page);
   await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
   await expect(wizard).not.toHaveAttribute("data-quiet");
   // His recording is silent from 58.1 s to 61.3 s
@@ -498,8 +555,7 @@ test("the wizard hops and leans as he starts speaking, and his head flaps on a c
   // The game opens with motion reduced, which keeps him still
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const wizard = page.locator("#wizard");
-  await fire(page, "Start the wizard");
-  await expect(wizard).toHaveAttribute("data-speaking", "");
+  await startWizard(page);
   const moved = (property: string) =>
     wizard.evaluate(
       (figure, name) =>
@@ -533,7 +589,7 @@ test("pausing the wizard and starting him again carries on his speech; restartin
   await openGame(page);
   await goToScene(page, /Challenge 1\.3: Wizard/);
   const wizard = page.locator("#wizard");
-  await fire(page, "Start the wizard");
+  await startWizard(page);
   await expect.poll(() => crumblesAt(page)).toBeGreaterThan(1);
   await fire(page, "Pause the wizard");
   await expect(wizard).toHaveAttribute("data-speaking", "paused");

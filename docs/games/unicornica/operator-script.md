@@ -18,8 +18,8 @@ The screen is black.
 
 1. **Start call**: the phone shows, ringing, until it's answered.
 2. **Answer** when a player swipes: the ringing stops, and the caller speaks at once, a few seconds of mumbling.
-3. **Call sound** whenever the host wants the caller to speak again. Fire it as often as needed; it does nothing while
-   the caller is still speaking.
+3. **Call sound** (or **Answer** again) whenever the host wants the caller to speak again. Fire it as often as needed;
+   it does nothing while the caller is still speaking.
 4. **End call**: the screen goes black again.
 5. **Complete challenge** once the players have gone to find the spaceship keys.
 
@@ -40,14 +40,15 @@ someone, set **Player at seat 1, 2 or 3** on.
 
 ### The wizard
 
-The wizard is there from the start, silent. Until he is filmed he is a caricature, whose head moves as his
+The wizard is there from the start, silent and unseen. Until he is filmed he is a caricature, whose head moves as his
 recording plays.
 
-1. **Start the wizard** when the players are listening. **Pause the wizard** pauses him; **Start the wizard** carries
-   on.
-2. When he finishes, he tumbles slowly away (3 s), _dun dun dun_ plays, and the stars pop out by themselves, faster
-   and faster (about 10 s).
-3. **Restart the wizard** puts him back, silent, to speak from the start, and puts every star back.
+1. **Start the wizard** when the players are listening. The first time, he materialises out of static to a strange
+   sound (8 s), then speaks. **Pause the wizard** pauses him; **Start the wizard** carries on.
+2. When he finishes, he tumbles slowly away on a jet (3 s) as _dun dun dun_ plays, and the stars pop out by themselves,
+   faster and faster (about 10 s).
+3. **Restart the wizard** puts him back, silent, to speak from the start, and puts every star back. Once he has
+   materialised he stays in view, and starts speaking at once.
 4. **Complete challenge** once the stars have gone.
 
 ### The reindeer-icorns

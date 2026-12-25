@@ -14,9 +14,10 @@
 <!--
   The wizard encounter: the wizard waits at the back right of the ledge, a fresh copy spawned into #wizard-spot each
   time the scene starts or the operator restarts him. Until he is filmed, he is a caricature, his arms under his cloak:
-  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video.
+  docs/prompts/006.03.01.plan - voice recordings.md says how to bring back the video. As he leaves, a jet fires under
+  his feet.
 -->
-<div id="wizard-spot"></div>
+<div id="wizard-spot" {{#if state.crumblesLeaving}}data-leaving{{/if}}></div>
 <template id="wizard-template">
   <div
     id="wizard"
@@ -35,6 +36,7 @@
     <img data-role="torso" src="{{resources.crumbles-torso}}" alt="" />
     <img data-role="head-bottom" src="{{resources.crumbles-head-bottom}}" alt="" data-attach="torso top" data-offset="-2 45" />
     <img data-role="head-top" src="{{resources.crumbles-head-top}}" alt="" data-attach="head-bottom top" data-offset="0 20" />
+    <i class="jet wizard-jet"></i>
   </div>
 </template>
 {{/if}}
