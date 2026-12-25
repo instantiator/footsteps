@@ -163,6 +163,19 @@ describe("compileGameRules", () => {
     expect(() => compileGameRules(gameWithRules([early]))).toThrow(`${OVERVIEW}.do[0]: delayMs can't be negative`);
   });
 
+  it.each([
+    ["no text", { name: "Clue", text: " " }, "a clue needs a name and some text"],
+    ["a sound the game lacks", { name: "Clue", text: "Look", sound: "nope" }, 'there is no resource "nope" to play'],
+    [
+      "a timeout that isn't positive",
+      { name: "Clue", text: "Look", timeoutMs: 0 },
+      "a clue's timeoutMs has to be more",
+    ],
+  ])("rejects a clue with %s", (_label, clue, message) => {
+    const rule: GameRule = { on: { start: true }, do: [{ clue }] };
+    expect(() => compileGameRules(gameWithRules([rule]))).toThrow(`${OVERVIEW}.do[0]: ${message}`);
+  });
+
   it("rejects a negative forMs", () => {
     const rule: GameRule = { on: { when: "true", forMs: -1 }, do: [] };
     expect(() => compileGameRules(gameWithRules([rule]))).toThrow(`${OVERVIEW}.on.forMs: a duration can't be negative`);

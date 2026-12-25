@@ -14,6 +14,7 @@ import type {
   GameSpawnAction,
   GameTime,
 } from "../../../entities/data/scenes/GameSceneData";
+import type { GameClueAction, GameDismissClueAction } from "../../../entities/data/scenes/GameClueData";
 import type { GameMediaAction } from "../../../entities/data/scenes/GameVideoData";
 import { toGameSnapshot } from "../../../entities/state/GameSnapshot";
 import type {
@@ -329,6 +330,8 @@ export type ImmediateAction = Exclude<
   | GameRaiseAction
   | GameGroupAction
   | GameMediaAction
+  | GameClueAction
+  | GameDismissClueAction
 >;
 
 /** Applies one action that happens at once, to the game or (for finishing a reset scene) to the session. */

@@ -1,4 +1,5 @@
 import type { GameSceneAvatarData } from "./GameAvatarData";
+import type { GameClueAction, GameDismissClueAction } from "./GameClueData";
 import type { GameSpectatorsData } from "./GameSpectatorsData";
 import type { GameTransitionData } from "./GameTransitionData";
 import type { GameManualTriggerData, GameTrigger } from "./GameTriggerData";
@@ -330,6 +331,8 @@ export type GameAction =
   | GameSoundAction
   | GameStopSoundAction
   | GameRewardAction
+  | GameClueAction
+  | GameDismissClueAction
   | GameMediaAction
   | GameEffect;
 

@@ -1,3 +1,4 @@
+import type { GameClueData } from "../../../entities/data/scenes/GameClueData";
 import type { GameData } from "../../../entities/data/GameData";
 import type { GameStageData } from "../../../entities/data/GameStageData";
 import {
@@ -280,8 +281,16 @@ const actionProblem = (action: GameAction, target: SceneToCompile, gameData: Gam
 const contentProblem = (action: GameAction, gameData: GameData): string | undefined => {
   if (isFeedback(action)) return feedbackProblem(action, gameData);
   if ("speak" in action) return speakProblem(action, gameData);
+  if ("clue" in action) return clueProblem(action.clue, gameData);
   if (isMediaAction(action)) return mediaProblem(action, gameData);
   return "effect" in action ? effectProblem(action) : undefined;
+};
+
+/** Why a clue scroll can't be shown: no name or text, a sound the game lacks, or a timeout that isn't positive. */
+const clueProblem = ({ name, text, sound, timeoutMs }: GameClueData, gameData: GameData): string | undefined => {
+  if (name.trim() === "" || text.trim() === "") return "a clue needs a name and some text";
+  if (isDefined(timeoutMs) && timeoutMs <= 0) return "a clue's timeoutMs has to be more than 0";
+  return soundResourceProblem(sound, gameData);
 };
 
 /** Why a caricature can't say its sound, or undefined if it can. */

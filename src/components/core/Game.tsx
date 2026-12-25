@@ -46,6 +46,7 @@ import {
 } from "./logic/RenderDataUtils";
 import { playAudio, stopAllAudio } from "./sfx/AudioUtils";
 import { playRuleSound, stopRuleSound } from "./sfx/RuleSounds";
+import { ShownClue } from "./sfx/ClueScroll";
 import RewardBurst from "./sfx/RewardBurst";
 import { useGameRules } from "./GameRulesHook";
 import { ManualTriggersContext } from "./ManualTriggersHook";
@@ -501,6 +502,7 @@ export default function Game() {
                 sceneKey={sceneKey}
                 loading={loading}
                 {...layout}
+                overlay={<ShownClue />}
                 cameraRules={rules.cameraRules}
                 onPlayerInteraction={rules.onPlayerInteraction}
                 onPlayerPositions={rules.onPlayerPositions}

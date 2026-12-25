@@ -4,6 +4,12 @@
         "GameAction": {
             "anyOf": [
                 {
+                    "$ref": "#/definitions/GameClueAction"
+                },
+                {
+                    "$ref": "#/definitions/GameDismissClueAction"
+                },
+                {
                     "$ref": "#/definitions/GameQuakeEffect"
                 },
                 {
@@ -432,6 +438,56 @@
             ],
             "type": "object"
         },
+        "GameClueAction": {
+            "description": "Shows a clue scroll, in place of any already showing. Ends at once.",
+            "properties": {
+                "clue": {
+                    "$ref": "#/definitions/GameClueData",
+                    "description": "The clue."
+                },
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "clue"
+            ],
+            "type": "object"
+        },
+        "GameClueData": {
+            "description": "A clue scroll: a short version of a clue a character gave, shown at the top of the game over the scene. One shows at\na time; another replaces it. It goes as its scene ends, or a caricature starts speaking. See docs/game-data.md.",
+            "properties": {
+                "name": {
+                    "description": "A short name for the clue, which the HUD lists it by. A clue shown again under the same name replaces it there.",
+                    "type": "string"
+                },
+                "sound": {
+                    "description": "The resource name of a sound to play as it appears.",
+                    "type": "string"
+                },
+                "text": {
+                    "description": "What the scroll says: room for two short lines, the second after a `\\n`.",
+                    "type": "string"
+                },
+                "timeoutMs": {
+                    "description": "Milliseconds until it goes by itself. By default it stays until it is dismissed or replaced, or its scene ends.",
+                    "type": "number"
+                }
+            },
+            "required": [
+                "name",
+                "text"
+            ],
+            "type": "object"
+        },
         "GameCompleteChallengeAction": {
             "description": "Marks this scene's challenge as solved. Challenge scenes only.",
             "properties": {
@@ -612,6 +668,31 @@
             },
             "required": [
                 "despawn"
+            ],
+            "type": "object"
+        },
+        "GameDismissClueAction": {
+            "description": "Dismisses the clue scroll showing, if any. Ends at once.",
+            "properties": {
+                "delayMs": {
+                    "description": "Milliseconds to wait before it happens, or an expression worked out when its rule fires. Defaults to 0. Later\nactions in a plain `do` list don't wait for it.",
+                    "type": [
+                        "string",
+                        "number"
+                    ]
+                },
+                "dismissClue": {
+                    "const": true,
+                    "description": "Always true.",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "A name, so rules can follow the action starting (`actionStart`) and ending (`actionEnd`).",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "dismissClue"
             ],
             "type": "object"
         },

@@ -10,6 +10,7 @@ import type {
   GameOverviewScenePurpose,
   GameSpawnAction,
 } from "../data/scenes/GameSceneData";
+import type { GameClueData } from "../data/scenes/GameClueData";
 import type { GameTrigger } from "../data/scenes/GameTriggerData";
 import type { GameMediaAction } from "../data/scenes/GameVideoData";
 import type { ResolvedEffect } from "../data/scenes/GameEffectData";
@@ -175,6 +176,26 @@ export interface WeatherOverride {
 /** No QR codes. */
 export const NO_QR: PublishedQr = { count: 0, csv: "", texts: [], corners: [], screenCorners: [] };
 
+/** The clue scrolls a run of a scene has shown: they lapse as the run ends. */
+export interface SceneClues {
+  /** The scene that showed them. */
+  scope: SceneScope;
+  /** The run of the scene they were shown in. */
+  run: number;
+  /** Each clue shown, once by name, its latest showing's text winning. */
+  shown: GameClueData[];
+  /** The clue showing, if one is. */
+  showing?: ShowingClue;
+}
+
+/** Which clue scroll is showing. */
+export interface ShowingClue {
+  /** The clue's name. */
+  name: string;
+  /** A number that is new each time a clue is shown, even the same one again. */
+  serial: number;
+}
+
 /** What lasts only while the game is open, and is never saved with its progress. */
 export interface GameSession {
   /** The scopes of the reset scenes finished since the game was loaded. */
@@ -201,6 +222,8 @@ export interface GameSession {
   qrScanning: Record<SceneScope, QrScanningOverride>;
   /** What scenes' weather actions have done to their weather, until the scene next starts (`run`). */
   weather: Record<SceneScope, WeatherOverride>;
+  /** The clue scrolls shown in one run of a scene, and the one showing, until another scene shows one. */
+  clues?: SceneClues;
   /** The id the next queued effect or delayed action gets. */
   nextEffectId: number;
   /**
