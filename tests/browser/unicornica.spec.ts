@@ -1127,3 +1127,15 @@ test("shows the kitty-corn's clues once said, and the operator's notes; the HUD 
   await expect(page.locator("#dino-striped")).toBeVisible();
   await expect(scroll).not.toBeAttached();
 });
+
+test("every place on the map, and its coin, is on the floor, so players can stand on it", () => {
+  const game = JSON.parse(readFileSync("public/games/unicornica.json", "utf8"));
+  const map = game.scenes.find((scene: { purpose: string }) => scene.purpose === "game-overview-stages");
+  const { areas, coins } = map.component.data as {
+    areas: Record<string, string>;
+    coins: Record<string, { x: number; y: number }>;
+  };
+  const onFloor = (value: number) => value >= 0 && value <= 100;
+  for (const area of Object.values(areas)) expect(area.split(" ").map(Number).every(onFloor)).toBe(true);
+  for (const { x, y } of Object.values(coins)) expect(onFloor(x) && onFloor(y)).toBe(true);
+});
