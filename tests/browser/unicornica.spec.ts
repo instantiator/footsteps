@@ -435,14 +435,17 @@ const crumblesVoices = (page: Page) =>
     CRUMBLES.source,
   );
 
-/** Jumps the wizard's speech to just before its end. */
-const crumblesNearEnd = (page: Page) =>
-  page.evaluate((source) => {
-    const voice = (window as unknown as { media: HTMLMediaElement[] }).media
-      .filter((element) => new RegExp(source).test(element.src))
-      .at(-1)!;
-    voice.currentTime = voice.duration - 0.3;
-  }, CRUMBLES.source);
+/** Jumps the wizard's speech to `seconds` into it, or to just before its end. */
+const crumblesSeek = (page: Page, seconds?: number) =>
+  page.evaluate(
+    ({ source, seconds }) => {
+      const voice = (window as unknown as { media: HTMLMediaElement[] }).media
+        .filter((element) => new RegExp(source).test(element.src))
+        .at(-1)!;
+      voice.currentTime = seconds ?? voice.duration - 0.3;
+    },
+    { source: CRUMBLES.source, seconds },
+  );
 
 test("the wizard speaks, spins away, and the stars all pop; restarting brings him and them back", async ({ page }) => {
   test.slow();
@@ -454,13 +457,68 @@ test("the wizard speaks, spins away, and the stars all pop; restarting brings hi
   await fire(page, "Start the wizard");
   await expect(wizard).toHaveAttribute("data-speaking", "");
   await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
-  await crumblesNearEnd(page);
+  await crumblesSeek(page);
   await expect.poll(() => popped(page), { timeout: 20000 }).toBeGreaterThan(0);
   await expect.poll(() => popped(page), { timeout: 30000 }).toBe(60);
   await fire(page, "Restart the wizard");
   await expect(wizard).toHaveCount(1);
   await expect.poll(() => popped(page)).toBe(0);
   await expect(wizard).not.toHaveAttribute("data-speaking");
+});
+
+test("the wizard shuts his mouth and rests in his long pauses, and moves again the moment he speaks", async ({
+  page,
+}) => {
+  test.slow();
+  await recordPlays(page);
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  const wizard = page.locator("#wizard");
+  await fire(page, "Start the wizard");
+  await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
+  await expect(wizard).not.toHaveAttribute("data-quiet");
+  // His recording is silent from 58.1 s to 61.3 s
+  await crumblesSeek(page, 58);
+  await expect(wizard).toHaveAttribute("data-quiet", "", { timeout: 2000 });
+  await expect(wizard.locator('[data-role="head-top"]')).toHaveCSS("animation-name", "none");
+  await crumblesSeek(page, 61.5);
+  await expect(wizard).not.toHaveAttribute("data-quiet", { timeout: 1000 });
+  await expect(wizard.locator('[data-role="head-top"]')).toHaveCSS("animation-name", "caricature-flap");
+});
+
+test("the wizard hops and leans as he starts speaking, and his head flaps on a chosen side", async ({ page }) => {
+  // Every chance comes up, so he hops and leans at once; each flap hinges on the side a roll of 0.1 picks
+  await page.addInitScript(() => (Math.random = () => 0.1));
+  await openGame(page);
+  await goToScene(page, /Challenge 1\.3: Wizard/);
+  // The game opens with motion reduced, which keeps him still
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const wizard = page.locator("#wizard");
+  await fire(page, "Start the wizard");
+  await expect(wizard).toHaveAttribute("data-speaking", "");
+  const moved = (property: string) =>
+    wizard.evaluate(
+      (figure, name) =>
+        figure
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.getKeyframes().some((frame) => name in frame),
+          ),
+      property,
+    );
+  await expect.poll(() => moved("translate"), { timeout: 1000 }).toBe(true);
+  await expect.poll(() => moved("rotate"), { timeout: 1000 }).toBe(true);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: test.info().outputPath("wizard-moving.png") });
+  await expect
+    .poll(() =>
+      wizard
+        .locator('[data-role="head-top"]')
+        .evaluate((part) => part.style.getPropertyValue("--caricature-flap-side")),
+    )
+    .toBe("1");
 });
 
 test("pausing the wizard and starting him again carries on his speech; restarting mid-speech doesn't spin him away", async ({
@@ -723,6 +781,9 @@ test("the creatures dance in a line while the closing music plays, and leave whe
   await expect.poll(() => popped(page), { timeout: 30000 }).toBe(0);
   await expect.poll(() => dancersOnScreen(page), { timeout: 5000 }).toBe(6);
   for (const dancer of await dancers.all()) await expect(dancer).toHaveAttribute("data-speaking", /.*/);
+  // Speaking without a sound, they never fall quiet
+  await page.waitForTimeout(1000);
+  for (const dancer of await dancers.all()) await expect(dancer).not.toHaveAttribute("data-quiet");
   const rows = await dancers.evaluateAll((all) => all.map((dancer) => dancer.getAttribute("data-floor-y")));
   expect(new Set(rows)).toEqual(new Set(["28"]));
   await page.screenshot({ path: test.info().outputPath("dancers.png") });
