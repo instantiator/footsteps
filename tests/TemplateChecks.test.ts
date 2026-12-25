@@ -94,6 +94,24 @@ describe("caricatures", () => {
     expect(templateMessages(caricature(parts), true).problems).toEqual([expect.stringMatching(`^#alien: .*${reason}`)]);
   });
 
+  it("accepts motion attributes in range, and templated ones", () => {
+    const text = caricature("").replace(
+      "data-caricature",
+      'data-caricature data-bounce-factor="0.5" data-lean-factor="{{data.lean}}" data-lean-every-ms="800" data-quiet-threshold="-35" data-talk-animation-mirror',
+    );
+    expect(templateMessages(text, true)).toEqual({ problems: [], warnings: [] });
+  });
+
+  it.each([
+    ['data-bounce-factor="1.5"', 'data-bounce-factor="1.5" should be a number from 0 to 1'],
+    ['data-lean-factor="lots"', 'data-lean-factor="lots" should be a number from 0 to 1'],
+    ['data-quiet-ms="0"', 'data-quiet-ms="0" should be more than 0 ms'],
+    ['data-quiet-threshold=""', 'data-quiet-threshold="" should be a number'],
+  ])("reports a motion attribute that can't work: %s", (attribute, problem) => {
+    const text = caricature("").replace("data-caricature", `data-caricature ${attribute}`);
+    expect(templateMessages(text, true).problems).toEqual([`#alien: ${problem}`]);
+  });
+
   it("checks each caricature's parts apart from the next one's, and warns of one without an id", () => {
     const text = caricature("") + caricature('<img data-role="arm" data-attach="torso right" />', "");
     expect(templateMessages(text, false)).toEqual({

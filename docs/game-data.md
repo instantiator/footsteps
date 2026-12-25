@@ -327,6 +327,13 @@ each with a `data-role`:
 | `data-attach="<target> <edge>"` | part   | Stands the part against an edge (`top`, `bottom`, `left` or `right`) of another part: a role only one part has, or `#id`. Its opposite edge meets that edge, centred on the top and bottom, top-aligned on the sides (the shoulder). |
 | `data-offset="x y"`             | part   | Nudges it from there, in the images' own pixels. Default `0 0`.                                                                                                                                                                      |
 | `data-mirror`                   | part   | Draws it flipped left to right, eg. the same arm image on both sides.                                                                                                                                                                |
+| `data-quiet-threshold`          | figure | The level, in dBFS RMS, below which its sound counts as quiet. Default `-40`.                                                                                                                                                        |
+| `data-quiet-ms`                 | figure | How long its sound must stay quiet before its mouth shuts and its arms rest (`data-quiet` is set). It moves again the moment the sound is louder. Default `400`.                                                                     |
+| `data-bounce-factor`            | figure | The chance, 0 to 1, of a small hop to one side as it starts moving, and after each `data-bounce-every-ms` of moving. Hops go left, then back. Default `0`.                                                                           |
+| `data-bounce-every-ms`          | figure | The time between bounce chances. Default `2000`.                                                                                                                                                                                     |
+| `data-lean-factor`              | figure | The chance, 0 to 1, of a jerk to a random lean of up to 10° either way, about its feet, as it starts moving and after each `data-lean-every-ms` of moving. It starts upright, and straightens as it stops speaking. Default `0`.     |
+| `data-lean-every-ms`            | figure | The time between lean chances. Default `1000`.                                                                                                                                                                                       |
+| `data-talk-animation-mirror`    | figure | Hinges each flap of the head on a side chosen at random, not always the left.                                                                                                                                                        |
 
 Exactly one part has no `data-attach`: the one the others hang from, usually the torso. Each part turns about where it
 attaches, so arms pivot at the shoulder. The parts are laid out from the images' natural sizes, as they load, and
@@ -360,7 +367,10 @@ These actions make it speak:
   `pauseSpeaking`, is already paused); the `speak` ends once its sound does.
 - A caricature stops speaking, paused or not, as it leaves the page, or its scene closes. Caricatures that start speaking together share
   their sound, so stopping one stops it for all of them.
-- With reduced motion, the head flaps but the arms keep still.
+- It moves (its head flaps and its arms jerk) while it speaks, unpaused, and its sound isn't quiet. A speech without
+  `audio` is never quiet. The engine works out when the sound is quiet from the sound file itself, so it plays as
+  any other sound.
+- With reduced motion, the head flaps but the arms keep still, and it neither hops nor leans.
 
 The engine animates only the parts, so a game's stylesheet can move the figure itself while it speaks, with
 `[data-speaking]` and any property but `transform`, which floor placement sets: Unicornica's finale dancers bounce

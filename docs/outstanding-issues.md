@@ -514,9 +514,9 @@ markdownlint, aislop), then the build, unit tests, and the slower suites.
 has already failed. Then add the mode and reorder the checks in dev-qual (the submodule, so upstream), and use it in
 the pre-push hook and in CI's gate.
 
-## Caricatures move to fixed keyframes, and their legs keep still
+## Caricatures' legs keep still
 
-The head flaps and the arms jerk on fixed CSS keyframes (`Caricature.css`), whatever the sound's loudness, and legs
-don't move as a caricature slides.
+A caricature's legs don't move as it slides. Since 006.03.03 the head and arms rest while its sound is quiet, but how
+loud it is beyond that doesn't change how they move.
 
-**Act when:** a prompt asks for motion that follows the audio's energy, or for walking legs.
+**Act when:** a prompt asks for walking legs, or for motion that grows with the sound's loudness.

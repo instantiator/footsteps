@@ -2,6 +2,7 @@ import type { GameSpeechAction } from "../../../entities/data/scenes/GameVideoDa
 import { sceneRoots } from "../logic/TemplateUtils";
 import { clipAudio, warnUnplayed } from "../sfx/AudioUtils";
 import { layoutCaricature } from "./CaricatureLayout";
+import { SPEAKING_ATTRIBUTE, startMotion } from "./CaricatureMotion";
 import "./Caricature.css";
 
 /** Marks a template element as a caricature: a figure made of parts, each a child with a `data-role`. */
@@ -71,8 +72,7 @@ export const layoutOnLoad = (event: { target: EventTarget | null }): void => {
   if (caricature?.matches(CARICATURE_SELECTOR)) layOut(caricature as HTMLElement);
 };
 
-/** Set on a caricature while it speaks, which starts its parts' animation; `paused` while its speech is paused. */
-const SPEAKING_ATTRIBUTE = "data-speaking";
+/** A paused speech's `data-speaking` value. */
 const PAUSED = "paused";
 
 /** Each speaking caricature's sound, if it has one, and how to end the `speak` action it belongs to. */
@@ -147,9 +147,13 @@ export const runSpeechAction = (
   const quiet = caricatures.filter((caricature) => !caricature.hasAttribute(SPEAKING_ATTRIBUTE));
   quiet.forEach((caricature) => caricature.setAttribute(SPEAKING_ATTRIBUTE, ""));
   const url = action.audio === undefined ? undefined : resources[action.audio];
-  if (quiet.length === 0 || url === undefined) return settle();
+  if (quiet.length === 0 || url === undefined) {
+    quiet.forEach((caricature) => startMotion(caricature));
+    return settle();
+  }
 
   const audio = new Audio(url);
+  quiet.forEach((caricature) => startMotion(caricature, audio));
   clipAudio(audio, { start: action.audioStart, stop: action.audioStop });
   const finish = () => quiet.forEach(stopSpeaking);
   quiet.forEach((caricature) => speeches.set(caricature, { audio, end: settle }));
