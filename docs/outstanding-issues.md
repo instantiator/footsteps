@@ -7,14 +7,16 @@ Deferred work, each with the condition that says when to act on it.
 ## Unicornica placeholders
 
 Unicornica blackout (006.00.01) is built with placeholder art and sounds, listed under "Outstanding placeholders" in
-`docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the wizard (a stand-in cut-out), the creatures'
-speech (two mumbles, sliced; the kitty-corn's two speeches, _to the well!_ and _dominoes_, each have one), the map's sections (rounded rectangles) and
-both pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions. From 006.00.03: the
-spell's quake rumble (`shared/rumble.mp3`, filtered brown noise from ffmpeg).
+`docs/prompts/006.00.00.prompt - unicorn game draft 1.draft.md`: the map's sections (rounded rectangles) and both
+pieces of music (Magic Trifle's). The host script's lines are bracketed descriptions. From 006.00.03: the spell's quake
+rumble (`shared/rumble.mp3`, filtered brown noise from ffmpeg). Since 006.03.01, the creatures speak their recordings,
+but reindeer-2, the striped dino and the yellow dino still mumble (`shared/mumbling-*.mp3`, sliced), and the wizard is
+a speaking caricature cut from a photo, standing in for his video.
 
 **Act when:** each real asset or line arrives. Replace the file or resource, and retime what depends on it: the
-stars start popping 1 s into _dun dun dun_, on its long note; the wizard's `translate` follows the empty space under its feet; the
-map's `data.areas` follow the picture.
+stars start popping 1 s into _dun dun dun_, on its long note; the map's `data.areas` follow the picture. A new voice
+goes through `scripts/unicornica/voices.sh`. When the wizard is filmed, follow "Restoring the Crumbles video" in
+`docs/prompts/006.03.01.plan - voice recordings.md`; the video's `translate` follows the empty space under his feet.
 
 ## Unicornica needs a camera check
 
