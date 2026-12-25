@@ -20,7 +20,7 @@ interface ClueScrollProps {
  */
 export default function ClueScroll({ text }: ClueScrollProps) {
   return (
-    <div className="clueScroll" role="status" aria-live="polite" aria-label={text}>
+    <output className="clueScroll" aria-live="polite" aria-label={text}>
       <div className="clueScrollPaper" style={{ backgroundImage: `url(${cluePaperImage})` }}>
         <p className="clueScrollText" aria-hidden="true">
           {[...text].map((character, index) =>
@@ -34,7 +34,7 @@ export default function ClueScroll({ text }: ClueScrollProps) {
           )}
         </p>
       </div>
-    </div>
+    </output>
   );
 }
 

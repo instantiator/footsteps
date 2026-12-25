@@ -11,7 +11,7 @@ const notesStyle = {
   fontSize: "0.85em",
 } as const;
 
-/** The stage and challenge shown, and the challenge's notes for the operator. Nothing with no stage open. */
+/** The stage and challenge shown, and the challenge's notes for the operator; that no stage is open, if none is. */
 export default function HudNotes() {
   const { gameState } = useGameState();
   const notes = operatorNotes(gameState);

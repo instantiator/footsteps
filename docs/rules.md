@@ -142,7 +142,9 @@ waits: moving more than `qrStillWithin` ([configuration](configuration.md)) star
 | `seek`              | Moves videos to `to` seconds; `skipPasses` stops the points jumped over firing `passes` rules.     | [Video actions](videos.md#actions)                            |
 | `load`              | Downloads a resource into the cache, so a later scene has it at once.                              | [Resources and caching](videos.md#resources-and-caching)      |
 | `unload`            | Lets go of a resource the cache holds in memory.                                                   | [Resources and caching](videos.md#resources-and-caching)      |
-| `speak`             | Makes caricatures speak, saying `audio` (or its `audioStart` to `audioStop`) if given.             | [Caricatures](game-data.md#caricatures)                       |
+| `clue`              | Shows a clue scroll, in place of any showing.                                                      | [Clue scrolls](game-data.md#clue-scrolls)                     |
+| `dismissClue`       | Hides the clue scroll showing.                                                                     | [Clue scrolls](game-data.md#clue-scrolls)                     |
+| `speak`             | Makes caricatures speak, saying `audio` (or its `audioStart` to `audioStop`), then showing `clue`. | [Caricatures](game-data.md#caricatures)                       |
 | `stopSpeaking`      | Stops caricatures speaking, and their sound.                                                       | [Caricatures](game-data.md#caricatures)                       |
 | `pauseSpeaking`     | Pauses caricatures speaking, and their sound; their parts rest.                                    | [Caricatures](game-data.md#caricatures)                       |
 | `resumeSpeaking`    | Resumes caricatures' paused speech, and their sound.                                               | [Caricatures](game-data.md#caricatures)                       |

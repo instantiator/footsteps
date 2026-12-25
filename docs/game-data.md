@@ -28,6 +28,7 @@ GameData
     └── challenges: GameChallengeData[]
         ├── id
         ├── label?                     a very short name for the HUD's scene list
+        ├── notes?                     reminders for the operator, in the HUD's Operator notes panel
         ├── scenes: GameChallengeScene[]
         └── solution: GameChallengeSolution
             └── answers, ignoreCase, trimWhitespace, ignoreWhitespace
@@ -360,6 +361,9 @@ These actions make it speak:
     `{ "speak": "#alien", "audio": "alien-lines", "audioStart": 3, "audioStop": 5.5 }`. Without `audio`, they speak until `stopSpeaking`, and the action ends at once.
   - A caricature already speaking is left as it is, so a rule that fires again while it talks (a player stepping
     back onto its mat) doesn't start it over.
+  - With `clue`, a [clue scroll](#clue-scrolls) shows once they have said `audio` right to its end (or `audioStop`):
+    not if they are stopped first or the sound fails. Without `audio`, it shows as they start.
+  - It hides the clue scroll showing, as it starts.
 - **`stopSpeaking`** stops them, and their sound, at once. The parts go back to rest, and the `speak` it cut short
   ends.
 - **`pauseSpeaking`** pauses them, and their sound: `data-speaking` becomes `"paused"`, and the parts rest. **`resumeSpeaking`**
@@ -384,6 +388,30 @@ shape is `head-top`, and so on). It prints each part's box on the sheet, to work
 `scripts/unicornica/cut-crumbles.py` does the same for the wizard's three parts, with Pillow, and closes the hand-cut
 gap above his jaw. `scripts/unicornica/voices.sh <recordings-dir> <out-dir>` trims the creatures' recordings of the
 silence at either end and makes them MP3.
+
+### Clue scrolls
+
+A clue scroll is a short version of a clue a character gave, on a strip of old paper at the top of the screen, over
+the scene. It fades in, then its text appears character by character (at once, with reduced motion). It goes when the
+operator dismisses it, a caricature starts speaking, another clue replaces it, `timeoutMs` passes, or its scene ends.
+
+```json
+{ "clue": { "name": "Puppycorn", "text": "Up the stairs, go take a peek,\nWhere the ceiling's slanty, there's a box to seek!" } }
+{ "dismissClue": true }
+```
+
+| Field        | Meaning                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `name`       | A short name, which the HUD lists it by. A clue shown again under the same name replaces it in the list. |
+| `text`       | What it says: room for two short lines, the second after a `\n`.                                         |
+| `sound?`     | A sound resource to play as it appears. It stops if the scene ends first.                                |
+| `timeoutMs?` | Milliseconds until it goes by itself. Without it, it stays.                                              |
+
+The same fields go in a [`speak`](#caricatures)'s `clue`, to show it once the speech has been said. Both actions end
+at once. Only one clue shows at a time.
+
+In the HUD menu, **Clue scrolls** lists the clues the scene has shown in this run, each name once. **Show clue** shows
+the chosen one again (with its sound), and **Dismiss clue** hides the one showing. The list empties as the scene ends.
 
 ### Rules and state
 

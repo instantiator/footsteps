@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 57** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 58** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## Unicornica placeholders
 
@@ -47,7 +47,19 @@ From 006.03.04:
 - the stars' bursts as they pop: whether they're bright enough, or too big when they pop quickly;
 - whether the finale's dancers dance with real players. In the browser tests they dance with and without remain visible, so if they don't, check first whether the machine's reduce-motion setting is on.
 
+From 006.04.01:
+
+- the clue scrolls' legibility and glow on the projector, from where the players stand, and whether a scroll at the top of the screen hides a creature or what the players need to see.
+
 **Act when:** the next camera session. Add these as steps to its instructions.
+
+## Unicornica's operator notes are incomplete
+
+006.04.01 added the HUD's Operator notes panel and challenge `notes`. Only the kitty-corn's challenge has any so far,
+from the prompt (`docs/prompts/006.04.00.prompt - clue visualisations.md`): "We don't have all the operator notes yet".
+
+**Act when:** the user supplies notes for more challenges. Add each as its challenge's `notes` in
+`public/games/unicornica.json`.
 
 ## TypeScript 7 upgrade blocked by typescript-eslint
 

@@ -3,6 +3,7 @@
  * cut by a mask, a soft glow, and text that appears character by character once the paper has faded in.
  */
 .clueScroll {
+  display: block;
   position: absolute;
   top: 4%;
   left: 50%;

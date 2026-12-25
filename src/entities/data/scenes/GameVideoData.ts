@@ -89,7 +89,10 @@ export interface GameSpeakAction extends GameActionBase {
   audioStart?: number;
   /** Seconds into `audio` to stop saying it at; defaults to its end. */
   audioStop?: number;
-  /** A clue scroll to show once they have said it right to its end: not if they are stopped first, or say nothing. */
+  /**
+   * A clue scroll to show once they have said `audio` right to its end, not if they are stopped first or it fails.
+   * Without `audio`, it shows as they start speaking.
+   */
   clue?: GameClueData;
 }
 
