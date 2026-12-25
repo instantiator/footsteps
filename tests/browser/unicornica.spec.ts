@@ -727,6 +727,18 @@ test("snows on the dino-corns' mountain", async ({ page }) => {
   await expect(page.locator("canvas.weatherLayer").first()).toBeAttached();
 });
 
+test("each spider boings as it drops in, and none of them lean", async ({ page }) => {
+  await recordPlays(page);
+  await openGame(page);
+  await goToLockedScene(page, /Challenge 4\.1/);
+  await fire(page, "Bring them in");
+  await expect.poll(() => timesPlayed(page, /caves\/boing\.mp3/), { timeout: 5000 }).toBe(5);
+  const leans = await page
+    .locator(".critter-spider")
+    .evaluateAll((all) => all.map((s) => s.getAttribute("data-lean-factor")));
+  expect(leans).toEqual(["0", "0", "0", "0", "0"]);
+});
+
 test("drops the spiders wholly on screen, even with large players, at 16:9 and 4:3", async ({ page }) => {
   for (const size of [
     { width: 1280, height: 720 },

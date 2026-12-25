@@ -73,6 +73,10 @@
       "url": "https://www.myinstants.com/en/instant/tardis-materialization-sound-14078"
     },
     {
+      "text": "Boing by juskiddink (Freesound)",
+      "url": "https://freesound.org/people/juskiddink/sounds/140867/"
+    },
+    {
       "text": "TV static by tbh-1138 (DeviantArt)",
       "url": "https://www.deviantart.com/tbh-1138/art/TV-Static-214352630"
     },
@@ -299,6 +303,10 @@
     "dundundun": {
       "type": "local",
       "target": "games/unicornica/ledge/dundundun.mp3"
+    },
+    "boing": {
+      "type": "local",
+      "target": "games/unicornica/caves/boing.mp3"
     },
     "materialise": {
       "type": "local",
@@ -2553,6 +2561,10 @@
                         "delayMs": 0
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 810
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-avery",
                         "to": {
@@ -2563,6 +2575,10 @@
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 400
+                      },
+                      {
+                        "sound": "boing",
+                        "delayMs": 1210
                       },
                       {
                         "effect": "item-slide",
@@ -2577,6 +2593,10 @@
                         "delayMs": 800
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 1610
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-ernie",
                         "to": {
@@ -2589,6 +2609,10 @@
                         "delayMs": 1200
                       },
                       {
+                        "sound": "boing",
+                        "delayMs": 2010
+                      },
+                      {
                         "effect": "item-slide",
                         "target": "#spider-twins",
                         "to": {
@@ -2599,6 +2623,10 @@
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1600
+                      },
+                      {
+                        "sound": "boing",
+                        "delayMs": 2410
                       }
                     ]
                   },
