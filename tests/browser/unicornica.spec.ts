@@ -174,6 +174,13 @@ test("draws the rocky ledge under a starry sky, at 16:9 and 4:3", async ({ page 
   await openGame(page);
   await goToScene(page, /Challenge 1\.3: Wizard/);
   await expect(page.locator(".ledge-sky .star")).toHaveCount(60);
+  // A popped star has burst: flared wide and faded out
+  const firstStar = page.locator('.ledge-sky .star[style*="--n: 0;"]');
+  await page.locator(".ledge-sky").evaluate((sky: HTMLElement) => sky.style.setProperty("--popped", "1"));
+  await expect(firstStar).toHaveCSS("opacity", "0");
+  await expect(firstStar).toHaveCSS("scale", "4");
+  await page.locator(".ledge-sky").evaluate((sky: HTMLElement) => sky.style.setProperty("--popped", "0"));
+  await expect(firstStar).toHaveCSS("opacity", "1");
   await expect(page.locator(".screen-foreground .ledge-rocks").first()).toBeVisible();
   await expect(page.locator(".ledge-valley")).toHaveCount(0);
   for (const [name, size] of [
