@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes Unicornica's NPC voices from the 006.03.00 recordings: each one trimmed of its leading and trailing silence
-# (keeping a tenth of a second either side, so no word is clipped) and encoded as MP3, which every browser plays.
+# (keeping a tenth of a second either side, so no word is clipped), brought up to LOUDNESS so speech stands out over
+# the game's music, and encoded as MP3, which every browser plays.
 set -euo pipefail
 
 usage() {
@@ -40,8 +41,21 @@ readonly NOISE=-40dB
 # Sound shorter than MIN_SPEECH between silences is a blip (a click), not speech; PAD of the recording is kept either side
 # of the speech, so no soft word ending is clipped.
 readonly MIN_SPEECH=0.1 PAD=0.1
+# The speech's loudness: the game's music runs from -16 to -11 LUFS, so -14 LUFS puts the voices level with its louder
+# tracks, and a -1.5 dB true peak leaves room for the MP3 encoding.
+readonly LOUDNESS="I=-14:TP=-1.5:LRA=11"
 
 duration() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
+
+# Prints the loudnorm filter that brings audio, after the filters given, to LOUDNESS: a first pass measures it, so the
+# second can apply one steady gain where the peaks allow it.
+loudness() {
+  ffmpeg -hide_banner -nostats -i "$1" -af "$2,loudnorm=$LOUDNESS:print_format=json" -f null - 2>&1 |
+    awk -v target="$LOUDNESS" -F'"' '
+      /"input_i"/ { i = $4 } /"input_tp"/ { tp = $4 } /"input_lra"/ { lra = $4 } /"input_thresh"/ { th = $4 }
+      /"target_offset"/ { off = $4 }
+      END { printf "loudnorm=%s:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true\n", target, i, tp, lra, th, off }'
+}
 
 # Prints the atrim filter that keeps a recording's speech, from its first to its last sound of at least MIN_SPEECH, plus
 # PAD, and the extra seconds given (default 0) at the end.
@@ -67,6 +81,7 @@ mkdir -p "$out"
 for entry in "${VOICES[@]}"; do
   read -r voice file extra <<<"$entry"
   in="$src/006.03.00 - $file"
-  ffmpeg -v error -y -i "$in" -af "$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS" -map_metadata -1 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
+  trim="$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS"
+  ffmpeg -v error -y -i "$in" -af "$trim,$(loudness "$in" "$trim")" -map_metadata -1 -ar 44100 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
   printf '%s %.2f -> %.2f\n' "$voice" "$(duration "$in")" "$(duration "$out/$voice.mp3")"
 done

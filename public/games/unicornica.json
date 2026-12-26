@@ -742,7 +742,8 @@
             "do": [
               {
                 "sound": "music-opening",
-                "stopWithScene": true
+                "stopWithScene": true,
+                "loop": true
               }
             ]
           },
@@ -1082,6 +1083,11 @@
                 "fadeInMs": 3000,
                 "delayMs": 2500,
                 "stopWithScene": true
+              },
+              {
+                "stopSound": "elevator-music",
+                "delayMs": 137710,
+                "fadeMs": 27000
               }
             ]
           }
