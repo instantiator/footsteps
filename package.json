@@ -9,7 +9,7 @@
   },
   "scripts": {
     "predev": "bash pre-build.sh",
-    "dev": "react-router dev",
+    "dev": "react-router dev --host",
     "prebuild": "bash pre-build.sh",
     "build": "tsc -b && react-router build && bash finish-static-build.sh",
     "build:gh-pages": "BASE_URL=${BASE_URL:-/footsteps/} npm run build && BASE_URL=${BASE_URL:-/footsteps/} bash build-docs-site.sh",

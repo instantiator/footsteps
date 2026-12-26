@@ -27,7 +27,7 @@ Footsteps is a Vite + React + TypeScript app. It uses React Router's framework m
 
 | Command                        | Does                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | Dev server on <http://localhost:5173>                                                                                   |
+| `npm run dev`                  | Dev server on <http://localhost:5173>, and on this machine's network address                                            |
 | `npm run build`                | Typecheck, then prerender every page to a static site in `dist/client/`                                                 |
 | `npm run build:gh-pages`       | As `build`, under the base path: `$BASE_URL`, or `/footsteps/` if unset; CI tests it (see: [deployment](deployment.md)) |
 | `npm run preview`              | Serve `dist/client/` locally                                                                                            |
