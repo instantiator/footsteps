@@ -2,7 +2,18 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 58** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 59** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+
+## The game guide's progress relay
+
+The game guide follows the game through a relay in the Vite server (`scripts/progress-relay.ts`, ADR 0015). It is the
+_current_ best solution, for family games played on one home network. We'd prefer to find another solution, or bite
+the bullet and use non-static hosting, or abandon the live progress feature in future. While it stays, the site needs
+`vite preview` (or the dev server) for live progress, and anyone on the LAN can post progress.
+
+**Act when:** before the next game that's played away from this machine's LAN, or that's deployed to GitHub Pages
+again. Choose between a hosted realtime service, a small server of our own, or dropping live progress (the guide
+works unfollowed).
 
 ## Unicornica placeholders
 

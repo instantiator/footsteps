@@ -865,7 +865,9 @@ challenges from their `label`s, with the `gameGuideData` each gives (`src/entiti
 - `description?`: a short summary, as plain text;
 - `image?`: a resource name, eg. a picture of the scene;
 - `steps?`: `[{ type, title, description?, images? }]`, where `type` is `npc-speech`, `player-activity`,
-  `operator-activity` or `host-activity`, which sets the step's colour.
+  `operator-activity` or `host-activity`, which sets the step's colour. The guide starts each title with its role
+  (_Activity:_, _Operator:_ or _Host:_), so write `Bring them in`, not `Operator: Bring them in`; a speech's title has
+  no prefix, so name the speaker, eg. `Puppycorn 1: puppy-1`.
 
 In descriptions, lines that start with a dash and a space show as bullets, and a blank line starts a new paragraph.
 After a challenge's own steps, the guide adds its `notes`, as an operator step, and a completion step: its keywords

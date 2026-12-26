@@ -1122,7 +1122,7 @@ test("shows the kitty-corn's clues once said, and the operator's notes; the HUD 
   await expect(page.locator("#kitty")).toBeVisible();
   await openMenu(page);
   await expect(page.getByRole("group", { name: "Operator notes" })).toContainText("Challenge 6.1: Kitty-corn");
-  await expect(page.getByLabel("Notes", { exact: true })).toContainText("- the dominos board");
+  await expect(page.getByLabel("Notes", { exact: true })).toContainText("hide around the TV room:\n- the domino board");
 
   const scroll = page.locator(".clueScroll");
   await fire(page, "Speak: to the well!");

@@ -9,6 +9,10 @@ creature starts speaking, or the scene ends. In the menu, **Clue scrolls** lists
 **Show clue** brings one back, and **Dismiss clue** hides the one showing. **Operator notes** shows the stage and
 challenge on screen, with any reminders for it.
 
+The game's own **guide** (`/game/unicornica/guide`, from the Guide button on its landing page, or in the HUD menu)
+puts this script, the other one and the creatures' speeches together, and follows the game as it's played. Its
+**setup guide** (`/game/unicornica/setup`) lists, room by room, what to put where before the game.
+
 ## Title
 
 1. Wait for the host's welcome.

@@ -194,9 +194,9 @@ function Connection({ connected }: { connected: boolean }) {
   return connected ? (
     <span className="guide-connection">Connected</span>
   ) : (
-    <span className="guide-connection guide-disconnected" role="status">
+    <output className="guide-connection guide-disconnected">
       <span className="guide-spinner" aria-hidden="true" /> Disconnected, reconnecting…
-    </span>
+    </output>
   );
 }
 
