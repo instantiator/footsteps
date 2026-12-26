@@ -19,6 +19,8 @@ html:has(.game-guide) {
   --guide-player: #0b5394;
   --guide-crew: #351c75;
   --guide-completion: #990000;
+  --guide-done: #38761d;
+  --guide-done-text: #38761d;
   --guide-header-height: 3.25rem;
   --guide-step-size: 2.4rem;
 
@@ -43,6 +45,8 @@ html:has(.game-guide) {
     --guide-player: #0a4376;
     --guide-crew: #3d2a7a;
     --guide-completion: #7f0d0d;
+    --guide-done: #2c5c17;
+    --guide-done-text: #7cc35a;
   }
 }
 
@@ -282,8 +286,15 @@ html:has(.game-guide) {
   --guide-bar: var(--guide-speech);
 }
 
-.guide-step-player-activity {
+.guide-step-player-activity,
+.guide-setup-step {
   --guide-bar: var(--guide-player);
+}
+
+/* A checked setup step, or a room whose steps are all checked */
+.guide-setup-step.guide-setup-done,
+.guide-stage.guide-setup-done {
+  --guide-bar: var(--guide-done);
 }
 
 .guide-step-operator-activity,
@@ -362,11 +373,25 @@ html:has(.game-guide) {
   }
 }
 
-/* A setup step's title, beside its number */
+/* A setup step's title, beside its number: a button that checks the step off */
 .guide-setup-title {
   margin: 0.2rem 0 0.5rem;
   padding-top: 0.25rem;
   font-size: 12pt;
+}
+
+.guide-setup-title > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guide-setup-done > .guide-setup-title > button {
+  color: var(--guide-done-text);
 }
 
 /* The picture viewer: zoom with its buttons, pan by scrolling */

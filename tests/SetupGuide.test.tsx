@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import SetupGuide from "../src/components/guide/SetupGuide";
 import type { GameData } from "../src/entities/data/GameData";
 import { GameDataProvider } from "../src/providers/GameDataProvider";
@@ -17,6 +17,77 @@ const renderSetup = (data: GameData) =>
       </GameRepositoryProvider>
     </MemoryRouter>,
   );
+
+/** Two steps in the kitchen and one in the hall. */
+const twoRooms = (): GameData => ({
+  ...game(["game-overview-stages"], []),
+  setupGuide: [
+    { location: "Kitchen", container: "Maze packet", title: "contains the mazes" },
+    { location: "Kitchen", title: "Hide the pens" },
+    { location: "Hall", title: "Hang the key box" },
+  ],
+});
+
+const entry = (name: RegExp) => screen.findByRole("checkbox", { name });
+const room = (name: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${name}`) });
+
+describe("setup guide checks", () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("checks and unchecks an entry by its title, ticking it, and saves the checks", async () => {
+    renderSetup(twoRooms());
+    const pens = await entry(/Hide the pens/);
+    expect(pens).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(pens);
+    expect(pens).toHaveAttribute("aria-checked", "true");
+    expect(pens).toHaveTextContent("Hide the pens ✔");
+    expect(JSON.parse(localStorage.getItem("setup-guide-g")!)).toEqual(["Kitchen/Hide the pens"]);
+
+    fireEvent.click(pens);
+    expect(pens).toHaveTextContent(/^Hide the pens$/);
+  });
+
+  it("ticks a room once all its entries are checked, and unticks it when one is unchecked", async () => {
+    renderSetup(twoRooms());
+    fireEvent.click(await entry(/contains the mazes/));
+    expect(room("Kitchen")).toHaveTextContent(/^Kitchen$/);
+
+    fireEvent.click(await entry(/Hide the pens/));
+    expect(room("Kitchen")).toHaveTextContent("Kitchen ✔");
+    expect(room("Hall")).toHaveTextContent(/^Hall$/);
+
+    fireEvent.click(await entry(/contains the mazes/));
+    expect(room("Kitchen")).toHaveTextContent(/^Kitchen$/);
+  });
+
+  it("restores the saved checks, ignoring any that no longer match an entry", async () => {
+    localStorage.setItem("setup-guide-g", JSON.stringify(["Hall/Hang the key box", "Hall/Gone", 3]));
+    renderSetup(twoRooms());
+    expect(await entry(/Hang the key box/)).toHaveAttribute("aria-checked", "true");
+    expect(room("Hall")).toHaveTextContent("Hall ✔");
+  });
+
+  it("clears every check after confirming, and keeps them when cancelled", async () => {
+    renderSetup(twoRooms());
+    const clear = screen.getByRole("button", { name: "Clear all checks" });
+    expect(clear).toBeDisabled();
+    fireEvent.click(await entry(/Hide the pens/));
+
+    vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+    fireEvent.click(clear);
+    expect(await entry(/Hide the pens/)).toHaveAttribute("aria-checked", "true");
+
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
+    fireEvent.click(clear);
+    expect(await entry(/Hide the pens/)).toHaveAttribute("aria-checked", "false");
+    expect(localStorage.getItem("setup-guide-g")).toBe("[]");
+    expect(clear).toBeDisabled();
+  });
+});
 
 describe("setup guide", () => {
   it("groups the steps by place, in the order each place first appears, numbered down the page", async () => {
