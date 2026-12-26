@@ -41,20 +41,22 @@ readonly NOISE=-40dB
 # Sound shorter than MIN_SPEECH between silences is a blip (a click), not speech; PAD of the recording is kept either side
 # of the speech, so no soft word ending is clipped.
 readonly MIN_SPEECH=0.1 PAD=0.1
-# The speech's loudness: the game's music runs from -16 to -11 LUFS, so -14 LUFS puts the voices level with its louder
-# tracks, and a -1.5 dB true peak leaves room for the MP3 encoding.
-readonly LOUDNESS="I=-14:TP=-1.5:LRA=11"
+# The speech's loudness, in LUFS: the game's music runs from -16 to -11 LUFS, so -14 puts the voices level with its
+# louder tracks. A limiter holds the peaks below LIMIT (-1.5 dB), leaving room for the MP3 encoding.
+readonly LOUDNESS=-14 LIMIT=0.84
+# Before the gain, a gate turns down by GATE_RANGE what is quieter than a caricature's quiet threshold (-40 dBFS) in
+# the recording as it was, so the same pauses stay quiet once the gain brings the speech up.
+readonly GATE="agate=threshold=0.01:ratio=9000:range=0.01:attack=5:release=100"
 
 duration() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
 
-# Prints the loudnorm filter that brings audio, after the filters given, to LOUDNESS: a first pass measures it, so the
-# second can apply one steady gain where the peaks allow it.
+# Prints the filters that bring audio, after the filters given, to LOUDNESS: one steady gain, worked out from its
+# measured loudness, then the limiter. A steady gain raises the pauses no more than the speech.
 loudness() {
-  ffmpeg -hide_banner -nostats -i "$1" -af "$2,loudnorm=$LOUDNESS:print_format=json" -f null - 2>&1 |
-    awk -v target="$LOUDNESS" -F'"' '
-      /"input_i"/ { i = $4 } /"input_tp"/ { tp = $4 } /"input_lra"/ { lra = $4 } /"input_thresh"/ { th = $4 }
-      /"target_offset"/ { off = $4 }
-      END { printf "loudnorm=%s:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true\n", target, i, tp, lra, th, off }'
+  ffmpeg -hide_banner -nostats -i "$1" -af "$2,ebur128" -f null - 2>&1 |
+    awk -v target="$LOUDNESS" -v limit="$LIMIT" '
+      /^ *I:/ { i = $2 }
+      END { printf "volume=%.2fdB,alimiter=limit=%s:level=false\n", target - i, limit }'
 }
 
 # Prints the atrim filter that keeps a recording's speech, from its first to its last sound of at least MIN_SPEECH, plus
@@ -81,7 +83,7 @@ mkdir -p "$out"
 for entry in "${VOICES[@]}"; do
   read -r voice file extra <<<"$entry"
   in="$src/006.03.00 - $file"
-  trim="$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS"
+  trim="$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS,$GATE"
   ffmpeg -v error -y -i "$in" -af "$trim,$(loudness "$in" "$trim")" -map_metadata -1 -ar 44100 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
   printf '%s %.2f -> %.2f\n' "$voice" "$(duration "$in")" "$(duration "$out/$voice.mp3")"
 done
