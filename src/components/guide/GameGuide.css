@@ -422,17 +422,22 @@ html:has(.game-guide) {
   font-size: 12pt;
 }
 
-.guide-setup-title > button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
+.guide-setup-title > label {
   cursor: pointer;
 }
 
-.guide-setup-done > .guide-setup-title > button {
+/* The checkbox itself is hidden: the title's colour and tick show its state */
+.guide-setup-check {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.guide-setup-title > label:has(.guide-setup-check:focus-visible) {
+  outline: 2px solid currentcolor;
+}
+
+.guide-setup-done > .guide-setup-title > label {
   color: var(--guide-done-text);
 }
 

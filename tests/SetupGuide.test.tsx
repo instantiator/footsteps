@@ -40,15 +40,15 @@ describe("setup guide checks", () => {
   it("checks and unchecks an entry by its title, ticking it, and saves the checks", async () => {
     renderSetup(twoRooms());
     const pens = await entry(/Hide the pens/);
-    expect(pens).toHaveAttribute("aria-checked", "false");
+    expect(pens).not.toBeChecked();
 
     fireEvent.click(pens);
-    expect(pens).toHaveAttribute("aria-checked", "true");
-    expect(pens).toHaveTextContent("Hide the pens ✔");
+    expect(pens).toBeChecked();
+    expect(pens.closest("label")).toHaveTextContent("Hide the pens ✔");
     expect(JSON.parse(localStorage.getItem("setup-guide-g")!)).toEqual(["Kitchen/Hide the pens"]);
 
     fireEvent.click(pens);
-    expect(pens).toHaveTextContent(/^Hide the pens$/);
+    expect(pens.closest("label")).toHaveTextContent(/^Hide the pens$/);
   });
 
   it("ticks a room once all its entries are checked, and unticks it when one is unchecked", async () => {
@@ -67,7 +67,7 @@ describe("setup guide checks", () => {
   it("restores the saved checks, ignoring any that no longer match an entry", async () => {
     localStorage.setItem("setup-guide-g", JSON.stringify(["Hall/Hang the key box", "Hall/Gone", 3]));
     renderSetup(twoRooms());
-    expect(await entry(/Hang the key box/)).toHaveAttribute("aria-checked", "true");
+    expect(await entry(/Hang the key box/)).toBeChecked();
     expect(room("Hall")).toHaveTextContent("Hall ✔");
   });
 
@@ -79,11 +79,11 @@ describe("setup guide checks", () => {
 
     vi.spyOn(window, "confirm").mockReturnValueOnce(false);
     fireEvent.click(clear);
-    expect(await entry(/Hide the pens/)).toHaveAttribute("aria-checked", "true");
+    expect(await entry(/Hide the pens/)).toBeChecked();
 
     vi.spyOn(window, "confirm").mockReturnValueOnce(true);
     fireEvent.click(clear);
-    expect(await entry(/Hide the pens/)).toHaveAttribute("aria-checked", "false");
+    expect(await entry(/Hide the pens/)).not.toBeChecked();
     expect(localStorage.getItem("setup-guide-g")).toBe("[]");
     expect(clear).toBeDisabled();
   });

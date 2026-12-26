@@ -89,11 +89,12 @@ function SetupStep({
         {number}
       </span>
       <h3 className="guide-setup-title">
-        <button type="button" role="checkbox" aria-checked={checked} onClick={onToggle}>
+        <label>
+          <input type="checkbox" className="guide-setup-check" checked={checked} onChange={onToggle} />
           {step.container && <strong>{step.container}: </strong>}
           {step.title}
           {tick}
-        </button>
+        </label>
       </h3>
       <div className="guide-step-content">
         {step.description && <GuideText text={step.description} />}
