@@ -7,6 +7,7 @@ import type { GameData } from "../src/entities/data/GameData";
 import { GameDataProvider } from "../src/providers/GameDataProvider";
 import GameRepositoryProvider from "../src/providers/GameRepositoryProvider";
 import { challenge, game, stage } from "./data/GameBuilders";
+import { localGame } from "./helpers/LocalGames";
 
 /** Stands in for the browser's EventSource, which jsdom lacks; tests open, message and fail it by hand. */
 class FakeEventSource {
@@ -189,5 +190,17 @@ describe("game guide", () => {
   it("says when the game has no guide", async () => {
     renderGuide({ ...guideGame, gameGuide: false });
     expect(await screen.findByText("This game has no guide.")).toBeInTheDocument();
+  });
+});
+
+describe("Unicornica's guide", () => {
+  const unicornica = localGame("unicornica");
+
+  it("guides every challenge, and places every setup step", () => {
+    expect(unicornica.gameGuide).toBe(true);
+    const unguided = unicornica.stages.flatMap((s) => s.challenges).filter((c) => !c.gameGuideData?.steps?.length);
+    expect(unguided.map((c) => c.id)).toEqual([]);
+    expect(unicornica.setupGuide?.length).toBeGreaterThan(0);
+    expect(unicornica.setupGuide?.filter((s) => !s.location.trim())).toEqual([]);
   });
 });
