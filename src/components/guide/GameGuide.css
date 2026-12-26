@@ -297,6 +297,13 @@
   }
 }
 
+/* A setup step's title, beside its number */
+.guide-setup-title {
+  margin: 0.2rem 0 0.5rem;
+  padding-top: 0.25rem;
+  font-size: 12pt;
+}
+
 /* The picture viewer: zoom with its buttons, pan by scrolling */
 .guide-viewer {
   width: 95vw;
