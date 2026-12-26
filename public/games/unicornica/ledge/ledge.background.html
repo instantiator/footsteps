@@ -5,10 +5,11 @@
   - The mountains and cliffs, with the sky cut away, stand just behind the ledge, so nothing shows between them.
   - The ledge is a floor area that ends at its ragged edge, floor y 22. #beyond-ledge is where a player's jetpack
     fires: past the edge, and the last 20 floor units before it, so it is firing as they step off.
-  - Stars numbered below state.popped have gone; state.swelling swells before it pops.
+  - Stars numbered below state.popped have gone; state.swelling swells before it pops, and bursts as it comes back
+    while state.unpopping is set.
 -->
 <div
-  class="screen-background ledge-sky {{#if state.dawn}}ledge-dawn{{/if}}"
+  class="screen-background ledge-sky {{#if state.dawn}}ledge-dawn{{/if}} {{#if state.unpopping}}ledge-returning{{/if}}"
   style="--popped: {{state.popped}}; --swelling: {{state.swelling}}"
 >
   <i class="star" style="--n: 24; left: 10.6%; top: 17.8%; --size: 1"></i>

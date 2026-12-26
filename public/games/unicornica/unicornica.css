@@ -205,13 +205,25 @@
 }
 
 /* The rocky ledge: a night sky of stars that pop out one by one, and back in again when the spell is cast */
+/*
+ * The ledge's sky, at night. Its dawn is a layer over it, behind the stars, that fades in evenly over the 100 s of the
+ * closing music and dance (gradients can't fade into each other); back to night, on a reset, it goes at once.
+ */
 .ledge-sky {
   background: linear-gradient(#03040c, #0b1330 17%, #18234a 28%);
-  transition: background 6s ease;
 }
 
-.ledge-sky.ledge-dawn {
+.ledge-sky::before {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(#0a1f6e, #1d3fa8 17%, #3d63c9 28%);
+  opacity: 0;
+  content: "";
+}
+
+.ledge-sky.ledge-dawn::before {
+  opacity: 1;
+  transition: opacity 100s linear;
 }
 
 /*
@@ -301,6 +313,7 @@
  * bursts: it flares bright and wide as it fades, a tiny explosion, and coming back it shrinks in from the same flash.
  */
 .ledge-sky .star {
+  --swell-scale: 1.4;
   --gone: clamp(0, var(--popped) - var(--n), 1);
   --swell: calc(clamp(0, 1 - (var(--n) - var(--swelling)), 1) * clamp(0, 1 + (var(--n) - var(--swelling)), 1));
   position: absolute;
@@ -311,7 +324,7 @@
   box-shadow: 0 0 calc((0.6cqh + 1.4cqh * var(--swell) + 0.4cqh * var(--gone)) * var(--size))
     calc((0.15cqh + 0.1cqh * var(--gone)) * var(--size)) #fff6c4;
   opacity: calc(1 - var(--gone));
-  scale: calc((1 + 1.4 * var(--swell)) * (1 - var(--gone)) + 4 * var(--gone));
+  scale: calc((1 + var(--swell-scale) * var(--swell)) * (1 - var(--gone)) + 4 * var(--gone));
   filter: brightness(calc(1 + var(--swell) + 4 * var(--gone)));
   transition:
     scale 0.35s ease-out,
@@ -320,9 +333,59 @@
     opacity 0.4s ease-in;
 }
 
+/*
+ * As the spell brings each star back it swells further, and bursts: a ring of light grows out from it as it comes back,
+ * and a four-pointed glint flashes and turns. Both show while it swells and fade after, so they fit the quickest pops.
+ */
+.ledge-returning .star {
+  --swell-scale: 3;
+}
+
+.ledge-returning .star::before,
+.ledge-returning .star::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: var(--swell);
+  content: "";
+  transition:
+    scale 0.8s ease-out,
+    rotate 0.8s ease-out,
+    opacity 0.5s ease-out;
+}
+
+/* The ring: about 20 times the star's width at its widest, while the star swells */
+.ledge-returning .star::before {
+  width: calc(var(--size) * 1.2cqh);
+  border: 0.015cqh solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0.4cqh #fff6c4,
+    inset 0 0 0.4cqh #fff6c4;
+  scale: calc(0.3 + 1.5 * (1 - var(--gone)));
+}
+
+/* The glint: two crossed beams through the star */
+.ledge-returning .star::after {
+  width: calc(var(--size) * 2.5cqh);
+  background:
+    linear-gradient(90deg, #0000 48.5%, #fff 50%, #0000 51.5%),
+    linear-gradient(#0000 48.5%, #fff 50%, #0000 51.5%);
+  mask-image: radial-gradient(closest-side, black, transparent);
+  scale: calc(0.5 + 1.5 * (1 - var(--gone)));
+  rotate: calc(45deg * (1 - var(--gone)));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ledge-sky .star {
     transition: none;
+  }
+
+  .ledge-returning .star::before,
+  .ledge-returning .star::after {
+    display: none;
   }
 }
 
