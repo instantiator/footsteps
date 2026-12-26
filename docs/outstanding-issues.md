@@ -32,13 +32,13 @@ goes through `scripts/unicornica/voices.sh`. When the wizard is filmed, follow "
 ## Unicornica's 006.05.07 changes, checked only in headless Chromium
 
 The ledge's stars now fill the screen's top fifth (a `screen-background`), checked with sample calibrations, not the
-day's. Its main-thread time fell from 98 to 42 ms/s headless, with no players on screen. The voices were brought up to
-about -14 LUFS (`scripts/unicornica/voices.sh`), by measurement only.
+day's. Its main-thread time fell from 98 to 42 ms/s headless, with no players on screen. The voices were rebuilt to
+the title music's loudness (`scripts/unicornica/voices.sh`), by measurement only.
 
 **Act when:** at the next set-up with the real camera and screen. Check that no star is hidden behind the mountains
 at that calibration (if some are, lower the stars' `top` in `ledge.background.html`). Watch the HUD's fps on the
-ledge with players stepping off. Listen to each voice over the music, the twins' soft line especially: if a word's
-ending is cut, ease the gate's `threshold` or `release` in the script.
+ledge with players stepping off. Listen to each voice over the music: if one sounds squashed, ease the script's
+`COMPRESSOR`; if a caricature's mouth stays shut while it talks, lower its `data-quiet-threshold` from -30.
 
 ## Unicornica's launch lighting flickered once
 

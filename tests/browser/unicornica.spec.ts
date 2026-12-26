@@ -574,11 +574,11 @@ test("the wizard shuts his mouth and rests in his long pauses, and moves again t
   await startWizard(page);
   await expect.poll(() => crumblesAt(page)).toBeGreaterThan(0);
   await expect(wizard).not.toHaveAttribute("data-quiet");
-  // His recording is silent from 58.1 s to 61.3 s
+  // His recording is silent from 58.3 s to 61.5 s
   await crumblesSeek(page, 58);
   await expect(wizard).toHaveAttribute("data-quiet", "", { timeout: 2000 });
   await expect(wizard.locator('[data-role="head-top"]')).toHaveCSS("animation-name", "none");
-  await crumblesSeek(page, 61.5);
+  await crumblesSeek(page, 61.8);
   await expect(wizard).not.toHaveAttribute("data-quiet", { timeout: 1000 });
   await expect(wizard.locator('[data-role="head-top"]')).toHaveCSS("animation-name", "caricature-flap");
 });
