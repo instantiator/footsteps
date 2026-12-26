@@ -8,6 +8,7 @@ import { isDefined } from "../../util/ObjectUtils";
 import { loadCameraChoice, sizeOf } from "../camera/CameraChoice";
 import { cameraKeyOf } from "../camera/FloorCalibration";
 import GameStylesheets from "../core/GameStylesheets";
+import GuideButton from "../guide/GuideButton";
 import { usePhotosensitive } from "../core/Photosensitivity";
 import { gameQrCodes } from "../core/logic/GameQrCodes";
 import { calibrationNeeded, gameCameraRequirement, gameUsesFloor } from "../core/logic/GamePermissionUtils";
@@ -25,12 +26,13 @@ import { printablesZip } from "./QrPrintables";
 import { useGamePermissions } from "./useGamePermissions";
 
 /**
- * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, clearing the floors where the game
- * uses one, and starting.
+ * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, the game's guide
+ * and setup guide where it has them, clearing the floors where the game uses one, and starting.
  */
 function ActionBar({
   planCamera,
   printables,
+  guides,
   onClearAll,
   saved,
   ready,
@@ -39,6 +41,7 @@ function ActionBar({
 }: {
   planCamera: CameraInUse | undefined;
   printables: ReactNode;
+  guides: ReactNode;
   onClearAll: (() => void) | undefined;
   saved: boolean;
   ready: boolean;
@@ -54,6 +57,7 @@ function ActionBar({
           </Link>
           <PlanSpaceLink camera={planCamera} />
           {printables}
+          {guides}
           {onClearAll && <ClearAllCalibrations onCleared={onClearAll} />}
         </>
       }
@@ -88,6 +92,20 @@ function QrPrintablesButton({ gameId, codes }: { gameId: GameId; codes: string[]
     <button type="button" className="game-button" disabled={busy} onClick={download}>
       QR codes
     </button>
+  );
+}
+
+/** The Guide button, and a link to the setup guide in a new tab, for a game that has them. */
+function GuideButtons({ gameId, gameData }: { gameId: GameId; gameData: GameData }) {
+  return (
+    <>
+      {gameData.gameGuide && <GuideButton gameId={gameId} className="game-button" />}
+      {gameData.setupGuide && (
+        <Link className="game-button" to={`/game/${gameId}/setup`} target="_blank" rel="noreferrer">
+          Setup
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -195,6 +213,7 @@ export default function GameLanding() {
       <ActionBar
         planCamera={readiness.planCamera}
         printables={<QrPrintablesButton gameId={gameId} codes={gameQrCodes(gameData)} />}
+        guides={<GuideButtons gameId={gameId} gameData={gameData} />}
         onClearAll={cameraRequirement && gameUsesFloor(gameData) ? readiness.calibrationChanged : undefined}
         saved={isDefined(savedState)}
         ready={ready}

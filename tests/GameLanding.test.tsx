@@ -395,3 +395,17 @@ describe("GameLanding", () => {
     expect(screen.getByRole("button", { name: "New game" })).toBeEnabled();
   });
 });
+
+describe("GameLanding guides", () => {
+  it("offers the game guide and the setup guide only for a game that has them", async () => {
+    const plain = renderLanding();
+    expect(await screen.findByRole("button", { name: "New game" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guide" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Setup" })).toBeNull();
+    plain.unmount();
+
+    renderLanding({ ...simpleGameData, gameGuide: true, setupGuide: [{ location: "Kitchen", title: "Hide it" }] });
+    expect(await screen.findByRole("button", { name: "Guide" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Setup" })).toHaveAttribute("href", `/game/${GAME_ID}/setup`);
+  });
+});

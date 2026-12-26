@@ -20,11 +20,8 @@ export const printableName = (text: string, taken: Set<string>): string => {
 /** The pixels each module of a printed code takes, so it stays sharp when printed large. */
 const SCALE = 16;
 
-/**
- * A zip of each code as a QR code and an Aztec code, `<text>.qrcode.png` and `<text>.aztec.png`. The writer is
- * fetched only when asked, and served with the game rather than a CDN.
- */
-export const printablesZip = async (codes: string[]): Promise<Blob> => {
+/** The barcode writer, fetched only when asked, and served with the game rather than a CDN. */
+export const loadZxingWriter = async () => {
   const [{ prepareZXingModule, writeBarcode }, { default: wasmUrl }] = await Promise.all([
     import("zxing-wasm/writer"),
     import("zxing-wasm/writer/zxing_writer.wasm?url"),
@@ -32,6 +29,12 @@ export const printablesZip = async (codes: string[]): Promise<Blob> => {
   prepareZXingModule({
     overrides: { locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? wasmUrl : prefix + path) },
   });
+  return writeBarcode;
+};
+
+/** A zip of each code as a QR code and an Aztec code, `<text>.qrcode.png` and `<text>.aztec.png`. */
+export const printablesZip = async (codes: string[]): Promise<Blob> => {
+  const writeBarcode = await loadZxingWriter();
   const png = async (text: string, format: "QRCode" | "Aztec"): Promise<Uint8Array> => {
     const { image, error } = await writeBarcode(text, { format, scale: SCALE });
     if (!image) throw new Error(`Could not make a ${format} code for "${text}": ${error}`);
