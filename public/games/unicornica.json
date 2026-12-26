@@ -1347,11 +1347,6 @@
               },
               {
                 "type": "operator-activity",
-                "title": "Call sound",
-                "description": "Whenever the host wants the caller to speak again. It does nothing while the caller is still speaking."
-              },
-              {
-                "type": "operator-activity",
                 "title": "End call",
                 "description": "The screen goes black again."
               },
@@ -1363,7 +1358,7 @@
               {
                 "type": "player-activity",
                 "title": "Find the spaceship keys",
-                "description": "They're on Loopy's belt."
+                "description": "- The players go with the host, out to the corridor, to look for the keys\n- The keys are on the host: the players search for them with HOT and COLD\n- While they search, the operator completes the challenge, so the spaceship is ready when they come back"
               }
             ]
           }
@@ -1906,11 +1901,6 @@
                 "description": "Squat on the pads as if seated."
               },
               {
-                "type": "operator-activity",
-                "title": "Player at seat 1, 2 or 3",
-                "description": "Only if the camera misses someone."
-              },
-              {
                 "type": "host-activity",
                 "title": "Countdown"
               },
@@ -1918,15 +1908,6 @@
                 "type": "operator-activity",
                 "title": "Launch",
                 "description": "- The ship shakes and roars, and the view screen shows the take-off (15 s)\n- The journey through space (40 s, to elevator music) and the landing (15 s)\n- The lights dim half way through, and come back up near the end of the landing\n- It ends on the rocky ledge, with a bump for touchdown"
-              },
-              {
-                "type": "operator-activity",
-                "title": "Reset to before the launch, or Restart the launch",
-                "description": "If something goes wrong."
-              },
-              {
-                "type": "host-activity",
-                "title": "Lead the players out onto the ledge"
               }
             ]
           }
@@ -2213,27 +2194,17 @@
               {
                 "type": "host-activity",
                 "title": "Point out the jetpacks",
-                "description": "Step back off the ledge, and the jet keeps you up. Then hush everyone to listen."
+                "description": "Step off the ledge, and the jet keeps you up. Then hush everyone to listen."
               },
               {
                 "type": "operator-activity",
                 "title": "Start the wizard",
-                "description": "The first time, he materialises out of static (8 s), then speaks. Pause the wizard pauses him; Start the wizard carries on."
+                "description": "The first time, he materialises out of static (8 s), then speaks."
               },
               {
                 "type": "npc-speech",
-                "title": "Crumbles: crumbles",
+                "title": "Crumbles: putting out the stars",
                 "description": "Oh! Hello girls and boy. It's me, Crumbles… the most misunderstood wizard in the world of Unicornica, and I… am in… a Very Bad Mood.\n\nYou see, boy and girls, I have such a headache, and everywhere I look there's too much light. Even at night. All those twinkly little lights everywhere. Even if I shut my eyes I know they're there. It's stopping me from sleeping, and that just makes my headache even worse! It's a migraine!\n\nI don't like this at all and I've had enough. I'm going to Do Something About It.\n\nIt's time for my most dastardly scheme yet. I am going to Put Out The Stars! Oh yes, I'll wipe the night sky clean. Now what do you think about that? Shall I do it, girls and boy?\n\n<time for \"boos…\">\n\nI can't hear you!\n\n<more time for \"boos…\">\n\nWell I'm going to do it anyway. Ah hahahahahahaaaaaa!\n\nAre you ready?\n\n<time for \"nooooooo…\">\n\nI said, are you ready?\n\n<time for \"nooooooo…\">\n\nI'm doing it! You can't stop me. I'm doing it!\n\nALACAZAM, BASH BOSH BISH\nCTHULHU FHTAGN, HERE'S MY WISH\nTURN OUT THE LIGHTS, PUT OUT THE STARS,\nSO I, PERSONALLY, CAN SLEEP AT NIGHT, A HA HA HA HA HA HA"
-              },
-              {
-                "type": "host-activity",
-                "title": "React to the stars going out",
-                "description": "He spins away on a jet, and the stars pop out, faster and faster (about 10 s): \"He's putting out the stars!\""
-              },
-              {
-                "type": "operator-activity",
-                "title": "Restart the wizard",
-                "description": "Only to do it again: puts him back, silent, and every star back."
               }
             ]
           }
@@ -2393,18 +2364,12 @@
             "steps": [
               {
                 "type": "operator-activity",
-                "title": "Bring them in",
-                "description": "The two reindeer-icorns slide in from the sides."
+                "title": "Bring them in"
               },
               {
                 "type": "npc-speech",
                 "title": "Reindeericorn 1: reindeer-1",
                 "description": "Oh, we heard everything! Hi everyone, we're the reindeericorns. Are the stars really gone? The puppycorns will know what to do. Maybe we can help you find them, but We Lost Rudolph. Now where did we put those maps? Oh yes, the clue!\n\nIn a room where everything's cookin'…\nBy a cold place, go a lookin'\nFind the clues in a slim little packet\nSolve the puzzles inside, just don't make too much racket!"
-              },
-              {
-                "type": "host-activity",
-                "title": "Speak for reindeericorn 2",
-                "description": "Speak: reindeer 2 has no recording yet, so it mumbles: answer for it. Pause speaking and Resume speaking act on whoever is speaking."
               },
               {
                 "type": "player-activity",
@@ -2427,12 +2392,11 @@
           {
             "type": "host-activity",
             "title": "Welcome the players",
-            "description": "- Show them round the Intergalactic Volunteers' mission control, and explain what volunteers do\n- Hand out name badges and unicorn horns: the horns are magic, and will help put back the stars\n- Show them where to stand, and that the game can see them"
+            "description": "- Show them round the Intergalactic Volunteers' mission control, and explain what volunteers do\n- Hand out name badges and unicorn horns: the horns are magic, and will help put back the stars"
           },
           {
             "type": "operator-activity",
-            "title": "Start the game",
-            "description": "Or a player touches the title. The game goes straight to the distress call."
+            "title": "Start the game"
           }
         ]
       }
@@ -2581,12 +2545,7 @@
         "steps": [
           {
             "type": "player-activity",
-            "title": "Find FOREST on the map",
-            "description": "- Stand on the next place: it lights up, shows its name, and a chime plays\n- If the camera misses them: Player on the next place"
-          },
-          {
-            "type": "host-activity",
-            "title": "Say you're all going to FOREST"
+            "title": "Find FOREST on the map"
           },
           {
             "type": "operator-activity",
@@ -2749,12 +2708,7 @@
         "steps": [
           {
             "type": "player-activity",
-            "title": "Find BEACH on the map",
-            "description": "- Stand on the next place: it lights up, shows its name, and a chime plays\n- If the camera misses them: Player on the next place"
-          },
-          {
-            "type": "host-activity",
-            "title": "Say you're all going to BEACH"
+            "title": "Find BEACH on the map"
           },
           {
             "type": "operator-activity",
@@ -3153,11 +3107,16 @@
               {
                 "type": "player-activity",
                 "title": "Ernie and the twins: build the Duplo",
-                "description": "- Build it like the picture: the key pieces have unicorn stickers\n- Ernie's tower gives 500, and the twins' train gives 143, on the back\n- 500 + 143 = 643 opens the Alice in Wonderland book",
+                "description": "- Build it like the picture: the key pieces have unicorn stickers\n- Ernie's tower gives 500, and the twins' train gives 143, on the back",
                 "images": [
                   "guide-duplo-ernie",
                   "guide-duplo-twins"
                 ]
+              },
+              {
+                "type": "player-activity",
+                "title": "Unlock the Alice in Wonderland book",
+                "description": "500 + 143 = 643 opens the book's lock: the quiz questions are inside."
               },
               {
                 "type": "player-activity",
@@ -3172,12 +3131,7 @@
         "steps": [
           {
             "type": "player-activity",
-            "title": "Find CAVES on the map",
-            "description": "- Stand on the next place: it lights up, shows its name, and a chime plays\n- If the camera misses them: Player on the next place"
-          },
-          {
-            "type": "host-activity",
-            "title": "Say you're all going to CAVES"
+            "title": "Find CAVES on the map"
           },
           {
             "type": "operator-activity",
@@ -3365,11 +3319,6 @@
                 "description": "Wow you're really close to getting the stars back! I think the catcorns will know what to do. They're very clever. We wrote down exactly where they live, and put it in a green box. You'll need to find it!\n\nThere's a special code to unlock the next clue. Our friends the dragoncorns hid somewhere in this room and they know what you need. Can you find a number for each of us?"
               },
               {
-                "type": "host-activity",
-                "title": "Speak for the striped and yellow dinos",
-                "description": "Speak: cyan dino, red stripes and Speak: yellow dino have no recordings yet, so they mumble: ask the players for each dino's number. Pause speaking and Resume speaking act on whoever is speaking."
-              },
-              {
                 "type": "player-activity",
                 "title": "The photo frames",
                 "description": "- The dragons in the altered photos in this room give a number for each dino\n- Cyan with red stripes: 7; cyan: 3; yellow: 1"
@@ -3377,12 +3326,12 @@
               {
                 "type": "host-activity",
                 "title": "The radio call",
-                "description": "Take a call on the radio, and tell the players the green box's hiding place."
+                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players the green box's hiding place."
               },
               {
                 "type": "player-activity",
                 "title": "The green box",
-                "description": "7 3 1 opens it: invisible ink pens, and a paper with the answer, WATERFALL."
+                "description": "- 7 3 1 opens it: a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, hidden in the same room, holds the invisible ink pens"
               }
             ]
           }
@@ -3392,12 +3341,7 @@
         "steps": [
           {
             "type": "player-activity",
-            "title": "Find MOUNTAIN on the map",
-            "description": "- Stand on the next place: it lights up, shows its name, and a chime plays\n- If the camera misses them: Player on the next place"
-          },
-          {
-            "type": "host-activity",
-            "title": "Say you're all going to MOUNTAIN"
+            "title": "Find MOUNTAIN on the map"
           },
           {
             "type": "operator-activity",
@@ -3414,7 +3358,7 @@
         {
           "id": "kitty",
           "label": "Kitty-corn",
-          "notes": "While the players are at the well, hide around the TV room:\n- the domino board\n- the cipher box (transparent)\n- the cipher box's key\n\nRemember to complete the scene when it's time for the magic spell.",
+          "notes": "Remember to complete the scene when it's time for the magic spell.",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -3581,10 +3525,15 @@
               {
                 "type": "player-activity",
                 "title": "The well",
-                "description": "- The well room's door is taped with \"do not enter\"\n- Fish the 10 kittycorns out of the well with the grabber: each has a domino",
+                "description": "- The well room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
                 "images": [
                   "guide-well"
                 ]
+              },
+              {
+                "type": "operator-activity",
+                "title": "Get out, and hide around the TV room",
+                "description": "While the players are at the well:\n- the domino board\n- the cipher box (transparent)\n- the cipher box's key"
               },
               {
                 "type": "npc-speech",
@@ -3594,7 +3543,7 @@
               {
                 "type": "player-activity",
                 "title": "The domino board",
-                "description": "- Find the board in the TV room\n- 6 of the 10 dominoes fit the board's gaps; each has a symbol\n- The board says: The 6 perfect pieces have 6 symbol clues… Somewhere near there's a box for you… Find the key and open it up… You'll know what to do!\n- The tiny writing round the board's edge is the clue to the cipher",
+                "description": "- Find the board in the TV room\n- 6 of the dominoes fit the board's gaps; each has a symbol\n- The board says: The 6 perfect pieces have 6 symbol clues… Somewhere near there's a box for you… Find the key and open it up… You'll know what to do!\n- The snake's thought bubble, drawn on the board, is the clue to set the cipher",
                 "images": [
                   "guide-domino-board"
                 ]
@@ -3602,17 +3551,22 @@
               {
                 "type": "player-activity",
                 "title": "The cipher box",
-                "description": "- Find the transparent cipher box, and its key, in the TV room\n- The cipher turns the 6 symbols into the magic code: 781456\n- The clue inside leads to the key box (TBC: probably the shoe closet downstairs)"
+                "description": "- Find the transparent cipher box, and its key, in the TV room\n- The cipher turns the 6 symbols into the magic code: 781456\n- The clue inside leads to the key box in the coat and shoe closet downstairs"
               },
               {
                 "type": "player-activity",
                 "title": "The key box and the tree box",
-                "description": "- 781456 opens the key box, which holds the key to the tree box\n- The tree box, on display all along, holds the spell\n- Everybody goes back to the start, holding their kittycorn"
+                "description": "- 781456 opens the key box, which holds the key to the tree box\n- The tree box, on display all along, holds the spell"
+              },
+              {
+                "type": "host-activity",
+                "title": "Back to the ledge",
+                "description": "\"We should cast the spell on that rocky ledge where we saw Crumbles!\""
               },
               {
                 "type": "operator-activity",
                 "title": "Ready for the spell",
-                "description": "Or Complete challenge, once the players have the spell and are back at the start."
+                "description": "Or Complete challenge, once the players have the spell."
               }
             ]
           }
@@ -4117,7 +4071,7 @@
               },
               {
                 "type": "host-activity",
-                "title": "Lead the chant",
+                "title": "Lead the chant (twice)",
                 "description": "All together, loud:\n\nBlend the colours of Unicornica\nTo bring our magic back,\nCure the wizard's headache\nWith a magical snack!\nWave your hands and give a clap,\nNow bring the stars back!"
               },
               {
@@ -4129,11 +4083,6 @@
                 "type": "host-activity",
                 "title": "Celebrate",
                 "description": "- Once the last star is back: the music plays, fireworks go off, and the creatures come to dance. Dance with them!\n- About 25 s into the music, nyan cats fly across the sky: point them out. Snow falls 5 s later\n- Planet Unicornica is saved! Thank the players"
-              },
-              {
-                "type": "operator-activity",
-                "title": "Reset the storm",
-                "description": "Only to cast it again: puts the storm back, with no stars and no spell."
               }
             ]
           }
@@ -4143,12 +4092,7 @@
         "steps": [
           {
             "type": "player-activity",
-            "title": "Find WATERFALL on the map",
-            "description": "- Stand on the next place: it lights up, shows its name, and a chime plays\n- If the camera misses them: Player on the next place"
-          },
-          {
-            "type": "host-activity",
-            "title": "Say you're all going to WATERFALL"
+            "title": "Find WATERFALL on the map"
           },
           {
             "type": "operator-activity",
@@ -4173,7 +4117,7 @@
     {
       "location": "Decide on the day",
       "title": "Pick the green box's hiding place",
-      "description": "The host picks it, and tells the players by radio on the mountain."
+      "description": "The host picks it, and tells the players by radio (the host's phone, as a prop) on the mountain."
     },
     {
       "location": "TV room",
@@ -4188,7 +4132,7 @@
     {
       "location": "TV room",
       "title": "The host's kit",
-      "description": "- Name badges and unicorn horns\n- The spaceship keys, on Loopy's belt\n- The radio\n- Both Duplo bags: Ernie's tower and the twins' train, each with its picture",
+      "description": "- Name badges and unicorn horns\n- The spaceship keys, on the host\n- The host's phone, to use as a radio\n- Both Duplo bags: Ernie's tower and the twins' train, each with its picture",
       "images": [
         "guide-duplo-ernie",
         "guide-duplo-twins"
@@ -4200,7 +4144,7 @@
       "description": "Leave the tree box on display, and take its key to the key box."
     },
     {
-      "location": "Key box place (TBC: probably the shoe closet downstairs)",
+      "location": "Coat and shoe closet (downstairs)",
       "title": "Lock the tree box key in the key box",
       "description": "Put the tree box's key in the key box, lock it with 781456, and hang it up."
     },
@@ -4215,15 +4159,15 @@
     {
       "location": "The well room",
       "title": "Set up the well",
-      "description": "- The well, with the 10 kittycorns inside, each with a domino\n- The grabber\n- The \"do not enter\" tape across the door",
+      "description": "- The well, with the 5 kittycorns inside, each with a little bag of dominoes\n- The hook on a line, and the grabber\n- The \"do not enter\" tape across the door",
       "images": [
         "guide-well"
       ]
     },
     {
       "location": "The green box's hiding place",
-      "title": "Lock and hide the green box",
-      "description": "Put the invisible ink pens and the WATERFALL paper in the green box, lock it with 731, and hide it."
+      "title": "Lock and hide the green box, and the cat tin",
+      "description": "- Put the WATERFALL paper, and the hint to look for the cat tin, in the green box; lock it with 731, and hide it\n- Put the invisible ink pens in the cat tin, and hide it in the same room"
     },
     {
       "location": "Avery's room",
