@@ -1,0 +1,339 @@
+/*
+ * The game guide and the setup guide: coloured bars that fold, over the app's #22303c chrome, in pt sizes as the
+ * template gives them. Colours are variables, swapped for the browser's dark mode.
+ */
+.game-guide {
+  --guide-page: #ffffff;
+  --guide-panel: #e6e6e6;
+  --guide-text: #1b1b1b;
+  --guide-chrome: #22303c;
+  --guide-on-bar: #ffffff;
+  --guide-stage: #b45f06;
+  --guide-challenge: #bf9000;
+  --guide-speech: #38761d;
+  --guide-player: #0b5394;
+  --guide-crew: #351c75;
+  --guide-completion: #990000;
+  --guide-header-height: 3.25rem;
+
+  color-scheme: light dark;
+  min-height: 100vh;
+  background: var(--guide-page);
+  color: var(--guide-text);
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  .game-guide {
+    --guide-page: #15191d;
+    --guide-panel: #262c33;
+    --guide-text: #e8e8e8;
+    --guide-chrome: #0d1217;
+    --guide-stage: #8f4a04;
+    --guide-challenge: #8a6900;
+    --guide-speech: #2c5c17;
+    --guide-player: #0a4376;
+    --guide-crew: #3d2a7a;
+    --guide-completion: #7f0d0d;
+  }
+}
+
+/* The fixed header: the title, the connection, and Follow */
+.guide-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--guide-header-height);
+  padding: 0 1rem;
+  background: var(--guide-chrome);
+  color: var(--guide-on-bar);
+}
+
+.guide-header h1 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16pt;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-connection {
+  font-size: 9pt;
+  opacity: 0.8;
+}
+
+.guide-disconnected {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 1;
+}
+
+.guide-spinner {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: guide-spin 1s linear infinite;
+}
+
+@keyframes guide-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-spinner {
+    animation: none;
+  }
+}
+
+.guide-follow {
+  white-space: nowrap;
+}
+
+.guide-main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: calc(var(--guide-header-height) + 0.75rem) 0.75rem 50vh;
+}
+
+.guide-intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.guide-intro img {
+  width: 8rem;
+  border-radius: 0.25rem;
+}
+
+/* A section: a coloured bar, and its body under it */
+.guide-section {
+  margin-bottom: 0.4rem;
+  scroll-margin-top: calc(var(--guide-header-height) + 0.5rem);
+}
+
+.guide-heading {
+  margin: 0;
+  font-size: 14pt;
+}
+
+.guide-heading > button,
+.guide-heading > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: var(--guide-bar);
+  color: var(--guide-on-bar);
+  font: inherit;
+  text-align: left;
+}
+
+.guide-heading > button {
+  cursor: pointer;
+}
+
+.guide-heading > button:focus-visible {
+  outline: 3px solid var(--guide-text);
+  outline-offset: 2px;
+}
+
+.guide-body {
+  padding: 0.5rem;
+  background: var(--guide-panel);
+}
+
+.guide-body p,
+.guide-body ul {
+  margin: 0 0 0.5rem;
+}
+
+.guide-stage {
+  --guide-bar: var(--guide-stage);
+}
+
+.guide-challenge {
+  --guide-bar: var(--guide-challenge);
+}
+
+/* A picture beside the description, and above it on narrow screens */
+.guide-summary {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.guide-summary > .guide-images {
+  flex: 0 0 35%;
+  grid-template-columns: 1fr;
+}
+
+/* Numbered steps, joined by a line in each step's colour */
+.guide-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-step {
+  position: relative;
+  padding-left: 2.5rem;
+}
+
+.guide-step::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.95rem;
+  width: 2px;
+  background: var(--guide-bar);
+  content: "";
+}
+
+.guide-step:last-child::before {
+  bottom: auto;
+  height: 1rem;
+}
+
+.guide-step-number {
+  position: absolute;
+  top: 0.2rem;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--guide-bar);
+  color: var(--guide-on-bar);
+  font-weight: bold;
+}
+
+.guide-step-npc-speech {
+  --guide-bar: var(--guide-speech);
+}
+
+.guide-step-player-activity {
+  --guide-bar: var(--guide-player);
+}
+
+.guide-step-operator-activity,
+.guide-step-host-activity {
+  --guide-bar: var(--guide-crew);
+}
+
+.guide-step-completion {
+  --guide-bar: var(--guide-completion);
+}
+
+/* A step's text, with its pictures taking up to half the width, beside it */
+.guide-step-content {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.guide-step-content > div:first-child {
+  flex: 1;
+}
+
+.guide-step-content > .guide-images {
+  flex: 0 1 50%;
+}
+
+.guide-speech {
+  column-gap: 1.5rem;
+  column-width: 22rem;
+}
+
+.guide-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.guide-image {
+  padding: 0;
+  border: 2px solid var(--guide-bar, var(--guide-chrome));
+  background: var(--guide-page);
+  cursor: zoom-in;
+}
+
+.guide-image img {
+  display: block;
+  width: 100%;
+}
+
+@media (width < 40rem) {
+  .guide-summary,
+  .guide-step-content {
+    flex-direction: column;
+  }
+
+  .guide-header {
+    gap: 0.5rem;
+  }
+
+  .guide-header h1 {
+    font-size: 13pt;
+  }
+
+  .guide-connection:not(.guide-disconnected) {
+    display: none;
+  }
+}
+
+/* The picture viewer: zoom with its buttons, pan by scrolling */
+.guide-viewer {
+  width: 95vw;
+  max-width: none;
+  height: 90vh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--guide-page);
+  color: var(--guide-text);
+}
+
+.guide-viewer::backdrop {
+  background: #000000bf;
+}
+
+.guide-viewer-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--guide-chrome);
+}
+
+.guide-viewer-bar button {
+  min-width: 2.5rem;
+  font-size: 14pt;
+}
+
+.guide-viewer-picture {
+  height: calc(100% - 3.5rem);
+  overflow: auto;
+}
+
+.guide-viewer-picture img {
+  display: block;
+  max-width: none;
+}
