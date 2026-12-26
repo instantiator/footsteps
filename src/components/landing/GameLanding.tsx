@@ -24,6 +24,7 @@ import LandingNotices from "./LandingNotices";
 import PlanSpaceLink from "./PlanSpaceLink";
 import { printablesZip } from "./QrPrintables";
 import { useGamePermissions } from "./useGamePermissions";
+import { usePageTitle } from "../../util/PageTitle";
 
 /**
  * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, the game's guide
@@ -157,6 +158,19 @@ const useCameraReadiness = (gameData: GameData, cameraGranted: boolean, canStart
   return { setCamera, calibrationChanged, noCamera, setNoCamera, ready, warnings, planCamera };
 };
 
+/** The game's title, indicators, description and notices, and the tab's title. */
+function TitlePanel({ gameData, saved }: { gameData: GameData; saved: ReturnType<typeof loadGameState> }) {
+  usePageTitle(`Launch: ${gameData.title}`);
+  return (
+    <div className="game-panel game-landing-panel game-landing-title">
+      <h1>{gameData.title}</h1>
+      <GameBadges gameData={gameData} saved={saved} />
+      <p>{gameData.description}</p>
+      <LandingNotices />
+    </div>
+  );
+}
+
 /**
  * The game's landing page: its tile graphic behind the game's title and details, the permissions and the camera's
  * configuration, over a bar of buttons to plan the space and to start.
@@ -183,12 +197,7 @@ export default function GameLanding() {
     <div className="game-landing" style={pageStyle}>
       <GameStylesheets />
       <div className="game-landing-content">
-        <div className="game-panel game-landing-panel game-landing-title">
-          <h1>{gameData.title}</h1>
-          <GameBadges gameData={gameData} saved={savedState} />
-          <p>{gameData.description}</p>
-          <LandingNotices />
-        </div>
+        <TitlePanel gameData={gameData} saved={savedState} />
         <div className="game-landing-side">
           <div className="game-landing-folds">
             {permissions.length > 0 && (

@@ -17,7 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* Game content may be remote: no plugins, no <base> hijacking, no form submissions */}
         <meta httpEquiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'" />
-        <title>footsteps</title>
+        <title>Footsteps</title>
         <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}footprints-icon.png`} />
         <Meta />
         <Links />

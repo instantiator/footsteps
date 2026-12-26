@@ -26,56 +26,72 @@ const guideAddress = async (gameId: GameId): Promise<GuideAddress> => {
   }
 };
 
-/** A QR code of the text, as an object URL to free when done. */
+/** A QR code of the text, as an object URL to free when done. The dialog's white background is its quiet zone. */
 const qrImage = async (text: string): Promise<string> => {
   const writeBarcode = await loadZxingWriter();
-  const { image, error } = await writeBarcode(text, { format: "QRCode", scale: 8 });
+  const { image, error } = await writeBarcode(text, { format: "QRCode", scale: 8, addQuietZones: false });
   if (!image) throw new Error(error);
   return URL.createObjectURL(image);
 };
 
 /** The dialog's look, inline so that it also works in the HUD's pop-out window, which has no stylesheets. */
 const DIALOG_STYLE: CSSProperties = {
-  maxWidth: "22rem",
-  padding: "1rem",
+  width: "min(20rem, 90vw)",
+  padding: "1rem 1.25rem 1.25rem",
   border: "1px solid #22303c",
   borderRadius: 8,
   background: "#fff",
   color: "#22303c",
   fontFamily: "var(--app-font, sans-serif)",
-  fontSize: 16,
-  textAlign: "center",
+  fontSize: 15,
+  lineHeight: 1.4,
+};
+
+/** The dialog's contents, a column with even gaps and no margins of the page's own. */
+const COLUMN_STYLE: CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" };
+
+/** The heading row: the title, and the close button. */
+const TITLE_STYLE: CSSProperties = { display: "flex", alignItems: "center", alignSelf: "stretch", gap: "0.5rem" };
+
+/** The note that the address only works on this machine: one small callout. */
+const NOTE_STYLE: CSSProperties = {
+  margin: 0,
+  padding: "0.5rem 0.75rem",
+  borderLeft: "3px solid #b45f06",
+  background: "#fdf3e1",
+  fontSize: 13,
+  textAlign: "left",
+  textWrap: "pretty",
 };
 
 /** The dialog's QR code of the guide's address, as it's made, and the address as a link. */
 function GuideAddressView({ address, qr }: { address: GuideAddress | undefined; qr: string | "failed" | undefined }) {
   return (
     <>
-      <p style={{ marginTop: 0 }}>Scan to open the game guide on another device:</p>
-      {qr === undefined && <p>Making the QR code…</p>}
-      {qr === "failed" && <p>Could not make the QR code.</p>}
+      {qr === undefined && <p style={{ margin: 0 }}>Making the QR code…</p>}
+      {qr === "failed" && <p style={{ margin: 0 }}>Could not make the QR code.</p>}
       {qr !== undefined && qr !== "failed" && (
         <img
           src={qr}
           alt="QR code of the game guide's address"
-          style={{ width: "100%", imageRendering: "pixelated" }}
+          style={{ width: "10rem", height: "10rem", imageRendering: "pixelated" }}
         />
       )}
       {address && (
-        <p style={{ wordBreak: "break-all" }}>
-          <a href={address.url} target="_blank" rel="noreferrer">
-            Open in a new tab
-          </a>
-          <br />
-          <small>{address.url}</small>
-        </p>
+        <a
+          href={address.url}
+          target="_blank"
+          rel="noreferrer"
+          title="Open in a new tab"
+          style={{ fontFamily: "monospace", fontSize: 13, wordBreak: "break-all", textAlign: "center" }}
+        >
+          {address.url} ↗
+        </a>
       )}
       {address && !address.onNetwork && (
-        <p>
-          <small>
-            This address only works on this machine. Start with start-static.sh (not --private) to open the guide on
-            another device.
-          </small>
+        <p style={NOTE_STYLE}>
+          This address only works on this machine. To open the guide on another device, start with{" "}
+          <code>./start-static.sh</code> (not <code>--private</code>), or <code>npm run dev -- --host</code>.
         </p>
       )}
     </>
@@ -122,10 +138,21 @@ export default function GuideButton({
         Guide
       </button>
       <dialog ref={dialog} aria-label="Game guide" style={DIALOG_STYLE} onClose={closed}>
-        <GuideAddressView address={address} qr={qr} />
-        <button type="button" onClick={() => dialog.current?.close()}>
-          Close
-        </button>
+        <div style={COLUMN_STYLE}>
+          <div style={TITLE_STYLE}>
+            <h2 style={{ flex: 1, margin: 0, fontSize: 18 }}>Game guide</h2>
+            <button
+              type="button"
+              aria-label="Close"
+              title="Close"
+              style={{ border: 0, background: "none", color: "inherit", fontSize: 18, cursor: "pointer" }}
+              onClick={() => dialog.current?.close()}
+            >
+              ✕
+            </button>
+          </div>
+          <GuideAddressView address={address} qr={qr} />
+        </div>
       </dialog>
     </>
   );

@@ -35,9 +35,11 @@ describe("guide button", () => {
       "blob:qr",
     );
     expect(writeBarcode).toHaveBeenCalledWith("http://192.168.0.17:4173/game/unicornica/guide", expect.anything());
-    expect(screen.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute(
-      "href",
-      "http://192.168.0.17:4173/game/unicornica/guide",
+    expect(screen.getByRole("heading", { name: "Game guide" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("title", "Close");
+    expect(screen.getByRole("link", { name: /192\.168\.0\.17:4173\/game\/unicornica\/guide/ })).toHaveAttribute(
+      "title",
+      "Open in a new tab",
     );
     expect(screen.queryByText(/only works on this machine/)).toBeNull();
   });
@@ -46,8 +48,8 @@ describe("guide button", () => {
     server.use(http.get("*/api/address", () => new HttpResponse("<html>Not found</html>", { status: 404 })));
     openGuide();
 
-    expect(await screen.findByText(/only works on this machine/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open in a new tab" })).toHaveAttribute(
+    expect(await screen.findByText(/only works on this machine/)).toHaveTextContent("npm run dev -- --host");
+    expect(screen.getByRole("link", { name: /\/game\/unicornica\/guide/ })).toHaveAttribute(
       "href",
       `${window.location.origin}/game/unicornica/guide`,
     );

@@ -5,6 +5,7 @@ import { useGameData } from "../../providers/GameDataHook";
 import { GuideImages, GuideText } from "./GuideText";
 import ImageViewer from "./ImageViewer";
 import "./GameGuide.css";
+import { usePageTitle } from "../../util/PageTitle";
 
 /** A run of consecutive setup steps in one place, each with its number in the whole list. */
 interface LocationVisit {
@@ -29,6 +30,7 @@ const visitsOf = (steps: GameSetupStep[]): LocationVisit[] =>
  */
 export default function SetupGuide() {
   const { gameId, gameData, resources } = useGameData();
+  usePageTitle(`Setup: ${gameData.title}`);
   const [viewing, setViewing] = useState<string>();
   const steps = gameData.setupGuide ?? [];
 

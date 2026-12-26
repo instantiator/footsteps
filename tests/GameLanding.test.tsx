@@ -406,6 +406,7 @@ describe("GameLanding guides", () => {
 
     renderLanding({ ...simpleGameData, gameGuide: true, setupGuide: [{ location: "Kitchen", title: "Hide it" }] });
     expect(await screen.findByRole("button", { name: "Guide" })).toBeInTheDocument();
+    expect(document.title).toBe(`Launch: ${simpleGameData.title}`);
     expect(screen.getByRole("link", { name: "Setup" })).toHaveAttribute("href", `/game/${GAME_ID}/setup`);
   });
 });

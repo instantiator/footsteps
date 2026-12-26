@@ -6,7 +6,7 @@
 
 ### The game guide's progress relay
 
-A game with a guide sends its progress (`GameProgressData`: the stage and challenge on show, and those solved) to `POST /api/<game>/progress` whenever it changes. Its guides listen on `GET /api/<game>/progress`, a Server-Sent Events stream that starts with the latest progress, so a guide can join at any time. `GET /api/address` gives the server's network addresses, for the guide's QR code. The relay is middleware in both `vite dev` and `vite preview` (`scripts/progress-relay.ts`, registered in `vite.config.ts`), and keeps the progress in memory. On static hosting such as GitHub Pages there is no relay: the game's sends fail quietly, and the guide says it is disconnected. Anyone on the network can read the app and post progress, which suits a family game on a home network.
+A game with a guide sends its progress (`GameProgressData`: the stage and challenge on show, and those solved) to `POST /api/<game>/progress` whenever it changes. Its guides listen on `GET /api/<game>/progress`, a Server-Sent Events stream that starts with the latest progress, so a guide can join at any time. `GET /api/address` gives the server's network addresses, for the guide's QR code. The relay is middleware in both `vite dev` and `vite preview` (`scripts/progress-relay.ts`, registered in `vite.config.ts`), and keeps the progress in memory. `npm run dev` serves this machine only, so its guide has no network address: start it with `npm run dev -- --host` to open the guide on another device. On static hosting such as GitHub Pages there is no relay: the game's sends fail quietly, and the guide says it is disconnected. Anyone on the network can read the app and post progress, which suits a family game on a home network.
 
 ## Workflows
 

@@ -9,6 +9,7 @@ import { followTarget, useGameProgress } from "./GameProgress";
 import { GuideImages, GuideText } from "./GuideText";
 import ImageViewer from "./ImageViewer";
 import "./GameGuide.css";
+import { usePageTitle } from "../../util/PageTitle";
 
 /** A step as the guide shows it: an authored step, or one the guide adds (the notes, and the completion). */
 type ShownStep = Omit<GameGuideStep, "type"> & { type: GameGuideStepType | "completion" };
@@ -277,6 +278,7 @@ function Header({
 /** The game guide, for the operator and host: each stage, challenge and step of the game, following its progress. */
 export default function GameGuide() {
   const { gameId, gameData, resources } = useGameData();
+  usePageTitle(`Guide: ${gameData.title}`);
   const { folds, follow, changeFollow, connected, solved } = useFollowingFolds();
   const [viewing, setViewing] = useState<string>();
 

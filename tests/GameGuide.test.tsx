@@ -105,6 +105,7 @@ describe("game guide", () => {
   it("lists stages and challenges, folded, with each challenge's notes and completion as steps", async () => {
     renderGuide();
     expect(await screen.findByRole("heading", { level: 1, name: "Test Game" })).toBeInTheDocument();
+    expect(document.title).toBe("Guide: Test Game");
     expect(heading("1. Stage: Landing")).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("2.1. Challenge: Mazes")).toBeNull();
 

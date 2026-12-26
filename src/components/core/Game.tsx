@@ -59,6 +59,7 @@ import WakeLockNotice from "./WakeLockNotice";
 import useAppConfig from "../../providers/AppConfigHook";
 import { chosenFloorSize } from "../camera/FloorCalibration";
 import { floorScale } from "../camera/FloorSize";
+import { usePageTitle } from "../../util/PageTitle";
 
 /**
  * Submits an answer to a challenge.
@@ -458,7 +459,8 @@ function useKeyword(onQrCodes: OnQrCodes): (keyword: string) => void {
 export default function Game() {
   const playTest = usePlayTest();
   const { debug } = playTest.settings;
-  const { gameId } = useGameData();
+  const { gameId, gameData } = useGameData();
+  usePageTitle(gameData.title);
   const { gameState } = useGameState();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   useGameFeedback(reducedMotion);

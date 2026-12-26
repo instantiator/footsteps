@@ -42,6 +42,12 @@ describe("setup guide", () => {
     expect(within(steps[1]).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("titles the tab with the game's title", async () => {
+    renderSetup({ ...game(["game-overview-stages"], []), setupGuide: [{ location: "Kitchen", title: "Hide it" }] });
+    await screen.findByRole("heading", { level: 1 });
+    expect(document.title).toBe("Setup: Test Game");
+  });
+
   it("says when the game has no setup guide", async () => {
     renderSetup(game(["game-overview-stages"], []));
     expect(await screen.findByText("This game has no setup guide.")).toBeInTheDocument();
