@@ -7,6 +7,7 @@ import AppConfigProvider from "../providers/AppConfigProvider";
 import { useGameData } from "../providers/GameDataHook";
 import { GameDataProvider } from "../providers/GameDataProvider";
 import GameRepositoryProvider from "../providers/GameRepositoryProvider";
+import { usePageTitle } from "../util/PageTitle";
 
 /**
  * The calibration page in the game's own title, background and font. It goes back to the game itself when opened from
@@ -14,6 +15,7 @@ import GameRepositoryProvider from "../providers/GameRepositoryProvider";
  */
 function GameCalibration() {
   const { gameId, gameData } = useGameData();
+  usePageTitle(`Calibration: ${gameData.title}`);
   const [search] = useSearchParams();
   const backTo = search.get("back") === "play" ? `/game/${gameId}/play` : `/game/${gameId}`;
   return (

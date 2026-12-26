@@ -1,4 +1,5 @@
 import type { GameChallengeSolution } from "./GameChallengeSolution";
+import type { GameGuideData } from "./GameGuideData";
 import type { GameChallengeScene } from "./scenes/GameSceneData";
 
 /** Unique identifier for a challenge within a stage. */
@@ -20,4 +21,7 @@ export interface GameChallengeData {
 
   /** Reminders for the operator while the challenge is shown, eg. what to set out; shown in the HUD. Optional. */
   notes?: string;
+
+  /** What the game guide shows for the challenge. Its notes and completion step are added after its steps. Optional. */
+  gameGuideData?: GameGuideData;
 }

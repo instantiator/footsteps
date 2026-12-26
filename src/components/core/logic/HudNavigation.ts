@@ -100,17 +100,21 @@ export interface OperatorNotes {
   notes?: string;
 }
 
+/** The open stage's challenge on show: the one the operator chose to go to, if it is shown, or else the first shown. */
+const shownChallengeId = (state: GameState): GameChallengeId | undefined => {
+  const shown = getShownScenes(state).flatMap(({ challengeId }) => (challengeId === undefined ? [] : [challengeId]));
+  const focused = state.session.focusedChallenge?.challengeId;
+  return focused !== undefined && shown.includes(focused) ? focused : shown[0];
+};
+
 /**
- * The notes for the open stage's challenge: the one the operator chose to go to, if it is shown, or else the first
- * shown. Undefined with no stage open.
+ * The notes for the open stage's challenge on show (see `shownChallengeId`). Undefined with no stage open.
  */
 export const operatorNotes = (state: GameState): OperatorNotes | undefined => {
   const s = state.stages.findIndex(({ stage }) => stage.id === state.current.stageId);
   if (s < 0) return undefined;
   const { stage, challengeStates } = state.stages[s];
-  const shown = getShownScenes(state).flatMap(({ challengeId }) => (challengeId === undefined ? [] : [challengeId]));
-  const focused = state.session.focusedChallenge?.challengeId;
-  const challengeId = focused !== undefined && shown.includes(focused) ? focused : shown[0];
+  const challengeId = shownChallengeId(state);
   const c = challengeStates.findIndex(({ challenge }) => challenge.id === challengeId);
   const stageName = named("Stage", `${s + 1}`, stage.label);
   if (c < 0) return { stage: stageName };
@@ -121,6 +125,25 @@ export const operatorNotes = (state: GameState): OperatorNotes | undefined => {
     notes: challenge.notes,
   };
 };
+
+/** Where a game is up to, as its guide follows it: sent whole on every change, so a guide can join at any time. */
+export interface GameProgressData {
+  /** The stage open, or null while an overview (the title, the map, the end) shows. */
+  stageId: GameStageId | null;
+  /** The open stage's challenge on show, or null if none is. */
+  challengeId: GameChallengeId | null;
+  /** The solved challenges, as `stage/challenge` ids. */
+  solved: string[];
+}
+
+/** The game's progress, for its guide. */
+export const progressOf = (state: GameState): GameProgressData => ({
+  stageId: state.current.stageId,
+  challengeId: state.current.stageId === null ? null : (shownChallengeId(state) ?? null),
+  solved: state.stages.flatMap(({ stage, challengeStates }) =>
+    challengeStates.filter(({ succeeded }) => succeeded).map(({ challenge }) => `${stage.id}/${challenge.id}`),
+  ),
+});
 
 /** The game state with a stage unlocked, so the operator can go to it out of turn. */
 const unlocked = (state: GameState, stageId: GameStageId): GameState => ({

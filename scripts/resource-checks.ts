@@ -1,4 +1,5 @@
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { guideResourceNames } from "./guide-references.ts";
 import type { GameData } from "../src/entities/data/GameData";
 import type { GameSceneBase } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
@@ -226,6 +227,7 @@ function collectReferences(game: GameData): GameReferences {
   game.stylesheets?.forEach((name, index) => names.push({ path: `stylesheets[${index}]`, name }));
 
   if (isDefined(game.tileGraphic)) names.push({ path: "tileGraphic", name: game.tileGraphic });
+  names.push(...guideResourceNames(game));
 
   const addFeet = (avatar: GameSceneAvatarData | undefined, path: string) => {
     const name = avatar?.feet?.imageResource;

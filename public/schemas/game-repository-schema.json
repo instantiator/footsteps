@@ -261,6 +261,10 @@
         "GameChallengeData": {
             "description": "Describes an individual challenge in the game",
             "properties": {
+                "gameGuideData": {
+                    "$ref": "#/definitions/GameGuideData",
+                    "description": "What the game guide shows for the challenge. Its notes and completion step are added after its steps. Optional."
+                },
                 "id": {
                     "description": "Unique id for this challenge, used when submitting and checking answers.",
                     "type": "string"
@@ -570,6 +574,10 @@
                     "$ref": "#/definitions/React.CSSProperties",
                     "description": "CSS applied to the element containing the whole game, e.g. fonts, colours and sizing."
                 },
+                "gameGuide": {
+                    "description": "Whether the game has a game guide (`/game/<id>/guide`) for the operator and host, built from the stages' and\nchallenges' `gameGuideData`, which follows the game as it is played. Default: false.",
+                    "type": "boolean"
+                },
                 "modules": {
                     "$ref": "#/definitions/GameModulesData",
                     "description": "Game-wide scene and avatar settings."
@@ -594,6 +602,13 @@
                     "description": "Overview scenes (title, stages, complete), shown when no stage is active.",
                     "items": {
                         "$ref": "#/definitions/GameOverviewScene"
+                    },
+                    "type": "array"
+                },
+                "setupGuide": {
+                    "description": "The setup guide (`/game/<id>/setup`): what to set up before the game, in the order it must be done, so that\neach thing is in place, and locked with the right thing inside, before what depends on it. Optional.",
+                    "items": {
+                        "$ref": "#/definitions/GameSetupStep"
                     },
                     "type": "array"
                 },
@@ -981,6 +996,66 @@
                 }
             },
             "type": "object"
+        },
+        "GameGuideData": {
+            "description": "What the game guide shows for a stage or a challenge, besides its label and its automatic completion step.",
+            "properties": {
+                "description": {
+                    "description": "A short summary of what happens, as plain text (see {@link GameGuideStep}). Optional.",
+                    "type": "string"
+                },
+                "image": {
+                    "description": "Resource name (a key of `resources`) of a picture of the most representative scene. Optional.",
+                    "type": "string"
+                },
+                "steps": {
+                    "description": "The steps, in order. A challenge's notes and its completion step are added after them. Optional.",
+                    "items": {
+                        "$ref": "#/definitions/GameGuideStep"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "GameGuideStep": {
+            "description": "One step of a stage or challenge, in the game guide the operator and host follow.\nDescriptions are plain text: lines starting `- ` show as bullets, and a blank line starts a new paragraph.",
+            "properties": {
+                "description": {
+                    "description": "What is said or done, eg. a speech's full text, or an activity's steps as bullets. Optional.",
+                    "type": "string"
+                },
+                "images": {
+                    "description": "Resource names (keys of `resources`) of pictures for the step, eg. a puzzle's solutions. Optional.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "title": {
+                    "description": "The step's heading, eg. \"Reindeericorn: reindeer-1\" for a speech, or \"Mazes\" for an activity.",
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/GameGuideStepType",
+                    "description": "Whose step this is, which sets its colour in the guide."
+                }
+            },
+            "required": [
+                "title",
+                "type"
+            ],
+            "type": "object"
+        },
+        "GameGuideStepType": {
+            "description": "Who a guide step is for, or about: what an NPC says, or what the players, the operator or the host do.",
+            "enum": [
+                "host-activity",
+                "npc-speech",
+                "operator-activity",
+                "player-activity"
+            ],
+            "type": "string"
         },
         "GameHighlightEffect": {
             "description": "Plays a series of styles on elements, which then return to their own styles.",
@@ -3088,6 +3163,35 @@
             ],
             "type": "object"
         },
+        "GameSetupStep": {
+            "description": "One thing to set up before the game, in the setup guide: eg. hide a box, or lock a key in it.",
+            "properties": {
+                "description": {
+                    "description": "What to do, as plain text (see {@link GameGuideStep}). Optional.",
+                    "type": "string"
+                },
+                "images": {
+                    "description": "Resource names (keys of `resources`) of pictures for the step. Optional.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "location": {
+                    "description": "Where it's done, eg. \"Kitchen\". Consecutive steps in the same place are grouped under it.",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "The step's heading, eg. \"Hide the maze packet\".",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "location",
+                "title"
+            ],
+            "type": "object"
+        },
         "GameSoundAction": {
             "description": "Plays one of the game's sound resources. It doesn't hold up the rule: the rule's other actions carry on.",
             "properties": {
@@ -3275,6 +3379,10 @@
                         "$ref": "#/definitions/GameChallengeData"
                     },
                     "type": "array"
+                },
+                "gameGuideData": {
+                    "$ref": "#/definitions/GameGuideData",
+                    "description": "What the game guide shows for the stage, above its challenges, eg. getting there from the map. Optional."
                 },
                 "id": {
                     "description": "Unique id for this stage, referenced by `enterStage` actions in scene rules.",

@@ -37,6 +37,13 @@ still load from elsewhere at play time, so they need an internet connection:
 
 A game's landing page warns when the browser is offline.
 
+### Game guides
+
+A game can have a guide, for the host and operator to follow on a phone, and a setup guide. `./start-static.sh`
+serves the site on the home network so phones can open the guide from its QR code, and so the guide can follow the
+game as it's played; `./start-static.sh --private` serves this machine only. See
+[deployment](docs/deployment.md#the-game-guides-progress-relay).
+
 ### Documentation
 
 Served locally by `./start-static.sh`:

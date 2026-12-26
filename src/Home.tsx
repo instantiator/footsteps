@@ -7,6 +7,7 @@ import "./HomePage.css";
 import AppConfigProvider from "./providers/AppConfigProvider";
 import useAppConfig from "./providers/AppConfigHook";
 import GameRepositoryProvider from "./providers/GameRepositoryProvider";
+import { usePageTitle } from "./util/PageTitle";
 
 /** Where the code and its licence live. */
 const REPOSITORY = "https://github.com/instantiator/footsteps";
@@ -50,6 +51,7 @@ function AttributionsTab() {
  * attributions, then a footer with the licence and the source code.
  */
 export default function Home() {
+  usePageTitle("Footsteps");
   return (
     <div className="home">
       <h1 className="game-panel home-title">

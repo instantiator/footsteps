@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { GameOverviewScene, GameResetScene, GameResetSceneName } from "./scenes/GameSceneData";
+import type { GameSetupStep } from "./GameGuideData";
 import type { GameModulesData } from "./GameModuleData";
 import type { GameStageData } from "./GameStageData";
 
@@ -134,6 +135,16 @@ export interface GameData {
   };
   /** CSS applied to the element containing the whole game, e.g. fonts, colours and sizing. */
   gameContainerStyle: CSSProperties;
+  /**
+   * Whether the game has a game guide (`/game/<id>/guide`) for the operator and host, built from the stages' and
+   * challenges' `gameGuideData`, which follows the game as it is played. Default: false.
+   */
+  gameGuide?: boolean;
+  /**
+   * The setup guide (`/game/<id>/setup`): what to set up before the game, in the order it must be done, so that
+   * each thing is in place, and locked with the right thing inside, before what depends on it. Optional.
+   */
+  setupGuide?: GameSetupStep[];
 }
 
 /**

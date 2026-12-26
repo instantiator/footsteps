@@ -8,6 +8,7 @@ import { isDefined } from "../../util/ObjectUtils";
 import { loadCameraChoice, sizeOf } from "../camera/CameraChoice";
 import { cameraKeyOf } from "../camera/FloorCalibration";
 import GameStylesheets from "../core/GameStylesheets";
+import GuideButton from "../guide/GuideButton";
 import { usePhotosensitive } from "../core/Photosensitivity";
 import { gameQrCodes } from "../core/logic/GameQrCodes";
 import { calibrationNeeded, gameCameraRequirement, gameUsesFloor } from "../core/logic/GamePermissionUtils";
@@ -23,14 +24,16 @@ import LandingNotices from "./LandingNotices";
 import PlanSpaceLink from "./PlanSpaceLink";
 import { printablesZip } from "./QrPrintables";
 import { useGamePermissions } from "./useGamePermissions";
+import { usePageTitle } from "../../util/PageTitle";
 
 /**
- * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, clearing the floors where the game
- * uses one, and starting.
+ * The bar along the bottom: back to the games, planning the space in a new tab, printing QR codes, the game's guide
+ * and setup guide where it has them, clearing the floors where the game uses one, and starting.
  */
 function ActionBar({
   planCamera,
   printables,
+  guides,
   onClearAll,
   saved,
   ready,
@@ -39,6 +42,7 @@ function ActionBar({
 }: {
   planCamera: CameraInUse | undefined;
   printables: ReactNode;
+  guides: ReactNode;
   onClearAll: (() => void) | undefined;
   saved: boolean;
   ready: boolean;
@@ -54,6 +58,7 @@ function ActionBar({
           </Link>
           <PlanSpaceLink camera={planCamera} />
           {printables}
+          {guides}
           {onClearAll && <ClearAllCalibrations onCleared={onClearAll} />}
         </>
       }
@@ -88,6 +93,20 @@ function QrPrintablesButton({ gameId, codes }: { gameId: GameId; codes: string[]
     <button type="button" className="game-button" disabled={busy} onClick={download}>
       QR codes
     </button>
+  );
+}
+
+/** The Guide button, and a link to the setup guide in a new tab, for a game that has them. */
+function GuideButtons({ gameId, gameData }: { gameId: GameId; gameData: GameData }) {
+  return (
+    <>
+      {gameData.gameGuide && <GuideButton gameId={gameId} className="game-button" />}
+      {gameData.setupGuide && (
+        <Link className="game-button" to={`/game/${gameId}/setup`} target="_blank" rel="noreferrer">
+          Setup
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -139,6 +158,19 @@ const useCameraReadiness = (gameData: GameData, cameraGranted: boolean, canStart
   return { setCamera, calibrationChanged, noCamera, setNoCamera, ready, warnings, planCamera };
 };
 
+/** The game's title, indicators, description and notices, and the tab's title. */
+function TitlePanel({ gameData, saved }: { gameData: GameData; saved: ReturnType<typeof loadGameState> }) {
+  usePageTitle(`Launch: ${gameData.title}`);
+  return (
+    <div className="game-panel game-landing-panel game-landing-title">
+      <h1>{gameData.title}</h1>
+      <GameBadges gameData={gameData} saved={saved} />
+      <p>{gameData.description}</p>
+      <LandingNotices />
+    </div>
+  );
+}
+
 /**
  * The game's landing page: its tile graphic behind the game's title and details, the permissions and the camera's
  * configuration, over a bar of buttons to plan the space and to start.
@@ -165,12 +197,7 @@ export default function GameLanding() {
     <div className="game-landing" style={pageStyle}>
       <GameStylesheets />
       <div className="game-landing-content">
-        <div className="game-panel game-landing-panel game-landing-title">
-          <h1>{gameData.title}</h1>
-          <GameBadges gameData={gameData} saved={savedState} />
-          <p>{gameData.description}</p>
-          <LandingNotices />
-        </div>
+        <TitlePanel gameData={gameData} saved={savedState} />
         <div className="game-landing-side">
           <div className="game-landing-folds">
             {permissions.length > 0 && (
@@ -195,6 +222,7 @@ export default function GameLanding() {
       <ActionBar
         planCamera={readiness.planCamera}
         printables={<QrPrintablesButton gameId={gameId} codes={gameQrCodes(gameData)} />}
+        guides={<GuideButtons gameId={gameId} gameData={gameData} />}
         onClearAll={cameraRequirement && gameUsesFloor(gameData) ? readiness.calibrationChanged : undefined}
         saved={isDefined(savedState)}
         ready={ready}

@@ -611,6 +611,102 @@
     "puppy-3": {
       "type": "local",
       "target": "games/unicornica/creatures/puppy-3.webp"
+    },
+    "guide-maze-fo": {
+      "type": "local",
+      "target": "games/unicornica/guide/maze-fo-solution.webp"
+    },
+    "guide-maze-re": {
+      "type": "local",
+      "target": "games/unicornica/guide/maze-re-solution.webp"
+    },
+    "guide-maze-s": {
+      "type": "local",
+      "target": "games/unicornica/guide/maze-s-solution.webp"
+    },
+    "guide-maze-t": {
+      "type": "local",
+      "target": "games/unicornica/guide/maze-t-solution.webp"
+    },
+    "guide-dot2dot-c": {
+      "type": "local",
+      "target": "games/unicornica/guide/dot2dot-c-morgan.webp"
+    },
+    "guide-dot2dot-a": {
+      "type": "local",
+      "target": "games/unicornica/guide/dot2dot-a-avery.webp"
+    },
+    "guide-dot2dot-v": {
+      "type": "local",
+      "target": "games/unicornica/guide/dot2dot-v-ernie.webp"
+    },
+    "guide-dot2dot-e": {
+      "type": "local",
+      "target": "games/unicornica/guide/dot2dot-e-harriet.webp"
+    },
+    "guide-dot2dot-s": {
+      "type": "local",
+      "target": "games/unicornica/guide/dot2dot-s-eden.webp"
+    },
+    "guide-duplo-ernie": {
+      "type": "local",
+      "target": "games/unicornica/guide/duplo-ernie.webp"
+    },
+    "guide-duplo-twins": {
+      "type": "local",
+      "target": "games/unicornica/guide/duplo-twins.webp"
+    },
+    "guide-domino-board": {
+      "type": "local",
+      "target": "games/unicornica/guide/domino-board.webp"
+    },
+    "guide-glove-box-front": {
+      "type": "local",
+      "target": "games/unicornica/guide/glove-box-front.webp"
+    },
+    "guide-glove-box-back": {
+      "type": "local",
+      "target": "games/unicornica/guide/glove-box-back.webp"
+    },
+    "guide-well": {
+      "type": "local",
+      "target": "games/unicornica/guide/well.webp"
+    },
+    "guide-scene-launch": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-launch.webp"
+    },
+    "guide-scene-wizard": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-wizard.webp"
+    },
+    "guide-scene-reindeer": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-reindeer.webp"
+    },
+    "guide-scene-puppies": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-puppies.webp"
+    },
+    "guide-scene-dungbeetle": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-dungbeetle.webp"
+    },
+    "guide-scene-spiders": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-spiders.webp"
+    },
+    "guide-scene-dinos": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-dinos.webp"
+    },
+    "guide-scene-kitty": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-kitty.webp"
+    },
+    "guide-scene-spell": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-spell.webp"
     }
   },
   "scenes": [
@@ -958,40 +1054,40 @@
       }
     },
     {
-  "purpose": "game-overview-complete",
-  "scene": "2D",
-  "avatar": {
-    "mode": "mouse"
-  },
-  "component": {
-    "type": "template",
-    "data": {},
-    "backgroundTemplate": {
-      "sourceType": "embedded",
-      "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.title-image}}') center / cover;\"></div>"
-    },
-    "interactionTemplate": {
-      "sourceType": "embedded",
-      "content": "<h1 id=\"thanks\" class=\"unicornica-title\"><span>Thanks for playing!</span></h1>"
-    },
-    "rules": [
-      {
-        "on": {
-          "start": true
+      "purpose": "game-overview-complete",
+      "scene": "2D",
+      "avatar": {
+        "mode": "mouse"
+      },
+      "component": {
+        "type": "template",
+        "data": {},
+        "backgroundTemplate": {
+          "sourceType": "embedded",
+          "content": "<div class=\"unicornica-backdrop\" style=\"background: black url('{{resources.title-image}}') center / cover;\"></div>"
         },
-        "do": [
+        "interactionTemplate": {
+          "sourceType": "embedded",
+          "content": "<h1 id=\"thanks\" class=\"unicornica-title\"><span>Thanks for playing!</span></h1>"
+        },
+        "rules": [
           {
-            "sound": "elevator-music",
-            "loop": true,
-            "fadeInMs": 3000,
-            "delayMs": 2500,
-            "stopWithScene": true
+            "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "elevator-music",
+                "loop": true,
+                "fadeInMs": 3000,
+                "delayMs": 2500,
+                "stopWithScene": true
+              }
+            ]
           }
         ]
       }
-    ]
-  }
-}
+    }
   ],
   "stages": [
     {
@@ -1253,6 +1349,46 @@
           ],
           "solution": {
             "answers": []
+          },
+          "gameGuideData": {
+            "description": "- The screen is black until the phone rings\n- A player swipes to answer\n- The caller mumbles, and the host speaks their side\n- The players go to find the spaceship keys",
+            "steps": [
+              {
+                "type": "operator-activity",
+                "title": "Start call",
+                "description": "The phone shows, ringing, until it's answered."
+              },
+              {
+                "type": "player-activity",
+                "title": "Swipe to answer",
+                "description": "Get a player to swipe the phone on the screen."
+              },
+              {
+                "type": "operator-activity",
+                "title": "Answer",
+                "description": "When a player swipes: the ringing stops, and the caller mumbles for a few seconds."
+              },
+              {
+                "type": "host-activity",
+                "title": "Speak the caller's side",
+                "description": "Hello, this is Chief of the Intergalactic Volunteer Squad… What?… A wizard has done what? To all the stars?! Because he has a migraine??\n\nCrumbles, the grumpy wizard on Planet Unicornica, has got a migraine, and in his grump he cast a spell to turn off the sun and stars. Unicornica is in total darkness! The unicorns, reindeer-corns, puppy-corns, kitty-corns, everyone, can't see a thing!\n\nSo we need volunteers! Who will help?"
+              },
+              {
+                "type": "operator-activity",
+                "title": "End call",
+                "description": "The screen goes black again."
+              },
+              {
+                "type": "host-activity",
+                "title": "Where are the spaceship keys?",
+                "description": "Let's go to the spaceship right away… Oh wait! Where did I put the keys to the spaceship?? Let's go and look…"
+              },
+              {
+                "type": "player-activity",
+                "title": "Find the spaceship keys",
+                "description": "- The players go with the host, out to the corridor, to look for the keys\n- The keys are on the host: the players search for them with HOT and COLD\n- While they search, the operator completes the challenge, so the spaceship is ready when they come back"
+              }
+            ]
           }
         },
         {
@@ -1782,6 +1918,26 @@
           ],
           "solution": {
             "answers": []
+          },
+          "gameGuideData": {
+            "image": "guide-scene-launch",
+            "description": "- Three seats at the control desk, each with a pad from behind the chair to in front of it\n- A seat's light turns green, with a ding, while a player is on its pad\n- The launch, the journey and the landing take about a minute and a quarter",
+            "steps": [
+              {
+                "type": "player-activity",
+                "title": "Take your seats",
+                "description": "Squat on the pads as if seated."
+              },
+              {
+                "type": "host-activity",
+                "title": "Countdown"
+              },
+              {
+                "type": "operator-activity",
+                "title": "Launch",
+                "description": "- The ship shakes and roars, and the view screen shows the take-off (15 s)\n- The journey through space (40 s, to elevator music) and the landing (15 s)\n- The lights dim half way through, and come back up near the end of the landing\n- It ends on the rocky ledge, with a bump for touchdown"
+              }
+            ]
           }
         },
         {
@@ -2058,6 +2214,27 @@
           ],
           "solution": {
             "answers": []
+          },
+          "gameGuideData": {
+            "image": "guide-scene-wizard",
+            "description": "- The players are on the rocky ledge, under a sky full of stars, each wearing a jetpack\n- Crumbles appears, speaks, and spins away as the stars go out",
+            "steps": [
+              {
+                "type": "host-activity",
+                "title": "Point out the jetpacks",
+                "description": "Step off the ledge, and the jet keeps you up. Then hush everyone to listen."
+              },
+              {
+                "type": "operator-activity",
+                "title": "Start the wizard",
+                "description": "The first time, he materialises out of static (8 s), then speaks."
+              },
+              {
+                "type": "npc-speech",
+                "title": "Crumbles: putting out the stars",
+                "description": "Oh! Hello girls and boy. It's me, Crumbles… the most misunderstood wizard in the world of Unicornica, and I… am in… a Very Bad Mood.\n\nYou see, boy and girls, I have such a headache, and everywhere I look there's too much light. Even at night. All those twinkly little lights everywhere. Even if I shut my eyes I know they're there. It's stopping me from sleeping, and that just makes my headache even worse! It's a migraine!\n\nI don't like this at all and I've had enough. I'm going to Do Something About It.\n\nIt's time for my most dastardly scheme yet. I am going to Put Out The Stars! Oh yes, I'll wipe the night sky clean. Now what do you think about that? Shall I do it, girls and boy?\n\n<time for \"boos…\">\n\nI can't hear you!\n\n<more time for \"boos…\">\n\nWell I'm going to do it anyway. Ah hahahahahahaaaaaa!\n\nAre you ready?\n\n<time for \"nooooooo…\">\n\nI said, are you ready?\n\n<time for \"nooooooo…\">\n\nI'm doing it! You can't stop me. I'm doing it!\n\nALACAZAM, BASH BOSH BISH\nCTHULHU FHTAGN, HERE'S MY WISH\nTURN OUT THE LIGHTS, PUT OUT THE STARS,\nSO I, PERSONALLY, CAN SLEEP AT NIGHT, A HA HA HA HA HA HA"
+              }
+            ]
           }
         },
         {
@@ -2208,9 +2385,49 @@
             "answers": [
               "FOREST"
             ]
+          },
+          "gameGuideData": {
+            "image": "guide-scene-reindeer",
+            "description": "The ledge again, its sky empty. Two reindeer-icorns send the players to the kitchen, to solve the mazes.",
+            "steps": [
+              {
+                "type": "operator-activity",
+                "title": "Bring them in"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Reindeericorn 1: reindeer-1",
+                "description": "Oh, we heard everything! Hi everyone, we're the reindeericorns. Are the stars really gone? The puppycorns will know what to do. Maybe we can help you find them, but We Lost Rudolph. Now where did we put those maps? Oh yes, the clue!\n\nIn a room where everything's cookin'…\nBy a cold place, go a lookin'\nFind the clues in a slim little packet\nSolve the puzzles inside, just don't make too much racket!"
+              },
+              {
+                "type": "player-activity",
+                "title": "Mazes",
+                "description": "- In the kitchen, by the side of the fridge: a slim packet of mazes, and pens\n- Each maze finds Rudolph, and gives a couple of letters: FO, RE, S and T\n- Together they spell FOREST",
+                "images": [
+                  "guide-maze-fo",
+                  "guide-maze-re",
+                  "guide-maze-s",
+                  "guide-maze-t"
+                ]
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "description": "Mission control: the host welcomes the volunteers, a distress call comes in, and the ship takes them to Planet Unicornica.",
+        "steps": [
+          {
+            "type": "host-activity",
+            "title": "Welcome the players",
+            "description": "- Show them round the Intergalactic Volunteers' mission control, and explain what volunteers do\n- Hand out name badges and unicorn horns: the horns are magic, and will help put back the stars"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Start the game"
+          }
+        ]
+      }
     },
     {
       "id": "forest",
@@ -2329,9 +2546,42 @@
             "answers": [
               "BEACH"
             ]
+          },
+          "gameGuideData": {
+            "image": "guide-scene-puppies",
+            "description": "A clearing in the forest, at night, with no stars. Puppy 1 speaks; puppies 2 and 3 are pictures.",
+            "steps": [
+              {
+                "type": "npc-speech",
+                "title": "Puppycorn 1: puppy-1",
+                "description": "Hello children. Did you know that the stars are giant balls of gas, collapsing in on themselves because they're so heavy, and that they turn hydrogen into helium which releases all their twinkly light? It's too bad that Crumbles the wizard put them all out.\n\nWe love to play in the forest at night. That's where we met Mr Dungbeetle. He knows a thing or two about the stars! Maybe this ancient puppy wisdom can help you find him…\n\nUp the stairs, go take a peek,\nWhere the ceiling's slanty, there's a box to seek!"
+              },
+              {
+                "type": "player-activity",
+                "title": "The glove box",
+                "description": "- In the slanted ceiling room, a box with two gloves in its back, and a round window in its front\n- One player reaches in through the gloves, and feels among the blocks under the shredded paper\n- A player on the other side watches through the window, to see what they've picked up\n- The wooden bug has the answer: BEACH",
+                "images": [
+                  "guide-glove-box-back",
+                  "guide-glove-box-front"
+                ]
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "steps": [
+          {
+            "type": "player-activity",
+            "title": "Find FOREST on the map"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Go to FOREST",
+            "description": "The players dissolve into static, and after about 4 s the game goes there."
+          }
+        ]
+      }
     },
     {
       "id": "beach",
@@ -2456,9 +2706,45 @@
             "answers": [
               "CAVES"
             ]
+          },
+          "gameGuideData": {
+            "image": "guide-scene-dungbeetle",
+            "description": "A beach in the rain, at night. A dungbeetle-corn leans on the ball of dung it has rolled.",
+            "steps": [
+              {
+                "type": "npc-speech",
+                "title": "Dungbeetlecorn: dungbeetle",
+                "description": "Oh, yes. Hi kids. I'm Mr Dungbeetle, and this here is my ball of poo! I miss the stars too. I find my way around by looking up at them, you know! I have an idea about where you can go to get help, but first - can you help me find my way? I made some notes of where all the stars are and hid them away just in case…\n\nIn Eden's room, the stars all show,\nJoin them up from dot to dot you go!\nFive star pictures, a letter each,\nPut them together, a word you'll reach!"
+              },
+              {
+                "type": "player-activity",
+                "title": "Dot-to-dots",
+                "description": "- In Eden's room: five star pictures, one for each player\n- Join the stars to find a letter: Morgan C, Avery A, Ernie V, Harriet E, Eden S\n- Together they spell CAVES",
+                "images": [
+                  "guide-dot2dot-c",
+                  "guide-dot2dot-a",
+                  "guide-dot2dot-v",
+                  "guide-dot2dot-e",
+                  "guide-dot2dot-s"
+                ]
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "steps": [
+          {
+            "type": "player-activity",
+            "title": "Find BEACH on the map"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Go to BEACH",
+            "description": "The players dissolve into static, and after about 4 s the game goes there."
+          }
+        ]
+      }
     },
     {
       "id": "caves",
@@ -2566,8 +2852,13 @@
                         "to": {
                           "z": 30
                         },
-                        "atLeast": { "x": "at-left-edge" },
-                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
+                        "atLeast": {
+                          "x": "at-left-edge"
+                        },
+                        "atMost": {
+                          "x": "at-right-edge",
+                          "z": "at-top-edge"
+                        },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 0
@@ -2582,8 +2873,13 @@
                         "to": {
                           "z": 18
                         },
-                        "atLeast": { "x": "at-left-edge" },
-                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
+                        "atLeast": {
+                          "x": "at-left-edge"
+                        },
+                        "atMost": {
+                          "x": "at-right-edge",
+                          "z": "at-top-edge"
+                        },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 400
@@ -2598,8 +2894,13 @@
                         "to": {
                           "z": 40
                         },
-                        "atLeast": { "x": "at-left-edge" },
-                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
+                        "atLeast": {
+                          "x": "at-left-edge"
+                        },
+                        "atMost": {
+                          "x": "at-right-edge",
+                          "z": "at-top-edge"
+                        },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 800
@@ -2614,8 +2915,13 @@
                         "to": {
                           "z": 26
                         },
-                        "atLeast": { "x": "at-left-edge" },
-                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
+                        "atLeast": {
+                          "x": "at-left-edge"
+                        },
+                        "atMost": {
+                          "x": "at-right-edge",
+                          "z": "at-top-edge"
+                        },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1200
@@ -2630,8 +2936,13 @@
                         "to": {
                           "z": 34
                         },
-                        "atLeast": { "x": "at-left-edge" },
-                        "atMost": { "x": "at-right-edge", "z": "at-top-edge" },
+                        "atLeast": {
+                          "x": "at-left-edge"
+                        },
+                        "atMost": {
+                          "x": "at-right-edge",
+                          "z": "at-top-edge"
+                        },
                         "durationMs": 1800,
                         "easing": "linear(0, 1 45%, 0.82 60%, 1 72%, 0.94 82%, 1)",
                         "delayMs": 1600
@@ -2771,9 +3082,92 @@
             "answers": [
               "MOUNTAIN"
             ]
+          },
+          "gameGuideData": {
+            "image": "guide-scene-spiders",
+            "description": "Inside the caves, with smoke along the floor. Five spidey-corns give each player, or team, their own clue; together their answers open the quiz, which spells MOUNTAIN.",
+            "steps": [
+              {
+                "type": "operator-activity",
+                "title": "Bring them in",
+                "description": "They drop down on their threads, one after another with a boing, the guide first, in the middle."
+              },
+              {
+                "type": "npc-speech",
+                "title": "Spideycorn 1: spider-guide",
+                "description": "Oh hello girls and boy! Welcome to our lovely cave. We miss the stars, too. It's so dark outside, it's hard to see even with EIGHT eyes. Maybe the dinocorns can help… There's a way you can find them.\n\nEvery explorer has a mission to do,\nFollow your clues and see them all through!\nThen back to the spaceship and meet with your crew,\nWe'll crack this big puzzle together, woo-hoo!"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Spideycorn 2: spider-avery",
+                "description": "Hi Avery! This one's for you…\n\nYour hunt begins where you rest your head,\nFind the right room, and more clues lay ahead!"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Spideycorn 3: spider-eden",
+                "description": "Eden! Eden! Are you ready?\n\nA tree in a house, that's quite absurd\nBut there's a clue by the tree, haven't you heard?\nIt's long and it's round and it's knitted and cosy,\nAnd when you've found it, you'll have your part of the game, see?"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Spideycorn 4: spider-ernie",
+                "description": "Ernie's team! Work together. Aunty Laura can give you what you need…\n\nFind the bag full of blocks, your next task is inside,\nBuild a tower like the picture, with blocks stacked side by side!\nLook for the answer when your tower is complete,\nTell your team what you find to finish this feat!"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Spideycorn 5: spider-twins",
+                "description": "And now for the twins.\n\nFind the unicorn bag and take a peek,\nBuild the train to match what you seek!\nA secret answer will appear,\nTell your team what you find, and all will become clear!"
+              },
+              {
+                "type": "host-activity",
+                "title": "Hand out the Duplo bags",
+                "description": "- Both bags are in the TV room\n- Ernie's team (Ernie and an adult): the tower\n- The twins' team (Harriet, Morgan and an adult): the train"
+              },
+              {
+                "type": "player-activity",
+                "title": "Avery: the Alice in Wonderland book",
+                "description": "In Avery's bedroom: the Alice in Wonderland book, locked, with the quiz questions inside."
+              },
+              {
+                "type": "player-activity",
+                "title": "Eden: the stocking by the tree",
+                "description": "A knitted stocking by the tree holds the quiz's answer sheet."
+              },
+              {
+                "type": "player-activity",
+                "title": "Ernie and the twins: build the Duplo",
+                "description": "- Build it like the picture: the key pieces have unicorn stickers\n- Ernie's tower gives 500, and the twins' train gives 143, on the back",
+                "images": [
+                  "guide-duplo-ernie",
+                  "guide-duplo-twins"
+                ]
+              },
+              {
+                "type": "player-activity",
+                "title": "Unlock the Alice in Wonderland book",
+                "description": "500 + 143 = 643 opens the book's lock: the quiz questions are inside."
+              },
+              {
+                "type": "player-activity",
+                "title": "The quiz",
+                "description": "Answer the questions on the answer sheet; the highlighted letters spell MOUNTAIN.\n\n- M: What do Suki and Momo the cats say? MEOW\n- O: What does Father Christmas's laugh sound like? HOHOHO\n- U: What is the name of the grumpy wizard that has a headache? CRUMBLES\n- N: Who is the best gardener in the room? NANNY\n- T and A are already filled in\n- I: What does Father Christmas fly around the world in? SLEIGH\n- N: What town are we in right now? NORTHAMPTON\n- Extra: Jingle _____, Jingle _____, Jingle all the way! BELLS"
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "steps": [
+          {
+            "type": "player-activity",
+            "title": "Find CAVES on the map"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Go to CAVES",
+            "description": "The players dissolve into static, and after about 4 s the game goes there."
+          }
+        ]
+      }
     },
     {
       "id": "mountain",
@@ -2942,9 +3336,48 @@
             "answers": [
               "WATERFALL"
             ]
+          },
+          "gameGuideData": {
+            "image": "guide-scene-dinos",
+            "description": "A plateau near the mountain tops. Three dino-corns each want a number from the dragons hidden in the photo frames in this room: the code to the green box.",
+            "steps": [
+              {
+                "type": "npc-speech",
+                "title": "Dinocorn 1: dino-cyan",
+                "description": "Wow you're really close to getting the stars back! I think the catcorns will know what to do. They're very clever. We wrote down exactly where they live, and put it in a green box. You'll need to find it!\n\nThere's a special code to unlock the next clue. Our friends the dragoncorns hid somewhere in this room and they know what you need. Can you find a number for each of us?"
+              },
+              {
+                "type": "player-activity",
+                "title": "The photo frames",
+                "description": "- The dragons in the altered photos in this room give a number for each dino\n- Cyan with red stripes: 7; cyan: 3; yellow: 1"
+              },
+              {
+                "type": "host-activity",
+                "title": "The radio call",
+                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players the green box's hiding place."
+              },
+              {
+                "type": "player-activity",
+                "title": "The green box",
+                "description": "- 7 3 1 opens it: a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, hidden in the same room, holds the invisible ink pens"
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "steps": [
+          {
+            "type": "player-activity",
+            "title": "Find MOUNTAIN on the map"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Go to MOUNTAIN",
+            "description": "The players dissolve into static, and after about 4 s the game goes there."
+          }
+        ]
+      }
     },
     {
       "id": "waterfall",
@@ -2953,7 +3386,7 @@
         {
           "id": "kitty",
           "label": "Kitty-corn",
-          "notes": "While the players are at the well, get out:\n- the dominos board\n- cipher box (transparent)\n\nRemember to complete the scene when it's time for the magic spell.",
+          "notes": "Remember to complete the scene when it's time for the magic spell.",
           "scenes": [
             {
               "purpose": "challenge-in-progress",
@@ -3107,6 +3540,63 @@
           ],
           "solution": {
             "answers": []
+          },
+          "gameGuideData": {
+            "image": "guide-scene-kitty",
+            "description": "By a waterfall, at night. The kitty-corns fell down a well: rescue them, match their dominoes, and decode the way to the spell.",
+            "steps": [
+              {
+                "type": "npc-speech",
+                "title": "Kittycorn 1: kitty-well",
+                "description": "Help! Help! There's no time to talk. My kittycorns fell down a well… That we have… Right by a waterfall! Well, it's nearby.\n\nI know I said there's no time to talk, but here's a rhyme to help you find them. Now listen carefully, there's two parts to this puzzle…\n\nThe kittycorns are trapped, and only you can save the day!\nFind the door that says \"Do Not Enter\", and rescue them right away.\nEach kittycorn you bring back safe will give a clue to you,\nTo help you solve the next puzzle that you're going to do!"
+              },
+              {
+                "type": "player-activity",
+                "title": "The well",
+                "description": "- The well room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
+                "images": [
+                  "guide-well"
+                ]
+              },
+              {
+                "type": "operator-activity",
+                "title": "Get out, and hide around the TV room",
+                "description": "While the players are at the well:\n- the domino board\n- the cipher box (transparent)\n- the cipher box's key"
+              },
+              {
+                "type": "npc-speech",
+                "title": "Kittycorn 2: kitty-dominoes",
+                "description": "Find the board and dominoes too,\nThere's a game that's waiting just for you!\nMatch every piece from end to end,\nAnd the answer appears, my clever friends!"
+              },
+              {
+                "type": "player-activity",
+                "title": "The domino board",
+                "description": "- Find the board in the TV room\n- 6 of the dominoes fit the board's gaps; each has a symbol\n- The board says: The 6 perfect pieces have 6 symbol clues… Somewhere near there's a box for you… Find the key and open it up… You'll know what to do!\n- The snake's thought bubble, drawn on the board, is the clue to set the cipher",
+                "images": [
+                  "guide-domino-board"
+                ]
+              },
+              {
+                "type": "player-activity",
+                "title": "The cipher box",
+                "description": "- Find the transparent cipher box, and its key, in the TV room\n- The cipher turns the 6 symbols into the magic code: 781456\n- The clue inside leads to the key box in the coat and shoe closet downstairs"
+              },
+              {
+                "type": "player-activity",
+                "title": "The key box and the tree box",
+                "description": "- 781456 opens the key box, which holds the key to the tree box\n- The tree box, on display all along, holds the spell"
+              },
+              {
+                "type": "host-activity",
+                "title": "Back to the ledge",
+                "description": "\"We should cast the spell on that rocky ledge where we saw Crumbles!\""
+              },
+              {
+                "type": "operator-activity",
+                "title": "Ready for the spell",
+                "description": "Or Complete challenge, once the players have the spell."
+              }
+            ]
           }
         },
         {
@@ -3597,14 +4087,158 @@
           ],
           "solution": {
             "answers": []
+          },
+          "gameGuideData": {
+            "image": "guide-scene-spell",
+            "description": "Back on the rocky ledge, in a storm, with no stars. Everybody chants the spell, holding their kittycorn, and the stars come back.",
+            "steps": [
+              {
+                "type": "operator-activity",
+                "title": "Show the spell",
+                "description": "Its six lines glow into the sky, letter by letter, over about 10 s."
+              },
+              {
+                "type": "host-activity",
+                "title": "Lead the chant (twice)",
+                "description": "All together, loud:\n\nBlend the colours of Unicornica\nTo bring our magic back,\nCure the wizard's headache\nWith a magical snack!\nWave your hands and give a clap,\nNow bring the stars back!"
+              },
+              {
+                "type": "operator-activity",
+                "title": "Cast the spell",
+                "description": "As the players finish chanting: the ground rumbles and shakes (14 s), the storm clears, and the stars come back, faster and faster."
+              },
+              {
+                "type": "host-activity",
+                "title": "Celebrate",
+                "description": "- Once the last star is back: the music plays, fireworks go off, and the creatures come to dance. Dance with them!\n- About 25 s into the music, nyan cats fly across the sky: point them out. Snow falls 5 s later\n- Planet Unicornica is saved! Thank the players"
+              }
+            ]
           }
         }
-      ]
+      ],
+      "gameGuideData": {
+        "steps": [
+          {
+            "type": "player-activity",
+            "title": "Find WATERFALL on the map"
+          },
+          {
+            "type": "operator-activity",
+            "title": "Go to WATERFALL",
+            "description": "The players dissolve into static, and after about 4 s the game goes there."
+          }
+        ]
+      }
     }
   ],
   "gameContainerStyle": {
     "fontFamily": "Avenir, Helvetica, Arial, sans-serif",
     "backgroundColor": "#05060f",
     "borderRadius": "20px"
-  }
+  },
+  "setupGuide": [
+    {
+      "location": "Decide on the day",
+      "title": "Pick the well room",
+      "description": "Its door will be taped with \"do not enter\"."
+    },
+    {
+      "location": "Decide on the day",
+      "title": "Pick the green box's hiding place",
+      "description": "The host picks it, and tells the players by radio (the host's phone, as a prop) on the mountain."
+    },
+    {
+      "location": "TV room",
+      "title": "Set up the tech",
+      "description": "- The screen, and the camera\n- The map on the floor, and the three seat pads\n- Start the game's server (start-static.sh), and calibrate the camera from the game's landing page"
+    },
+    {
+      "location": "TV room",
+      "title": "Swap in the altered photo frames",
+      "description": "The photos with dragons in: the dino-corns' code, 7 3 1."
+    },
+    {
+      "location": "TV room",
+      "title": "The host's kit",
+      "description": "- Name badges and unicorn horns\n- The spaceship keys, on the host\n- The host's phone, to use as a radio\n- Both Duplo bags: Ernie's tower and the twins' train, each with its picture",
+      "images": [
+        "guide-duplo-ernie",
+        "guide-duplo-twins"
+      ]
+    },
+    {
+      "location": "TV room",
+      "title": "Lock the spell in the tree box",
+      "description": "Leave the tree box on display, and take its key to the key box."
+    },
+    {
+      "location": "Coat and shoe closet (downstairs)",
+      "title": "Lock the tree box key in the key box",
+      "description": "Put the tree box's key in the key box, lock it with 781456, and hang it up."
+    },
+    {
+      "location": "TV room",
+      "title": "The operator's kit",
+      "description": "- Put the cipher and the clue to the key box in the transparent cipher box, and lock it\n- The operator keeps the cipher box, its key and the domino board, to hide around the TV room while the players are at the well",
+      "images": [
+        "guide-domino-board"
+      ]
+    },
+    {
+      "location": "The well room",
+      "title": "Set up the well",
+      "description": "- The well, with the 5 kittycorns inside, each with a little bag of dominoes\n- The hook on a line, and the grabber\n- The \"do not enter\" tape across the door",
+      "images": [
+        "guide-well"
+      ]
+    },
+    {
+      "location": "The green box's hiding place",
+      "title": "Lock and hide the green box, and the cat tin",
+      "description": "- Put the WATERFALL paper, and the hint to look for the cat tin, in the green box; lock it with 731, and hide it\n- Put the invisible ink pens in the cat tin, and hide it in the same room"
+    },
+    {
+      "location": "Avery's room",
+      "title": "Lock the quiz in the Alice in Wonderland book",
+      "description": "Put the quiz questions in the book, and lock it with 643."
+    },
+    {
+      "location": "By the tree",
+      "title": "Hang the stocking",
+      "description": "The knitted stocking, with the quiz's answer sheet inside."
+    },
+    {
+      "location": "Eden's room",
+      "title": "Hide the dot-to-dots",
+      "description": "The five star pictures, and a pen.",
+      "images": [
+        "guide-dot2dot-c",
+        "guide-dot2dot-a",
+        "guide-dot2dot-v",
+        "guide-dot2dot-e",
+        "guide-dot2dot-s"
+      ]
+    },
+    {
+      "location": "The slanted ceiling room",
+      "title": "Set up the glove box",
+      "description": "Blocks, and the wooden bug with BEACH on it, under the shredded paper inside.",
+      "images": [
+        "guide-glove-box-back",
+        "guide-glove-box-front"
+      ]
+    },
+    {
+      "location": "Kitchen",
+      "title": "Hide the maze packet",
+      "description": "The slim packet of four mazes, with pens, by the side of the fridge.",
+      "images": [
+        "guide-maze-fo",
+        "guide-maze-re",
+        "guide-maze-s",
+        "guide-maze-t"
+      ]
+    }
+  ],
+  "gameGuide": true
 }

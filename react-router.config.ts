@@ -19,6 +19,8 @@ export default {
       `/game/${id}/play`,
       `/game/${id}/calibrate`,
       `/game/${id}/json`,
+      `/game/${id}/guide`,
+      `/game/${id}/setup`,
     ]),
   ],
 } satisfies Config;

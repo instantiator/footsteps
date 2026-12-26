@@ -235,34 +235,39 @@ and ⧉ hide in the game; they come back when the window is closed. The window c
 
 ## Where the code lives
 
-| Path                                               | What it does                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/pages/LocalGameLanding.tsx`                   | Loads the local repository and game for the landing route                            |
-| `src/components/landing/GameLanding.tsx`           | Landing layout, and the Continue and New game controls                               |
-| `src/components/landing/GameBadges.tsx`            | A game's indicators, on its tile and landing page                                    |
-| `src/components/core/logic/GameBadgeUtils.ts`      | Works out the indicators from the game's data and saved progress                     |
-| `src/components/landing/GamePermissionPanel.tsx`   | Permission list, states, and Grant buttons                                           |
-| `src/components/landing/CameraPicker.tsx`          | Camera and configuration dropdowns, mirror checkbox, live preview, and floor buttons |
-| `src/components/landing/ButtonBar.tsx`             | The bar of buttons along the bottom of the landing and calibration pages             |
-| `src/components/landing/PlanSpaceLink.tsx`         | **Plan space**: the setup planner for the camera in use, in a new tab                |
-| `src/components/landing/PictureWarnings.tsx`       | What's still needed, over a camera picture                                           |
-| `src/components/landing/ClearAllCalibrations.tsx`  | **Clear calibrations**, after asking                                                 |
-| `src/components/landing/GamePageStyle.ts`          | A game's background and font, for its landing and calibration pages                  |
-| `src/components/landing/useGamePermissions.ts`     | Checks, grants, and gates the landing controls                                       |
-| `src/components/core/logic/GamePermissionUtils.ts` | Camera requirement scan, permission query, and request                               |
-| `src/components/core/GamePermissionGuard.tsx`      | Direct-play permission guard and landing redirect                                    |
-| `src/entities/state/GameStateStorage.ts`           | Versioned local-storage projection, validation, and clearing                         |
-| `src/providers/GameStateProvider.tsx`              | Loads saved progress and saves each change                                           |
-| `src/components/core/WakeLockHook.ts`              | Screen wake lock lifecycle                                                           |
-| `src/components/core/ErrorPage.tsx`                | The friendly error page, and `ErrorDetails.ts` the details it shows                  |
-| `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                          |
-| `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                              |
-| `src/components/core/HeadsUpDisplay.tsx`           | The HUD's bars, Close, and the menu inline or popped out                             |
-| `src/components/core/HudMenu.tsx`                  | The menu's panels                                                                    |
-| `src/components/core/HudClues.tsx`                 | The clue scrolls panel                                                               |
-| `src/components/core/HudNotes.tsx`                 | The operator notes panel                                                             |
-| `src/components/core/logic/Clues.ts`               | Clue scrolls: showing, dismissing, and those a scene has shown                       |
-| `src/components/core/sfx/ClueScroll.tsx`           | The clue scroll on screen                                                            |
-| `src/components/core/HudPopout.ts`                 | The pop-out window                                                                   |
-| `src/components/core/logic/HudNavigation.ts`       | The scene list, Go to scene, Reset, Close's steps, and keywords                      |
-| `src/components/core/BatteryWarning.tsx`           | Low-battery banner on every page                                                     |
+| Path                                               | What it does                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/pages/LocalGameLanding.tsx`                   | Loads the local repository and game for the landing route                                   |
+| `src/components/landing/GameLanding.tsx`           | Landing layout, and the Continue, New game, Guide and Setup controls                        |
+| `src/components/landing/GameBadges.tsx`            | A game's indicators, on its tile and landing page                                           |
+| `src/components/core/logic/GameBadgeUtils.ts`      | Works out the indicators from the game's data and saved progress                            |
+| `src/components/landing/GamePermissionPanel.tsx`   | Permission list, states, and Grant buttons                                                  |
+| `src/components/landing/CameraPicker.tsx`          | Camera and configuration dropdowns, mirror checkbox, live preview, and floor buttons        |
+| `src/components/landing/ButtonBar.tsx`             | The bar of buttons along the bottom of the landing and calibration pages                    |
+| `src/components/landing/PlanSpaceLink.tsx`         | **Plan space**: the setup planner for the camera in use, in a new tab                       |
+| `src/components/landing/PictureWarnings.tsx`       | What's still needed, over a camera picture                                                  |
+| `src/components/landing/ClearAllCalibrations.tsx`  | **Clear calibrations**, after asking                                                        |
+| `src/components/landing/GamePageStyle.ts`          | A game's background and font, for its landing and calibration pages                         |
+| `src/components/landing/useGamePermissions.ts`     | Checks, grants, and gates the landing controls                                              |
+| `src/components/core/logic/GamePermissionUtils.ts` | Camera requirement scan, permission query, and request                                      |
+| `src/components/core/GamePermissionGuard.tsx`      | Direct-play permission guard and landing redirect                                           |
+| `src/entities/state/GameStateStorage.ts`           | Versioned local-storage projection, validation, and clearing                                |
+| `src/providers/GameStateProvider.tsx`              | Loads saved progress and saves each change                                                  |
+| `src/components/core/WakeLockHook.ts`              | Screen wake lock lifecycle                                                                  |
+| `src/components/core/ErrorPage.tsx`                | The friendly error page, and `ErrorDetails.ts` the details it shows                         |
+| `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                                 |
+| `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                                     |
+| `src/components/core/HeadsUpDisplay.tsx`           | The HUD's bars, Close, and the menu inline or popped out                                    |
+| `src/components/core/HudMenu.tsx`                  | The menu's panels                                                                           |
+| `src/components/core/HudClues.tsx`                 | The clue scrolls panel                                                                      |
+| `src/components/core/HudNotes.tsx`                 | The operator notes panel                                                                    |
+| `src/components/core/logic/Clues.ts`               | Clue scrolls: showing, dismissing, and those a scene has shown                              |
+| `src/components/core/sfx/ClueScroll.tsx`           | The clue scroll on screen                                                                   |
+| `src/components/core/HudPopout.ts`                 | The pop-out window                                                                          |
+| `src/components/core/logic/HudNavigation.ts`       | The scene list, Go to scene, Reset, Close's steps, keywords, and the progress for the guide |
+| `src/components/core/BatteryWarning.tsx`           | Low-battery banner on every page                                                            |
+| `src/components/guide/GameGuide.tsx`               | The game guide page, following the game's progress                                          |
+| `src/components/guide/GameProgress.ts`             | Listens to the progress relay, and picks the stage and challenge to open                    |
+| `src/components/guide/ProgressSender.tsx`          | Sends the game's progress to the relay                                                      |
+| `src/components/guide/GuideButton.tsx`             | The Guide button, and its dialog with the guide's QR code                                   |
+| `src/components/guide/SetupGuide.tsx`              | The setup guide page                                                                        |

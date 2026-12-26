@@ -1,0 +1,449 @@
+/*
+ * The game guide and the setup guide: coloured bars that fold, over the app's #22303c chrome, in pt sizes as the
+ * template gives them. Colours are variables, swapped for the browser's dark mode.
+ */
+/* The app sizes everything by the window's height (3vh); a guide reads at the browser's own size, on paper too */
+html:has(.game-guide) {
+  font-size: 100%;
+}
+
+.game-guide {
+  --guide-page: #ffffff;
+  --guide-panel: #e6e6e6;
+  --guide-text: #1b1b1b;
+  --guide-chrome: #22303c;
+  --guide-on-bar: #ffffff;
+  --guide-stage: #b45f06;
+  --guide-challenge: #bf9000;
+  --guide-speech: #38761d;
+  --guide-player: #0b5394;
+  --guide-crew: #351c75;
+  --guide-completion: #990000;
+  --guide-header-height: 3.25rem;
+  --guide-step-size: 2.4rem;
+
+  color-scheme: light dark;
+  min-height: 100vh;
+  background: var(--guide-page);
+  color: var(--guide-text);
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+/* Dark on screen only: a printed guide stays light */
+@media screen and (prefers-color-scheme: dark) {
+  .game-guide {
+    --guide-page: #15191d;
+    --guide-panel: #262c33;
+    --guide-text: #e8e8e8;
+    --guide-chrome: #0d1217;
+    --guide-stage: #8f4a04;
+    --guide-challenge: #8a6900;
+    --guide-speech: #2c5c17;
+    --guide-player: #0a4376;
+    --guide-crew: #3d2a7a;
+    --guide-completion: #7f0d0d;
+  }
+}
+
+/* The fixed header: the title, the connection, and Follow */
+.guide-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--guide-header-height);
+  padding: 0 1rem;
+  background: var(--guide-chrome);
+  color: var(--guide-on-bar);
+}
+
+.guide-header h1 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16pt;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-connection {
+  font-size: 9pt;
+  opacity: 0.8;
+}
+
+.guide-disconnected {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 1;
+}
+
+.guide-spinner {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: guide-spin 1s linear infinite;
+}
+
+@keyframes guide-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-spinner {
+    animation: none;
+  }
+}
+
+.guide-header-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.guide-icon-button {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.guide-icon-button:hover:not(:disabled),
+.guide-icon-button[aria-pressed="true"] {
+  background: #ffffff26;
+}
+
+.guide-icon-button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.guide-icon-button:focus-visible {
+  outline: 2px solid currentcolor;
+}
+
+.guide-main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: calc(var(--guide-header-height) + 0.75rem) 0.75rem 50vh;
+}
+
+.guide-intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.guide-intro img {
+  width: 8rem;
+  border-radius: 0.25rem;
+}
+
+/* A section: a coloured bar, and its body under it */
+.guide-section {
+  margin-bottom: 0.4rem;
+  scroll-margin-top: calc(var(--guide-header-height) + 0.5rem);
+}
+
+.guide-heading {
+  margin: 0;
+  font-size: 14pt;
+}
+
+.guide-heading > button,
+.guide-heading > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: var(--guide-bar);
+  color: var(--guide-on-bar);
+  font: inherit;
+  text-align: left;
+}
+
+.guide-heading > button {
+  cursor: pointer;
+}
+
+.guide-heading > button:focus-visible {
+  outline: 3px solid var(--guide-text);
+  outline-offset: 2px;
+}
+
+.guide-body {
+  padding: 0.5rem;
+  background: var(--guide-panel);
+}
+
+.guide-body p,
+.guide-body ul {
+  margin: 0 0 0.5rem;
+}
+
+.guide-stage {
+  --guide-bar: var(--guide-stage);
+}
+
+.guide-challenge {
+  --guide-bar: var(--guide-challenge);
+}
+
+/* A picture beside the description, and above it on narrow screens */
+.guide-summary {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.guide-summary > .guide-images {
+  flex: none;
+}
+
+/*
+ * Numbered steps, joined by a line in each step's colour. A step's bar is as tall as its number, so the two line up,
+ * and the gap to the next step is padding, so the line runs on through it.
+ */
+.guide-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-step {
+  position: relative;
+  padding: 0 0 0.4rem calc(var(--guide-step-size) + 0.5rem);
+}
+
+.guide-step > .guide-section {
+  margin-bottom: 0;
+}
+
+.guide-step-section > .guide-heading > button,
+.guide-step-section > .guide-heading > span {
+  align-items: center;
+  min-height: var(--guide-step-size);
+}
+
+.guide-step::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--guide-step-size) / 2 - 1px);
+  width: 2px;
+  background: var(--guide-bar);
+  content: "";
+}
+
+/* The line starts at the first number, and ends at the last */
+.guide-step:first-child::before {
+  top: calc(var(--guide-step-size) / 2);
+}
+
+.guide-step:last-child::before {
+  bottom: auto;
+  height: calc(var(--guide-step-size) / 2);
+}
+
+.guide-step:only-child::before {
+  display: none;
+}
+
+.guide-step-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--guide-step-size);
+  height: var(--guide-step-size);
+  border-radius: 50%;
+  background: var(--guide-bar);
+  color: var(--guide-on-bar);
+  font-weight: bold;
+}
+
+.guide-step-npc-speech {
+  --guide-bar: var(--guide-speech);
+}
+
+.guide-step-player-activity {
+  --guide-bar: var(--guide-player);
+}
+
+.guide-step-operator-activity,
+.guide-step-host-activity {
+  --guide-bar: var(--guide-crew);
+}
+
+.guide-step-completion {
+  --guide-bar: var(--guide-completion);
+}
+
+/* A step's text, with its pictures taking up to half the width, beside it */
+.guide-step-content {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.guide-step-content > div:first-child {
+  flex: 1;
+}
+
+/* Thumbnails, cropped to one size, which open larger when clicked */
+.guide-step-content > .guide-images {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  max-width: 50%;
+}
+
+.guide-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.guide-image {
+  padding: 0;
+  border: 2px solid var(--guide-bar, var(--guide-chrome));
+  background: var(--guide-page);
+  cursor: zoom-in;
+}
+
+.guide-image img {
+  display: block;
+  width: 9rem;
+  height: 6.75rem;
+  object-fit: cover;
+}
+
+@media (width < 40rem) {
+  .guide-summary,
+  .guide-step-content {
+    flex-direction: column;
+  }
+
+  .guide-step-content > .guide-images {
+    justify-content: flex-start;
+    max-width: none;
+  }
+
+  .guide-image img {
+    width: 7rem;
+    height: 5.25rem;
+  }
+
+  .guide-header {
+    gap: 0.5rem;
+  }
+
+  .guide-header h1 {
+    font-size: 13pt;
+  }
+
+  .guide-connection:not(.guide-disconnected) {
+    display: none;
+  }
+}
+
+/* A setup step's title, beside its number */
+.guide-setup-title {
+  margin: 0.2rem 0 0.5rem;
+  padding-top: 0.25rem;
+  font-size: 12pt;
+}
+
+/* The picture viewer: zoom with its buttons, pan by scrolling */
+.guide-viewer {
+  width: 95vw;
+  max-width: none;
+  height: 90vh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--guide-page);
+  color: var(--guide-text);
+}
+
+.guide-viewer::backdrop {
+  background: #000000bf;
+}
+
+.guide-viewer-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--guide-chrome);
+}
+
+.guide-viewer-bar button {
+  min-width: 2.5rem;
+  font-size: 14pt;
+}
+
+/* The picture centred while it fits, and scrolled once it's larger */
+.guide-viewer-picture {
+  display: flex;
+  height: calc(100% - 3.5rem);
+  overflow: auto;
+}
+
+.guide-viewer-picture img {
+  display: block;
+  max-width: none;
+  margin: auto;
+}
+
+/* Printed, every section is expanded, and there are no controls to press */
+@media print {
+  .game-guide {
+    min-height: auto;
+    print-color-adjust: exact;
+  }
+
+  .guide-header {
+    position: static;
+    height: auto;
+    padding: 0.5rem 0;
+  }
+
+  .guide-header-controls,
+  .guide-connection,
+  .guide-chevron,
+  .guide-viewer {
+    display: none;
+  }
+
+  .guide-main {
+    max-width: none;
+    padding: 0.5rem 0 0;
+  }
+
+  .guide-body[hidden] {
+    display: block;
+  }
+
+  .guide-step,
+  .guide-summary {
+    break-inside: avoid;
+  }
+}

@@ -4,6 +4,10 @@ A draft. The host talks the players through _Save Planet Unicornica!_, scene by 
 what the words should be about; the real words are still to be written. The operator, working the game from the HUD,
 follows the [operator script](operator-script.md) alongside this one.
 
+The game's own **guide** (`/game/unicornica/guide`, from the Guide button on its landing page, or in the HUD menu)
+puts this script, the other one and the creatures' speeches together, and follows the game as it's played. Its
+**setup guide** (`/game/unicornica/setup`) lists, room by room, what to put where before the game.
+
 ## Before the game
 
 - [Welcome the players, and say they're about to take a call from far away.]

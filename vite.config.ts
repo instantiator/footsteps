@@ -3,6 +3,7 @@ import { extname, join, resolve } from "node:path";
 import { reactRouter } from "@react-router/dev/vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { progressRelay } from "./scripts/progress-relay.ts";
 
 /** Whether the static build has a file at a path. */
 const isBuiltFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
@@ -43,11 +44,25 @@ const servedLikePages = (): Plugin => ({
   },
 });
 
+/**
+ * Relays a game's progress to its guides, under both `vite dev` and `vite preview` (see `scripts/progress-relay.ts`).
+ * It goes before `servedLikePages`, which would answer its addresses with a 404.
+ */
+const progressRelayPlugin = (): Plugin => ({
+  name: "progress-relay",
+  configureServer(server) {
+    server.middlewares.use(progressRelay(server.config.base, () => server.resolvedUrls?.network ?? []));
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(progressRelay(server.config.base, () => server.resolvedUrls?.network ?? []));
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.BASE_URL ?? "/",
-  // The React Router plugin builds the app; vitest compiles JSX itself and must not load it
-  plugins: [!process.env.VITEST && reactRouter(), servedLikePages()],
+  // The React Router plugin builds the app; vitest compiles JSX itself and must not load it. The relay comes first
+  plugins: [progressRelayPlugin(), !process.env.VITEST && reactRouter(), servedLikePages()],
   // The vision worker is a module worker that loads MediaPipe's runtime with a dynamic import
   worker: { format: "es" },
   // The tracking models (tfjs, in the CharacterCanvas chunk, ~1.55 MB) load only where the camera is used, and can't be
