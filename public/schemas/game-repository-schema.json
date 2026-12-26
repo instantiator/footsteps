@@ -1000,6 +1000,13 @@
         "GameGuideData": {
             "description": "What the game guide shows for a stage or a challenge, besides its label and its automatic completion step.",
             "properties": {
+                "characters": {
+                    "description": "For a stage: the characters met in it, for the guide's overview, eg. [\"Crumbles\", \"Reindeer-icorns\"]. Optional.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
                 "description": {
                     "description": "A short summary of what happens, as plain text (see {@link GameGuideStep}). Optional.",
                     "type": "string"
@@ -1018,6 +1025,27 @@
             },
             "type": "object"
         },
+        "GameGuideOverviewEntry": {
+            "description": "A puzzle or a search, as the guide's overview lists it.",
+            "properties": {
+                "name": {
+                    "description": "A very short name, eg. \"Mazes\".",
+                    "type": "string"
+                },
+                "rooms": {
+                    "description": "The rooms or places it happens in, eg. [\"kitchen\", \"fridge\"].",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "name",
+                "rooms"
+            ],
+            "type": "object"
+        },
         "GameGuideStep": {
             "description": "One step of a stage or challenge, in the game guide the operator and host follow.\nDescriptions are plain text: lines starting `- ` show as bullets, and a blank line starts a new paragraph.",
             "properties": {
@@ -1031,6 +1059,10 @@
                         "type": "string"
                     },
                     "type": "array"
+                },
+                "overview": {
+                    "$ref": "#/definitions/GameGuideOverviewEntry",
+                    "description": "For a puzzle or a search: how the guide's overview lists it, in its stage's block. Optional."
                 },
                 "title": {
                     "description": "The step's heading, eg. \"Reindeericorn: reindeer-1\" for a speech, or \"Mazes\" for an activity.",

@@ -101,6 +101,62 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("game guide overview", () => {
+  it("shows a block per stage: its characters, its puzzles and searches with their rooms, and its keywords", async () => {
+    const withOverview: GameData = {
+      ...guideGame,
+      stages: [
+        stage(
+          "s1",
+          [
+            {
+              ...challenge("c1"),
+              solution: { answers: ["forest", "woods"] },
+              gameGuideData: {
+                steps: [
+                  { type: "npc-speech", title: "Reindeer: reindeer-1" },
+                  {
+                    type: "player-activity",
+                    title: "Solve the mazes",
+                    overview: { name: "Mazes", rooms: ["kitchen", "fridge"] },
+                  },
+                ],
+              },
+            },
+          ],
+          {
+            label: "Landing",
+            gameGuideData: {
+              characters: ["Crumbles", "Reindeer-icorns"],
+              steps: [
+                { type: "player-activity", title: "Find the keys", overview: { name: "Keys", rooms: ["corridor"] } },
+              ],
+            },
+          },
+        ),
+        stage("s2", [{ ...challenge("c2"), solution: { answers: [] } }], { label: "Waterfall" }),
+      ],
+    };
+    renderGuide(withOverview);
+
+    const overview = await screen.findByRole("region", { name: "Overview" });
+    const [first, second] = within(overview)
+      .getAllByRole("listitem")
+      .filter((item) => item.matches(".guide-overview-block"));
+    expect(within(first).getByRole("heading")).toHaveTextContent("1. Landing (Crumbles, Reindeer-icorns)");
+    expect(
+      within(first)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Keys (corridor)", "Mazes (kitchen, fridge)"]);
+    expect(within(first).getByText("FOREST or WOODS")).toBeInTheDocument();
+
+    expect(within(second).getByRole("heading")).toHaveTextContent(/^2\. Waterfall$/);
+    expect(within(second).queryByRole("listitem")).toBeNull();
+    expect(second.querySelector(".guide-overview-keyword")).toBeNull();
+  });
+});
+
 describe("game guide", () => {
   it("lists stages and challenges, folded, with each challenge's notes and completion as steps", async () => {
     renderGuide();
@@ -112,7 +168,10 @@ describe("game guide", () => {
 
     fireEvent.click(heading("2. Stage: Forest"));
     fireEvent.click(heading("2.1. Challenge: Mazes"));
-    const steps = screen.getAllByRole("listitem").map((item) => within(item).getByRole("heading").textContent);
+    const steps = screen
+      .getAllByRole("listitem")
+      .filter((item) => item.matches(".guide-step"))
+      .map((item) => within(item).getByRole("heading").textContent);
     expect(steps).toEqual([
       "Reindeer: reindeer-1▾",
       "Activity: Solve the mazes▾",

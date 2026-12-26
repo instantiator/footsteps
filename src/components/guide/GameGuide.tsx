@@ -8,6 +8,7 @@ import { useGameData } from "../../providers/GameDataHook";
 import type { GameProgressData } from "../core/logic/HudNavigation";
 import { followTarget, useGameProgress } from "./GameProgress";
 import { Icon } from "./GuideIcon";
+import GuideOverview from "./GuideOverview";
 import { GuideImages, GuideText } from "./GuideText";
 import ImageViewer from "./ImageViewer";
 import "./GameGuide.css";
@@ -353,6 +354,7 @@ export default function GameGuide() {
           {tile && <img src={tile} alt="" />}
           <p>{gameData.description}</p>
         </div>
+        <GuideOverview gameData={gameData} />
         {gameData.stages.map((stage, index) => (
           <Stage key={stage.id} stage={stage} number={index + 1} solved={solved} folds={folds} onView={setViewing} />
         ))}

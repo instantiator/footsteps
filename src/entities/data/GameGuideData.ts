@@ -14,6 +14,16 @@ export interface GameGuideStep {
   description?: string;
   /** Resource names (keys of `resources`) of pictures for the step, eg. a puzzle's solutions. Optional. */
   images?: string[];
+  /** For a puzzle or a search: how the guide's overview lists it, in its stage's block. Optional. */
+  overview?: GameGuideOverviewEntry;
+}
+
+/** A puzzle or a search, as the guide's overview lists it. */
+export interface GameGuideOverviewEntry {
+  /** A very short name, eg. "Mazes". */
+  name: string;
+  /** The rooms or places it happens in, eg. ["kitchen", "fridge"]. */
+  rooms: string[];
 }
 
 /** What the game guide shows for a stage or a challenge, besides its label and its automatic completion step. */
@@ -24,6 +34,8 @@ export interface GameGuideData {
   image?: string;
   /** The steps, in order. A challenge's notes and its completion step are added after them. Optional. */
   steps?: GameGuideStep[];
+  /** For a stage: the characters met in it, for the guide's overview, eg. ["Crumbles", "Reindeer-icorns"]. Optional. */
+  characters?: string[];
 }
 
 /** One thing to set up before the game, in the setup guide: eg. hide a box, or lock a key in it. */
