@@ -18,6 +18,8 @@ GameData
 ├── reward?                            { animation, particleCount? }: celebration on stage completion
 ├── credits?                           [{ text, url? }]: credits for third-party media (see Credits)
 ├── stylesheets?                       resource names of CSS files to load (see Stylesheets)
+├── gameGuide?                         whether the game has a game guide for the operator and host (see Game guides)
+├── setupGuide?: GameSetupStep[]       what to set up before the game, in order (see Game guides)
 ├── scenes: GameOverviewScene[]    the screens shown when no stage is open
 └── stages: GameStageData[]
     ├── id
@@ -25,10 +27,12 @@ GameData
     ├── scenes?: GameStageScene[]  a "shared" scene behind the stage's challenges
     ├── showOverview?                  show the overview behind this stage (default false)
     ├── challengeChunking?             how many challenges show at once (default 1; more than 1 must be 2D)
+    ├── gameGuideData?                 what the game guide shows for the stage, above its challenges
     └── challenges: GameChallengeData[]
         ├── id
         ├── label?                     a very short name for the HUD's scene list
         ├── notes?                     reminders for the operator, in the HUD's Operator notes panel
+        ├── gameGuideData?             what the game guide shows for the challenge (see Game guides)
         ├── scenes: GameChallengeScene[]
         └── solution: GameChallengeSolution
             └── answers, ignoreCase, trimWhitespace, ignoreWhitespace
@@ -851,6 +855,30 @@ Magic-trifle uses its title background: `"tileGraphic": "title-background"`.
 
 The home page lists games in the repository's order, except that games with `"promoted": true` come first. Magic-trifle
 is promoted.
+
+## Game guides
+
+A game with `gameGuide: true` has a **game guide** at `/game/<id>/guide`, for the operator and host to follow on any
+device: the Guide button on the landing page, and in the HUD menu, shows its QR code. It lists each stage and its
+challenges from their `label`s, with the `gameGuideData` each gives (`src/entities/data/GameGuideData.ts`):
+
+- `description?`: a short summary, as plain text;
+- `image?`: a resource name, eg. a picture of the scene;
+- `steps?`: `[{ type, title, description?, images? }]`, where `type` is `npc-speech`, `player-activity`,
+  `operator-activity` or `host-activity`, which sets the step's colour.
+
+In descriptions, lines that start with a dash and a space show as bullets, and a blank line starts a new paragraph.
+After a challenge's own steps, the guide adds its `notes`, as an operator step, and a completion step: its keywords
+from `solution.answers`, or _complete challenge_ if it has none. Where the game is served by `vite dev`, `vite preview`
+or `start-static.sh`, the guide follows the game as it's played: see
+[the progress relay](deployment.md#the-game-guides-progress-relay).
+
+`setupGuide` is the **setup guide**, at `/game/<id>/setup`: `[{ location, title, description?, images? }]`, in the
+order the setup must be done, so that a box is locked with the right thing inside before its key is hidden.
+Consecutive steps in one location show under one heading, so a location can come back later in the list.
+
+Every image is a resource name. `./validate-game.sh` reports any that isn't defined. Pictures only the guides use need
+no `requiredResources`, so the game doesn't download them.
 
 ## Sounds
 

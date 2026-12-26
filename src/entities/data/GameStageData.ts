@@ -1,5 +1,6 @@
 import type { GameTransitionData } from "./scenes/GameTransitionData";
 import type { GameChallengeData } from "./GameChallengeData";
+import type { GameGuideData } from "./GameGuideData";
 import type { GameStageScene } from "./scenes/GameSceneData";
 
 /** Unique identifier for a stage within a game. */
@@ -30,4 +31,7 @@ export interface GameStageData {
 
   /** The challenges in this stage, in the order they are presented. */
   challenges: GameChallengeData[];
+
+  /** What the game guide shows for the stage, above its challenges, eg. getting there from the map. Optional. */
+  gameGuideData?: GameGuideData;
 }

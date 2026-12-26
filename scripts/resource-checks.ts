@@ -1,5 +1,6 @@
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { GameData } from "../src/entities/data/GameData";
+import type { GameGuideData } from "../src/entities/data/GameGuideData";
 import type { GameSceneBase } from "../src/entities/data/scenes/GameSceneData";
 import type { GameSceneAvatarData } from "../src/entities/data/scenes/GameAvatarData";
 import type { GameSceneTemplateSourceData } from "../src/entities/data/scenes/GameSceneTemplateComponentData";
@@ -216,6 +217,26 @@ const resourceTargets = (game: GameData): TargetReference[] =>
     sha256,
   }));
 
+/** The pictures a game's guide and setup guide show: each stage's, challenge's, step's and setup step's. */
+const guideResourceNames = (game: GameData): NameReference[] => {
+  const names: NameReference[] = [];
+  const addImages = (images: string[] | undefined, path: string) =>
+    images?.forEach((name, index) => names.push({ path: `${path}.images[${index}]`, name }));
+  const addGuide = (guide: GameGuideData | undefined, path: string) => {
+    if (!isDefined(guide)) return;
+    if (isDefined(guide.image)) names.push({ path: `${path}.image`, name: guide.image });
+    guide.steps?.forEach((step, index) => addImages(step.images, `${path}.steps[${index}]`));
+  };
+  game.stages.forEach((stage, s) => {
+    addGuide(stage.gameGuideData, `stages[${s}].gameGuideData`);
+    stage.challenges.forEach((challenge, c) =>
+      addGuide(challenge.gameGuideData, `stages[${s}].challenges[${c}].gameGuideData`),
+    );
+  });
+  game.setupGuide?.forEach((step, index) => addImages(step.images, `setupGuide[${index}]`));
+  return names;
+};
+
 /** Collects every resource path, template source and resource name a game refers to. */
 function collectReferences(game: GameData): GameReferences {
   const targets = resourceTargets(game);
@@ -226,6 +247,7 @@ function collectReferences(game: GameData): GameReferences {
   game.stylesheets?.forEach((name, index) => names.push({ path: `stylesheets[${index}]`, name }));
 
   if (isDefined(game.tileGraphic)) names.push({ path: "tileGraphic", name: game.tileGraphic });
+  names.push(...guideResourceNames(game));
 
   const addFeet = (avatar: GameSceneAvatarData | undefined, path: string) => {
     const name = avatar?.feet?.imageResource;

@@ -314,6 +314,32 @@ describe("resource names", () => {
     expect(result.problems.map((problem) => problem.message)).toContain('refers to undefined resource "missing-audio"');
   });
 
+  it("checks the pictures in the game guide and the setup guide", async () => {
+    const guide = (image: string) => ({
+      image,
+      steps: [{ type: "player-activity" as const, title: "Find it", images: [image] }],
+    });
+    const game = gameWith({
+      resources,
+      stages: [
+        {
+          id: "s",
+          gameGuideData: guide("known"),
+          challenges: [{ id: "c", scenes: [], solution: { answers: [] }, gameGuideData: guide("missing-guide") }],
+        },
+      ],
+      setupGuide: [{ location: "Kitchen", title: "Hide it", images: ["known", "missing-setup"] }],
+    });
+
+    const result = await checkGame(game, optionsWith(["/site/games/known.png"]));
+
+    expect(result.problems.map((problem) => problem.path)).toEqual([
+      "stages[0].challenges[0].gameGuideData.image",
+      "stages[0].challenges[0].gameGuideData.steps[0].images[0]",
+      "setupGuide[0].images[1]",
+    ]);
+  });
+
   it("checks the feet's image in the game's avatar settings, a scene's and a reset scene's", async () => {
     const feet = (imageResource: string) => ({ feet: { imageResource } });
     const scene: GameOverviewScene = {
