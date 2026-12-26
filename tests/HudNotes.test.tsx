@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HudNotes from "../src/components/core/HudNotes";
-import { operatorNotes } from "../src/components/core/logic/HudNavigation";
+import { operatorNotes, progressOf } from "../src/components/core/logic/HudNavigation";
 import { createBlankGameState, type GameState } from "../src/entities/state/GameState";
 import { GameStateContext } from "../src/providers/GameStateContext";
 import { challenge, game, stage } from "./data/GameBuilders";
@@ -45,5 +45,27 @@ describe("operator notes", () => {
     renderNotes(playing(false));
     expect(screen.getByText("No stage open")).toBeInTheDocument();
     expect(operatorNotes(playing(false))).toBeUndefined();
+  });
+});
+
+describe("progress for the guide", () => {
+  it("is the open stage and its challenge on show", () => {
+    expect(progressOf(playing())).toEqual({ stageId: "s1", challengeId: "c1", solved: [] });
+  });
+
+  it("follows the challenge the operator went to", () => {
+    expect(progressOf(focusedOnKitty(playing())).challengeId).toBe("c2");
+  });
+
+  it("has no stage or challenge on the overview, and lists what's solved", () => {
+    const state = playing(false);
+    const solved = {
+      ...state,
+      stages: state.stages.map((s) => ({
+        ...s,
+        challengeStates: s.challengeStates.map((c, i) => ({ ...c, succeeded: i === 0 })),
+      })),
+    };
+    expect(progressOf(solved)).toEqual({ stageId: null, challengeId: null, solved: ["s1/c1"] });
   });
 });

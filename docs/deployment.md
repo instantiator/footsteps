@@ -2,7 +2,11 @@
 
 ## Serving locally
 
-`./start-static.sh` builds the static site (the app, then the docs at `/docs/`) under the base path `/`, and serves it with `vite preview` on <http://localhost:4173>. Any `vite preview` options pass through, e.g. `./start-static.sh --host --port 8080` to serve it to other machines on the network.
+`./start-static.sh` builds the static site (the app, then the docs at `/docs/`) under the base path `/`, and serves it with `vite preview` on <http://localhost:4173>, and on the local network (`--host`), so the [game guide](#the-game-guides-progress-relay) opens on other devices. `./start-static.sh --private` serves it on this machine only. Any `vite preview` options pass through, e.g. `./start-static.sh --port 8080`.
+
+### The game guide's progress relay
+
+A game with a guide sends its progress (`GameProgressData`: the stage and challenge on show, and those solved) to `POST /api/<game>/progress` whenever it changes. Its guides listen on `GET /api/<game>/progress`, a Server-Sent Events stream that starts with the latest progress, so a guide can join at any time. `GET /api/address` gives the server's network addresses, for the guide's QR code. The relay is middleware in both `vite dev` and `vite preview` (`scripts/progress-relay.ts`, registered in `vite.config.ts`), and keeps the progress in memory. On static hosting such as GitHub Pages there is no relay: the game's sends fail quietly, and the guide says it is disconnected. Anyone on the network can read the app and post progress, which suits a family game on a home network.
 
 ## Workflows
 
