@@ -206,22 +206,12 @@
 
 /* The rocky ledge: a night sky of stars that pop out one by one, and back in again when the spell is cast */
 .ledge-sky {
-  background: linear-gradient(#03040c, #0b1330 60%, #18234a);
+  background: linear-gradient(#03040c, #0b1330 17%, #18234a 28%);
   transition: background 6s ease;
-}
-
-/* Below the horizon, behind the mountains' peaks: the sky's lowest colour, so there is no seam */
-.ledge-below-sky {
-  background: #18234a;
-  transition: background 6s ease;
-}
-
-.ledge-below-sky.ledge-dawn {
-  background: #3d63c9;
 }
 
 .ledge-sky.ledge-dawn {
-  background: linear-gradient(#0a1f6e, #1d3fa8 60%, #3d63c9);
+  background: linear-gradient(#0a1f6e, #1d3fa8 17%, #3d63c9 28%);
 }
 
 /*
@@ -328,19 +318,11 @@
     box-shadow 0.35s ease-out,
     filter 0.2s ease-out,
     opacity 0.4s ease-in;
-  animation: ledge-twinkle 3s ease-in-out infinite alternate;
-  animation-delay: calc(var(--n) * -0.37s);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ledge-sky .star {
     transition: none;
-  }
-}
-
-@keyframes ledge-twinkle {
-  to {
-    background: #fff3b0;
   }
 }
 
@@ -855,12 +837,14 @@
   mask-image: linear-gradient(black 30%, transparent);
   border-radius: 40% 40% 50% 50%;
   transition: opacity 0.3s;
-  animation: jet-stream 0.4s linear infinite;
+  animation: jet-stream 0.4s linear infinite paused;
 }
 
+/* A jet streams only while it fires: a hidden jet's animation would still cost style work every frame */
 [data-on~="beyond-ledge"] .jet,
 #wizard-spot[data-leaving] .jet {
   opacity: 1;
+  animation-play-state: running;
 }
 
 /*
