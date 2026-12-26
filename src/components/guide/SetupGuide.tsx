@@ -7,7 +7,7 @@ import ImageViewer from "./ImageViewer";
 import "./GameGuide.css";
 import { usePageTitle } from "../../util/PageTitle";
 
-/** A run of consecutive setup steps in one place, each with its number in the whole list. */
+/** The setup steps in one place, each with its number down the page. */
 interface LocationVisit {
   /** Where the steps are done. */
   location: string;
@@ -15,18 +15,20 @@ interface LocationVisit {
   steps: { step: GameSetupStep; number: number }[];
 }
 
-/** The setup steps as visits to each place in turn: a place comes back if a later step needs it again. */
-const visitsOf = (steps: GameSetupStep[]): LocationVisit[] =>
-  steps.reduce<LocationVisit[]>((visits, step, index) => {
-    const last = visits.at(-1);
-    if (last?.location === step.location) last.steps.push({ step, number: index + 1 });
-    else visits.push({ location: step.location, steps: [{ step, number: index + 1 }] });
-    return visits;
-  }, []);
+/** The setup steps grouped by place, the places in the order they first appear, numbered down the page. */
+const visitsOf = (steps: GameSetupStep[]): LocationVisit[] => {
+  const places = new Map<string, GameSetupStep[]>();
+  for (const step of steps) places.set(step.location, [...(places.get(step.location) ?? []), step]);
+  let number = 0;
+  return [...places].map(([location, placeSteps]) => ({
+    location,
+    steps: placeSteps.map((step) => ({ step, number: ++number })),
+  }));
+};
 
 /**
- * The setup guide: what to set up before the game, place by place, in the order it must be done, so each box is
- * locked with the right thing inside before what depends on it.
+ * The setup guide: what to set up before the game, room by room, each room's steps in the order they must be done, so
+ * each box is locked with the right thing inside before what depends on it.
  */
 export default function SetupGuide() {
   const { gameId, gameData, resources } = useGameData();
@@ -57,7 +59,10 @@ export default function SetupGuide() {
                   <span className="guide-step-number" aria-hidden="true">
                     {number}
                   </span>
-                  <h3 className="guide-setup-title">{step.title}</h3>
+                  <h3 className="guide-setup-title">
+                    {step.container && <strong>{step.container}: </strong>}
+                    {step.title}
+                  </h3>
                   <div className="guide-step-content">
                     {step.description && <GuideText text={step.description} />}
                     {step.images && <GuideImages names={step.images} resources={resources} onView={setViewing} />}

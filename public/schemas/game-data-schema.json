@@ -2988,6 +2988,10 @@
         "GameSetupStep": {
             "description": "One thing to set up before the game, in the setup guide: eg. hide a box, or lock a key in it.",
             "properties": {
+                "container": {
+                    "description": "The box, bag or hiding place the step fills, shown in bold before the title, eg. \"Key box\". Optional.",
+                    "type": "string"
+                },
                 "description": {
                     "description": "What to do, as plain text (see {@link GameGuideStep}). Optional.",
                     "type": "string"
@@ -3000,11 +3004,11 @@
                     "type": "array"
                 },
                 "location": {
-                    "description": "Where it's done, eg. \"Kitchen\". Consecutive steps in the same place are grouped under it.",
+                    "description": "Where it's done, eg. \"Kitchen\". All the steps in the same place are grouped under it.",
                     "type": "string"
                 },
                 "title": {
-                    "description": "The step's heading, eg. \"Hide the maze packet\".",
+                    "description": "The step's heading, eg. \"contains the tree box key\", or \"Set up the tech\" without a container.",
                     "type": "string"
                 }
             },

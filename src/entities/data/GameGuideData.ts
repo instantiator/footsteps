@@ -28,9 +28,11 @@ export interface GameGuideData {
 
 /** One thing to set up before the game, in the setup guide: eg. hide a box, or lock a key in it. */
 export interface GameSetupStep {
-  /** Where it's done, eg. "Kitchen". Consecutive steps in the same place are grouped under it. */
+  /** Where it's done, eg. "Kitchen". All the steps in the same place are grouped under it. */
   location: string;
-  /** The step's heading, eg. "Hide the maze packet". */
+  /** The box, bag or hiding place the step fills, shown in bold before the title, eg. "Key box". Optional. */
+  container?: string;
+  /** The step's heading, eg. "contains the tree box key", or "Set up the tech" without a container. */
   title: string;
   /** What to do, as plain text (see {@link GameGuideStep}). Optional. */
   description?: string;

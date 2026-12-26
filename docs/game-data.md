@@ -875,9 +875,10 @@ from `solution.answers`, or _complete challenge_ if it has none. Where the game 
 or `start-static.sh`, the guide follows the game as it's played: see
 [the progress relay](deployment.md#the-game-guides-progress-relay).
 
-`setupGuide` is the **setup guide**, at `/game/<id>/setup`: `[{ location, title, description?, images? }]`, in the
-order the setup must be done, so that a box is locked with the right thing inside before its key is hidden.
-Consecutive steps in one location show under one heading, so a location can come back later in the list.
+`setupGuide` is the **setup guide**, at `/game/<id>/setup`: `[{ location, container?, title, description?, images? }]`.
+Steps are grouped by location: each location shows once, in the order it first appears, with its steps in list order.
+So list the steps in the order the setup must be done, so that a box is locked with the right thing inside before its
+key is hidden. A `container` (eg. `Key box`) shows in bold before the title (eg. `contains the tree box key`).
 
 Both guides show their pictures as thumbnails, cropped to one size; a click opens a picture fitted to the screen, to zoom in on. Both print with every section expanded. Every image is a resource name. `./validate-game.sh` reports any that isn't defined. Pictures only the guides use need
 no `requiredResources`, so the game doesn't download them.

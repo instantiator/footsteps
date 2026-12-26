@@ -19,26 +19,27 @@ const renderSetup = (data: GameData) =>
   );
 
 describe("setup guide", () => {
-  it("groups consecutive steps by place, a place coming back when a later step needs it, numbered throughout", async () => {
+  it("groups the steps by place, in the order each place first appears, numbered down the page", async () => {
     renderSetup({
       ...game(["game-overview-stages"], []),
       setupGuide: [
         { location: "TV room", title: "Lock the spell in the tree box" },
         { location: "TV room", title: "Leave the tree box on display", description: "- on the shelf\n- in view" },
-        { location: "Shoe closet", title: "Lock the tree box key in the key box" },
+        { location: "Shoe closet", container: "Key box", title: "contains the tree box key" },
         { location: "TV room", title: "Give the operator the cipher box" },
       ],
     });
 
     const places = await screen.findAllByRole("heading", { level: 2 });
-    expect(places.map((place) => place.textContent)).toEqual(["TV room", "Shoe closet", "TV room"]);
+    expect(places.map((place) => place.textContent)).toEqual(["TV room", "Shoe closet"]);
     const steps = screen.getAllByRole("heading", { level: 3 }).map((step) => step.closest("li")!);
     expect(steps.map((step) => step.textContent)).toEqual([
       "1Lock the spell in the tree box",
       "2Leave the tree box on displayon the shelfin view",
-      "3Lock the tree box key in the key box",
-      "4Give the operator the cipher box",
+      "3Give the operator the cipher box",
+      "4Key box: contains the tree box key",
     ]);
+    expect(within(steps[3]).getByText("Key box:").tagName).toBe("STRONG");
     expect(within(steps[1]).getAllByRole("listitem")).toHaveLength(2);
   });
 

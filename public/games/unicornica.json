@@ -3354,12 +3354,12 @@
               {
                 "type": "host-activity",
                 "title": "The radio call",
-                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players the green box's hiding place."
+                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players that the green box is hidden in the TV room."
               },
               {
                 "type": "player-activity",
                 "title": "The green box",
-                "description": "- 7 3 1 opens it: a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, hidden in the same room, holds the invisible ink pens"
+                "description": "- It's hidden in the TV room: 7 3 1 opens it, giving a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, also hidden in the TV room, holds the invisible ink pens"
               }
             ]
           }
@@ -3553,7 +3553,7 @@
               {
                 "type": "player-activity",
                 "title": "The well",
-                "description": "- The well room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
+                "description": "- Ernie's room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
                 "images": [
                   "guide-well"
                 ]
@@ -4138,16 +4138,6 @@
   },
   "setupGuide": [
     {
-      "location": "Decide on the day",
-      "title": "Pick the well room",
-      "description": "Its door will be taped with \"do not enter\"."
-    },
-    {
-      "location": "Decide on the day",
-      "title": "Pick the green box's hiding place",
-      "description": "The host picks it, and tells the players by radio (the host's phone, as a prop) on the mountain."
-    },
-    {
       "location": "TV room",
       "title": "Set up the tech",
       "description": "- The screen, and the camera\n- The map on the floor, and the three seat pads\n- Start the game's server (start-static.sh), and calibrate the camera from the game's landing page"
@@ -4168,44 +4158,57 @@
     },
     {
       "location": "TV room",
-      "title": "Lock the spell in the tree box",
-      "description": "Leave the tree box on display, and take its key to the key box."
-    },
-    {
-      "location": "Coat and shoe closet (downstairs)",
-      "title": "Lock the tree box key in the key box",
-      "description": "Put the tree box's key in the key box, lock it with 781456, and hang it up."
+      "container": "Tree box",
+      "title": "contains the spell",
+      "description": "Lock the spell in the tree box, and leave the box on display. Take its key to the key box."
     },
     {
       "location": "TV room",
-      "title": "The operator's kit",
-      "description": "- Put the cipher and the clue to the key box in the transparent cipher box, and lock it\n- The operator keeps the cipher box, its key and the domino board, to hide around the TV room while the players are at the well",
+      "container": "Cipher box",
+      "title": "contains the cipher and the clue to the key box",
+      "description": "Put the cipher and the clue in the transparent cipher box, and lock it. The operator keeps the cipher box, its key and the domino board, to hide around the TV room while the players are at the well.",
       "images": [
         "guide-domino-board"
       ]
     },
     {
-      "location": "The well room",
-      "title": "Set up the well",
-      "description": "- The well, with the 5 kittycorns inside, each with a little bag of dominoes\n- The hook on a line, and the grabber\n- The \"do not enter\" tape across the door",
+      "location": "TV room",
+      "container": "Green box",
+      "title": "contains the WATERFALL paper and the hint to look for the cat tin",
+      "description": "Put the WATERFALL paper and the hint in the green box. It locks with 731. Hide it in the TV room."
+    },
+    {
+      "location": "TV room",
+      "container": "Cat tin",
+      "title": "contains the invisible ink pens",
+      "description": "Put the invisible ink pens in the cat tin, and hide it in the TV room."
+    },
+    {
+      "location": "Coat and shoe closet (downstairs)",
+      "container": "Key box",
+      "title": "contains the tree box key",
+      "description": "Put the tree box's key in the key box. It locks with 781456. Hang it up on a peg in the coat and shoe closet."
+    },
+    {
+      "location": "Ernie's room",
+      "container": "Well",
+      "title": "contains the 5 kittycorns, each with a little bag of dominoes",
+      "description": "- Leave the hook on a line and the grabber by the well\n- Tape \"do not enter\" across Ernie's door",
       "images": [
         "guide-well"
       ]
     },
     {
-      "location": "The green box's hiding place",
-      "title": "Lock and hide the green box, and the cat tin",
-      "description": "- Put the WATERFALL paper, and the hint to look for the cat tin, in the green box; lock it with 731, and hide it\n- Put the invisible ink pens in the cat tin, and hide it in the same room"
-    },
-    {
       "location": "Avery's room",
-      "title": "Lock the quiz in the Alice in Wonderland book",
-      "description": "Put the quiz questions in the book, and lock it with 643."
+      "container": "Alice in Wonderland book",
+      "title": "contains the quiz questions",
+      "description": "Put the quiz questions in the Alice in Wonderland book. It locks with 643."
     },
     {
       "location": "By the tree",
-      "title": "Hang the stocking",
-      "description": "The knitted stocking, with the quiz's answer sheet inside."
+      "container": "Stocking",
+      "title": "contains the quiz's answer sheet",
+      "description": "Put the answer sheet in the knitted stocking, and hang it by the tree."
     },
     {
       "location": "Eden's room",
@@ -4221,8 +4224,9 @@
     },
     {
       "location": "The slanted ceiling room",
-      "title": "Set up the glove box",
-      "description": "Blocks, and the wooden bug with BEACH on it, under the shredded paper inside.",
+      "container": "Glove box",
+      "title": "contains blocks, and the wooden bug with BEACH on it",
+      "description": "The bug goes under the shredded paper inside.",
       "images": [
         "guide-glove-box-back",
         "guide-glove-box-front"
@@ -4230,8 +4234,9 @@
     },
     {
       "location": "Kitchen",
-      "title": "Hide the maze packet",
-      "description": "The slim packet of four mazes, with pens, by the side of the fridge.",
+      "container": "Maze packet",
+      "title": "contains the four mazes",
+      "description": "Put the slim maze packet, with pens, by the side of the fridge.",
       "images": [
         "guide-maze-fo",
         "guide-maze-re",
