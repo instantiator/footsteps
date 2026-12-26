@@ -7,6 +7,8 @@ import type { GameStageData } from "../../entities/data/GameStageData";
 import { useGameData } from "../../providers/GameDataHook";
 import type { GameProgressData } from "../core/logic/HudNavigation";
 import { followTarget, useGameProgress } from "./GameProgress";
+import { Icon } from "./GuideIcon";
+import GuideOverview from "./GuideOverview";
 import { GuideImages, GuideText } from "./GuideText";
 import ImageViewer from "./ImageViewer";
 import "./GameGuide.css";
@@ -262,21 +264,6 @@ const useFollowingFolds = () => {
   return { folds, follow, changeFollow, expandAll, collapseAll, connected, solved: progress?.solved ?? [] };
 };
 
-/** A header icon: an outline drawing, sized to the text. */
-const Icon = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" width="1.4em" height="1.4em" aria-hidden="true">
-    <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/** The header's icons: chevrons apart to unfold, together to fold, and a crosshair, struck through when off. */
-const ICONS = {
-  expand: "M7 9l5-5 5 5M7 15l5 5 5-5",
-  collapse: "M7 4l5 5 5-5M7 20l5-5 5 5",
-  follow: "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6",
-  unfollow: "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6M4 4l16 16",
-};
-
 /** The fixed header: the game's title, the connection, Expand all, Collapse all, and the Follow toggle, which needs the connection. */
 function Header({
   title,
@@ -306,7 +293,7 @@ function Header({
           title="Expand all"
           onClick={onExpandAll}
         >
-          <Icon d={ICONS.expand} />
+          <Icon name="expand" />
         </button>
         <button
           type="button"
@@ -315,7 +302,7 @@ function Header({
           title="Collapse all"
           onClick={onCollapseAll}
         >
-          <Icon d={ICONS.collapse} />
+          <Icon name="collapse" />
         </button>
         <button
           type="button"
@@ -326,7 +313,7 @@ function Header({
           disabled={!connected}
           onClick={() => onFollow(!follow)}
         >
-          <Icon d={follow ? ICONS.follow : ICONS.unfollow} />
+          <Icon name={follow ? "follow" : "unfollow"} />
         </button>
       </div>
     </header>
@@ -367,6 +354,7 @@ export default function GameGuide() {
           {tile && <img src={tile} alt="" />}
           <p>{gameData.description}</p>
         </div>
+        <GuideOverview gameData={gameData} />
         {gameData.stages.map((stage, index) => (
           <Stage key={stage.id} stage={stage} number={index + 1} solved={solved} folds={folds} onView={setViewing} />
         ))}
