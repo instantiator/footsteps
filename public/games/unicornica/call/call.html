@@ -1,10 +1,15 @@
 <!--
-  The intergalactic distress call: a black screen until the call comes in, then a phone ringing with a call from
-  Unicornica. Its handset jiggles while it rings; answered, the knob slides across and the handset turns green.
+  The intergalactic distress call: Mission Control's sign on the wall until the call comes in, then a phone ringing with
+  a call from Unicornica. Its handset jiggles while it rings; answered, the knob slides across and the handset turns green.
 -->
 <div
   class="unicornica-backdrop call-screen {{#if state.ringing}}call-ringing{{/if}} {{#if state.answered}}call-answered{{/if}}"
 >
+  <div class="mission-sign">
+    <i class="mission-sign-screw"></i>
+    <p class="mission-sign-title">Intergalactic Volunteers<br />Mission Control</p>
+    <p class="mission-sign-motto">You don't have to be crazy to work here, but it helps.</p>
+  </div>
   <div class="phone">
     <p class="phone-alert"><span class="phone-warning">⚠</span> Incoming emergency call</p>
     <p class="phone-caller"><i class="phone-planet"></i> UNICORNICA</p>

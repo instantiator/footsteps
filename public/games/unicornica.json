@@ -1351,7 +1351,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "description": "- The screen is black until the phone rings\n- A player swipes to answer\n- The caller mumbles, and the host speaks their side\n- The players go to find the spaceship keys",
+            "description": "- The screen shows the Mission Control sign until the phone rings\n- A player swipes to answer\n- The caller mumbles, and the host speaks their side\n- The players go to find the spaceship keys",
             "steps": [
               {
                 "type": "operator-activity",

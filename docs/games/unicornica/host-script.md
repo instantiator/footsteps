@@ -21,7 +21,7 @@ puts this script, the other one and the creatures' speeches together, and follow
 
 ### The distress call
 
-The screen is black until the phone rings.
+The screen shows the Mission Control sign until the phone rings.
 
 - [When it rings: "Somebody's calling! Who could it be?" Get a player to "swipe" to answer.]
 - [While the caller mumbles, speak the caller's side as if you can understand them, eg. "Oh no! ... The stars are
