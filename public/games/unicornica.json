@@ -612,10 +612,6 @@
       "type": "local",
       "target": "games/unicornica/creatures/puppy-3.webp"
     },
-    "guide-launch": {
-      "type": "local",
-      "target": "games/unicornica/guide/launch.webp"
-    },
     "guide-maze-fo": {
       "type": "local",
       "target": "games/unicornica/guide/maze-fo-solution.webp"
@@ -676,9 +672,41 @@
       "type": "local",
       "target": "games/unicornica/guide/well.webp"
     },
-    "guide-crumbles": {
+    "guide-scene-launch": {
       "type": "local",
-      "target": "games/unicornica/ledge/crumbles.webp"
+      "target": "games/unicornica/guide/scene-launch.webp"
+    },
+    "guide-scene-wizard": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-wizard.webp"
+    },
+    "guide-scene-reindeer": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-reindeer.webp"
+    },
+    "guide-scene-puppies": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-puppies.webp"
+    },
+    "guide-scene-dungbeetle": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-dungbeetle.webp"
+    },
+    "guide-scene-spiders": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-spiders.webp"
+    },
+    "guide-scene-dinos": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-dinos.webp"
+    },
+    "guide-scene-kitty": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-kitty.webp"
+    },
+    "guide-scene-spell": {
+      "type": "local",
+      "target": "games/unicornica/guide/scene-spell.webp"
     }
   },
   "scenes": [
@@ -1892,7 +1920,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "image": "guide-launch",
+            "image": "guide-scene-launch",
             "description": "- Three seats at the control desk, each with a pad from behind the chair to in front of it\n- A seat's light turns green, with a ding, while a player is on its pad\n- The launch, the journey and the landing take about a minute and a quarter",
             "steps": [
               {
@@ -2188,7 +2216,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "image": "guide-crumbles",
+            "image": "guide-scene-wizard",
             "description": "- The players are on the rocky ledge, under a sky full of stars, each wearing a jetpack\n- Crumbles appears, speaks, and spins away as the stars go out",
             "steps": [
               {
@@ -2359,7 +2387,7 @@
             ]
           },
           "gameGuideData": {
-            "image": "ledge-image",
+            "image": "guide-scene-reindeer",
             "description": "The ledge again, its sky empty. Two reindeer-icorns send the players to the kitchen, to solve the mazes.",
             "steps": [
               {
@@ -2520,7 +2548,7 @@
             ]
           },
           "gameGuideData": {
-            "image": "forest-art",
+            "image": "guide-scene-puppies",
             "description": "A clearing in the forest, at night, with no stars. Puppy 1 speaks; puppies 2 and 3 are pictures.",
             "steps": [
               {
@@ -2680,7 +2708,7 @@
             ]
           },
           "gameGuideData": {
-            "image": "beach-art",
+            "image": "guide-scene-dungbeetle",
             "description": "A beach in the rain, at night. A dungbeetle-corn leans on the ball of dung it has rolled.",
             "steps": [
               {
@@ -3056,7 +3084,7 @@
             ]
           },
           "gameGuideData": {
-            "image": "caves-art",
+            "image": "guide-scene-spiders",
             "description": "Inside the caves, with smoke along the floor. Five spidey-corns give each player, or team, their own clue; together their answers open the quiz, which spells MOUNTAIN.",
             "steps": [
               {
@@ -3310,7 +3338,7 @@
             ]
           },
           "gameGuideData": {
-            "image": "mountain-art",
+            "image": "guide-scene-dinos",
             "description": "A plateau near the mountain tops. Three dino-corns each want a number from the dragons hidden in the photo frames in this room: the code to the green box.",
             "steps": [
               {
@@ -3514,7 +3542,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "image": "waterfall-art",
+            "image": "guide-scene-kitty",
             "description": "By a waterfall, at night. The kitty-corns fell down a well: rescue them, match their dominoes, and decode the way to the spell.",
             "steps": [
               {
@@ -4061,7 +4089,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "image": "ledge-image",
+            "image": "guide-scene-spell",
             "description": "Back on the rocky ledge, in a storm, with no stars. Everybody chants the spell, holding their kittycorn, and the stars come back.",
             "steps": [
               {
