@@ -107,7 +107,8 @@ describe("game guide", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Test Game" })).toBeInTheDocument();
     expect(document.title).toBe("Guide: Test Game");
     expect(heading("1. Stage: Landing")).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("2.1. Challenge: Mazes")).toBeNull();
+    // Folded, a body stays in the page, hidden, for printing
+    expect(screen.getByText("2.1. Challenge: Mazes")).not.toBeVisible();
 
     fireEvent.click(heading("2. Stage: Forest"));
     fireEvent.click(heading("2.1. Challenge: Mazes"));
@@ -126,9 +127,9 @@ describe("game guide", () => {
     fireEvent.click(await screen.findByRole("button", { name: "2. Stage: Forest" }));
     fireEvent.click(heading("2.1. Challenge: Mazes"));
     fireEvent.click(heading(/Reindeer: reindeer-1/));
-    expect(screen.getByText("We lost Rudolph!")).toBeInTheDocument();
+    expect(screen.getByText("We lost Rudolph!")).toBeVisible();
     fireEvent.click(heading(/Reindeer: reindeer-1/));
-    expect(screen.queryByText("We lost Rudolph!")).toBeNull();
+    expect(screen.getByText("We lost Rudolph!")).not.toBeVisible();
 
     fireEvent.click(heading(/Solve the mazes/));
     fireEvent.click(screen.getByRole("button", { name: "maze" }));
@@ -144,7 +145,35 @@ describe("game guide", () => {
     expect(heading("1. Stage: Landing ✔")).toHaveAttribute("aria-expanded", "false");
     expect(heading("2. Stage: Forest")).toHaveAttribute("aria-expanded", "true");
     expect(heading("2.1. Challenge: Mazes")).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("checkbox", { name: "Follow" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Follow" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Follow" })).toBeEnabled();
+  });
+
+  it("expands every section, and collapses them all", async () => {
+    renderGuide();
+    fireEvent.click(await screen.findByRole("button", { name: "Expand all" }));
+    expect(heading("2.1. Challenge: Mazes")).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("We lost Rudolph!")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+    expect(heading("1. Stage: Landing")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("We lost Rudolph!")).not.toBeVisible();
+  });
+
+  it("opens a picture fitted to the screen, and zooms in from there", async () => {
+    renderGuide();
+    fireEvent.click(await screen.findByRole("button", { name: "Expand all" }));
+    fireEvent.click(screen.getByRole("button", { name: "maze" }));
+    const viewer = screen.getByRole("dialog", { name: "Picture" });
+    const area = viewer.querySelector<HTMLElement>(".guide-viewer-picture")!;
+    const picture = within(viewer).getByRole("presentation");
+    Object.defineProperties(area, { clientWidth: { value: 800 }, clientHeight: { value: 400 } });
+    Object.defineProperties(picture, { naturalWidth: { value: 2000 }, naturalHeight: { value: 2000 } });
+    fireEvent.load(picture);
+    expect(picture).toHaveStyle({ width: "400px" });
+    expect(within(viewer).getByTitle("Zoom out")).toBeDisabled();
+    fireEvent.click(within(viewer).getByTitle("Zoom in"));
+    expect(picture).toHaveStyle({ width: "600px" });
+    expect(within(viewer).getByTitle("Zoom out")).toBeEnabled();
   });
 
   it("opens the next stage to play while the map shows", async () => {
@@ -158,7 +187,8 @@ describe("game guide", () => {
     renderGuide();
     await screen.findByRole("heading", { level: 1 });
     latest().send({ stageId: "s1", challengeId: "c1", solved: [] });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Follow" }));
+    fireEvent.click(screen.getByRole("button", { name: "Follow" }));
+    expect(screen.getByRole("button", { name: "Follow" })).toHaveAttribute("aria-pressed", "false");
     latest().send({ stageId: "s2", challengeId: "c2", solved: ["s1/c1"] });
     expect(heading("1. Stage: Landing ✔")).toHaveAttribute("aria-expanded", "true");
     expect(heading("2. Stage: Forest")).toHaveAttribute("aria-expanded", "false");
@@ -171,7 +201,7 @@ describe("game guide", () => {
     latest().send({ stageId: "s1", challengeId: "c1", solved: [] });
     latest().fail(true);
     expect(screen.getByRole("status")).toHaveTextContent("Disconnected, reconnecting…");
-    expect(screen.getByRole("checkbox", { name: "Follow" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Follow" })).toBeDisabled();
 
     expect(FakeEventSource.opened).toHaveLength(1);
     act(() => vi.advanceTimersByTime(RECONNECT_MS));

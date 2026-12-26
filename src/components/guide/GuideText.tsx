@@ -17,9 +17,9 @@ const blocksOf = (text: string): Block[] =>
   });
 
 /** A guide's plain-text description, as paragraphs and bulleted lists. */
-export function GuideText({ text, className }: { text: string; className?: string }) {
+export function GuideText({ text }: { text: string }) {
   return (
-    <div className={className}>
+    <div>
       {blocksOf(text).map((block, index) =>
         block.kind === "ul" ? (
           <ul key={index}>
@@ -58,7 +58,7 @@ export function GuideImages({
     <div className="guide-images">
       {sources.map(({ name, src }) => (
         <button key={name} type="button" className="guide-image" title="Show larger" onClick={() => onView(src)}>
-          <img src={src} alt={name} loading="lazy" />
+          <img src={src} alt={name} />
         </button>
       ))}
     </div>

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { GameChallengeData } from "../../entities/data/GameChallengeData";
+import type { GameData } from "../../entities/data/GameData";
 import type { GameGuideData, GameGuideStep, GameGuideStepType } from "../../entities/data/GameGuideData";
 import type { GameStageData } from "../../entities/data/GameStageData";
 import { useGameData } from "../../providers/GameDataHook";
@@ -36,6 +37,18 @@ const challengeSteps = (challenge: GameChallengeData): ShownStep[] => {
 /** The ids of a stage's and a challenge's sections, which are also their open-state keys. */
 const stageKey = (stageId: string) => `stage-${stageId}`;
 const challengeKey = (stageId: string, challengeId: string) => `challenge-${stageId}-${challengeId}`;
+const stepKeys = (prefix: string, steps: unknown[]) => steps.map((_, index) => `${prefix}-step-${index}`);
+
+/** Every section's key: each stage's, its steps', each challenge's and their steps', for Expand all. */
+const allKeys = (gameData: GameData): string[] =>
+  gameData.stages.flatMap((stage) => [
+    stageKey(stage.id),
+    ...stepKeys(stageKey(stage.id), stage.gameGuideData?.steps ?? []),
+    ...stage.challenges.flatMap((challenge) => {
+      const key = challengeKey(stage.id, challenge.id);
+      return [key, ...stepKeys(key, challengeSteps(challenge))];
+    }),
+  ]);
 
 /** Which sections are open, and how to toggle one. */
 interface Folds {
@@ -77,7 +90,12 @@ function Section({
           <span>{heading}</span>
         )}
       </Heading>
-      {children && open && <div className="guide-body">{children}</div>}
+      {/* A folded body stays in the page, hidden, so that printing can show every section */}
+      {children && (
+        <div className="guide-body" hidden={!open}>
+          {children}
+        </div>
+      )}
     </section>
   );
 }
@@ -126,12 +144,7 @@ function Steps({
             >
               {hasBody && (
                 <div className="guide-step-content">
-                  {step.description && (
-                    <GuideText
-                      text={step.description}
-                      className={step.type === "npc-speech" ? "guide-speech" : undefined}
-                    />
-                  )}
+                  {step.description && <GuideText text={step.description} />}
                   {step.images && <GuideImages names={step.images} resources={resources} onView={onView} />}
                 </div>
               )}
@@ -243,34 +256,79 @@ const useFollowingFolds = () => {
     if (on && progress !== undefined) goTo(progress);
   };
 
-  return { folds, follow, changeFollow, connected, solved: progress?.solved ?? [] };
+  const expandAll = () => setOpen(new Set(allKeys(gameData)));
+  const collapseAll = () => setOpen(new Set());
+
+  return { folds, follow, changeFollow, expandAll, collapseAll, connected, solved: progress?.solved ?? [] };
 };
 
-/** The fixed header: the game's title, the connection, and the Follow switch, which needs the connection. */
+/** A header icon: an outline drawing, sized to the text. */
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="1.4em" height="1.4em" aria-hidden="true">
+    <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** The header's icons: chevrons apart to unfold, together to fold, and a crosshair, struck through when off. */
+const ICONS = {
+  expand: "M7 9l5-5 5 5M7 15l5 5 5-5",
+  collapse: "M7 4l5 5 5-5M7 20l5-5 5 5",
+  follow: "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6",
+  unfollow: "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6M4 4l16 16",
+};
+
+/** The fixed header: the game's title, the connection, Expand all, Collapse all, and the Follow toggle, which needs the connection. */
 function Header({
   title,
   connected,
   follow,
   onFollow,
+  onExpandAll,
+  onCollapseAll,
 }: {
   title: string;
   connected: boolean;
   follow: boolean;
   onFollow: (on: boolean) => void;
+  onExpandAll: () => void;
+  onCollapseAll: () => void;
 }) {
+  const followLabel = follow ? "Following the game: tap to stop" : "Not following the game: tap to follow";
   return (
     <header className="guide-header">
       <h1>{title}</h1>
       <Connection connected={connected} />
-      <label className="guide-follow">
-        <input
-          type="checkbox"
-          checked={follow}
+      <div className="guide-header-controls">
+        <button
+          type="button"
+          className="guide-icon-button"
+          aria-label="Expand all"
+          title="Expand all"
+          onClick={onExpandAll}
+        >
+          <Icon d={ICONS.expand} />
+        </button>
+        <button
+          type="button"
+          className="guide-icon-button"
+          aria-label="Collapse all"
+          title="Collapse all"
+          onClick={onCollapseAll}
+        >
+          <Icon d={ICONS.collapse} />
+        </button>
+        <button
+          type="button"
+          className="guide-icon-button"
+          aria-label="Follow"
+          aria-pressed={follow}
+          title={connected ? followLabel : "Following needs the connection to the game"}
           disabled={!connected}
-          onChange={(event) => onFollow(event.target.checked)}
-        />{" "}
-        Follow
-      </label>
+          onClick={() => onFollow(!follow)}
+        >
+          <Icon d={follow ? ICONS.follow : ICONS.unfollow} />
+        </button>
+      </div>
     </header>
   );
 }
@@ -279,7 +337,7 @@ function Header({
 export default function GameGuide() {
   const { gameId, gameData, resources } = useGameData();
   usePageTitle(`Guide: ${gameData.title}`);
-  const { folds, follow, changeFollow, connected, solved } = useFollowingFolds();
+  const { folds, follow, changeFollow, expandAll, collapseAll, connected, solved } = useFollowingFolds();
   const [viewing, setViewing] = useState<string>();
 
   if (!gameData.gameGuide) {
@@ -296,7 +354,14 @@ export default function GameGuide() {
   const tile = gameData.tileGraphic === undefined ? undefined : resources[gameData.tileGraphic];
   return (
     <div className="game-guide" style={{ fontFamily: gameData.gameContainerStyle.fontFamily }}>
-      <Header title={gameData.title} connected={connected} follow={follow} onFollow={changeFollow} />
+      <Header
+        title={gameData.title}
+        connected={connected}
+        follow={follow}
+        onFollow={changeFollow}
+        onExpandAll={expandAll}
+        onCollapseAll={collapseAll}
+      />
       <main className="guide-main">
         <div className="guide-intro">
           {tile && <img src={tile} alt="" />}
