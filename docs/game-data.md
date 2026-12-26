@@ -879,7 +879,7 @@ or `start-static.sh`, the guide follows the game as it's played: see
 order the setup must be done, so that a box is locked with the right thing inside before its key is hidden.
 Consecutive steps in one location show under one heading, so a location can come back later in the list.
 
-Every image is a resource name. `./validate-game.sh` reports any that isn't defined. Pictures only the guides use need
+Both guides show their pictures as thumbnails, cropped to one size; a click opens a picture fitted to the screen, to zoom in on. Both print with every section expanded. Every image is a resource name. `./validate-game.sh` reports any that isn't defined. Pictures only the guides use need
 no `requiredResources`, so the game doesn't download them.
 
 ## Sounds
