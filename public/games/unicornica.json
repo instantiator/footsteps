@@ -742,7 +742,8 @@
             "do": [
               {
                 "sound": "music-opening",
-                "stopWithScene": true
+                "stopWithScene": true,
+                "loop": true
               }
             ]
           },
@@ -1082,6 +1083,11 @@
                 "fadeInMs": 3000,
                 "delayMs": 2500,
                 "stopWithScene": true
+              },
+              {
+                "stopSound": "elevator-music",
+                "delayMs": 137710,
+                "fadeMs": 27000
               }
             ]
           }
@@ -1351,7 +1357,7 @@
             "answers": []
           },
           "gameGuideData": {
-            "description": "- The screen is black until the phone rings\n- A player swipes to answer\n- The caller mumbles, and the host speaks their side\n- The players go to find the spaceship keys",
+            "description": "- The screen shows the Mission Control sign until the phone rings\n- A player swipes to answer\n- The caller mumbles, and the host speaks their side\n- The players go to find the spaceship keys",
             "steps": [
               {
                 "type": "operator-activity",
@@ -2432,8 +2438,8 @@
         "steps": [
           {
             "type": "host-activity",
-            "title": "Welcome the players",
-            "description": "- Show them round the Intergalactic Volunteers' mission control, and explain what volunteers do\n- Hand out name badges and unicorn horns: the horns are magic, and will help put back the stars"
+            "title": "Welcome the players to Intergalactic Volunteers Mission Control",
+            "description": "- The sign on the screen welcomes them to Intergalactic Volunteers Mission Control\n- Show them round, and explain what volunteers do\n- Hand out name badges and unicorn horns: the horns are magic, and will help put back the stars"
           },
           {
             "type": "operator-activity",
@@ -3078,7 +3084,7 @@
                         "delayMs": 50,
                         "clue": {
                           "name": "Spideycorn 5",
-                          "text": "H&M! A picture shows a train for you\nMum and Dad can help build it too"
+                          "text": "H&M! A picture shows a train for you\nMummy and Daddy can help build it too"
                         }
                       }
                     ]
@@ -3427,11 +3433,12 @@
               {
                 "type": "player-activity",
                 "title": "The green box",
-                "description": "- It's hidden in the TV room: 7 3 1 opens it, giving a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, also hidden in the TV room, holds the invisible ink pens",
+                "description": "- It's hidden in the TV room: 7 3 1 opens it, giving a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, hidden somewhere in the house by Martin, holds the invisible ink pens",
                 "overview": {
                   "name": "Green box and cat tin",
                   "rooms": [
-                    "TV room"
+                    "TV room",
+                    "anywhere: Martin hid it"
                   ]
                 }
               }
@@ -3630,7 +3637,7 @@
               {
                 "type": "player-activity",
                 "title": "The well",
-                "description": "- Ernie's room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
+                "description": "- Ernie's room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- The host hands over the hook on a line, from her pocket\n- The grabber is hidden in Ernie's room, for the players to find\n- Avery and Eden use the hook, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
                 "images": [
                   "guide-well"
                 ],
@@ -4255,7 +4262,7 @@
     {
       "location": "TV room",
       "title": "The host's kit",
-      "description": "- Name badges and unicorn horns\n- The spaceship keys, on the host\n- The host's phone, to use as a radio\n- Both Duplo bags: Ernie's tower and the twins' train, each with its picture",
+      "description": "- Name badges and unicorn horns\n- The spaceship keys, on the host\n- The hook on a line, in the host's pocket\n- The host's phone, to use as a radio\n- Both Duplo bags: Ernie's tower and the twins' train, each with its picture",
       "images": [
         "guide-duplo-ernie",
         "guide-duplo-twins"
@@ -4283,12 +4290,6 @@
       "description": "Put the WATERFALL paper and the hint in the green box. It locks with 731. Hide it in the TV room."
     },
     {
-      "location": "TV room",
-      "container": "Cat tin",
-      "title": "contains the invisible ink pens",
-      "description": "Put the invisible ink pens in the cat tin, and hide it in the TV room."
-    },
-    {
       "location": "Coat and shoe closet (downstairs)",
       "container": "Key box",
       "title": "contains the tree box key",
@@ -4298,7 +4299,7 @@
       "location": "Ernie's room",
       "container": "Well",
       "title": "contains the 5 kittycorns, each with a little bag of dominoes",
-      "description": "- Leave the hook on a line and the grabber by the well\n- Tape \"do not enter\" across Ernie's door",
+      "description": "- Turn on the LED lights in the well\n- Hide the grabber in Ernie's room\n- Tape \"do not enter\" across Ernie's door",
       "images": [
         "guide-well"
       ]
@@ -4348,6 +4349,12 @@
         "guide-maze-s",
         "guide-maze-t"
       ]
+    },
+    {
+      "location": "Somewhere in the house (Martin)",
+      "container": "Cat tin",
+      "title": "contains the invisible ink pens",
+      "description": "Put the invisible ink pens in the cat tin, and ask Martin to hide it somewhere in the house."
     }
   ],
   "gameGuide": true

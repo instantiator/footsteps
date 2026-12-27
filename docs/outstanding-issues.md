@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 59** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 60** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## The game guide's progress relay
 
@@ -28,6 +28,17 @@ a speaking caricature cut from a photo, standing in for his video.
 stars start popping 1 s into _dun dun dun_, on its long note; the map's `data.areas` follow the picture. A new voice
 goes through `scripts/unicornica/voices.sh`. When the wizard is filmed, follow "Restoring the Crumbles video" in
 `docs/prompts/006.03.01.plan - voice recordings.md`; the video's `translate` follows the empty space under his feet.
+
+## Unicornica's 006.05.07 changes, checked only in headless Chromium
+
+The ledge's stars now fill the screen's top fifth (a `screen-background`), checked with sample calibrations, not the
+day's. Its main-thread time fell from 98 to 42 ms/s headless, with no players on screen. The voices were rebuilt to
+the title music's loudness (`scripts/unicornica/voices.sh`), by measurement only.
+
+**Act when:** at the next set-up with the real camera and screen. Check that no star is hidden behind the mountains
+at that calibration (if some are, lower the stars' `top` in `ledge.background.html`). Watch the HUD's fps on the
+ledge with players stepping off. Listen to each voice over the music: if one sounds squashed, ease the script's
+`COMPRESSOR`; if a caricature's mouth stays shut while it talks, lower its `data-quiet-threshold` from -30.
 
 ## Unicornica's launch lighting flickered once
 

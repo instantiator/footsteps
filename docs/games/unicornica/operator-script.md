@@ -23,13 +23,13 @@ puts this script, the other one and the creatures' speeches together, and follow
 
 ### The distress call
 
-The screen is black.
+The screen shows the Mission Control sign.
 
 1. **Start call**: the phone shows, ringing, until it's answered.
 2. **Answer** when a player swipes: the ringing stops, and the caller speaks at once, a few seconds of mumbling.
 3. **Call sound** (or **Answer** again) whenever the host wants the caller to speak again. Fire it as often as needed;
    it does nothing while the caller is still speaking.
-4. **End call**: the screen goes black again.
+4. **End call**: the sign shows again.
 5. **Complete challenge** once the players have gone to find the spaceship keys.
 
 ### The spaceship launch

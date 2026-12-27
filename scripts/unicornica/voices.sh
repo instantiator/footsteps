@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Makes Unicornica's NPC voices from the 006.03.00 recordings: each one trimmed of its leading and trailing silence
-# (keeping a tenth of a second either side, so no word is clipped) and encoded as MP3, which every browser plays.
+# (keeping a quarter of a second either side, so no word is clipped), balanced and brought up to the title music's
+# loudness, and encoded as MP3, which every browser plays.
 set -euo pipefail
 
 usage() {
@@ -38,10 +39,36 @@ readonly VOICES=(
 # of it and of the low breaths and lip clicks either side of the speech, while every word onset is louder.
 readonly NOISE=-40dB
 # Sound shorter than MIN_SPEECH between silences is a blip (a click), not speech; PAD of the recording is kept either side
-# of the speech, so no soft word ending is clipped.
-readonly MIN_SPEECH=0.1 PAD=0.1
+# of the speech, so no soft first or last word is clipped. Only the ends are trimmed: pauses inside the speech stay.
+readonly MIN_SPEECH=0.1 PAD=0.25
+# The speech's loudness, in LUFS: level with the title music (Magic Trifle's music-1.mp3, -11.3 LUFS).
+readonly LOUDNESS=-11.3
+# Balancing, for quality rather than hard limiting: each recording is first brought to LEVEL (LUFS) with one steady
+# gain, so the same COMPRESSOR settings suit them all; it gently evens out loud and soft words, without pumping, before
+# a second steady gain brings it to LOUDNESS. The limiter only catches the odd peak, below -2 dB, as MP3 encoding adds about a decibel to the peaks.
+readonly LEVEL=-20
+# The recordings' room noise is mostly rumble below the voices: a steep 90 Hz high-pass takes it down by about 15 dB,
+# and a light, tracking FFT denoise a few more, so bringing the speech up doesn't bring up a hiss. Neither cuts words.
+readonly CLEAN="highpass=f=90,highpass=f=90,afftdn=nr=12:nf=-70:tn=1"
+readonly COMPRESSOR="acompressor=threshold=-30dB:ratio=4:attack=10:release=250:knee=6"
+readonly LIMITER="alimiter=limit=0.79:attack=5:release=80:level=false"
 
 duration() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
+
+# Prints the steady gain that brings audio, after the filters given, to a loudness in LUFS.
+gain_to() {
+  ffmpeg -hide_banner -nostats -i "$1" -af "$2,ebur128" -f null - 2>&1 |
+    awk -v target="$3" '/^ *I:/ { i = $2 } END { printf "volume=%.2fdB\n", target - i }'
+}
+
+# Prints the filters that balance audio, after the filters given, and bring it to LOUDNESS. The limiter takes a little
+# loudness off the peaks, so a second measurement, after it, makes up the difference.
+loudness() {
+  local balanced first
+  balanced="$2,$CLEAN,$(gain_to "$1" "$2,$CLEAN" "$LEVEL"),$COMPRESSOR"
+  first="$balanced,$(gain_to "$1" "$balanced" "$LOUDNESS")"
+  printf '%s,%s,%s\n' "$first" "$(gain_to "$1" "$first,$LIMITER" "$LOUDNESS")" "$LIMITER"
+}
 
 # Prints the atrim filter that keeps a recording's speech, from its first to its last sound of at least MIN_SPEECH, plus
 # PAD, and the extra seconds given (default 0) at the end.
@@ -67,6 +94,7 @@ mkdir -p "$out"
 for entry in "${VOICES[@]}"; do
   read -r voice file extra <<<"$entry"
   in="$src/006.03.00 - $file"
-  ffmpeg -v error -y -i "$in" -af "$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS" -map_metadata -1 -c:a libmp3lame -q:a 3 "$out/$voice.mp3"
+  trim="$(speech_trim "$in" "${extra:-0}"),asetpts=PTS-STARTPTS"
+  ffmpeg -v error -y -i "$in" -af "$(loudness "$in" "$trim")" -map_metadata -1 -ar 44100 -c:a libmp3lame -q:a 2 "$out/$voice.mp3"
   printf '%s %.2f -> %.2f\n' "$voice" "$(duration "$in")" "$(duration "$out/$voice.mp3")"
 done
