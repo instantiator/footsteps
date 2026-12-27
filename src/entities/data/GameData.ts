@@ -84,7 +84,7 @@ export interface GameData {
   description: string;
   /** Resource name (a key of `resources`) of the image shown behind the game's landing-page tile. */
   tileGraphic?: string;
-  /** Listed before other games on the home page. Default: false. */
+  /** Listed on the home page's Games tab, rather than its Archive. Default: false. */
   promoted?: boolean;
   /** Overview scenes (title, stages, complete), shown when no stage is active. */
   scenes: GameOverviewScene[];

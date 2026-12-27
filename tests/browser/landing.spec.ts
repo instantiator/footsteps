@@ -104,7 +104,7 @@ test("holds a 2.5D game back until the floor is calibrated, and calibrates it", 
 test("shows each game's indicators on its tile and its landing page, and plays without the camera when asked", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#archive"); // the demo isn't promoted
   const tile = page.getByRole("link", { name: "Play Demo scenes" });
   const tileBadges = tile.getByRole("list", { name: "About this game" });
   await expect(tileBadges).toContainText("2.5D");
