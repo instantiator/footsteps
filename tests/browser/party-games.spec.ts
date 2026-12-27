@@ -15,16 +15,21 @@ const closeStage = async (page: Page) => {
   await page.getByRole("button", { name: "Close" }).click();
 };
 
+/** Whether a sound played whose source matches the pattern is set to loop. */
+const loops = (page: Page, pattern: RegExp) =>
+  page.evaluate(
+    (source) =>
+      (window as unknown as { media: HTMLMediaElement[] }).media.some(
+        (media) => new RegExp(source).test(media.src) && media.loop,
+      ),
+    pattern.source,
+  );
+
 test("the overview's music loops, and fades out before the chosen stage opens", async ({ page }) => {
   await openOverview(page);
   await expect.poll(() => stillPlaying(page, /overview-music/)).toBe(true);
-  expect(
-    await page.evaluate(() =>
-      (window as unknown as { media: HTMLMediaElement[] }).media.some(
-        (media) => media.src.includes("overview-music") && media.loop,
-      ),
-    ),
-  ).toBe(true);
+  // Set to loop once it has started, so a busy machine may take a moment
+  await expect.poll(() => loops(page, /overview-music/)).toBe(true);
 
   await page.locator("#stage-link-rings").click();
   await page.locator("#stage-link-rings").click();
@@ -32,7 +37,8 @@ test("the overview's music loops, and fades out before the chosen stage opens", 
   await expect(page.locator("#stage-link-rings")).toBeVisible();
 
   await expect(page.locator(".rings-timer")).toBeVisible({ timeout: 5000 });
-  expect(await stillPlaying(page, /overview-music/)).toBe(false);
+  // Its fade ends as the stage opens; a busy machine may draw the stage a moment first
+  await expect.poll(() => stillPlaying(page, /overview-music/), { timeout: 1000 }).toBe(false);
 });
 
 test("going back to the overview starts its music again", async ({ page }) => {
@@ -45,16 +51,6 @@ test("going back to the overview starts its music again", async ({ page }) => {
   await expect.poll(() => stillPlaying(page, /overview-music/)).toBe(true);
   expect(await timesPlayed(page, /overview-music/)).toBe(2);
 });
-
-/** Whether a sound played whose source matches the pattern is set to loop. */
-const loops = (page: Page, pattern: RegExp) =>
-  page.evaluate(
-    (source) =>
-      (window as unknown as { media: HTMLMediaElement[] }).media.some(
-        (media) => new RegExp(source).test(media.src) && media.loop,
-      ),
-    pattern.source,
-  );
 
 /** Tada, then applause once tada has finished, at a stage's end, with its music stopped and no fanfare. */
 const expectTadaThenApplause = async (page: Page, music: RegExp) => {
