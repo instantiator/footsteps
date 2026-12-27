@@ -129,15 +129,42 @@
             "sliding-things": "56 4 88 30"
           }
         },
+        "initialState": {
+          "leaving": false
+        },
+        "resetStateOnShow": true,
         "rules": [
+          {
+            "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "overview-music",
+                "loop": true,
+                "stopWithScene": true
+              }
+            ]
+          },
           {
             "on": {
               "interact": ["click"],
               "target": "#stage-link-rings"
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "rings"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "rings",
+                "delayMs": 1500
               }
             ]
           },
@@ -148,9 +175,20 @@
               "threshold": 0.5,
               "holdMs": 1000
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "rings"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "rings",
+                "delayMs": 1500
               }
             ]
           },
@@ -159,9 +197,20 @@
               "interact": ["click"],
               "target": "#stage-link-sliding-things"
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "sliding-things"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "sliding-things",
+                "delayMs": 1500
               }
             ]
           },
@@ -172,9 +221,20 @@
               "threshold": 0.5,
               "holdMs": 1000
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "sliding-things"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "sliding-things",
+                "delayMs": 1500
               }
             ]
           }
