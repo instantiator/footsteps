@@ -5,6 +5,14 @@
   "promoted": true,
   "description": "A bundle of quick, easy, fast-paced games to play with friends.",
   "tileGraphic": "tile",
+  "credits": [
+    { "text": "Background Music by Migfus20 (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/Migfus20/sounds/586838/" },
+    { "text": "Positive Dance Music by XanTheRock (Freesound, CC BY-NC 4.0)", "url": "https://freesound.org/people/XanTheRock/sounds/818288/" },
+    { "text": "Its vocal sample, by Timbre (Freesound)", "url": "https://freesound.org/people/Timbre/sounds/119064/" },
+    { "text": "title screen (Music Loop, 128bpm, G major) by vibritherabjit123 (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/vibritherabjit123/sounds/862255/" },
+    { "text": "Tada! by Yoshicakes77 (Freesound, CC0)", "url": "https://freesound.org/people/Yoshicakes77/sounds/850021/" },
+    { "text": "rbh Applause 05 big by RHumphries (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/RHumphries/sounds/1925/" }
+  ],
   "modules": {
     "scene": "2.5D",
     "avatar": {
@@ -70,6 +78,26 @@
     "pop": {
       "type": "local",
       "target": "games/rules-demo/pop.wav"
+    },
+    "overview-music": {
+      "type": "local",
+      "target": "games/party-games/overview-music.mp3"
+    },
+    "music-60s": {
+      "type": "local",
+      "target": "games/party-games/music-60s.mp3"
+    },
+    "music-15s-loop": {
+      "type": "local",
+      "target": "games/party-games/music-15s-loop.wav"
+    },
+    "tada": {
+      "type": "local",
+      "target": "games/party-games/tada.mp3"
+    },
+    "applause": {
+      "type": "local",
+      "target": "games/party-games/applause.mp3"
     },
     "fanfare": {
       "type": "local",
