@@ -176,10 +176,13 @@
   position: absolute;
   left: 0;
   top: 0;
-  animation: ring-appear 0.8s ease-out;
+  animation:
+    slide-pass var(--slide-ms) linear forwards,
+    ring-appear 0.8s ease-out;
 }
 /* Each shape is lit from the top left, in its own colour */
 .slide-shape {
+  animation: slide-pass var(--slide-ms) linear forwards;
   width: calc(var(--metre) * 0.36);
   height: calc(var(--metre) * 0.36);
   background: radial-gradient(
@@ -223,6 +226,20 @@
 }
 .slide-shape-5 {
   clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+/* A shape and its shadow turn half see-through as they pass the front of the floor, then fade away. The slide runs
+   linearly from y -150 to 130, so the front, y 100, is 250/280 of the way. On each item rather than its wrapper, so
+   opacity's stacking context doesn't stop the items sorting by depth among the players */
+@keyframes slide-pass {
+  89.3% {
+    opacity: 1;
+  }
+  89.31% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+  }
 }
 /* The shadow is a low, wide card on the floor beneath the shape */
 .slide-shadow {

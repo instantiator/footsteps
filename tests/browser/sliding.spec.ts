@@ -105,6 +105,70 @@ test.describe("sliding things hero", () => {
     await expect(page.locator(".rings-scroll")).toHaveText("Hit 0 shapes");
   });
 
+  test("a shape rides at 2/3 of waist height, and it and its shadow turn half see-through at the front, then fade", async ({
+    page,
+  }) => {
+    await openStage(page);
+    const id = (await page.locator(".slide-shape").first().getAttribute("id"))!;
+    const lift = Number(await page.locator(`#${id}`).getAttribute("data-floor-height"));
+    expect(lift).toBeGreaterThan(0);
+    // Each item's fade, stopped at points along its slide, which runs linearly from y -150 to 130 (the front is 100)
+    const opacityAt = (selector: string, share: number) =>
+      page.locator(selector).evaluate((element, at) => {
+        const fade = element
+          .getAnimations()
+          .find((animation) => (animation as CSSAnimation).animationName === "slide-pass")!;
+        const duration = Number(fade.effect!.getTiming().duration);
+        const slideMs = parseFloat(getComputedStyle(element).getPropertyValue("--slide-ms"));
+        // The shadow's appearing, still under way on a new shadow, would cover the fade
+        for (const other of element.getAnimations()) if (other !== fade) other.finish();
+        fade.pause();
+        fade.currentTime = duration * at;
+        return { duration, slideMs, opacity: Number(getComputedStyle(element).opacity) };
+      }, share);
+    const shadow = id.replace("slide-shape-", "slide-shadow-");
+    for (const selector of [`#${id}`, `#${shadow}`]) {
+      const before = await opacityAt(selector, 0.85);
+      expect(before.duration).toBe(before.slideMs);
+      expect(before.opacity).toBe(1);
+      const past = (await opacityAt(selector, 0.95)).opacity;
+      expect(past).toBeGreaterThan(0);
+      expect(past).toBeLessThan(0.5);
+    }
+  });
+
+  test("a shape just past the front can still be hit, but not once it is well past", async ({ page }) => {
+    await page.clock.install();
+    await openStage(page);
+    await pauseClock(page);
+    const scroll = page.locator(".rings-scroll");
+    const id = (await page.locator(".slide-shadow").first().getAttribute("id"))!;
+    const depth = async () => Number(await page.locator(`#${id}`).getAttribute("data-floor-y"));
+    /** Runs time on until the shadow is past a depth, then stands as near it as the floor's front allows. */
+    const standBy = async (y: number) => {
+      while ((await depth()) < y) await page.clock.runFor(20);
+      const floor = (await page.locator(".rings-floor").boundingBox())!;
+      const at = await drawn(page, `#${id}`);
+      await page.mouse.move(at.x, Math.min(at.y, floor.y + floor.height - 2));
+      for (let frame = 0; frame < 5; frame++) await page.clock.runFor(20);
+    };
+    await standBy(118);
+    await expect(scroll).toHaveText("Hit 0 shapes");
+    await page.mouse.move(1275, 715);
+
+    const next = (await page.locator(".slide-shadow").last().getAttribute("id"))!;
+    expect(next).not.toBe(id);
+    const nearDepth = async () => Number(await page.locator(`#${next}`).getAttribute("data-floor-y"));
+    while ((await nearDepth()) < 103) await page.clock.runFor(20);
+    const at = await drawn(page, `#${next}`);
+    const floor = (await page.locator(".rings-floor").boundingBox())!;
+    await page.mouse.move(at.x, Math.min(at.y, floor.y + floor.height - 2));
+    await expect(async () => {
+      await page.clock.runFor(20);
+      await expect(scroll).not.toHaveText("Hit 0 shapes", { timeout: 100 });
+    }).toPass({ timeout: 10_000 });
+  });
+
   test("stepping onto a shape's shadow scores it, sparks burst where the foot touched, and it goes", async ({
     page,
   }) => {

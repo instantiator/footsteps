@@ -570,7 +570,9 @@
                   "rail": 0,
                   "x": 12.5,
                   "shape": 0,
-                  "hue": 0
+                  "hue": 0,
+                  "lift": 0,
+                  "slideMs": 5000
                 },
                 "resetStateOnShow": true,
                 "rules": [
@@ -592,7 +594,9 @@
                           },
                           {
                             "set": {
-                              "x": "12.5 + state.rail * 25"
+                              "x": "12.5 + state.rail * 25",
+                              "lift": "scale.waist * 2 / 3",
+                              "slideMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
                             }
                           },
                           {
@@ -613,13 +617,13 @@
                         "effect": "item-slide",
                         "target": "event",
                         "to": { "y": 130 },
-                        "durationMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
+                        "durationMs": "state.slideMs"
                       }
                     ]
                   },
                   {
                     "on": {
-                      "outOfBounds": { "front": 115 },
+                      "outOfBounds": { "front": 129 },
                       "target": ".slide"
                     },
                     "do": [
