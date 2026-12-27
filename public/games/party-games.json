@@ -99,10 +99,6 @@
       "type": "local",
       "target": "games/party-games/applause.mp3"
     },
-    "fanfare": {
-      "type": "local",
-      "target": "games/rules-demo/fanfare.wav"
-    },
     "tile": {
       "type": "local",
       "target": "games/party-games/tile.svg"
@@ -297,6 +293,18 @@
                 "rules": [
                   {
                     "on": {
+                      "start": true
+                    },
+                    "do": [
+                      {
+                        "sound": "music-15s-loop",
+                        "loop": true,
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
+                  {
+                    "on": {
                       "interact": ["foot-enter"],
                       "target": ".ring-near",
                       "threshold": 0.05
@@ -445,7 +453,18 @@
                         }
                       },
                       {
-                        "sound": "fanfare"
+                        "stopSound": "music-15s-loop",
+                        "fadeMs": 300
+                      },
+                      {
+                        "series": [
+                          {
+                            "sound": "tada"
+                          },
+                          {
+                            "sound": "applause"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -576,6 +595,17 @@
                 },
                 "resetStateOnShow": true,
                 "rules": [
+                  {
+                    "on": {
+                      "start": true
+                    },
+                    "do": [
+                      {
+                        "sound": "music-60s",
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
                   {
                     "on": {
                       "every": "max(data.minGapMs, data.baseGapMs - (60 - state.t) * data.gapSpeedUp)"
@@ -719,7 +749,18 @@
                         "despawn": ".slide"
                       },
                       {
-                        "sound": "fanfare"
+                        "stopSound": "music-60s",
+                        "fadeMs": 300
+                      },
+                      {
+                        "series": [
+                          {
+                            "sound": "tada"
+                          },
+                          {
+                            "sound": "applause"
+                          }
+                        ]
                       }
                     ]
                   },
