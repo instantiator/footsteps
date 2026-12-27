@@ -864,10 +864,15 @@ challenges from their `label`s, with the `gameGuideData` each gives (`src/entiti
 
 - `description?`: a short summary, as plain text;
 - `image?`: a resource name, eg. a picture of the scene;
-- `steps?`: `[{ type, title, description?, images? }]`, where `type` is `npc-speech`, `player-activity`,
+- `characters?`: for a stage, the characters met in it, eg. `["Crumbles", "Reindeer-icorns"]`, for the overview;
+- `steps?`: `[{ type, title, description?, images?, overview? }]`, where `type` is `npc-speech`, `player-activity`,
   `operator-activity` or `host-activity`, which sets the step's colour. The guide starts each title with its role
   (_Activity:_, _Operator:_ or _Host:_), so write `Bring them in`, not `Operator: Bring them in`; a speech's title has
   no prefix, so name the speaker, eg. `Puppycorn 1: puppy-1`.
+
+Above the stages, the guide shows an **overview**: a block per stage, with its label and `characters`, its puzzles
+and searches, and its challenges' keywords. A step joins its stage's block when it has an `overview`, eg.
+`{ "name": "Mazes", "rooms": ["kitchen", "fridge"] }`.
 
 In descriptions, lines that start with a dash and a space show as bullets, and a blank line starts a new paragraph.
 After a challenge's own steps, the guide adds its `notes`, as an operator step, and a completion step: its keywords
@@ -875,9 +880,12 @@ from `solution.answers`, or _complete challenge_ if it has none. Where the game 
 or `start-static.sh`, the guide follows the game as it's played: see
 [the progress relay](deployment.md#the-game-guides-progress-relay).
 
-`setupGuide` is the **setup guide**, at `/game/<id>/setup`: `[{ location, title, description?, images? }]`, in the
-order the setup must be done, so that a box is locked with the right thing inside before its key is hidden.
-Consecutive steps in one location show under one heading, so a location can come back later in the list.
+`setupGuide` is the **setup guide**, at `/game/<id>/setup`: `[{ location, container?, title, description?, images? }]`.
+Steps are grouped by location: each location shows once, in the order it first appears, with its steps in list order.
+So list the steps in the order the setup must be done, so that a box is locked with the right thing inside before its
+key is hidden. A `container` (eg. `Key box`) shows in bold before the title (eg. `contains the tree box key`). Each
+step's title checks it off, and a location is ticked once all its steps are. The checks are saved in the browser, and
+the header's Clear button resets them.
 
 Both guides show their pictures as thumbnails, cropped to one size; a click opens a picture fitted to the screen, to zoom in on. Both print with every section expanded. Every image is a resource name. `./validate-game.sh` reports any that isn't defined. Pictures only the guides use need
 no `requiredResources`, so the game doesn't download them.

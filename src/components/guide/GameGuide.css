@@ -19,6 +19,8 @@ html:has(.game-guide) {
   --guide-player: #0b5394;
   --guide-crew: #351c75;
   --guide-completion: #990000;
+  --guide-done: #38761d;
+  --guide-done-text: #38761d;
   --guide-header-height: 3.25rem;
   --guide-step-size: 2.4rem;
 
@@ -43,6 +45,8 @@ html:has(.game-guide) {
     --guide-player: #0a4376;
     --guide-crew: #3d2a7a;
     --guide-completion: #7f0d0d;
+    --guide-done: #2c5c17;
+    --guide-done-text: #7cc35a;
   }
 }
 
@@ -282,8 +286,15 @@ html:has(.game-guide) {
   --guide-bar: var(--guide-speech);
 }
 
-.guide-step-player-activity {
+.guide-step-player-activity,
+.guide-setup-step {
   --guide-bar: var(--guide-player);
+}
+
+/* A checked setup step, or a room whose steps are all checked */
+.guide-setup-step.guide-setup-done,
+.guide-stage.guide-setup-done {
+  --guide-bar: var(--guide-done);
 }
 
 .guide-step-operator-activity,
@@ -362,11 +373,72 @@ html:has(.game-guide) {
   }
 }
 
-/* A setup step's title, beside its number */
+/* The overview: a block per stage, above the stages */
+.guide-overview {
+  margin-bottom: 1rem;
+}
+
+.guide-overview > h2 {
+  margin: 0 0 0.5rem;
+  font-size: 14pt;
+}
+
+.guide-overview-blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-overview-block {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid color-mix(in srgb, var(--guide-text) 35%, transparent);
+  background: var(--guide-panel);
+  break-inside: avoid;
+}
+
+.guide-overview-block h3 {
+  margin: 0 0 0.4rem;
+  font-size: 12pt;
+  font-weight: normal;
+}
+
+.guide-overview-block ul {
+  margin: 0 0 0.4rem;
+  padding-left: 1.2rem;
+}
+
+.guide-overview-keyword {
+  margin: 0;
+  font-weight: bold;
+}
+
+/* A setup step's title, beside its number: a button that checks the step off */
 .guide-setup-title {
   margin: 0.2rem 0 0.5rem;
   padding-top: 0.25rem;
   font-size: 12pt;
+}
+
+.guide-setup-title > label {
+  cursor: pointer;
+}
+
+/* The checkbox itself is hidden: the title's colour and tick show its state */
+.guide-setup-check {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.guide-setup-title > label:has(.guide-setup-check:focus-visible) {
+  outline: 2px solid currentcolor;
+}
+
+.guide-setup-done > .guide-setup-title > label {
+  color: var(--guide-done-text);
 }
 
 /* The picture viewer: zoom with its buttons, pan by scrolling */

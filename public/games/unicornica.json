@@ -1386,7 +1386,13 @@
               {
                 "type": "player-activity",
                 "title": "Find the spaceship keys",
-                "description": "- The players go with the host, out to the corridor, to look for the keys\n- The keys are on the host: the players search for them with HOT and COLD\n- While they search, the operator completes the challenge, so the spaceship is ready when they come back"
+                "description": "- The players go with the host, out to the corridor, to look for the keys\n- The keys are on the host: the players search for them with HOT and COLD\n- While they search, the operator completes the challenge, so the spaceship is ready when they come back",
+                "overview": {
+                  "name": "Find the spaceship keys",
+                  "rooms": [
+                    "corridor"
+                  ]
+                }
               }
             ]
           }
@@ -2408,7 +2414,14 @@
                   "guide-maze-re",
                   "guide-maze-s",
                   "guide-maze-t"
-                ]
+                ],
+                "overview": {
+                  "name": "Mazes",
+                  "rooms": [
+                    "kitchen",
+                    "fridge"
+                  ]
+                }
               }
             ]
           }
@@ -2426,6 +2439,10 @@
             "type": "operator-activity",
             "title": "Start the game"
           }
+        ],
+        "characters": [
+          "Crumbles",
+          "Reindeer-icorns"
         ]
       }
     },
@@ -2563,7 +2580,13 @@
                 "images": [
                   "guide-glove-box-back",
                   "guide-glove-box-front"
-                ]
+                ],
+                "overview": {
+                  "name": "Glove box",
+                  "rooms": [
+                    "slanted ceiling room"
+                  ]
+                }
               }
             ]
           }
@@ -2580,6 +2603,9 @@
             "title": "Go to FOREST",
             "description": "The players dissolve into static, and after about 4 s the game goes there."
           }
+        ],
+        "characters": [
+          "Puppy-corns"
         ]
       }
     },
@@ -2726,7 +2752,13 @@
                   "guide-dot2dot-v",
                   "guide-dot2dot-e",
                   "guide-dot2dot-s"
-                ]
+                ],
+                "overview": {
+                  "name": "Dot-to-dots",
+                  "rooms": [
+                    "Eden's room"
+                  ]
+                }
               }
             ]
           }
@@ -2743,6 +2775,9 @@
             "title": "Go to BEACH",
             "description": "The players dissolve into static, and after about 4 s the game goes there."
           }
+        ],
+        "characters": [
+          "Dungbeetle-corn"
         ]
       }
     },
@@ -3125,12 +3160,24 @@
               {
                 "type": "player-activity",
                 "title": "Avery: the Alice in Wonderland book",
-                "description": "In Avery's bedroom: the Alice in Wonderland book, locked, with the quiz questions inside."
+                "description": "In Avery's bedroom: the Alice in Wonderland book, locked, with the quiz questions inside.",
+                "overview": {
+                  "name": "Alice in Wonderland book",
+                  "rooms": [
+                    "Avery's room"
+                  ]
+                }
               },
               {
                 "type": "player-activity",
                 "title": "Eden: the stocking by the tree",
-                "description": "A knitted stocking by the tree holds the quiz's answer sheet."
+                "description": "A knitted stocking by the tree holds the quiz's answer sheet.",
+                "overview": {
+                  "name": "Stocking",
+                  "rooms": [
+                    "by the tree"
+                  ]
+                }
               },
               {
                 "type": "player-activity",
@@ -3139,7 +3186,13 @@
                 "images": [
                   "guide-duplo-ernie",
                   "guide-duplo-twins"
-                ]
+                ],
+                "overview": {
+                  "name": "Duplo",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               },
               {
                 "type": "player-activity",
@@ -3149,7 +3202,13 @@
               {
                 "type": "player-activity",
                 "title": "The quiz",
-                "description": "Answer the questions on the answer sheet; the highlighted letters spell MOUNTAIN.\n\n- M: What do Suki and Momo the cats say? MEOW\n- O: What does Father Christmas's laugh sound like? HOHOHO\n- U: What is the name of the grumpy wizard that has a headache? CRUMBLES\n- N: Who is the best gardener in the room? NANNY\n- T and A are already filled in\n- I: What does Father Christmas fly around the world in? SLEIGH\n- N: What town are we in right now? NORTHAMPTON\n- Extra: Jingle _____, Jingle _____, Jingle all the way! BELLS"
+                "description": "Answer the questions on the answer sheet; the highlighted letters spell MOUNTAIN.\n\n- M: What do Suki and Momo the cats say? MEOW\n- O: What does Father Christmas's laugh sound like? HOHOHO\n- U: What is the name of the grumpy wizard that has a headache? CRUMBLES\n- N: Who is the best gardener in the room? NANNY\n- T and A are already filled in\n- I: What does Father Christmas fly around the world in? SLEIGH\n- N: What town are we in right now? NORTHAMPTON\n- Extra: Jingle _____, Jingle _____, Jingle all the way! BELLS",
+                "overview": {
+                  "name": "Quiz",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               }
             ]
           }
@@ -3166,6 +3225,9 @@
             "title": "Go to CAVES",
             "description": "The players dissolve into static, and after about 4 s the game goes there."
           }
+        ],
+        "characters": [
+          "Spidey-corns"
         ]
       }
     },
@@ -3349,17 +3411,29 @@
               {
                 "type": "player-activity",
                 "title": "The photo frames",
-                "description": "- The dragons in the altered photos in this room give a number for each dino\n- Cyan with red stripes: 7; cyan: 3; yellow: 1"
+                "description": "- The dragons in the altered photos in this room give a number for each dino\n- Cyan with red stripes: 7; cyan: 3; yellow: 1",
+                "overview": {
+                  "name": "Photo frames",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               },
               {
                 "type": "host-activity",
                 "title": "The radio call",
-                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players the green box's hiding place."
+                "description": "Take a call on the radio (the host's phone, as a prop), and tell the players that the green box is hidden in the TV room."
               },
               {
                 "type": "player-activity",
                 "title": "The green box",
-                "description": "- 7 3 1 opens it: a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, hidden in the same room, holds the invisible ink pens"
+                "description": "- It's hidden in the TV room: 7 3 1 opens it, giving a paper with the answer, WATERFALL, and a hint to look for the cat tin\n- The cat tin, also hidden in the TV room, holds the invisible ink pens",
+                "overview": {
+                  "name": "Green box and cat tin",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               }
             ]
           }
@@ -3376,6 +3450,9 @@
             "title": "Go to MOUNTAIN",
             "description": "The players dissolve into static, and after about 4 s the game goes there."
           }
+        ],
+        "characters": [
+          "Dino-corns"
         ]
       }
     },
@@ -3553,10 +3630,16 @@
               {
                 "type": "player-activity",
                 "title": "The well",
-                "description": "- The well room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
+                "description": "- Ernie's room's door is taped with \"do not enter\"\n- Fish the 5 kittycorns out of the well: each has several dominoes in a little bag\n- Avery and Eden use the hook on a line, or the grabber if the hook is too fiddly\n- The toddlers use the grabber",
                 "images": [
                   "guide-well"
-                ]
+                ],
+                "overview": {
+                  "name": "Well",
+                  "rooms": [
+                    "Ernie's room"
+                  ]
+                }
               },
               {
                 "type": "operator-activity",
@@ -3574,17 +3657,36 @@
                 "description": "- Find the board in the TV room\n- 6 of the dominoes fit the board's gaps; each has a symbol\n- The board says: The 6 perfect pieces have 6 symbol clues… Somewhere near there's a box for you… Find the key and open it up… You'll know what to do!\n- The snake's thought bubble, drawn on the board, is the clue to set the cipher",
                 "images": [
                   "guide-domino-board"
-                ]
+                ],
+                "overview": {
+                  "name": "Domino board",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               },
               {
                 "type": "player-activity",
                 "title": "The cipher box",
-                "description": "- Find the transparent cipher box, and its key, in the TV room\n- The cipher turns the 6 symbols into the magic code: 781456\n- The clue inside leads to the key box in the coat and shoe closet downstairs"
+                "description": "- Find the transparent cipher box, and its key, in the TV room\n- The cipher turns the 6 symbols into the magic code: 781456\n- The clue inside leads to the key box in the coat and shoe closet downstairs",
+                "overview": {
+                  "name": "Cipher box",
+                  "rooms": [
+                    "TV room"
+                  ]
+                }
               },
               {
                 "type": "player-activity",
                 "title": "The key box and the tree box",
-                "description": "- 781456 opens the key box, which holds the key to the tree box\n- The tree box, on display all along, holds the spell"
+                "description": "- 781456 opens the key box, which holds the key to the tree box\n- The tree box, on display all along, holds the spell",
+                "overview": {
+                  "name": "Key box and tree box",
+                  "rooms": [
+                    "coat and shoe closet",
+                    "TV room"
+                  ]
+                }
               },
               {
                 "type": "host-activity",
@@ -4127,6 +4229,9 @@
             "title": "Go to WATERFALL",
             "description": "The players dissolve into static, and after about 4 s the game goes there."
           }
+        ],
+        "characters": [
+          "Kitty-corn"
         ]
       }
     }
@@ -4137,16 +4242,6 @@
     "borderRadius": "20px"
   },
   "setupGuide": [
-    {
-      "location": "Decide on the day",
-      "title": "Pick the well room",
-      "description": "Its door will be taped with \"do not enter\"."
-    },
-    {
-      "location": "Decide on the day",
-      "title": "Pick the green box's hiding place",
-      "description": "The host picks it, and tells the players by radio (the host's phone, as a prop) on the mountain."
-    },
     {
       "location": "TV room",
       "title": "Set up the tech",
@@ -4168,44 +4263,57 @@
     },
     {
       "location": "TV room",
-      "title": "Lock the spell in the tree box",
-      "description": "Leave the tree box on display, and take its key to the key box."
-    },
-    {
-      "location": "Coat and shoe closet (downstairs)",
-      "title": "Lock the tree box key in the key box",
-      "description": "Put the tree box's key in the key box, lock it with 781456, and hang it up."
+      "container": "Tree box",
+      "title": "contains the spell",
+      "description": "Lock the spell in the tree box, and leave the box on display. Take its key to the key box."
     },
     {
       "location": "TV room",
-      "title": "The operator's kit",
-      "description": "- Put the cipher and the clue to the key box in the transparent cipher box, and lock it\n- The operator keeps the cipher box, its key and the domino board, to hide around the TV room while the players are at the well",
+      "container": "Cipher box",
+      "title": "contains the cipher and the clue to the key box",
+      "description": "Put the cipher and the clue in the transparent cipher box, and lock it. The operator keeps the cipher box, its key and the domino board, to hide around the TV room while the players are at the well.",
       "images": [
         "guide-domino-board"
       ]
     },
     {
-      "location": "The well room",
-      "title": "Set up the well",
-      "description": "- The well, with the 5 kittycorns inside, each with a little bag of dominoes\n- The hook on a line, and the grabber\n- The \"do not enter\" tape across the door",
+      "location": "TV room",
+      "container": "Green box",
+      "title": "contains the WATERFALL paper and the hint to look for the cat tin",
+      "description": "Put the WATERFALL paper and the hint in the green box. It locks with 731. Hide it in the TV room."
+    },
+    {
+      "location": "TV room",
+      "container": "Cat tin",
+      "title": "contains the invisible ink pens",
+      "description": "Put the invisible ink pens in the cat tin, and hide it in the TV room."
+    },
+    {
+      "location": "Coat and shoe closet (downstairs)",
+      "container": "Key box",
+      "title": "contains the tree box key",
+      "description": "Put the tree box's key in the key box. It locks with 781456. Hang it up on a peg in the coat and shoe closet."
+    },
+    {
+      "location": "Ernie's room",
+      "container": "Well",
+      "title": "contains the 5 kittycorns, each with a little bag of dominoes",
+      "description": "- Leave the hook on a line and the grabber by the well\n- Tape \"do not enter\" across Ernie's door",
       "images": [
         "guide-well"
       ]
     },
     {
-      "location": "The green box's hiding place",
-      "title": "Lock and hide the green box, and the cat tin",
-      "description": "- Put the WATERFALL paper, and the hint to look for the cat tin, in the green box; lock it with 731, and hide it\n- Put the invisible ink pens in the cat tin, and hide it in the same room"
-    },
-    {
       "location": "Avery's room",
-      "title": "Lock the quiz in the Alice in Wonderland book",
-      "description": "Put the quiz questions in the book, and lock it with 643."
+      "container": "Alice in Wonderland book",
+      "title": "contains the quiz questions",
+      "description": "Put the quiz questions in the Alice in Wonderland book. It locks with 643."
     },
     {
       "location": "By the tree",
-      "title": "Hang the stocking",
-      "description": "The knitted stocking, with the quiz's answer sheet inside."
+      "container": "Stocking",
+      "title": "contains the quiz's answer sheet",
+      "description": "Put the answer sheet in the knitted stocking, and hang it by the tree."
     },
     {
       "location": "Eden's room",
@@ -4221,8 +4329,9 @@
     },
     {
       "location": "The slanted ceiling room",
-      "title": "Set up the glove box",
-      "description": "Blocks, and the wooden bug with BEACH on it, under the shredded paper inside.",
+      "container": "Glove box",
+      "title": "contains blocks, and the wooden bug with BEACH on it",
+      "description": "The bug goes under the shredded paper inside.",
       "images": [
         "guide-glove-box-back",
         "guide-glove-box-front"
@@ -4230,8 +4339,9 @@
     },
     {
       "location": "Kitchen",
-      "title": "Hide the maze packet",
-      "description": "The slim packet of four mazes, with pens, by the side of the fridge.",
+      "container": "Maze packet",
+      "title": "contains the four mazes",
+      "description": "Put the slim maze packet, with pens, by the side of the fridge.",
       "images": [
         "guide-maze-fo",
         "guide-maze-re",
