@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test, pauseClock } from "./fixtures/test";
+import { recordPlays, timesPlayed } from "./fixtures/audio";
 
 /** An element's drawn centre and size, in page pixels. */
 const drawn = (page: Page, selector: string) =>
@@ -169,9 +170,10 @@ test.describe("sliding things hero", () => {
     }).toPass({ timeout: 10_000 });
   });
 
-  test("stepping onto a shape's shadow scores it, sparks burst where the foot touched, and it goes", async ({
+  test("stepping onto a shape's shadow scores it with a chime, sparks burst where the foot touched, and it goes", async ({
     page,
   }) => {
+    await recordPlays(page);
     await openStage(page);
     // A shadow slides on while the pointer travels, so follow one until a hit lands; on a slow machine it can pass
     // the front first, so then follow the next. Two can land together, so any score counts.
@@ -188,6 +190,8 @@ test.describe("sliding things hero", () => {
       await expect(scroll).not.toHaveText("Hit 0 shapes", { timeout: 300 });
     }).toPass({ timeout: 30_000 });
     await page.mouse.move(1275, 715); // off the rails, so no more land
+    await expect.poll(() => timesPlayed(page, /chime/)).toBeGreaterThan(0);
+    expect(await timesPlayed(page, /pop/)).toBe(0);
     const shape = shadow.replace("slide-shadow-", "slide-shape-");
     const start = await page
       .locator("[id^=reward-burst-]")
