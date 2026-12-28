@@ -6,6 +6,7 @@ import {
   canReset,
   closeStep,
   completeShown,
+  currentTarget,
   goTo,
   queueHudEffect,
   resetTo,
@@ -112,6 +113,25 @@ describe("goTo", () => {
     const options = sceneOptions(blank(), true);
     expect(options.every((option) => !option.disabled)).toBe(true);
     expect(options.map((option) => option.label)).toContain("🔒 Stage 2");
+  });
+});
+
+describe("currentTarget", () => {
+  it("is the title or the overview while no stage is open", () => {
+    expect(currentTarget(blank())).toEqual({ kind: "title" });
+    expect(currentTarget(goTo(blank(), { kind: "overview" })!)).toEqual({ kind: "overview" });
+  });
+
+  it("is the open stage, or the challenge gone to in it", () => {
+    expect(currentTarget(enterStage(blank(), "one")!)).toEqual({ kind: "stage", stageId: "one" });
+    const focused = goTo(blank(), { kind: "challenge", stageId: "one", challengeId: "b" })!;
+    expect(currentTarget(focused)).toEqual({ kind: "challenge", stageId: "one", challengeId: "b" });
+  });
+
+  it("is the stage when the challenge gone to was in another one", () => {
+    const focused = goTo(blank(), { kind: "challenge", stageId: "one", challengeId: "b" })!;
+    const moved = { ...focused, current: { ...focused.current, stageId: "two" } };
+    expect(currentTarget(moved)).toEqual({ kind: "stage", stageId: "two" });
   });
 });
 

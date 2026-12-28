@@ -35,10 +35,10 @@ describe("operator notes", () => {
     expect(screen.getByLabelText("Notes").textContent).toBe("Get out:\n- the dominoes board");
   });
 
-  it("are for the first challenge shown when none was gone to, saying when it has none", () => {
+  it("are for the first challenge shown when none was gone to, with no box when it has none", () => {
     renderNotes(playing());
     expect(screen.getByText("Challenge 1.1")).toBeInTheDocument();
-    expect(screen.getByLabelText("Notes")).toHaveTextContent("No notes");
+    expect(screen.queryByLabelText("Notes")).not.toBeInTheDocument();
   });
 
   it("say no stage is open on the overview", () => {

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { useGameData } from "../../providers/GameDataHook";
 import { useGameState } from "../../providers/GameStateHook";
 import useFullscreen from "./FullscreenHook";
-import HudMenu, { type KeywordEntry } from "./HudMenu";
+import OperatorMenu, { type KeywordEntry } from "./OperatorMenu";
 import { RecordingCountdown, RecordingIndicator } from "./HudRecording";
 import { usePopout } from "./HudPopout";
 import { confirmed, hudControlStyle } from "./HudStyles";
@@ -121,7 +121,7 @@ function MenuBar({ keyword, ...props }: MenuBarProps) {
       {popout.root &&
         createPortal(
           <div style={popoutMenuStyle}>
-            <HudMenu {...props} keyword={keyword} onDone={() => {}} />
+            <OperatorMenu {...props} keyword={keyword} onDone={() => {}} />
           </div>,
           popout.root,
         )}
@@ -133,7 +133,7 @@ function MenuBar({ keyword, ...props }: MenuBarProps) {
           title={menuOpen ? "Close the menu" : "Open the menu"}
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
-          aria-controls="hud-menu"
+          aria-controls="operator-menu"
         >
           ☰
         </button>
@@ -149,8 +149,8 @@ function MenuBar({ keyword, ...props }: MenuBarProps) {
           ⧉
         </button>
         {menuOpen && !popout.root && (
-          <div id="hud-menu" style={menuStyle}>
-            <HudMenu {...props} keyword={keyword} onDone={() => setMenuOpen(false)} />
+          <div id="operator-menu" style={menuStyle}>
+            <OperatorMenu {...props} keyword={keyword} onDone={() => setMenuOpen(false)} />
           </div>
         )}
       </div>

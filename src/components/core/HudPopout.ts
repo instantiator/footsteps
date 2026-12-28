@@ -52,7 +52,7 @@ interface PopoutControl {
 export function usePopout(title: string): PopoutControl {
   const [popout, setPopout] = useState<Popout>();
   const open = useCallback(() => {
-    const win = window.open("", "hud-menu", POPOUT_FEATURES);
+    const win = window.open("", "operator-menu", POPOUT_FEATURES);
     if (!win) {
       window.alert("The browser blocked the menu's window. Allow pop-ups for this site to pop the menu out.");
       return;

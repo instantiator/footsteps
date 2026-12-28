@@ -1,7 +1,7 @@
+import _ from "lodash";
 import { useContext, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
-import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
 import GuideButton from "../guide/GuideButton";
 import HudCameraPanel from "./HudCameraPanel";
@@ -12,7 +12,7 @@ import { CompleteChallengeButton, FeedbackControls } from "./HudGameControls";
 import { RecordButtons } from "./HudRecording";
 import { gameCameraRequirement } from "./logic/GamePermissionUtils";
 import { useGameState } from "../../providers/GameStateHook";
-import { canReset, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
+import { canReset, currentTarget, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
 import { usePhotosensitive } from "./Photosensitivity";
 import { PlayTestContext, type PlayTest } from "./PlayTestContext";
 import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
@@ -32,8 +32,15 @@ const panelStyle = {
 /** Controls side by side, sharing the panel's width. */
 const rowStyle = { display: "flex", gap: 6 } as const;
 
-/** A checkbox and its label, a row of the settings panel. */
-const checkStyle = { ...hudControlStyle, display: "flex", alignItems: "center", gap: 6, padding: 0 } as const;
+/** A checkbox and its label, only as wide as the text, so a click beside it doesn't toggle it. */
+const checkStyle = {
+  ...hudControlStyle,
+  display: "flex",
+  alignSelf: "flex-start",
+  alignItems: "center",
+  gap: 6,
+  padding: 0,
+} as const;
 
 /** A boxed group of controls. */
 const Panel = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -42,8 +49,8 @@ const Panel = ({ label, children }: { label: string; children: ReactNode }) => (
   </fieldset>
 );
 
-/** Props for {@link HudMenu}. */
-export interface HudMenuProps {
+/** Props for {@link OperatorMenu}. */
+export interface OperatorMenuProps {
   /** Whether the debug aids are showing. */
   debug: boolean;
   /** Switches the debug aids on or off; no checkbox without it. */
@@ -102,15 +109,19 @@ function KeywordPanel({ text, setText, showTyping, setShowTyping, submit }: Keyw
 
 /**
  * The game's scenes in a list, with Go to scene for one that can be reached, and Reset for one with solved
- * challenges, each after asking. Allow locked scenes lets the operator go to a locked one too, for testing.
+ * challenges, each after asking. Allow locked scenes, on at first, lets the operator go to a locked one too.
  */
-function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
+function ScenePanel({ onDone }: Pick<OperatorMenuProps, "onDone">) {
   const { gameState, setGameState } = useGameState();
-  const [allowLocked, setAllowLocked] = useState(false);
+  const [allowLocked, setAllowLocked] = useState(true);
   const options = sceneOptions(gameState, allowLocked);
-  const [chosen, setChosen] = useState(0);
+  const here = currentTarget(gameState);
+  const at = JSON.stringify(here);
+  // The operator's pick holds until the game moves on, then the list shows where it is now
+  const [pick, setPick] = useState<{ at: string; index: number }>();
+  const tracked = pick?.at === at ? pick.index : options.findIndex((option) => _.isEqual(option.target, here));
   // Keep a pick that is still allowed, else take the first that is, as stages unlock
-  const index = options[chosen]?.disabled === false ? chosen : options.findIndex((option) => !option.disabled);
+  const index = options[tracked]?.disabled === false ? tracked : options.findIndex((option) => !option.disabled);
   const picked = options[index];
   const act = (question: string, change: typeof resetTo) => {
     if (!picked || !confirmed(`${question} ${picked.label.trim()}?`)) return;
@@ -124,7 +135,7 @@ function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
         style={hudSelectStyle}
         value={picked ? index : ""}
         disabled={!picked}
-        onChange={(event) => setChosen(Number(event.target.value))}
+        onChange={(event) => setPick({ at, index: Number(event.target.value) })}
       >
         {options.map((option, i) => (
           <option key={i} value={i} disabled={option.disabled}>
@@ -162,7 +173,7 @@ const Check = ({ label, checked, onChange }: { label: string; checked: boolean; 
 );
 
 /** The debug aids (with recording, while they are on), reduced flashing, and skipping reset scenes for a play-test. */
-function SwitchesPanel({ debug, onToggleDebug }: Pick<HudMenuProps, "debug" | "onToggleDebug">) {
+function SwitchesPanel({ debug, onToggleDebug }: Pick<OperatorMenuProps, "debug" | "onToggleDebug">) {
   const playTest = useContext(PlayTestContext);
   const [photosensitive, setPhotosensitive] = usePhotosensitive();
   return (
@@ -239,66 +250,67 @@ function FactorsPanel({ playTest }: { playTest: PlayTest }) {
   );
 }
 
-/** Ways out of the game, to the catalogue or its landing page, after asking. */
-function LeavePanel() {
-  const { gameId } = useGameData();
+/**
+ * The game guide (in a game that has one), Reset settings (play-test settings and debug, back to what the game started
+ * with), and the ways out of the game, to the catalogue or its landing page, each after asking.
+ */
+function ActionsPanel() {
+  const playTest = useContext(PlayTestContext);
+  const { gameId, gameData } = useGameData();
   const navigate = useNavigate();
   const leave = (to: string) => confirmed("Close this game?") && navigate(to);
   const style = { ...hudControlStyle, flex: 1, padding: 10 };
   return (
-    <div style={rowStyle}>
-      <button style={style} onClick={() => leave("/")}>
-        Return to games catalog
-      </button>
-      <button style={style} onClick={() => leave(`/game/${gameId}`)}>
-        Return to landing page
-      </button>
-    </div>
-  );
-}
-
-/**
- * The menu's panels, top to bottom: a keyword to answer with (and manual triggers, and completing the challenge), the
- * clue scrolls to show again or dismiss, the operator's notes for the challenge shown, the game guide (in a game that
- * has one), a reward or sound to play, the scenes to go to or reset, the switches, the play-test factors, the camera
- * (in a game that uses one), Reset settings (play-test settings and debug, back to what the game started with), and
- * the ways out of the game.
- */
-export default function HudMenu({ debug, onToggleDebug, onDone, keyword }: HudMenuProps) {
-  const playTest = useContext(PlayTestContext);
-  const { gameId, gameData } = useGameData();
-  const camera = !useAppConfig().noCamera && gameCameraRequirement(gameData) !== false;
-  return (
-    <>
-      {keyword && <KeywordPanel {...keyword} />}
-      <Panel label="Clue scrolls">
-        <HudClues />
-      </Panel>
-      <Panel label="Operator notes">
-        <HudNotes />
-      </Panel>
-      {gameData.gameGuide && (
-        <Panel label="Game guide">
-          <GuideButton gameId={gameId} style={hudControlStyle} />
-        </Panel>
-      )}
-      <Panel label="Feedback">
-        <FeedbackControls />
-      </Panel>
-      <ScenePanel onDone={onDone} />
-      <SwitchesPanel debug={debug} onToggleDebug={onToggleDebug} />
-      {playTest && <FactorsPanel playTest={playTest} />}
-      {camera && (
-        <Panel label="Camera">
-          <HudCameraPanel />
-        </Panel>
-      )}
+    <Panel label="Actions">
+      {gameData.gameGuide && <GuideButton gameId={gameId} style={hudControlStyle} />}
       {playTest && (
         <button style={hudControlStyle} onClick={() => confirmed("Reset the settings?") && playTest.reset()}>
           Reset settings
         </button>
       )}
-      <LeavePanel />
+      <div style={rowStyle}>
+        <button style={style} onClick={() => leave("/")}>
+          Return to games catalog
+        </button>
+        <button style={style} onClick={() => leave(`/game/${gameId}`)}>
+          Return to landing page
+        </button>
+      </div>
+    </Panel>
+  );
+}
+
+/**
+ * The menu's panels, top to bottom: the operator's notes for the challenge shown, the scenes to go to or reset, a
+ * keyword to answer with (and manual triggers, and completing the challenge), the clue scrolls to show again or
+ * dismiss, a reward or sound to play, the switches, the camera (in a game that uses one), the play-test factors, and
+ * the actions: the guide, Reset settings and the ways out of the game.
+ */
+export default function OperatorMenu({ debug, onToggleDebug, onDone, keyword }: OperatorMenuProps) {
+  const playTest = useContext(PlayTestContext);
+  const { gameData } = useGameData();
+  const camera = gameCameraRequirement(gameData) !== false;
+  return (
+    <>
+      <Panel label="Operator notes">
+        <HudNotes />
+      </Panel>
+      <ScenePanel onDone={onDone} />
+      {keyword && <KeywordPanel {...keyword} />}
+      <Panel label="Clue scrolls">
+        <HudClues />
+      </Panel>
+      <Panel label="Feedback">
+        <FeedbackControls />
+      </Panel>
+      <SwitchesPanel debug={debug} onToggleDebug={onToggleDebug} />
+      {camera && (
+        <Panel label="Camera">
+          <HudCameraPanel />
+        </Panel>
+      )}
+      {playTest && <FactorsPanel playTest={playTest} />}
+      <ActionsPanel />
     </>
   );
 }

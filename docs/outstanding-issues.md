@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 60** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 61** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## The game guide's progress relay
 
@@ -440,6 +440,16 @@ games master presses ⧉ again.
 
 **Act when:** a games master finds reopening it a nuisance in play. Then make the pop-out its own route, driving the
 game over a `BroadcastChannel`, so it survives reloads.
+
+## The operator menu's 007.01 changes are untested by hand
+
+007.01 added **No camera** to the menu's camera panel (Select reloads with `?noCamera=true`, or without it for a
+camera) and made the scene list follow the scene the game is in. Unit and browser tests cover them, but no one has yet
+tried them on a real camera and game: the steps are under **Camera** and **Scene list** in
+[manual-testing.md](testing/manual-testing.md).
+
+**Act when:** the next hands-on session with a camera (camera session 3 or a Unicornica run-through). Then follow
+those steps and fix what doesn't hold.
 
 ## Native dropdowns may drop the challenge indent
 

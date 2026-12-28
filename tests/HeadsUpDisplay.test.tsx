@@ -231,17 +231,44 @@ describe("HeadsUpDisplay scenes", () => {
     expect(current()).toEqual({ stageId: null, overviewScene: "game-overview-title" });
   });
 
-  it("won't pick a locked stage", () => {
-    render(<Harness initial={titleState} />);
+  /** The scene the list shows. */
+  const shown = () =>
+    within(screen.getByRole("combobox", { name: "Pick a scene" })).getByRole<HTMLOptionElement>("option", {
+      selected: true,
+    }).textContent;
+
+  it("shows the scene the game is in, not the title", () => {
+    render(<Harness initial={stageState} />);
     openMenu();
-    expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeDisabled();
+    expect(shown()).toBe("Stage 1");
   });
 
-  it("goes to a locked stage once locked scenes are allowed", () => {
+  it("keeps the operator's pick until the game moves on, then shows where it is", () => {
     confirming();
+    render(<Harness initial={stageState} />);
+    openMenu();
+    const select = screen.getByRole("combobox", { name: "Pick a scene" });
+    const option = within(select).getByRole<HTMLOptionElement>("option", { name: /Challenge 1\.1/ });
+    fireEvent.change(select, { target: { value: option.value } });
+    expect(shown()).toMatch(/Challenge 1\.1/);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    openMenu();
+    // This game has no stages overview to show, so the list falls back to its first scene
+    expect(shown()).toBe("Title: Simple Game");
+  });
+
+  it("won't pick a locked stage once locked scenes are disallowed", () => {
     render(<Harness initial={titleState} />);
     openMenu();
     fireEvent.click(screen.getByRole("checkbox", { name: "Allow locked scenes" }));
+    expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeDisabled();
+  });
+
+  it("goes to a locked stage, as locked scenes are allowed at first", () => {
+    confirming();
+    render(<Harness initial={titleState} />);
+    openMenu();
+    expect(screen.getByRole("checkbox", { name: "Allow locked scenes" })).toBeChecked();
     expect(screen.getByRole("option", { name: "🔒 Stage 2" })).toBeEnabled();
     pick("🔒 Stage 2", "Go to scene");
     expect(current().stageId).toBe(simpleGameData.stages[1].id);
@@ -279,10 +306,26 @@ describe("HeadsUpDisplay scenes", () => {
     expect(screen.getByRole("group", { name: "Camera" })).toBeInTheDocument();
   });
 
-  it("returns to the catalogue or the landing page, after asking", () => {
+  it("offers the camera while playing without one, so the operator can switch back", async () => {
+    const optionalCameraGame = {
+      ...simpleGameData,
+      modules: { ...simpleGameData.modules, avatar: { mode: "camera" as const, fallback: "mouse" as const } },
+    };
+    render(
+      <AppConfigContext.Provider value={{ ...DEFAULT_APP_CONFIG, noCamera: true }}>
+        <Harness initial={createBlankGameState(optionalCameraGame)} />
+      </AppConfigContext.Provider>,
+    );
+    openMenu();
+    await act(() => Promise.resolve()); // the camera listing settles
+    expect(within(screen.getByRole("group", { name: "Camera" })).getByRole("combobox")).toHaveValue("none");
+  });
+
+  it("returns to the catalogue or the landing page from the actions panel, after asking", () => {
     confirming();
     render(<Harness initial={titleState} />);
     openMenu();
+    expect(within(screen.getByRole("group", { name: "Actions" })).getAllByRole("button")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Return to games catalog" }));
     expect(screen.getByTestId("route")).toHaveTextContent(/^\/$/);
     fireEvent.click(screen.getByRole("button", { name: "Return to landing page" }));
@@ -300,6 +343,20 @@ describe("HeadsUpDisplay keyword", () => {
       </InGame>,
     );
   const typing = () => document.querySelector("output.hud-typing");
+
+  it("orders the panels with the notes first and the actions last", () => {
+    renderHud(() => {});
+    openMenu();
+    expect(screen.getAllByRole("group").map((panel) => panel.getAttribute("aria-label"))).toEqual([
+      "Operator notes",
+      "Scenes",
+      "Keyword",
+      "Clue scrolls",
+      "Feedback",
+      "Switches",
+      "Actions",
+    ]);
+  });
 
   it("submits the keyword typed, trimmed, and clears the box", () => {
     const onKeyword = vi.fn();

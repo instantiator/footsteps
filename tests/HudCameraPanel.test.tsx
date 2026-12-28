@@ -3,6 +3,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCameraChoice, saveCameraChoice } from "../src/components/camera/CameraChoice";
 import HudCameraPanel from "../src/components/core/HudCameraPanel";
+import { DEFAULT_APP_CONFIG } from "../src/config/AppConfig";
+import type { GameData } from "../src/entities/data/GameData";
+import { AppConfigContext } from "../src/providers/AppConfigContext";
 import { GameDataContext } from "../src/providers/GameDataContext";
 import { simpleGameData } from "./data/SampleGameState";
 import { FakeMediaStream, FakeMediaStreamTrack } from "./helpers/media";
@@ -23,23 +26,31 @@ const RoutePath = () => {
   return <p data-testid="route">{pathname + search}</p>;
 };
 
-const renderPanel = () =>
+/** A game whose camera players can do without, playing by mouse instead. */
+const optionalCameraGame: GameData = {
+  ...simpleGameData,
+  modules: { ...simpleGameData.modules, avatar: { mode: "camera", fallback: "mouse" } },
+};
+
+const renderPanel = ({ gameData = simpleGameData, noCamera = false } = {}) =>
   render(
     <MemoryRouter initialEntries={["/game/hud-game/play"]}>
-      <GameDataContext.Provider
-        value={{
-          gameData: simpleGameData,
-          gameId: "hud-game",
-          gameBase: undefined,
-          resources: {},
-          expressions: new Map(),
-        }}
-      >
-        <HudCameraPanel />
-        <Routes>
-          <Route path="*" element={<RoutePath />} />
-        </Routes>
-      </GameDataContext.Provider>
+      <AppConfigContext.Provider value={{ ...DEFAULT_APP_CONFIG, noCamera }}>
+        <GameDataContext.Provider
+          value={{
+            gameData,
+            gameId: "hud-game",
+            gameBase: undefined,
+            resources: {},
+            expressions: new Map(),
+          }}
+        >
+          <HudCameraPanel />
+          <Routes>
+            <Route path="*" element={<RoutePath />} />
+          </Routes>
+        </GameDataContext.Provider>
+      </AppConfigContext.Provider>
     </MemoryRouter>,
   );
 
@@ -59,6 +70,38 @@ describe("HudCameraPanel", () => {
   afterEach(() => {
     camera.restore();
     vi.restoreAllMocks();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("offers No camera only in a game that can do without one", async () => {
+    renderPanel();
+    await screen.findByRole("option", { name: "Laptop camera" });
+    expect(screen.queryByRole("option", { name: "No camera" })).toBeNull();
+    renderPanel({ gameData: optionalCameraGame });
+    expect(await screen.findByRole("option", { name: "No camera" })).toBeInTheDocument();
+  });
+
+  it("switches to playing without the camera, keeping the camera chosen, and reloads", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    saveCameraChoice({ deviceId: "rear", mirror: true });
+    renderPanel({ gameData: optionalCameraGame });
+    await choose("No camera");
+    expect(screen.getByRole("button", { name: "Recalibrate" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(new URLSearchParams(window.location.search).get("noCamera")).toBe("true");
+    expect(loadCameraChoice().deviceId).toBe("rear");
+  });
+
+  it("shows No camera while playing without one, and switches back to a camera", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    window.history.replaceState(null, "", "/?noCamera=true&debug=true");
+    renderPanel({ gameData: optionalCameraGame, noCamera: true });
+    await screen.findByRole("option", { name: "Laptop camera" });
+    expect(screen.getByRole("combobox", { name: "Selected camera" })).toHaveValue("none");
+    await choose("Laptop camera");
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    expect(window.location.search).toBe("?debug=true");
+    expect(loadCameraChoice().deviceId).toBe("laptop");
   });
 
   it("lists the cameras, showing the one chosen", async () => {
@@ -102,6 +145,7 @@ describe("HudCameraPanel", () => {
     await choose("Rear camera");
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     expect(loadCameraChoice().deviceId).toBeUndefined();
+    expect(window.location.search).toBe("");
   });
 
   it("leaves for the calibration page, asking it to come back to the game", async () => {

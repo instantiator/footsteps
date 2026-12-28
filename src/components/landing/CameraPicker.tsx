@@ -10,7 +10,7 @@ import type { PlannedCamera } from "./PlanSpaceLink";
 import { useCameraPicker } from "./useCameraPicker";
 
 /** The camera dropdown's value for playing without the camera. */
-const NO_CAMERA = "none";
+export const NO_CAMERA = "none";
 
 /**
  * The live preview, mirrored as chosen, with the floor over it when given and what's still needed on top. The stage

@@ -59,8 +59,8 @@ test("keeps the preview below the HUD's top-right bar, and its menu clear of it 
     })
     .toBe(true);
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.locator("#hud-menu")).toBeVisible();
-  const menuRight = await page.locator("#hud-menu").evaluate((menu) => menu.getBoundingClientRect().right);
+  await expect(page.locator("#operator-menu")).toBeVisible();
+  const menuRight = await page.locator("#operator-menu").evaluate((menu) => menu.getBoundingClientRect().right);
   expect(menuRight).toBeLessThan(await preview(page).evaluate((element) => element.getBoundingClientRect().left));
 });
 

@@ -90,6 +90,19 @@ export const sceneOptions = (state: GameState, allowLocked = false): SceneOption
   return options;
 };
 
+/**
+ * Where the game is now, as the scene list names it: the title, else the overview (for the stages map and the end), or
+ * the open stage, or its challenge if one was gone to.
+ */
+export const currentTarget = (state: GameState): SceneTarget => {
+  const { stageId, overviewScene } = state.current;
+  if (stageId === null) return { kind: overviewScene === "game-overview-title" ? "title" : "overview" };
+  const focused = state.session.focusedChallenge;
+  return focused?.stageId === stageId
+    ? { kind: "challenge", stageId, challengeId: focused.challengeId }
+    : { kind: "stage", stageId };
+};
+
 /** The stage and challenge the operator's notes are for, named as in the scene list, and the challenge's notes. */
 export interface OperatorNotes {
   /** The stage open, eg. "Stage 2: Ring collection". */
