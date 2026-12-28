@@ -306,6 +306,21 @@ describe("HeadsUpDisplay scenes", () => {
     expect(screen.getByRole("group", { name: "Camera" })).toBeInTheDocument();
   });
 
+  it("offers the camera while playing without one, so the operator can switch back", async () => {
+    const optionalCameraGame = {
+      ...simpleGameData,
+      modules: { ...simpleGameData.modules, avatar: { mode: "camera" as const, fallback: "mouse" as const } },
+    };
+    render(
+      <AppConfigContext.Provider value={{ ...DEFAULT_APP_CONFIG, noCamera: true }}>
+        <Harness initial={createBlankGameState(optionalCameraGame)} />
+      </AppConfigContext.Provider>,
+    );
+    openMenu();
+    await act(() => Promise.resolve()); // the camera listing settles
+    expect(within(screen.getByRole("group", { name: "Camera" })).getByRole("combobox")).toHaveValue("none");
+  });
+
   it("returns to the catalogue or the landing page from the actions panel, after asking", () => {
     confirming();
     render(<Harness initial={titleState} />);
