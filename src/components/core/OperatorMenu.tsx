@@ -2,7 +2,6 @@ import _ from "lodash";
 import { useContext, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
-import useAppConfig from "../../providers/AppConfigHook";
 import { useGameData } from "../../providers/GameDataHook";
 import GuideButton from "../guide/GuideButton";
 import HudCameraPanel from "./HudCameraPanel";
@@ -290,7 +289,7 @@ function ActionsPanel() {
 export default function OperatorMenu({ debug, onToggleDebug, onDone, keyword }: OperatorMenuProps) {
   const playTest = useContext(PlayTestContext);
   const { gameData } = useGameData();
-  const camera = !useAppConfig().noCamera && gameCameraRequirement(gameData) !== false;
+  const camera = gameCameraRequirement(gameData) !== false;
   return (
     <>
       <Panel label="Operator notes">
