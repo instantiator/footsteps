@@ -42,8 +42,8 @@ const Panel = ({ label, children }: { label: string; children: ReactNode }) => (
   </fieldset>
 );
 
-/** Props for {@link HudMenu}. */
-export interface HudMenuProps {
+/** Props for {@link OperatorMenu}. */
+export interface OperatorMenuProps {
   /** Whether the debug aids are showing. */
   debug: boolean;
   /** Switches the debug aids on or off; no checkbox without it. */
@@ -104,7 +104,7 @@ function KeywordPanel({ text, setText, showTyping, setShowTyping, submit }: Keyw
  * The game's scenes in a list, with Go to scene for one that can be reached, and Reset for one with solved
  * challenges, each after asking. Allow locked scenes lets the operator go to a locked one too, for testing.
  */
-function ScenePanel({ onDone }: Pick<HudMenuProps, "onDone">) {
+function ScenePanel({ onDone }: Pick<OperatorMenuProps, "onDone">) {
   const { gameState, setGameState } = useGameState();
   const [allowLocked, setAllowLocked] = useState(false);
   const options = sceneOptions(gameState, allowLocked);
@@ -162,7 +162,7 @@ const Check = ({ label, checked, onChange }: { label: string; checked: boolean; 
 );
 
 /** The debug aids (with recording, while they are on), reduced flashing, and skipping reset scenes for a play-test. */
-function SwitchesPanel({ debug, onToggleDebug }: Pick<HudMenuProps, "debug" | "onToggleDebug">) {
+function SwitchesPanel({ debug, onToggleDebug }: Pick<OperatorMenuProps, "debug" | "onToggleDebug">) {
   const playTest = useContext(PlayTestContext);
   const [photosensitive, setPhotosensitive] = usePhotosensitive();
   return (
@@ -264,7 +264,7 @@ function LeavePanel() {
  * (in a game that uses one), Reset settings (play-test settings and debug, back to what the game started with), and
  * the ways out of the game.
  */
-export default function HudMenu({ debug, onToggleDebug, onDone, keyword }: HudMenuProps) {
+export default function OperatorMenu({ debug, onToggleDebug, onDone, keyword }: OperatorMenuProps) {
   const playTest = useContext(PlayTestContext);
   const { gameId, gameData } = useGameData();
   const camera = !useAppConfig().noCamera && gameCameraRequirement(gameData) !== false;

@@ -260,7 +260,7 @@ and ⧉ hide in the game; they come back when the window is closed. The window c
 | `src/components/core/WakeLockNotice.tsx`           | The dismissible notice where the screen can't be kept awake                                 |
 | `src/components/landing/LandingNotices.tsx`        | The landing page's plug-in reminder and offline warning                                     |
 | `src/components/core/HeadsUpDisplay.tsx`           | The HUD's bars, Close, and the menu inline or popped out                                    |
-| `src/components/core/HudMenu.tsx`                  | The menu's panels                                                                           |
+| `src/components/core/OperatorMenu.tsx`             | The menu's panels                                                                           |
 | `src/components/core/HudClues.tsx`                 | The clue scrolls panel                                                                      |
 | `src/components/core/HudNotes.tsx`                 | The operator notes panel                                                                    |
 | `src/components/core/logic/Clues.ts`               | Clue scrolls: showing, dismissing, and those a scene has shown                              |
