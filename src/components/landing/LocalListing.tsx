@@ -3,15 +3,15 @@ import type { LoadedGameRepository } from "../../entities/GameRepository";
 import { GameRepositoryContext } from "../../providers/GameRepositoryContext";
 import GameTile from "./GameTile";
 
-/** A repository's games, promoted ones first, each group in the repository's order. */
-const promotedFirst = (games: LoadedGameRepository["games"]) =>
-  Object.entries(games).sort(([, a], [, b]) => Number(b.promoted === true) - Number(a.promoted === true));
+/** A repository's promoted games, or the rest, in the repository's order. */
+const gamesWhere = (games: LoadedGameRepository["games"], promoted: boolean) =>
+  Object.entries(games).filter(([, game]) => (game.promoted === true) === promoted);
 
 /**
- * The local repository's status while it loads or if it fails, and once ready a tile for each of its games, then why
- * any referenced game couldn't be loaded.
+ * The local repository's status while it loads or if it fails, and once ready a tile for each of its promoted games
+ * (the Games tab) or for the rest (the Archive tab). The Games tab then says why any referenced game couldn't be loaded.
  */
-export default function LocalListing() {
+export default function LocalListing({ promoted }: { promoted: boolean }) {
   const { repository } = useContext(GameRepositoryContext);
 
   return (
@@ -26,16 +26,17 @@ export default function LocalListing() {
             gap: "1rem",
           }}
         >
-          {promotedFirst(repository.games).map(([gameId, gameData]) => (
+          {gamesWhere(repository.games, promoted).map(([gameId, gameData]) => (
             <GameTile key={`game-key-${gameId}`} gameId={gameId} gameData={gameData} />
           ))}
         </div>
       )}
-      {Object.entries(repository.gameErrors).map(([gameId, error]) => (
-        <p key={`game-error-${gameId}`}>
-          Couldn't load {gameId}: {error}
-        </p>
-      ))}
+      {promoted &&
+        Object.entries(repository.gameErrors).map(([gameId, error]) => (
+          <p key={`game-error-${gameId}`}>
+            Couldn't load {gameId}: {error}
+          </p>
+        ))}
     </>
   );
 }

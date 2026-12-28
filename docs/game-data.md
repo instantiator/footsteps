@@ -8,7 +8,7 @@ A game is one `GameData` object (`src/entities/data/GameData.ts`), authored as J
 GameData
 ├── title, description                 shown as-is; the description goes on the landing-page tile
 ├── tileGraphic?                       resource name of the tile's background image (see Landing tile)
-├── promoted?                          listed before other games on the home page (default false)
+├── promoted?                          listed on the home page's Games tab, not its Archive (default false)
 ├── gameContainerStyle                 applied to the game's outer container
 ├── config?                            { sequential, autoAdvanceStages, replayable? }
 ├── modules?                           { scene?, avatar? }: how scenes are laid out, and what stands in for the player
@@ -853,8 +853,8 @@ The landing page shows each game as a square tile with its `title`, its id, its 
 
 Magic-trifle uses its title background: `"tileGraphic": "title-background"`.
 
-The home page lists games in the repository's order, except that games with `"promoted": true` come first. Magic-trifle
-is promoted.
+The home page's Games tab lists the games with `"promoted": true`, and its Archive tab lists the rest, each in the
+repository's order. Unicornica and Party games are promoted.
 
 ## Game guides
 

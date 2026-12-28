@@ -3993,7 +3993,7 @@
             "description": "Game-wide scene and avatar settings."
         },
         "promoted": {
-            "description": "Listed before other games on the home page. Default: false.",
+            "description": "Listed on the home page's Games tab, rather than its Archive. Default: false.",
             "type": "boolean"
         },
         "resetScenes": {

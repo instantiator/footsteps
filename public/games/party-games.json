@@ -5,6 +5,14 @@
   "promoted": true,
   "description": "A bundle of quick, easy, fast-paced games to play with friends.",
   "tileGraphic": "tile",
+  "credits": [
+    { "text": "Background Music by Migfus20 (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/Migfus20/sounds/586838/" },
+    { "text": "Positive Dance Music by XanTheRock (Freesound, CC BY-NC 4.0)", "url": "https://freesound.org/people/XanTheRock/sounds/818288/" },
+    { "text": "Its vocal sample, by Timbre (Freesound)", "url": "https://freesound.org/people/Timbre/sounds/119064/" },
+    { "text": "title screen (Music Loop, 128bpm, G major) by vibritherabjit123 (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/vibritherabjit123/sounds/862255/" },
+    { "text": "Tada! by Yoshicakes77 (Freesound, CC0)", "url": "https://freesound.org/people/Yoshicakes77/sounds/850021/" },
+    { "text": "rbh Applause 05 big by RHumphries (Freesound, CC BY 4.0)", "url": "https://freesound.org/people/RHumphries/sounds/1925/" }
+  ],
   "modules": {
     "scene": "2.5D",
     "avatar": {
@@ -67,13 +75,25 @@
       "type": "local",
       "target": "games/rules-demo/tick.wav"
     },
-    "pop": {
+    "overview-music": {
       "type": "local",
-      "target": "games/rules-demo/pop.wav"
+      "target": "games/party-games/overview-music.mp3"
     },
-    "fanfare": {
+    "music-60s": {
       "type": "local",
-      "target": "games/rules-demo/fanfare.wav"
+      "target": "games/party-games/music-60s.mp3"
+    },
+    "music-15s-loop": {
+      "type": "local",
+      "target": "games/party-games/music-15s-loop.wav"
+    },
+    "tada": {
+      "type": "local",
+      "target": "games/party-games/tada.mp3"
+    },
+    "applause": {
+      "type": "local",
+      "target": "games/party-games/applause.mp3"
     },
     "tile": {
       "type": "local",
@@ -101,15 +121,42 @@
             "sliding-things": "56 4 88 30"
           }
         },
+        "initialState": {
+          "leaving": false
+        },
+        "resetStateOnShow": true,
         "rules": [
+          {
+            "on": {
+              "start": true
+            },
+            "do": [
+              {
+                "sound": "overview-music",
+                "loop": true,
+                "stopWithScene": true
+              }
+            ]
+          },
           {
             "on": {
               "interact": ["click"],
               "target": "#stage-link-rings"
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "rings"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "rings",
+                "delayMs": 1500
               }
             ]
           },
@@ -120,9 +167,20 @@
               "threshold": 0.5,
               "holdMs": 1000
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "rings"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "rings",
+                "delayMs": 1500
               }
             ]
           },
@@ -131,9 +189,20 @@
               "interact": ["click"],
               "target": "#stage-link-sliding-things"
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "sliding-things"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "sliding-things",
+                "delayMs": 1500
               }
             ]
           },
@@ -144,9 +213,20 @@
               "threshold": 0.5,
               "holdMs": 1000
             },
+            "if": "not state.leaving",
             "do": [
               {
-                "enterStage": "sliding-things"
+                "set": {
+                  "leaving": "true"
+                }
+              },
+              {
+                "stopSound": "overview-music",
+                "fadeMs": 1500
+              },
+              {
+                "enterStage": "sliding-things",
+                "delayMs": 1500
               }
             ]
           }
@@ -207,6 +287,18 @@
                 },
                 "resetStateOnShow": true,
                 "rules": [
+                  {
+                    "on": {
+                      "start": true
+                    },
+                    "do": [
+                      {
+                        "sound": "music-15s-loop",
+                        "loop": true,
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
                   {
                     "on": {
                       "interact": ["foot-enter"],
@@ -357,7 +449,18 @@
                         }
                       },
                       {
-                        "sound": "fanfare"
+                        "stopSound": "music-15s-loop",
+                        "fadeMs": 300
+                      },
+                      {
+                        "series": [
+                          {
+                            "sound": "tada"
+                          },
+                          {
+                            "sound": "applause"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -482,10 +585,23 @@
                   "rail": 0,
                   "x": 12.5,
                   "shape": 0,
-                  "hue": 0
+                  "hue": 0,
+                  "lift": 0,
+                  "slideMs": 5000
                 },
                 "resetStateOnShow": true,
                 "rules": [
+                  {
+                    "on": {
+                      "start": true
+                    },
+                    "do": [
+                      {
+                        "sound": "music-60s",
+                        "stopWithScene": true
+                      }
+                    ]
+                  },
                   {
                     "on": {
                       "every": "max(data.minGapMs, data.baseGapMs - (60 - state.t) * data.gapSpeedUp)"
@@ -504,7 +620,9 @@
                           },
                           {
                             "set": {
-                              "x": "12.5 + state.rail * 25"
+                              "x": "12.5 + state.rail * 25",
+                              "lift": "scale.waist * 2 / 3",
+                              "slideMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
                             }
                           },
                           {
@@ -525,13 +643,13 @@
                         "effect": "item-slide",
                         "target": "event",
                         "to": { "y": 130 },
-                        "durationMs": "max(data.minMs, data.baseMs - (60 - state.t) * data.speedUp)"
+                        "durationMs": "state.slideMs"
                       }
                     ]
                   },
                   {
                     "on": {
-                      "outOfBounds": { "front": 115 },
+                      "outOfBounds": { "front": 129 },
                       "target": ".slide"
                     },
                     "do": [
@@ -562,7 +680,7 @@
                         "target": "event"
                       },
                       {
-                        "sound": "pop"
+                        "sound": "chime"
                       },
                       {
                         "despawn": "event",
@@ -592,7 +710,7 @@
                         "target": "event"
                       },
                       {
-                        "sound": "pop"
+                        "sound": "chime"
                       },
                       {
                         "despawn": "event",
@@ -627,7 +745,18 @@
                         "despawn": ".slide"
                       },
                       {
-                        "sound": "fanfare"
+                        "stopSound": "music-60s",
+                        "fadeMs": 300
+                      },
+                      {
+                        "series": [
+                          {
+                            "sound": "tada"
+                          },
+                          {
+                            "sound": "applause"
+                          }
+                        ]
                       }
                     ]
                   },

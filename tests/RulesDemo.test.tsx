@@ -291,6 +291,7 @@ describe("rules demo, played by camera", () => {
   it("collects a ring a hand touches, and brings the next one", async () => {
     await startParty();
     touch("#stage-link-rings", "foot-enter");
+    await wait(1500); // the overview's music fades out before the stage opens
     await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
     touch("#reset-start", "foot-enter");
     await wait(3000);
@@ -322,6 +323,7 @@ describe("rules demo, played by camera", () => {
   it("slides shapes down the rails, scores a touched one and removes it, and shows the score after 60 s", async () => {
     await startParty();
     touch("#stage-link-sliding-things", "foot-enter");
+    await wait(1500); // the overview's music fades out before the stage opens
     await waitFor(() => expect($("#reset-message")).toHaveTextContent("Stand on Start"));
     touch("#reset-start", "foot-enter");
     await wait(3000);

@@ -22,13 +22,13 @@ function SetupAndDesign() {
   return (
     <>
       <p>
-        <Link to="/setup">Plan your space</Link>: is your room big enough, and where should the camera go?
+        <Link to="/setup">Plan your space</Link>: check room dimensions and camera position
       </p>
       <p>
-        <Link to="/scene-renderer">Scene designer</Link>: write a scene's HTML, and play it as you type.
+        <Link to="/scene-renderer">Scene designer</Link>: scene HTML live editor
       </p>
       <p>
-        <Link to="/replay">Replay a recording</Link>: see what the game saw in each frame of a debug recording.
+        <Link to="/replay">Replay a recording</Link>: review and debug recorded sessions
       </p>
     </>
   );
@@ -47,8 +47,8 @@ function AttributionsTab() {
 }
 
 /**
- * The home page, sized to the window: the title, tabs for the local repository's games, setup and design, and the
- * attributions, then a footer with the licence and the source code.
+ * The home page, sized to the window: the title, tabs for the local repository's promoted games, its other games (the
+ * archive), setup and design, and the attributions, then a footer with the licence and the source code.
  */
 export default function Home() {
   usePageTitle("Footsteps");
@@ -61,7 +61,8 @@ export default function Home() {
         <Tabs
           className="home-tabs"
           tabs={[
-            { id: "local-repository", label: "Local repository", content: <LocalListing /> },
+            { id: "games", label: "Games", content: <LocalListing promoted /> },
+            { id: "archive", label: "Archive", content: <LocalListing promoted={false} /> },
             { id: "setup-and-design", label: "Setup and design", content: <SetupAndDesign /> },
             { id: "attributions", label: "Attributions", content: <AttributionsTab /> },
           ]}

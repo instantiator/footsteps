@@ -13,7 +13,7 @@ describe("LocalListing", () => {
       <GameRepositoryContext.Provider
         value={{ source: { type: "LocalRepository", path: "x.json" }, repository: LOADING_REPOSITORY }}
       >
-        <LocalListing />
+        <LocalListing promoted={false} />
       </GameRepositoryContext.Provider>,
     );
     expect(screen.getByText("Status: Loading...")).toBeInTheDocument();
@@ -28,14 +28,14 @@ describe("LocalListing", () => {
           repository: { ...FAILED_REPOSITORY, error: "TypeError: failed to fetch" },
         }}
       >
-        <LocalListing />
+        <LocalListing promoted={false} />
       </GameRepositoryContext.Provider>,
     );
     expect(screen.getByText("Status: TypeError: failed to fetch")).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("says which referenced games couldn't be loaded, below the tiles of those that could", () => {
+  it("says on the Games tab which referenced games couldn't be loaded, below the tiles of those that could", () => {
     render(
       <MemoryRouter>
         <GameRepositoryContext.Provider
@@ -44,13 +44,13 @@ describe("LocalListing", () => {
             repository: {
               ready: true,
               loading: false,
-              games: { "simple-game": simpleGameData },
+              games: { "simple-game": { ...simpleGameData, promoted: true } },
               gameBases: { "simple-game": undefined },
               gameErrors: { missing: "404 Not Found" },
             },
           }}
         >
-          <LocalListing />
+          <LocalListing promoted />
         </GameRepositoryContext.Provider>
       </MemoryRouter>,
     );
@@ -68,7 +68,7 @@ describe("LocalListing", () => {
             repository: { games: { "simple-game": simpleGameData, "other-game": otherGame } },
           }}
         >
-          <LocalListing />
+          <LocalListing promoted={false} />
         </GameRepositoryProvider>
       </MemoryRouter>,
     );
@@ -86,15 +86,18 @@ describe("LocalListing", () => {
     render(
       <MemoryRouter>
         <GameRepositoryProvider source={{ type: "RawRepository", repository: simpleRepository }}>
-          <LocalListing />
+          <LocalListing promoted={false} />
         </GameRepositoryProvider>
       </MemoryRouter>,
     );
     expect(screen.queryAllByRole("list").filter((list) => !list.classList.contains("game-badges"))).toEqual([]);
   });
 
-  it("lists promoted games first, each group in repository order", () => {
-    const game = (title: string, promoted?: boolean) => ({ ...simpleGameData, title, promoted });
+  it.each([
+    [true, ["Play B", "Play D"]],
+    [false, ["Play A", "Play C"]],
+  ])("with promoted %s, lists those games only, in repository order", (promoted, expected) => {
+    const game = (title: string, isPromoted?: boolean) => ({ ...simpleGameData, title, promoted: isPromoted });
     render(
       <MemoryRouter>
         <GameRepositoryProvider
@@ -103,11 +106,10 @@ describe("LocalListing", () => {
             repository: { games: { a: game("A"), b: game("B", true), c: game("C"), d: game("D", true) } },
           }}
         >
-          <LocalListing />
+          <LocalListing promoted={promoted} />
         </GameRepositoryProvider>
       </MemoryRouter>,
     );
-    const names = screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"));
-    expect(names).toEqual(["Play B", "Play D", "Play A", "Play C"]);
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(expected);
   });
 });

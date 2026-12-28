@@ -110,7 +110,9 @@ questions, as sessions 1 and 2 already showed much of it. It covers:
 - QR and Aztec codes: reading distance, angles, a phone's screen, the demo's QR triggers (exits too), the fps cost,
   and the browser's own reader against zxing;
 - the sliding things hero: chest-height reach, the depth tolerance (`data.reach`), whether a shape and its shadow can
-  score twice, and the speed knobs;
+  score twice, and the speed knobs; whether children reach its shapes at 2/3 of waist height; whether its shapes fade
+  in front of a player at the very front (an item's z-index is capped at depth 100, so it ties with a player there,
+  and the page's order decides);
 - debug recordings in Safari, with `recordingModelFrames`;
 - device notices, sleep and resume, the offline warning, and the iPhone's full screen.
 

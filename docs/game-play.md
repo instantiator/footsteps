@@ -29,15 +29,17 @@ stack and cause, or the response's status), with a Copy details button.
 
 ## Home page
 
-The home page fits the window. Under the 👣 Footsteps title are three tabs, and only the chosen tab's panel scrolls
+The home page fits the window. Under the 👣 Footsteps title are four tabs, and only the chosen tab's panel scrolls
 when its content is long:
 
-- **Local repository:** a tile for each game in the local repository. A tile glows under the pointer or the
-  keyboard's focus.
-- **Setup and design:** Plan your space (`/setup`) and the Scene designer (`/scene-renderer`).
+- **Games:** a tile for each promoted game in the local repository (`promoted: true`), then why any referenced game
+  couldn't be loaded. A tile glows under the pointer or the keyboard's focus.
+- **Archive:** a tile for each of the local repository's other games.
+- **Setup and design:** Plan your space (`/setup`), the Scene designer (`/scene-renderer`) and Replay a recording
+  (`/replay`).
 - **Attributions:** a link to the dependencies and their licences (`/dependencies`), then each game's credits.
 
-The URL hash records the chosen tab (`#local-repository`, `#setup-and-design`, `#attributions`), so a reload or a
+The URL hash records the chosen tab (`#games`, `#archive`, `#setup-and-design`, `#attributions`), so a reload or a
 shared link opens it. Changing tab replaces the hash rather than adding to the history. The arrow keys, Home and End
 move between the tabs. The footer says that Footsteps is open source under the MIT license, with links to the licence
 and the GitHub repository. With `?debug=true`, it also shows the site's base path.

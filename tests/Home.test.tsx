@@ -18,14 +18,15 @@ describe("Home", () => {
     expect(heading).toHaveTextContent("👣 Footsteps");
   });
 
-  it("opens on the local repository's tab, among three", () => {
+  it("opens on the Games tab, among four", () => {
     renderHome();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Local repository",
+      "Games",
+      "Archive",
       "Setup and design",
       "Attributions",
     ]);
-    expect(screen.getByRole("tab", { name: "Local repository" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Games" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Status: Loading...");
   });
 
