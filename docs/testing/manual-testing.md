@@ -398,6 +398,10 @@ The rules demo's Effects stage has floating items to wave a hand into for the it
       typing** and they go.
 - [ ] **Camera:** with two cameras, pick the other and Select: the game reloads where it was, with that camera and its
       calibration. **Recalibrate**, then Save and close: back in the game, with the new floor.
+      In a game the camera is optional for, pick **No camera** and Select: the game reloads without the camera, and the
+      list still shows No camera. Pick a camera and Select: it reloads with the camera again.
+- [ ] **Scene list:** go to a stage from the map (not the menu), then open the menu: **Pick a scene** shows that
+      stage. Clicking to the right of **Show typing** doesn't toggle it.
 - [ ] **Pop-out:** on a machine with two screens, press ⧉ (allow pop-ups if asked). The menu opens in its own window,
       and ☰ and ⧉ hide in the game. Go to a scene and submit a keyword from it; the questions show in that window.
       Close the window: ☰ and ⧉ come back. With pop-ups blocked, ⧉ says so and the menu stays.
