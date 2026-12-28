@@ -11,7 +11,7 @@ const notesStyle = {
   fontSize: "0.85em",
 } as const;
 
-/** The stage and challenge shown, and the challenge's notes for the operator; that no stage is open, if none is. */
+/** The stage and challenge shown, and the challenge's notes for the operator if it has any; that no stage is open, if none is. */
 export default function HudNotes() {
   const { gameState } = useGameState();
   const notes = operatorNotes(gameState);
@@ -22,9 +22,11 @@ export default function HudNotes() {
       {notes.challenge !== undefined && (
         <>
           <p style={{ margin: 0 }}>{notes.challenge}</p>
-          <p style={notesStyle} aria-label="Notes">
-            {notes.notes ?? "No notes"}
-          </p>
+          {notes.notes !== undefined && (
+            <p style={notesStyle} aria-label="Notes">
+              {notes.notes}
+            </p>
+          )}
         </>
       )}
     </>
