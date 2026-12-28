@@ -2,7 +2,7 @@
 
 Deferred work, each with the condition that says when to act on it.
 
-**Open issues: 61** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
+**Open issues: 60** (each `##` heading below is one issue; update this count whenever an issue is added or removed).
 
 ## The game guide's progress relay
 
@@ -269,14 +269,6 @@ validator finds nothing wrong with any of them, and the docs quote them exactly.
 **Act when:** `FloorSurfaces.ts`, `FloorSurfacePlacement.ts` or `FloorPlacement.ts` change how something is drawn, or
 a sample changes. Then run `CAPTURE_SAMPLES=1 scripts/run-browser-tests.sh sample-screenshots` and look at the
 pictures.
-
-## Party games' 60 s music is non-commercial
-
-Sliding things hero plays "Positive Dance Music" by XanTheRock, which is CC BY-NC 4.0. Its vocal sample, by Timbre, is
-for non-commercial use too. Both are credited in the game.
-
-**Act when:** Footsteps or Party games is used, sold or shown commercially. Then replace `music-60s.mp3` with a CC0 or
-CC BY track, and update the game's `credits`.
 
 ## Party games' smoke is untuned
 
