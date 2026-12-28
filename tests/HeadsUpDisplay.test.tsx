@@ -231,6 +231,32 @@ describe("HeadsUpDisplay scenes", () => {
     expect(current()).toEqual({ stageId: null, overviewScene: "game-overview-title" });
   });
 
+  /** The scene the list shows. */
+  const shown = () =>
+    within(screen.getByRole("combobox", { name: "Pick a scene" })).getByRole<HTMLOptionElement>("option", {
+      selected: true,
+    }).textContent;
+
+  it("shows the scene the game is in, not the title", () => {
+    render(<Harness initial={stageState} />);
+    openMenu();
+    expect(shown()).toBe("Stage 1");
+  });
+
+  it("keeps the operator's pick until the game moves on, then shows where it is", () => {
+    confirming();
+    render(<Harness initial={stageState} />);
+    openMenu();
+    const select = screen.getByRole("combobox", { name: "Pick a scene" });
+    const option = within(select).getByRole<HTMLOptionElement>("option", { name: /Challenge 1\.1/ });
+    fireEvent.change(select, { target: { value: option.value } });
+    expect(shown()).toMatch(/Challenge 1\.1/);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    openMenu();
+    // This game has no stages overview to show, so the list falls back to its first scene
+    expect(shown()).toBe("Title: Simple Game");
+  });
+
   it("won't pick a locked stage once locked scenes are disallowed", () => {
     render(<Harness initial={titleState} />);
     openMenu();

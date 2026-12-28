@@ -1,3 +1,4 @@
+import _ from "lodash";
 import { useContext, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { MOTION_GAIN_RANGE, PLAYER_SCALE_RANGE, type NumberRange } from "../../config/AppConfig";
@@ -12,7 +13,7 @@ import { CompleteChallengeButton, FeedbackControls } from "./HudGameControls";
 import { RecordButtons } from "./HudRecording";
 import { gameCameraRequirement } from "./logic/GamePermissionUtils";
 import { useGameState } from "../../providers/GameStateHook";
-import { canReset, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
+import { canReset, currentTarget, goTo, resetTo, sceneOptions } from "./logic/HudNavigation";
 import { usePhotosensitive } from "./Photosensitivity";
 import { PlayTestContext, type PlayTest } from "./PlayTestContext";
 import { confirmed, hudControlStyle, hudSelectStyle } from "./HudStyles";
@@ -115,9 +116,13 @@ function ScenePanel({ onDone }: Pick<OperatorMenuProps, "onDone">) {
   const { gameState, setGameState } = useGameState();
   const [allowLocked, setAllowLocked] = useState(true);
   const options = sceneOptions(gameState, allowLocked);
-  const [chosen, setChosen] = useState(0);
+  const here = currentTarget(gameState);
+  const at = JSON.stringify(here);
+  // The operator's pick holds until the game moves on, then the list shows where it is now
+  const [pick, setPick] = useState<{ at: string; index: number }>();
+  const tracked = pick?.at === at ? pick.index : options.findIndex((option) => _.isEqual(option.target, here));
   // Keep a pick that is still allowed, else take the first that is, as stages unlock
-  const index = options[chosen]?.disabled === false ? chosen : options.findIndex((option) => !option.disabled);
+  const index = options[tracked]?.disabled === false ? tracked : options.findIndex((option) => !option.disabled);
   const picked = options[index];
   const act = (question: string, change: typeof resetTo) => {
     if (!picked || !confirmed(`${question} ${picked.label.trim()}?`)) return;
@@ -131,7 +136,7 @@ function ScenePanel({ onDone }: Pick<OperatorMenuProps, "onDone">) {
         style={hudSelectStyle}
         value={picked ? index : ""}
         disabled={!picked}
-        onChange={(event) => setChosen(Number(event.target.value))}
+        onChange={(event) => setPick({ at, index: Number(event.target.value) })}
       >
         {options.map((option, i) => (
           <option key={i} value={i} disabled={option.disabled}>
