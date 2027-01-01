@@ -8,11 +8,13 @@ It's built to use cheap kit you've probably already got: A laptop, and a good ol
 
 Players participate in games, by stepping infront of a web cam suspended above their heads. Games are played in third person perspective.
 
+Footsteps is customisable, and you can write your own games.
+
+<img src="./docs/screens/setup-illustration.png" alt="An illustration of setup. A player stands facing a TV screen. Behind them, and overhead, is a webcam pointed at them." style="max-width: 50%;" />
+
 ![spideycorn cave](./docs/screens/spidey-cave.gif "An animation from a couple of screenshots: A player stands in a cave, with mist swirling around their ankles. Brightly coloured cartoon spideycorns (you know! spiders with unicorn horns!) hang from the ceiling.")
 
-### Build your own games
-
-Footsteps is customisable, and you can write your own games. It's all documented.
+(Stick figure from [OpenMoji](https://openmoji.org/).)
 
 ## Getting started
 
