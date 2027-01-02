@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 /** Nothing to follow: whether the page has hydrated changes only once, when React re-renders after hydration. */
-const subscribeToNothing = () => () => {};
+const subscribeToNothing = () => () => {
+  // Nothing was subscribed to, so there's nothing to undo
+};
 
 /**
  * Whether the page has hydrated: false while prerendering and while hydrating the prerendered HTML, true from the

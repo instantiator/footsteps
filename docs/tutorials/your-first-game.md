@@ -127,6 +127,14 @@ games or with Footsteps' own.
 
 The screen fills the scene and centres what's on it. Sizes in `vmin` (or `%`) suit any screen.
 
+```css [git:140d903e:public/games/demo-no-camera/demo-no-camera.css]
+.ndc-title {
+  cursor: pointer;
+}
+```
+
+The pointer shows that the title can be clicked.
+
 **Look for:** reload the play page. The title is white on a teal gradient.
 
 ## Step 4: the landing tile
@@ -221,6 +229,32 @@ the links take clicks and the rest of the screen doesn't
     {{/each}}
   </div>
 </div>
+```
+
+The links look like buttons, and change colour once their stage is completed:
+
+```css [git:140d903e:public/games/demo-no-camera/demo-no-camera.css]
+.ndc-stages,
+.ndc-lamps,
+.ndc-doors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4vmin;
+}
+
+.ndc-stage-link {
+  padding: 2vmin 4vmin;
+  border-radius: 1vmin;
+  background: #e76f51;
+  font-size: 4vmin;
+  cursor: pointer;
+}
+
+.ndc-stage-link.completed {
+  background: #e9c46a;
+  color: #264653;
+}
 ```
 
 **Look for:** click the title. "Choose a stage" lists the stages. Click "A riddle": the scroll opens over the list.

@@ -1,8 +1,4 @@
-/* Unicornica blackout: the night sky and the title, shared by its scenes */
-.unicornica-night {
-  background: linear-gradient(#05060f, #10183a 70%, #1c2a52);
-}
-
+/* Unicornica blackout: the title, shared by its scenes */
 .unicornica-title {
   position: absolute;
   inset: 0;

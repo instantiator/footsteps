@@ -10,27 +10,6 @@
   text-align: center;
 }
 
-
-
-.jd-stages {
-  display: flex;
-  gap: 4vmin;
-}
-
-.jd-stage-link {
-  padding: 3vmin 6vmin;
-  border-radius: 2vmin;
-  background: #fca311;
-  color: #14213d;
-  font-size: 5vmin;
-  cursor: pointer;
-}
-
-.jd-stage-link.completed {
-  background: #8ecae6;
-}
-
-
 /* The run: see-through, so the player's camera image shows behind the obstacles */
 .jd-run {
   background: linear-gradient(#14213d33, #3a506b33);
