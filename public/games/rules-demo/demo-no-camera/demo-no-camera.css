@@ -16,10 +16,6 @@
   text-align: center;
 }
 
-.ndc-title {
-  cursor: pointer;
-}
-
 .ndc-hint {
   opacity: 0.8;
 }
@@ -28,26 +24,12 @@
   font-size: 4vmin;
 }
 
-.ndc-stages,
 .ndc-lamps,
 .ndc-doors {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 4vmin;
-}
-
-.ndc-stage-link {
-  padding: 2vmin 4vmin;
-  border-radius: 1vmin;
-  background: #e76f51;
-  font-size: 4vmin;
-  cursor: pointer;
-}
-
-.ndc-stage-link.completed {
-  background: #e9c46a;
-  color: #264653;
 }
 
 /* A lamp: dark until clicked, then it glows */
