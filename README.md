@@ -6,7 +6,7 @@ It's built to use cheap kit you've probably already got: A laptop, and a good ol
 
 ## Gameplay
 
-Players participate in games, by stepping infront of a web cam suspended above their heads. Games are played in third person perspective.
+Players participate in games, by stepping in front of a web cam suspended above their heads. Games are played in third person perspective.
 
 Footsteps is customisable, and you can write your own games.
 
@@ -42,7 +42,7 @@ Footsteps is a React application written in Typescript and built with Vite.
 
 ### Documentation
 
-The document is served locally.
+The documentation is served locally.
 
 Launch an instance of footsteps with: `./start-static.sh`, then:
 
